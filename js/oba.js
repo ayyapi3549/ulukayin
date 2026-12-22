@@ -1,0 +1,105 @@
+'use strict';
+/* ==================== OBA ==================== */
+/* Sunucu yok: obanın kaydı üyelerin kendisinde durur. İki obadaş aynı dünyada karşılaşınca
+   bildikleri üye puanlarını birbirine aktarır; her üyenin en yüksek puanı geçerlidir. */
+const OTAM = ['𐰴', '𐰉', '𐱅', '𐰽', '𐰢', '𐰖', '𐰚', '𐱃'], ORENK = ['#e0524a', '#e3a23b', '#4fc3b8', '#5a9cf0', '#b06af0', '#6ac86a', '#ff8ad0', '#c8cdd4'];
+const OHED = [[400, 'Kıvılcım', { tm: 10, au: 1 }], [1500, 'Ocak', { tm: 20, dz: 4, au: 2 }], [4000, 'Yangın', { tm: 35, dz: 8, au: 4 }], [10000, 'Gök Ateşi', { tm: 60, dz: 15, au: 8, it: 3 }]];
+const OPU = { kill: [1, 'Yaratık avı'], stone: [12, 'Göktaşı'], elite: [15, 'Bölge ustası'], ada: [25, 'Kızıl Ada bossu'], boss: [40, 'Dünya bossu'], kat: [15, 'Kule katı'], etkin: [20, 'Etkinlik'], arena: [15, 'Er Meydanı galibiyeti'], zindan: [20, 'Zindan'] };
+const OKH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const Oba = {
+  L: [], t: 3, on_: 0, gt: 0, gi: 0,
+  get d() { const o = G.S?.oba; return o && typeof o === 'object' && typeof o.k === 'string' ? o : null; },
+  /** başkalarına gösterilen kimlik: kodun kendisi değil, özeti */
+  iz: k => (hashStr('oba' + k) >>> 0).toString(36) + (hashStr(k + 'ulu') >>> 0).toString(36),
+  get ben() { return G.S.kim; },
+  kod: s => String(s || '').toLocaleUpperCase('en').replace(/[^A-Z2-9]/g, '').slice(0, 6),
+  kimlik() { const d = this.d; return d ? [this.iz(d.k), d.n, d.c, d.t] : null; },
+  temiz(a) { return Array.isArray(a) && /^[a-z0-9]{4,16}$/.test(a[0]) ? [a[0], str(a[1], 14) || 'Oba', num(a[2], 0, ORENK.length - 1, 0) | 0, num(a[3], 0, OTAM.length - 1, 0) | 0] : null; },
+  kur(n, c, t) { const k = Array.from(crypto.getRandomValues(new Uint32Array(6)), x => OKH[x % OKH.length]).join(''); this.gir(k, n, c, t); UI.banner(this.d.n + ' obası kuruldu', 'Kodu dostlarına gönder, ocağı birlikte yakın'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2.4, 18, ORENK[c], 1.8); },
+  gir(k, n, c, t) { G.S.oba = { k, n: str(n, 14) || '', c: num(c, 0, 7, 0) | 0, t: num(t, 0, 7, 0) | 0, z: Date.now(), u: {}, al: {} }; this.L = []; this.puanla(0); G.look(); G.recalc(); G.save(1); UI.dirty = 1; this.gt = 0; },
+  cik() { if (!this.d) return; UI.toast(this.d.n + ' obasından ayrıldın'); G.S.oba = null; this.on_ = 0; G.look(); G.recalc(); G.save(1); UI.dirty = 1; },
+  /** kendi satırım; hafta dönünce sıfırlanır */
+  puanla(n) { const d = this.d; if (!d) return; const h = haftaK(), u = d.u[this.ben]; if (d.al?.h !== h) d.al = { h }; d.u[this.ben] = [G.S.name, h, (u && u[1] === h ? u[2] : 0) + n, G.S.lvl, Date.now()]; },
+  olay(k, n = 1) { const d = this.d; if (!d || !OPU[k]) return; const o = this.top(); this.puanla(OPU[k][0] * n); const y = this.top(); for (const [s, ad] of OHED) if (o < s && y >= s) { UI.banner('Oba ateşi: ' + ad, 'Haftanın hedefi doldu. Oba sayfasında payını al'); Snd.fx('win'); UI.dirty = 1; } },
+  /** bu haftaki üyeler, puana göre */
+  uye() { const d = this.d; if (!d) return []; const h = haftaK(), cv = this.cev(); return Object.entries(d.u).map(([id, u]) => ({ id, ad: str(u[0], 16) || 'Yolcu', p: u[1] === h ? num(u[2], 0, 1e6, 0) : 0, lv: num(u[3], 1, 99, 1) | 0, z: num(u[4], 0, 1e14, 0), ben: id === this.ben, on: id === this.ben || cv.some(o => o.obi === id) })).sort((a, b) => b.p - a.p); },
+  top() { return this.uye().reduce((a, u) => a + u.p, 0); },
+  /** aynı obadan, şu an dünyada olanlar */
+  cev() { const d = this.d; if (!d) return []; const z = this.iz(d.k); return [...G.others.values()].filter(o => o.p.ob?.[0] === z); },
+  hazir() { const d = this.d; if (!d) return []; const t = this.top(), h = haftaK(); return OHED.map((o, i) => i).filter(i => t >= OHED[i][0] && !(d.al?.h === h && d.al[i])); },
+  al(i) { const d = this.d; if (!this.hazir().includes(i)) return; const h = haftaK(); if (d.al?.h !== h) d.al = { h }; d.al[i] = 1; const o = OHED[i][2]; G.gold(o.au * (60 + G.S.lvl * 30)); Etk.ver(o.tm); if (o.dz) { G.S.dust += o.dz; UI.toast('+' + o.dz + ' düş tozu', 'dust'); } if (o.it) G.drop([0, 0, 30, 55, 15], G.S.lvl + 1, G.pl.pos); Snd.fx('rare'); G.save(1); UI.dirty = 1; },
+  isik() { return this.hazir().length > 0; },
+  katki() { return this.d ? { xp: Math.min(10, 2 + this.on_ * 2) } : null; },
+  adim(dt) {
+    if ((this.t -= dt) > 0) return; this.t = 2; const d = this.d; if (!d) return; const C = this.cev(); if (C.length !== this.on_) { const o = this.on_; this.on_ = C.length; G.recalc(); UI.dirty = 1; if (C.length > o) { const y = C.find(q => !q.obg); if (y) UI.toast('Obadaşın ' + y.name + ' burada', 'good'); } } for (const q of C) q.obg = 1;
+    if (!C.length) return; if (!d.n || C.some(q => q.p.ob[1] !== d.n) && d.z > Date.now() - 6e4) { const q = C[0].p.ob; if (!d.n) { d.n = q[1]; d.c = q[2]; d.t = q[3]; G.look(); G.save(1); UI.banner(d.n + ' obası', 'Obanla buluştun'); } }
+    /* dedikodu: puan satırlarını aktar */
+    if (G.now - this.gt > 18) { this.gt = G.now; this.puanla(0); const U = Object.entries(d.u).filter(([id, u]) => id !== this.ben && u[1] === haftaK()), L = [[this.ben, ...d.u[this.ben]]]; for (let i = 0; i < 3 && U.length; i++) { const [id, u] = U[this.gi++ % U.length]; if (!L.some(l => l[0] === id)) L.push([id, ...u]); } Net.ev('ob', this.iz(d.k), L); }
+  },
+  /** gelen satırlar */
+  duy(o, z, L) {
+    const d = this.d; if (!d || z !== this.iz(d.k) || !Array.isArray(L)) return; const h = haftaK(); L.slice(0, 5).forEach((l, i) => { if (!Array.isArray(l) || !/^[a-z0-9]{4,24}$/.test(l[0]) || l[0] === this.ben || l[2] !== h) return; if (!i) o.obi = l[0]; const u = d.u[l[0]], p = num(l[3], 0, 2e5, 0) | 0; if (!u && Object.keys(d.u).length >= 40) return; if (!u || u[1] !== h || p >= u[2]) d.u[l[0]] = [str(l[1], 16) || 'Yolcu', h, p, num(l[4], 1, 99, 1) | 0, Math.min(Date.now(), num(l[5], 0, 1e14, 0))]; }); if (UI.cur === 'oba' && document.activeElement?.tagName !== 'INPUT') UI.redraw();
+  },
+  soyle(t) { t = str(t, 120).trim(); const d = this.d; if (!t || !d) return; this.yaz(G.S.name, t, 1); Net.ev('os', this.iz(d.k), t); if (!this.cev().length) UI.toast('Şu an dünyada başka obadaşın yok'); },
+  yaz(n, t, ben) { this.L.push([n, t, ben]); if (this.L.length > 30) this.L.shift(); UI.chat('[' + (this.d?.n || 'Oba') + '] ' + n, t, 'net'); if (UI.cur === 'oba' && document.activeElement?.tagName !== 'INPUT') UI.redraw(); },
+  cagir(id) { const d = this.d, o = G.others.get(id); if (!d || !o) return; Net.ev('oc', id, d.k, d.n, d.c, d.t); UI.toast(o.name + ' obana çağrıldı', 'good'); }
+};
+const TAMG = (c, t, k = '') => `<span class="tamga ${k}" style="--c:${ORENK[c] || ORENK[0]}"><i>${OTAM[t] || OTAM[0]}</i></span>`;
+
+/* ---------- çağrı kutusu: oba daveti ve düello ---------- */
+const Cagri = {
+  L: [], ac(o) { if (this.L.some(q => q.k === o.k) || this.L.length > 3) return; this.L.push(o); if (this.L.length === 1) this.goster(); },
+  goster() { const o = this.L[0], e = $('#cag'); clearTimeout(this.z); if (!o) { e.hidden = true; return; } e.hidden = false; $('b', e).textContent = o.ad; $('p', e).textContent = o.s; const [a, b] = $$('button', e); a.textContent = o.ev; b.textContent = o.ha || 'Şimdi değil'; a.onclick = () => this.bit(1); b.onclick = () => this.bit(0); Snd.fx('quest'); this.z = setTimeout(() => this.bit(0), (o.t || 20) * 1000); },
+  bit(v) { clearTimeout(this.z); const o = this.L.shift(); if (o) { v ? o.evet() : o.hayir?.(); } this.goster(); }
+};
+
+/* ---------- oyuna bağlantılar ---------- */
+{
+  const p = G.prog; G.prog = function (t, v) { Oba.olay(t); return p.call(this, t, v); };
+  const e = Etk.odul; Etk.odul = function (...a) { Oba.olay('etkin'); return e.apply(this, a); };
+  const g = Kule.gec; Kule.gec = function () { Oba.olay('kat'); return g.call(this); };
+  const q = Guc.kaynak; Guc.kaynak = function (dn) { const L = q.call(this, dn), k = Oba.katki(); if (k) L.push([(Oba.d.n || 'Oba') + ' obası' + (Oba.on_ ? ' (' + Oba.on_ + ' obadaş yanında)' : ''), k, 'oba']); return L; };
+  const n = G.netEv; G.netEv = function (q, t, a) {
+    const o = this.others.get(q.id); if (t === 'ob') { if (o) Oba.duy(o, a[0], a[1]); return; } if (t === 'os') { const d = Oba.d, s = str(a[1], 120); if (o && d && a[0] === Oba.iz(d.k) && s) { Oba.yaz(o.name, s); Snd.fx('ui'); } return; }
+    if (t === 'oc') { if (!o || a[0] !== this.peerId() || Oba.d) return; const k = Oba.kod(a[1]); if (k.length !== 6) return; const ad = str(a[2], 14) || 'Oba', c = num(a[3], 0, 7, 0) | 0, tm = num(a[4], 0, 7, 0) | 0; Cagri.ac({ k: 'oba' + k, ad: ad + ' obası', s: o.name + ' seni obasına çağırıyor', ev: 'Katıl', evet: () => { if (!Oba.d) { Oba.gir(k, ad, c, tm); UI.banner(ad + ' obası', 'Artık bir ocağın var'); } } }); return; }
+    return n.call(this, q, t, a);
+  };
+}
+
+PAN.oba = {
+  ad: 'Oba',
+  body(U_) {
+    const d = Oba.d, s = U_.st; if (!d) {
+      const c = s.c ??= hashStr(G.S.kim) >>> 3 & 7, t = s.t ??= hashStr(G.S.kim) >>> 7 & 7;
+      return `<p>Oba, dostlarınla kurduğun ocaktır. Hepinizin yaptığı her iş haftalık ortak hedefe sayılır, ödülünü her üye ayrı alır.</p>
+<h3>Yeni oba kur</h3><form class="nform obk"><input maxlength="14" placeholder="Obanın adı" aria-label="Obanın adı" autocomplete="off" value="${esc(s.n || '')}"><button class="btn gold">Obayı kur</button></form>
+<div class="tsec" role="group" aria-label="Damga">${OTAM.map((x, i) => `<button type="button" data-a="obat" data-v="${i}" aria-pressed="${i === t}">${TAMG(c, i)}</button>`).join('')}</div><div class="rsec" role="group" aria-label="Renk">${ORENK.map((x, i) => `<button type="button" data-a="obac" data-v="${i}" aria-pressed="${i === c}" style="--c:${x}" aria-label="${i + 1}. renk"></button>`).join('')}</div>
+<h3>Dostunun obasına katıl</h3><form class="nform obg"><input maxlength="8" placeholder="6 harflik oba kodu" aria-label="Oba kodu" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn">Katıl</button></form>`;
+    }
+    const U3 = Oba.uye(), T = Oba.top(), H = Oba.hazir(), h = haftaK(), son = OHED[OHED.length - 1][0], C = Oba.cev(), k = v => (v * 100).toFixed(1) + '%', sv = i => { let a = i ? OHED[i - 1][0] : 0; return clamp((T - a) / (OHED[i][0] - a), 0, 1); };
+    return `<div class="obust">${TAMG(d.c, d.t, 'b')}<span><b>${esc(d.n || 'Oba ' + d.k)}</b><small>${U3.length} üye · ${C.length ? C.length + ' obadaşın burada' : 'şu an yalnız sen buradasın'}</small></span><span class="unsay"><b>+%${Oba.katki().xp}</b><small>deneyim</small></span></div>
+${d.n ? '' : '<p class="note">Obanın adı ve damgası, aynı dünyada bir obadaşınla karşılaşınca gelir.</p>'}
+<div class="row" style="margin:10px 0 4px"><span class="obkod">Oba kodu <b>${d.k}</b></span><button class="btn" data-a="obapay">Dostlarına gönder</button></div>
+<h3>Haftanın ateşi <small class="note">${Sg.yaz(T)} puan</small></h3>
+<div class="obh">${OHED.map(([n, ad, o], i) => { const hz = H.includes(i), al = d.al?.h === h && d.al[i]; return `<div class="${T >= n ? 'd' : ''}" style="--k:${sv(i)}"><b>${ad}</b><small>${Sg.yaz(n)} puan</small><i class="bar"><u style="transform:scaleX(${sv(i).toFixed(3)})"></u></i><small>${o.tm} tamga${o.dz ? ', ' + o.dz + ' düş tozu' : ''}${o.it ? ', eşya' : ''}, altın</small><button class="btn ${hz ? 'gold' : 'sec'}" data-a="obaal" data-v="${i}" ${hz ? '' : 'disabled'}>${al ? 'Alındı' : hz ? 'Payını al' : 'Bekliyor'}</button></div>`; }).join('')}</div>
+<p class="note">Hedef her pazartesi yenilenir. ${Object.values(OPU).map(([p, a]) => a + ' ' + p).join(' · ')} puan.</p>
+<h3>Üyeler</h3><div class="li uye">${U3.map((u, i) => `<div class="${u.ben ? 'me' : ''}"><span class="n">${i + 1}</span><span><b>${esc(u.ad)}</b><small>${u.lv}. seviye${u.ben ? ' · sen' : u.on ? ' · şu an burada' : ''}</small></span><span class="k">${Sg.yaz(u.p)}</span></div>`).join('')}</div>
+<h3>Oba sohbeti</h3><div class="msg obm">${Oba.L.length ? Oba.L.map(([n, t, b]) => `<p class="${b ? 'ben' : ''}"><b>${esc(n)}</b> ${esc(t)}</p>`).join('') : '<p class="note">Yazdıkların yalnız obadaşlarının ekranında görünür.</p>'}</div><form class="nform obs"><input maxlength="120" placeholder="Obana seslen" aria-label="Oba sohbeti" autocomplete="off"><button class="btn">Söyle</button></form>
+<p class="note">Gizli bilgi yazma: oyunun ortak kanalından geçer.</p>
+<div class="row" style="margin-top:16px"><button class="btn sec" data-a="obacik">${s.em ? 'Eminim, ayrıl' : 'Obadan ayrıl'}</button></div>`;
+  },
+  after(U_, b) {
+    const f = (s, g) => { const e = $(s, b); if (e) e.onsubmit = v => { v.preventDefault(); g($('input', e)); }; }; const i = $('.obk input', b); if (i) i.oninput = () => U_.st.n = i.value;
+    f('.obk', e => { const n = str(e.value, 14).trim(); if (n.length < 2) { UI.toast('Obana bir ad ver'); e.focus(); return; } Oba.kur(n, U_.st.c, U_.st.t); UI.redraw(); }); f('.obg', e => { const k = Oba.kod(e.value); if (k.length !== 6) { UI.toast('Oba kodu 6 harf olmalı'); return; } Oba.gir(k, '', hashStr(k) >>> 2 & 7, hashStr(k) >>> 5 & 7); UI.toast('Obaya katıldın', 'good'); UI.redraw(); }); f('.obs', e => { const t = e.value; e.value = ''; e.blur(); Oba.soyle(t); });
+    const m = $('.obm', b); if (m) m.scrollTop = 1e6;
+  }
+};
+Object.assign(ACT, {
+  obat(v, U_) { U_.st.t = +v; UI.redraw(); }, obac(v, U_) { U_.st.c = +v; UI.redraw(); }, obaal(v) { Oba.al(+v); UI.redraw(); }, obacagir(v) { Oba.cagir(v); },
+  obacik(v, U_) { if (!U_.st.em) { U_.st.em = 1; UI.redraw(); return; } Oba.cik(); U_.st = {}; UI.redraw(); },
+  async obapay() { const d = Oba.d; if (!d) return; const y = `Ulukayın’da ${d.n ? d.n + ' obasına' : 'obama'} katıl. Oba kodu: ${d.k}`; if (window.Kabuk?.yaziGonder) { window.Kabuk.yaziGonder(y); return; } if (navigator.share) { try { await navigator.share({ text: y }); return; } catch (e) { if (e?.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(y); UI.toast('Çağrı kopyalandı, dostuna yapıştır', 'good'); } catch (e) { UI.toast('Oba kodu: ' + d.k); } }
+});
+UNV.push(
+  { k: 'oba1', g: 'etkin', r: 1, ad: 'Ocak Kuran', s: 'Bir obaya katıl ya da oba kur', n: 1, h: S => S.oba?.k ? 1 : 0, o: { xp: 3, hp: 1 } },
+  { k: 'oba2', g: 'etkin', r: 3, ad: 'Obasının Gururu', s: 'Bir haftada obana 2.000 puan kazandır', n: 2000, h: S => { const u = S.oba?.u?.[S.kim]; return u ? u[2] : 0; }, o: { atk: 3, hp: 4, xp: 5 } }
+);

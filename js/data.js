@@ -1,0 +1,123 @@
+'use strict';
+/* ==================== OYUN VERİLERİ ==================== */
+const CLS = {
+  alp: { ad: 'Alp', soz: 'Kılıçla konuşan bozkır eri', hp: 1.25, atk: 1, def: 1.25, spd: 1, rng: 2.9, kit: 1.02, cd: .56, stat: 'Dayanıklı · Yakın', dye: 0, sk: [
+    { ad: 'Yarma', ic: 'dash', cd: 5, mp: 14, k: 2.4, r: 3.2, d: 'Hedefe atılıp önündeki herkesi biçer.' }, { ad: 'Kasırga', ic: 'spin', cd: 8, mp: 22, k: 3.4, r: 5, d: 'Dönen kılıç çevresindekileri doğrar.' },
+    { ad: 'Gök Kalkanı', ic: 'shield', cd: 16, mp: 20, k: 0, r: 0, d: '6 sn hasarın %60’ını keser, canı yeniler.' }, { ad: 'Akın', ic: 'horse', cd: 32, mp: 45, k: 9, r: 7, ult: 1, d: 'Ata ruhlarının atlıları düşmanın üstünden geçer.' }] },
+  yayci: { ad: 'Yaycı', soz: 'Rüzgârı okuyan avcı', hp: .95, atk: 1.12, def: .85, spd: 1.06, rng: 13, kit: 1.15, cd: .6, stat: 'Çevik · Uzak', dye: 5, sk: [
+    { ad: 'Üç Ok', ic: 'arrows', cd: 4.5, mp: 12, k: 2.5, r: 14, d: 'Yelpaze gibi açılan üç ok.' }, { ad: 'Ok Yağmuru', ic: 'rain', cd: 9, mp: 24, k: 3.6, r: 5.5, d: 'Hedefin üstüne ok bulutu iner.' },
+    { ad: 'Geri Sekme', ic: 'leap', cd: 9, mp: 12, k: 1.6, r: 5, d: 'Geriye sıçrar, bıraktığı tuzak yavaşlatır.' }, { ad: 'Simurg Oku', ic: 'bird', cd: 30, mp: 45, k: 9, r: 30, ult: 1, d: 'Ok, alevden bir Simurg’a dönüşüp her şeyi deler.' }] },
+  kam: { ad: 'Kam', soz: 'Davuluyla ruhları çağıran', hp: .9, atk: 1.22, def: .8, spd: 1, rng: 12, kit: 1.2, cd: .78, stat: 'Büyü · Şifa', dye: 3, sk: [
+    { ad: 'Yıldırım', ic: 'bolt', cd: 4.5, mp: 16, k: 2.6, r: 12, d: 'Düşmandan düşmana seken gök ateşi.' }, { ad: 'Davul Dalgası', ic: 'drum', cd: 9, mp: 26, k: 2.6, r: 7, d: 'Ses dalgası düşmanı savurur, dostu iyileştirir.' },
+    { ad: 'Ata Ruhu', ic: 'ghost', cd: 18, mp: 28, k: 0, r: 0, d: '12 sn boyunca senin için savaşan bir ruh.' }, { ad: 'Gök Çağrısı', ic: 'meteor', cd: 34, mp: 55, k: 10, r: 8, ult: 1, d: 'Çatlaktan bir göktaşı koparıp düşürür.' }] },
+  boru: { ad: 'Börü', soz: 'Yarı insan, yarı bozkurt', hp: 1.05, atk: 1.08, def: .95, spd: 1.14, rng: 2.5, kit: 1.05, cd: .4, stat: 'Seri · Vahşi', dye: 1, sk: [
+    { ad: 'Atılış', ic: 'pounce', cd: 3.5, mp: 10, k: 2, r: 3, d: 'Hedefin içinden geçip arkasında belirir.' }, { ad: 'Kama Fırtınası', ic: 'claw', cd: 7, mp: 20, k: 3.6, r: 3.6, d: 'Göz açıp kapayana dek yedi darbe.' },
+    { ad: 'Uluma', ic: 'howl', cd: 18, mp: 24, k: 0, r: 0, d: 'İki kurt çağırır; 8 sn hızlanır, vurdukça iyileşirsin.' }, { ad: 'Bozkurt', ic: 'wolf', cd: 36, mp: 45, k: 5, r: 6, ult: 1, d: '12 sn dev bir bozkurda dönüşürsün.' }] }
+};
+const RAR = [{ ad: 'Sıradan', c: '#d9d2c4' }, { ad: 'Nadir', c: '#4fc3b8' }, { ad: 'Destansı', c: '#d28bff' }, { ad: 'Efsanevi', c: '#ffb23e' }, { ad: 'Göksel', c: '#7db0ff' }, { ad: 'Kızıl', c: '#ff3b30' }];
+const SLOT = { silah: 'Silah', baslik: 'Başlık', zirh: 'Zırh', cizme: 'Çizme', tilsim: 'Tılsım' };
+const INAME = {
+  silah: { alp: ['Kılıç', 'Pala', 'Eğri Kılıç', 'Gaddare'], yayci: ['Yay', 'Boynuz Yay', 'Av Yayı', 'Kiriş'], kam: ['Asa', 'Ruh Asası', 'Tokmak', 'Değnek'], boru: ['Yatağan', 'Kurt Dişi', 'Hançer', 'Kama'] },
+  baslik: ['Börk', 'Tolga', 'Miğfer', 'Taç'], zirh: ['Kaftan', 'Cebe', 'Pul Zırh', 'Yelek'], cizme: ['Çizme', 'Çarık', 'Dizlik', 'Edik'], tilsim: ['Muska', 'Göz Boncuğu', 'Kemik Tılsım', 'Yüzük']
+};
+const IPRE = [['Yıpranmış', 'Yalın', 'Çoban işi', 'Eski'], ['Bozkır', 'Yel', 'Turna', 'Çelik'], ['Alaca', 'Şahin', 'Ay Işığı', 'Alaz'], ['Tulpar', 'Oğuz', 'Asena', 'Ergenekon'], ['Ülgen’in', 'Dokuz Gök', 'Umay’ın', 'Gök Tanrı'], ['Kızıl Tan', 'Al Alaz', 'Kor Yürek', 'Od Ana’nın']];
+
+/* ön ad iyelik istiyorsa eşyanın adı ona uyar: Ülgen’in Kılıcı, Bozkır Kılıç */
+const IYE = { 'Kılıç': 'Kılıcı', 'Pala': 'Palası', 'Eğri Kılıç': 'Eğri Kılıcı', 'Gaddare': 'Gaddaresi', 'Yay': 'Yayı', 'Boynuz Yay': 'Boynuz Yayı', 'Kiriş': 'Kirişi', 'Asa': 'Asası', 'Tokmak': 'Tokmağı', 'Değnek': 'Değneği', 'Yatağan': 'Yatağanı', 'Hançer': 'Hançeri', 'Kama': 'Kaması', 'Börk': 'Börkü', 'Tolga': 'Tolgası', 'Miğfer': 'Miğferi', 'Taç': 'Tacı', 'Kaftan': 'Kaftanı', 'Cebe': 'Cebesi', 'Pul Zırh': 'Pul Zırhı', 'Yelek': 'Yeleği', 'Çizme': 'Çizmesi', 'Çarık': 'Çarığı', 'Dizlik': 'Dizliği', 'Edik': 'Ediği', 'Muska': 'Muskası', 'Kemik Tılsım': 'Kemik Tılsımı', 'Yüzük': 'Yüzüğü' };
+const adla = (on, ad) => on + ' ' + (/’n?[iıuü]n$/.test(on) ? IYE[ad] || ad : ad);
+
+/* canavarlar: anahtar aynı zamanda model adıdır; r gövde yarıçapı, sp saçtığı kıvılcım */
+const MOB = {
+  kurt: { ad: 'Kır Kurdu', lv: 1, bi: 1, hp: 1, atk: 1, spd: 4.6, xp: 1, r: 0.30 },
+  domuz: { ad: 'Yaban Domuzu', lv: 3, bi: 1, hp: 1.35, atk: 1.05, spd: 4, xp: 1.2, r: 0.45 },
+  haydut: { ad: 'Taş Çakal', lv: 5, bi: 1, hp: 1.15, atk: 1.2, spd: 5, xp: 1.3, r: 0.26 },
+  cin: { ad: 'Orman Cini', lv: 7, bi: 2, hp: .95, atk: 1.15, spd: 4.8, xp: 1.1, r: 0.26 },
+  kutuk: { ad: 'Kütükayak', lv: 9, bi: 2, hp: 1.7, atk: 1.1, spd: 3, xp: 1.6, r: 0.66 },
+  sigin: { ad: 'Kızıl Sığın', lv: 12, bi: 2, hp: 1.4, atk: 1.35, spd: 5.4, xp: 1.5, r: 0.40 },
+  engerek: { ad: 'Kum Engereği', lv: 14, bi: 3, hp: 1.05, atk: 1.35, spd: 4.4, xp: 1.2, r: 0.19 },
+  yelkusu: { ad: 'Yelkuşu', lv: 16, bi: 3, hp: 1.1, atk: 1.4, spd: 5.6, xp: 1.4, r: 0.33 },
+  tasbebek: { ad: 'Taşbebek', lv: 19, bi: 3, hp: 2, atk: 1.25, spd: 2.8, xp: 1.8, r: 0.86 },
+  karakon: { ad: 'Karakoncolos', lv: 23, bi: 4, hp: 1.45, atk: 1.4, spd: 4.7, xp: 1.4, r: 0.62 },
+  buzkurdu: { ad: 'Buz Kurdu', lv: 26, bi: 4, hp: 1.25, atk: 1.55, spd: 6, xp: 1.4, r: 0.38 },
+  ayi: { ad: 'Ak Ayı', lv: 29, bi: 4, hp: 2.2, atk: 1.5, spd: 4.2, xp: 2, r: 0.70 },
+  kormos: { ad: 'Körmös', lv: 32, bi: 5, hp: 1.4, atk: 1.65, spd: 5, xp: 1.5, r: 0.47, sp: '#ff5a1c' },
+  tazi: { ad: 'Alev Tazısı', lv: 36, bi: 5, hp: 1.3, atk: 1.85, spd: 6.6, xp: 1.6, r: 0.33, sp: '#ff8a2a' },
+  evren: { ad: 'Kara Evren', lv: 41, bi: 5, hp: 2.3, atk: 1.9, spd: 4.6, xp: 2.4, r: 0.33, sp: '#ff5a1c' }
+};
+const MOBS_BY = [[], ['kurt', 'domuz', 'haydut'], ['cin', 'kutuk', 'sigin'], ['engerek', 'yelkusu', 'tasbebek'], ['karakon', 'buzkurdu', 'ayi'], ['kormos', 'tazi', 'evren']];
+const BOSS = {
+  tepegoz: { ad: 'Tepegöz', un: 'Bozkırın Tek Gözlü Belası', bi: 1, sc: 4.2 },
+  sahmeran: { ad: 'Şahmeran', un: 'Yılanların Şahı', bi: 3, sc: 4 },
+  erlik: { ad: 'Erlik Han', un: 'Yeraltının Efendisi', bi: 5, sc: 4.6 }
+};
+const BOSS_ORDER = ['tepegoz', 'sahmeran', 'erlik'];
+/* bölge ustaları: görevlerde çıkan iri canavarlar */
+const ELITE = { bozata: { ad: 'Boz Ata', of: 'kurt', sc: 2.1, lv: 6 }, alkarisi: { ad: 'Orman Anası', of: 'kutuk', sc: 1.9, lv: 13 }, kulkedisi: { ad: 'Yedi Başlı Yel', of: 'yelkusu', sc: 2.6, lv: 21 }, ayazbey: { ad: 'Ayaz Beyi', of: 'karakon', sc: 2.1, lv: 30 } };
+
+/* ---------- petler ---------- */
+const EL = { ates: { ad: 'Ateş', c: '#ff6a2a' }, su: { ad: 'Su', c: '#3aa8f0' }, yel: { ad: 'Yel', c: '#a8f0d8' }, toprak: { ad: 'Toprak', c: '#c89a4a' }, isik: { ad: 'Işık', c: '#ffe07a' }, golge: { ad: 'Gölge', c: '#a86af0' }, buz: { ad: 'Buz', c: '#9ae4ff' }, simsek: { ad: 'Şimşek', c: '#f0e03a' } };
+const PETS0 = [
+  { ad: 'Bozkurt Eniği', el: 'yel', ra: 1, g: { plan: 'quad', L: .8, R: .24, leg: .36, head: .24, sn: .16, ear: 1, tail: 1, tl: 1.1, tr: .09, mane: 2, mc: '#8a93a4', c1: '#9aa4b4', c2: '#6d7686', c3: '#f0f4f8', ec: '#38b8e0', cute: 1, size: .62 } },
+  { ad: 'Simurg Yavrusu', el: 'ates', ra: 3, g: { plan: 'bird', R: .22, head: .17, neck: .1, ws: 1.15, tl: 1.7, crest: 1, c1: '#e8482a', c2: '#ff9a3a', c3: '#ffe07a', wc: '#e8482a', wc2: '#ffd23a', tc: '#ffb03a', ec: '#ffe07a', gl: .8, cute: 1, size: .62 } },
+  { ad: 'Evren Yavrusu', el: 'isik', ra: 3, g: { plan: 'snake', R: .13, sg: .19, head: .2, up: 4, dragon: 1, horn: 1, hs: .8, mane: 1, mc: '#ffd23a', wing: 2, ws: .9, wc: '#0f8f80', c1: '#1fae9c', c2: '#0f7d80', c3: '#ffe9a0', ec: '#ffd23a', gl: .6, cute: 1, size: .62 } },
+  { ad: 'Çor', el: 'golge', ra: 2, g: { plan: 'wisp', R: .3, c1: '#6a3ad0', c2: '#a87af0', c3: '#58f0dc', horn: 1, hs: .7, ec: '#58f0dc', gl: 1, cute: 1, size: .7 } },
+  { ad: 'Ceren', el: 'toprak', ra: 1, g: { plan: 'quad', L: .75, R: .2, leg: .5, head: .19, neck: .26, na: 1, sn: .12, ear: 4, horn: 1, hs: .7, tail: 4, tr: .05, pat: 1, c1: '#d99a5a', c2: '#b0703a', c3: '#fff0d4', ec: '#6d3a1c', lt: .06, cute: 1, size: .66 } },
+  { ad: 'Van Kedisi', el: 'su', ra: 2, g: { plan: 'quad', L: .72, R: .2, leg: .3, head: .23, sn: .07, ear: 1, tail: 1, tl: 1.5, tr: .06, tc: '#d98a4a', c1: '#fbf8f2', c2: '#e8e0d4', c3: '#ffffff', ec: '#3ac0f0', nc: '#e89a9a', cute: 1, size: .64 } },
+  { ad: 'Kangal', el: 'toprak', ra: 2, g: { plan: 'quad', L: .95, R: .28, leg: .44, head: .25, sn: .16, ear: 4, tail: 1, tl: 1.2, tr: .07, tu: 1.3, c1: '#e0c08a', c2: '#c8a068', c3: '#3a2a24', ec: '#5a3214', cute: 1, size: .7 } },
+  { ad: 'Yer Kaplumbağası', el: 'toprak', ra: 4, secret: 1, g: { plan: 'quad', L: .8, R: .22, leg: .22, head: .2, neck: .22, na: .5, sn: .08, ear: 0, tail: 2, tl: .5, tr: .05, shell: 1, c1: '#8a9a62', c2: '#5d6b42', c3: '#b9c08c', ec: '#1fae9c', gl: .9, shc: '#5d5236', shc2: '#c8d07a', cute: 1, size: .72 } }
+];
+/** tohumdan (ya da rüya metninden) sonsuz çeşitte pet genomu */
+function randomPet(seed, hint = {}) {
+  const r = mulberry(seed), hue = hint.hue ?? r(), H = (h, s, l) => '#' + new THREE.Color().setHSL(((h % 1) + 1) % 1, s, l).getHexString(), plan = hint.plan || pick(r, ['quad', 'quad', 'quad', 'bird', 'snake', 'wisp', 'biped']), el = hint.el || pick(r, Object.keys(EL)), roll = r(), ra = hint.ra ?? (roll > .96 ? 4 : roll > .84 ? 3 : roll > .58 ? 2 : roll > .25 ? 1 : 0), sat = hint.sat ?? .35 + r() * .45, li = hint.li ?? .4 + r() * .25, ec = EL[el].c;
+  const g = { plan, cute: 1, size: .55 + r() * .2, c1: H(hue, sat, li), c2: H(hue + .04, sat, li * .7), c3: r() < .5 ? H(hue + .5, .5, .8) : H(hue + .1, .4, .88), ec: r() < .5 ? ec : H(hue + .5, .8, .55), gl: ra * .28 };
+  if (plan === 'quad') Object.assign(g, { L: .65 + r() * .4, R: .19 + r() * .12, leg: .2 + r() * .4, head: .19 + r() * .08, neck: .16 + r() * .18, na: .4 + r() * .7, sn: .06 + r() * .16, ear: 1 + Math.floor(r() * 4), tail: 1 + Math.floor(r() * 4), tl: .8 + r() * .9, tr: .05 + r() * .06, pat: Math.floor(r() * 3), tc: g.c3 }); if (plan === 'bird') Object.assign(g, { R: .19 + r() * .08, head: .14 + r() * .06, neck: .06 + r() * .14, ws: .9 + r() * .5, tl: .7 + r() * 1.3, crest: r() * 1.2, wc: g.c1, wc2: g.c3 }); if (plan === 'snake') Object.assign(g, { R: .1 + r() * .06, sg: .16 + r() * .06, head: .17 + r() * .05, up: 3 + Math.floor(r() * 2), pat: 1, hood: r() < .4 ? 1 : 0, dragon: r() < .6 ? 1 : 0 }); if (plan === 'wisp') Object.assign(g, { R: .24 + r() * .1, gl: .6 + ra * .15 }); if (plan === 'biped') Object.assign(g, { H: .95 + r() * .25, bulk: .9 + r() * .5, head: .27 + r() * .06, al: .4, ear: 1 + Math.floor(r() * 2), belly: 1.2, fur: r() < .4 ? 1 : 0, claw: 0 });
+  if (r() < .25 + ra * .17) { g.horn = 1 + Math.floor(r() * 4); g.hs = .5 + r() * .5; } if (r() < ra * .24 && !g.wing) { g.wing = 1 + Math.floor(r() * 2); g.ws = .7 + r() * .5; g.wc = ec; g.wc2 = g.c3; } if (r() < .3 + ra * .15) { g.mane = plan === 'quad' && r() < .5 ? 2 : 1; g.mc = ec; } if (ra > 1 && r() < .45) { g.spike = .6; g.sc = ec; } if (ra > 2 && plan === 'quad' && r() < .45) g.tails = 3 + 2 * Math.floor(r() * 3); if (r() < .1) g.eyes = 3; Object.assign(g, hint.g || {});
+  const A = { ates: ['Kor', 'Alaz', 'Köz', 'Yalım'], su: ['Damla', 'Çay', 'Irmak', 'Göl'], yel: ['Yel', 'Esin', 'Bora', 'Poyraz'], toprak: ['Kaya', 'Tomur', 'Yosun', 'Çakıl'], isik: ['Tan', 'Işıl', 'Güneş', 'Aydın'], golge: ['Gece', 'Tün', 'Karan', 'Alaca'], buz: ['Ayaz', 'Kırağı', 'Kar', 'Buzul'], simsek: ['Çakın', 'Yıldır', 'Şavk', 'Gürle'] }, Bn = { quad: ['pati', 'diş', 'kuyruk', 'yele'], bird: ['kanat', 'gaga', 'tüy', 'uçan'], snake: ['kıvrım', 'pul', 'çıngı', 'evren'], wisp: ['ruh', 'çırağ', 'soluk', 'cin'], biped: ['bebek', 'cüce', 'tosun', 'can'] };
+  return { ad: hint.ad || pick(r, A[el]) + pick(r, Bn[plan]), el, ra, g };
+}
+const PSK = { ates: 'Köz Tükürüğü', su: 'Şifa Damlası', yel: 'Yel Bıçağı', toprak: 'Taş Kabuk', isik: 'Umay Işığı', golge: 'Can Emme', buz: 'Kırağı Nefesi', simsek: 'Çakın' };
+
+const TITLES = [[1, 'Yolcu'], [5, 'Akıncı'], [10, 'Batur'], [15, 'Tarkan'], [20, 'Yabgu'], [27, 'Tigin'], [34, 'Kağan'], [42, 'Gök Kağan'], [50, 'Ulukayın Bekçisi']];
+const titleOf = lv => { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (lv >= l) t = n; return t; };
+
+/* ---------- görevler ---------- */
+/* t: talk|kill|stone|hatch|fly|up|elite|boss|reach|edge */
+const NPC = {
+  korkut: { ad: 'Korkut Ata', rol: 'Ozan ve bilge', x: 4.6, z: 42, a: .9, o: { cls: 'kam', body: 0, dye: 3, skin: 1, hair: 3, tier: 0 }, sit: 1 },
+  umay: { ad: 'Umay', rol: 'Yumurta Anası', x: -29, z: 12.2, a: PI / 2, o: { cls: 'yayci', body: 1, dye: 4, skin: 0, hair: 3, tier: 3 }, wing: ['#ffd9a0', '#ffffff', 0] },
+  temir: { ad: 'Demirci Börteçin', rol: 'Ergenekon ustası', x: 31.5, z: 1, a: PI / 2 , o: { cls: 'alp', body: 0, dye: 2, skin: 2, hair: 0, tier: 1 }, act: 'work' },
+  ilan: { ad: 'Yazıt Bekçisi', rol: 'Av ilanları', x: 13.4, z: 42.2, a: -.2, o: { cls: 'boru', body: 1, dye: 1, skin: 2, hair: 1, tier: 2 } },
+  tacir: { ad: 'Kervancı Nar', rol: 'Tacir', x: -20.4, z: 40, a: .1, o: { cls: 'yayci', body: 1, dye: 0, skin: 1, hair: 4, tier: 1 } },
+  ayazata: { ad: 'Ayaz Ata', rol: 'Nardugan armağanları', x: 7.6, z: 48.6, a: PI * .95, o: { cls: 'kam', body: 0, dye: 1, skin: 0, hair: 3, tier: 4 }, season: 1 }
+};
+const QUESTS = [
+  { ad: 'Kökler seni çağırdı', t: 'talk', npc: 'korkut', s: 'Korkut Ata ile konuş', say: 'Uyandın demek. Dokuz gök vardı, evlat. Erlik onuncusunu istedi ve göğü çatlattı. Şimdi parçaları yağıyor üstümüze. Bak yukarı: çatlağı görüyor musun? Önce bozkırın kurtlarını sustur. Sonra konuşuruz.', xp: 30, au: 40 },
+  { ad: 'Bozkırın dişleri', t: 'kill', m: 'kurt', n: 4, npc: 'korkut', s: 'Kır Kurdu avla', say: 'Elin silaha alışmış. Yalnız yürünmez bu yolda. Umay’a git, yumurtaların arasında seni bekleyen bir can var.', xp: 70, au: 60, it: ['silah', 1] },
+  { ad: 'Düşte görülen can', t: 'hatch', npc: 'umay', s: 'Umay’dan bir rüya yumurtası çatlat', say: 'Bu yumurta, gördüğün düşün şeklini alır. Anlat bana: nasıl bir can düşledin?', xp: 60, au: 0 },
+  { ad: 'Gökten düşen', t: 'stone', n: 1, npc: 'korkut', s: 'Bir göktaşını parçala', say: 'Taşın içinden kişneme mi duydun? O bir Tulpar’dı. Al şu ak kılı, yak. Yanan kılın dumanına Tulpar gelir. Artık göğün senin.', xp: 160, au: 150, mount: 1 },
+  { ad: 'Göğe binmek', t: 'fly', npc: 'korkut', s: 'Bineğinle Ulukayın’ın tepesindeki yuvaya uç', say: 'Gördün mü dünyayı? Bir ağacın çevresinde küçücük bir halka. Onu kim taşıyor, hiç merak ettin mi?', xp: 200, au: 120, dust: 2 },
+  { ad: 'Demirin sesi', t: 'up', n: 3, npc: 'temir', s: 'Börteçin’de silahını +3 yap', say: 'Ergenekon’un dağını eriten körük bu. Yedide parlar, dokuzda göğü utandırır. Ama demir nazlıdır, bazen küser.', xp: 220, au: 250 },
+  { ad: 'Boz Ata', t: 'elite', e: 'bozata', bi: 1, npc: 'korkut', s: 'Bozkırın ulu kurdu Boz Ata’yı yen', say: 'Boz Ata düşmanın değildi; taş onu delirtti. Ruhu şimdi rahat. Doğuda yapraklar kızarmış. Alaca Orman’a git.', xp: 420, au: 300, it: ['zirh', 2] },
+  { ad: 'Fısıldayan yapraklar', t: 'kill', m: 'cin', n: 8, npc: 'ilan', s: 'Orman Cini avla', say: 'Cinler çalar, saklar, güler. Azaldılar, yol açıldı.', xp: 700, au: 380 },
+  { ad: 'Ormanın öfkesi', t: 'elite', e: 'alkarisi', bi: 2, npc: 'umay', s: 'Orman Anası’nı dindir', say: 'Kökleri çatlağın zehrini içmiş. Sen onu değil, zehri kestin. Sağ ol.', xp: 1300, au: 520, it: ['baslik', 2], dust: 2 },
+  { ad: 'Taş kulelerin dili', t: 'kill', m: 'engerek', n: 10, npc: 'ilan', s: 'Kum Engereği avla', say: 'Vadi yeniden nefes alıyor. Balonlar bile alçaktan uçuyor.', xp: 2300, au: 700 },
+  { ad: 'Yedi Başlı Yel', t: 'elite', e: 'kulkedisi', bi: 3, npc: 'korkut', s: 'Peri Vadisi’nde Yedi Başlı Yel’i indir', say: 'Yedi baş, yedi türkü. Hepsini susturdun. Kuzeybatıda kar hiç dinmez, kürkünü al.', xp: 4200, au: 1000, it: ['tilsim', 3] },
+  { ad: 'Kara kışın gecesi', t: 'kill', m: 'karakon', n: 12, npc: 'ilan', s: 'Karakoncolos avla', say: 'Adını soran olursa içinde “kara” geçen bir şey söyle derler. İşe yaramış belli ki.', xp: 7000, au: 1400 },
+  { ad: 'Ayaz Beyi', t: 'elite', e: 'ayazbey', bi: 4, npc: 'korkut', s: 'Ak Ayaz’da Ayaz Beyi’ni yen', say: 'Geriye tek yön kaldı. Göğün çatlağının altı. Erlik’in Eşiği.', xp: 12000, au: 2200, it: ['silah', 3], dust: 4 },
+  { ad: 'Eşik', t: 'kill', m: 'kormos', n: 14, npc: 'ilan', s: 'Körmös avla', say: 'Bekçiler düştü. Şimdi efendileri seni biliyor.', xp: 20000, au: 3000 },
+  { ad: 'Onuncu gök', t: 'boss', b: 'erlik', npc: 'korkut', s: 'Erlik Han’ın çöküşüne katıl', say: 'Çatlak daralıyor. Onuncu gök hiç var olmadı, evlat. Erlik’in aradığı şey, dünyayı taşıyanın düşüydü. Kenardan aşağı bak.', xp: 42000, au: 6000, it: ['silah', 4], wing: 1 },
+  { ad: 'Dünyayı taşıyan', t: 'edge', npc: 'korkut', s: 'Bozkırın güney ucundan ötesine uç', say: 'Demek gördün onu. Biz konuşurken bile yürüyor. Ne yöne gittiğini bilen yok. Belki de sen soracaksın.', xp: 60000, au: 9000 }
+];
+const DIALOG = { korkut: 'Bir soyluma, bir öğüt, bir av. Sor, kopuzum cevap versin.', umay: 'Her yumurta bir düştür. Düş tozun varsa yeni bir can çağırabiliriz.', temir: 'Demir tavında dövülür. Ne getirdin?', ilan: 'Taşa yazılan silinmez. Yeni bir av ister misin?', tacir: 'Kervan dokuz gökten geçti, ucuza veriyorum!', ayazata: 'Nardugan kutlu olsun! En uzun gece bitti, güneş artık büyüyecek.' };
+const BOTN = ['Tomris', 'Alparslan', 'Bengü', 'Kürşad', 'Aybike', 'Mete', 'Selcen', 'Baybars', 'Ülkü', 'Çağrı', 'Burla', 'Teoman', 'Gökçe', 'Ilgaz', 'Yağmur', 'Toygar'];
+const BOTSAY = ['Vadiye taş düştü, kim geliyor?', 'Dokuza bastım, elim titredi.', 'Bu gece aurora varsa Ak Ayaz’a uçun.', 'Korkut Ata bana bilmece sordu, hâlâ düşünüyorum.', 'Umay’dan üç kuyruklu bir şey çıktı!', 'Tepegöz gelmeden pot alın.', 'Balonların tepesine konulabiliyor mu sizce?', 'Güney ucunda bulutların altında bir şey kıpırdadı. Yemin ederim.', 'Satılık edik, az giyilmiş.', 'Boz Ata beni üç kere yedi.', 'Yuvadan gün doğumu izliyorum, gelin.', 'Karakoncolos adımı sordu, “Karaca” dedim, bıraktı.', 'Demirci bugün keyifsiz, +7 patladı.', 'Tulpar yelesi rüzgârda ses çıkarıyor, duydunuz mu?', 'Erlik’in kapısında ayak sesleri var.'];
+const TIPS = ['Tulpar’dayken dünyanın kenarından ötesine uçmayı dene.', 'Göktaşları her bölgeye iki dakikada bir düşer.', 'Dünya bossları herkes için aynı anda gelir.', 'Silahın +5, +7 ve +9’da parlar.', 'Bağlantıyı paylaştığın arkadaşların aynı dünyada belirir.', 'Oto düğmesi görevleri de kendi yürütür.', 'Dilek çaputuna yazdığını Göktürk harfleriyle herkes görür.', 'Umay’a düşünü anlat, yumurta o şekli alsın.'];
+
+/* denge */
+const xpNeed = lv => Math.round((30 * Math.pow(lv, 1.6) + 18 * lv) * (1 + clamp(lv - 5, 0, 30) * .085));
+const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .4), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .6), mobXp = lv => 9 + 5.6 * lv + .42 * lv * lv;
+const baseAtk = lv => 11 + 3.7 * lv + .1 * lv * lv, baseHp = lv => 120 + 27 * lv + .9 * lv * lv, baseDef = lv => 3 + 1.4 * lv;
+const upRate = u => [1, 1, 1, .9, .8, .7, .6, .48, .36][u] ?? .3, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((25 + it.lv * 9) * (1 + it.up * .9) * (1 + it.ra * .5));
+/* nadirliğin güce katkısı: kızıl eşya ancak üç gökselin birleşmesinden doğar */
+const RAG = [1, 1.28, 1.56, 1.84, 2.12, 2.8];
+const itemPow = it => (5 + it.lv * 2.3) * RAG[clamp(it.ra | 0, 0, 5)] * (1 + it.up * .13) * (it.kb || 1);

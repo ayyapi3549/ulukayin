@@ -1,0 +1,75 @@
+'use strict';
+/* ==================== BİRLEŞTİRME ==================== */
+/* Aynı yerden ve aynı nadirlikte üç eşya, bir üst nadirlikte tek eşya olur. Her zaman tutar.
+   En iyi eşya temel alınır: seviyesi, basamağı ve biçimi kalır, öbür ikisi ona karışır.
+   Üç göksel eşyadan kızıl eşya doğar; kızılın başka yolu yoktur. */
+CMET[5] = '#ff4030'; TIERC[5] = ['#8a121a', '#ff4a2a', '#ffcf86'];
+/** üstündeki kızıl parça sayısına göre katkı (öncekinin yerine geçer) */
+const KZO = [null, { atk: 2, kh: 5 }, { atk: 4, hp: 4, kh: 8 }, { atk: 7, hp: 7, kh: 12 }, { atk: 10, hp: 10, kh: 18, em: 1 }, { atk: 15, hp: 15, kh: 30, em: 2, crit: 3 }];
+const Birles = {
+  /** [yer, nadirlik, eşyalar] — iyiden kötüye */
+  gruplar() {
+    const S = G.S, M = new Map(), koy = it => { const k = it.s + it.ra; (M.get(k) || M.set(k, []).get(k)).push(it); }; for (const k in S.eq) if (S.eq[k]) koy(S.eq[k]); S.items.forEach(koy);
+    return [...M.values()].filter(L => L[0].ra < 5).map(L => [L[0].s, L[0].ra, L.sort((a, b) => itemPow(b) - itemPow(a))]).sort((a, b) => (b[2].length > 2) - (a[2].length > 2) || b[1] - a[1] || b[2].length - a[2].length);
+  },
+  /** birleşecek üçlü: en iyisi ve en zayıf ikisi; üstündeki eşya gerekmedikçe yakılmaz */
+  uclu(L) { if (L.length < 3) return null; const e = G.S.eq[L[0].s], [t, ...q] = L; q.sort((a, b) => (a === e) - (b === e) || itemPow(a) - itemPow(b)); return [t, q[0], q[1]]; },
+  bedel(U3) { const ra = U3[0].ra, lv = Math.max(...U3.map(i => i.lv)); return { au: Math.round((40 + lv * 14) * [1, 2, 6, 18, 50][ra]), dz: [0, 0, 0, 3, 10][ra] }; },
+  yeter(b) { return G.S.au >= b.au && G.S.dust >= b.dz; },
+  sonuc(U3) {
+    const t = U3[0], ra = t.ra + 1, r = mulberry(U3.reduce((a, i) => a * 31 + i.id, 7)), kb = Math.max(...U3.map(i => i.kb || 1)), bs = U3.find(i => i.bs), ad = t.g ? t.n : adla(bs && ra < 5 ? Ada.B.find(b => b.k === bs.bs)?.nin || pick(r, IPRE[ra]) : pick(r, IPRE[ra]), pick(r, t.s === 'silah' ? INAME.silah[G.S.cls] : INAME[t.s]));
+    return Object.assign({}, t, { id: 0, ra, n: ad, lv: Math.max(...U3.map(i => i.lv)), up: Math.max(...U3.map(i => i.up)) }, kb > 1 ? { kb } : {}, bs ? { bs: bs.bs } : {});
+  },
+  yap(U3, sessiz) {
+    const S = G.S, b = this.bedel(U3); if (!this.yeter(b)) return null; const it = this.sonuc(U3), ust = U3.includes(S.eq[it.s]); it.id = S.id++; S.au -= b.au; S.dust -= b.dz; S.items = S.items.filter(i => !U3.includes(i)); if (ust) delete S.eq[it.s]; S.items.push(it); S.stat.bir = (S.stat.bir || 0) + 1; if (it.ra === 5) S.stat.kz = (S.stat.kz || 0) + 1;
+    const e = S.eq[it.s]; if (!e || itemPow(it) > itemPow(e)) G.equip(it, 1); else G.recalc(); G.prog('birles', it.ra); if (!sessiz) { Snd.fx(it.ra > 2 ? 'win' : 'rare'); if (it.ra > 3) { Fx.pillar(G.pl.pos, 2.2, 18, RAR[it.ra].c, 2); Fx.ring(G.pl.pos, 7, RAR[it.ra].c, .9); } G.save(1); } UI.dirty = 1; return it;
+  },
+  /** destansıya kadar olan her şeyi sırayla birleştirir */
+  hepsi() { let n = 0, son = null; for (let ra = 0; ra < 2; ra++) for (let d = 1; d;) { d = 0; for (const g of this.gruplar()) { const U3 = g[1] === ra && this.uclu(g[2]); if (!U3) continue; const r = this.yap(U3, 1); if (r) { n++; son = r; d = 1; } } } if (n) G.save(1); return { n, son }; },
+  /** üstteki kızıl parça */
+  say() { return Object.values(G.S.eq).filter(i => i?.ra === 5).length; },
+  katki() { return KZO[this.say()]; },
+  isik() { return this.gruplar().some(g => { const U3 = g[1] > 1 && this.uclu(g[2]); return U3 && this.yeter(this.bedel(U3)); }); }
+};
+
+/* ---------- kızıl kuşamın korları ---------- */
+{
+  const e = Hero.prototype.susle; Hero.prototype.susle = function (dt) {
+    e.call(this, dt); const k = this.p.kz | 0; if (!k || this.far || this.ride || this.wolf || !this.body.root.visible) return; const P = this.pos;
+    if (rnd() < dt * (1.5 + k * 3.2)) { const a = rnd() * TAU, r = .25 + rnd() * .35; Fx.p(P.x + Math.cos(a) * r, P.y + .2 + rnd() * 1.4, P.z + Math.sin(a) * r, Math.cos(a) * .3, .7 + rnd() * .9, Math.sin(a) * .3, .9 + rnd() * .5, .09 + rnd() * .1, _cA.set(rnd() < .6 ? '#ff4a1c' : '#ffb04a'), { d: .6 }); }
+    if (k > 4 && (this.kzt = (this.kzt || 0) - dt) < 0) { this.kzt = 2.6; Fx.ring(V3(P.x, P.y + .04, P.z), 1.5, '#ff3a1c', 1.1); }
+  };
+}
+
+/* ---------- sayfa ---------- */
+PAN.birles = {
+  ad: 'Birleştir', st: 1,
+  body(U_) {
+    const S = G.S, L = Birles.gruplar(), H = L.filter(g => g[2].length > 2), Y = L.filter(g => g[2].length < 3 && g[1] > 1), k = Birles.say(), kc = Birles.katki(), sec = this.sec(U_), bol = H.some(g => g[1] < 2), im = (it, x = '') => `<span class="it r${it.ra} ${x}" style="--rc:${RAR[it.ra].c}"><img alt="" src="${Icon.item(it, S.cls)}">${it.up ? `<b>+${it.up}</b>` : ''}</span>`;
+    const satir = g => { const U3 = Birles.uclu(g[2]), R = Birles.sonuc(U3), b = Birles.bedel(U3), ok = Birles.yeter(b), on = sec && sec[0] === g[0] && sec[1] === g[1]; return `<button class="bir ${on ? 'sel' : ''}" data-a="birsec" data-v="${g[0]}:${g[1]}" aria-pressed="${!!on}"><span class="uc">${U3.map(i => im(i)).join('')}</span><span class="ok" aria-hidden="true"></span>${im(R)}<span class="ba"><b style="color:${RAR[R.ra].c}">${RAR[R.ra].ad} ${SLOT[g[0]].toLocaleLowerCase('tr')}</b><small>${g[2].length} parça · ${fmt(b.au)} altın${b.dz ? ' · ' + b.dz + ' düş tozu' : ''}</small></span></button>`; };
+    let det = ''; if (sec) { const U3 = Birles.uclu(sec[2]), R = Birles.sonuc(U3), b = Birles.bedel(U3), ok = Birles.yeter(b), e = S.eq[R.s], f = !e || itemPow(R) > itemPow(e) || U3.includes(e) ? Sg.dene(R) - G.power() : 0; det = `<div class="det"><h4 style="color:${RAR[R.ra].c}">${esc(R.n)}${R.up ? ' +' + R.up : ''}</h4><p class="note">${RAR[R.ra].ad} ${SLOT[R.s].toLocaleLowerCase('tr')}, ${R.lv}. seviye</p><div class="st"><div>Eşya gücü <b>${fmt(wear(itemPow(U3[0])))} → <i class="up">${fmt(wear(itemPow(R)))}</i></b></div>${f > 0 ? `<div>Kuşanınca SG <b>${fark(f)}</b></div>` : ''}</div><div class="row"><button class="btn gold" data-a="birles" ${ok ? '' : 'disabled'}>Birleştir</button><span class="cost">${fmt(b.au)} altın${b.dz ? ' · ' + b.dz + ' düş tozu' : ''}${ok ? '' : ' (sende ' + fmt(S.au) + (b.dz ? ' · ' + S.dust : '') + ')'}</span></div></div>`; }
+    return `<p>Aynı türden, aynı nadirlikte üç eşya birleşip bir üst nadirliğe çıkar. Her seferinde tutar. En iyisinin seviyesi ve basamağı kalır.</p>
+<div class="zin">${RAR.map((r, i) => `<span style="--c:${r.c}" class="${i === 5 ? 'kz' : ''}"><i></i>${r.ad}</span>`).join('')}</div>${det}
+${H.length ? `<h3>Birleşmeye hazır</h3><div class="birl">${H.map(satir).join('')}</div>${bol ? '<div class="row" style="margin-top:12px"><button class="btn sec" data-a="birhep">Sıradan ve nadirlerin hepsini birleştir</button></div>' : ''}` : '<div class="det"><h4>Henüz üçlün yok</h4><p>Aynı türden üç eşya biriktir. Çantandakiler ve üstündekiler birlikte sayılır. En çok eşya Kızıl Ada’nın bosslarından düşer.</p><div class="row"><button class="btn" data-a="adaya">Kızıl Ada’ya bak</button></div></div>'}
+${Y.length ? `<h3>Biriken eşyalar</h3><div class="li yar">${Y.map(g => `<div>${im(g[2][0])}<span><b>${RAR[g[1]].ad} ${SLOT[g[0]].toLocaleLowerCase('tr')}</b><small>${RAR[g[1] + 1].ad} için ${3 - g[2].length} tane daha</small></span><span class="k">${g[2].length} / 3</span></div>`).join('')}</div>` : ''}
+<h3>Kızıl kuşam <small class="note">${k} / 5 parça</small></h3><p class="note">Üstündeki her kızıl parça gücünü artırır. Beşi tamamlanınca çevrende korlar uçuşur.</p>${kc ? Guc.sat(kc) : ''}<div class="kzs">${[1, 2, 3, 4, 5].map(i => `<div class="${k >= i ? 'var' : ''}"><b>${i} parça</b><small>${Guc.kisa(KZO[i], 6)}</small></div>`).join('')}</div>`;
+  },
+  sec(U_) { const L = Birles.gruplar().filter(g => g[2].length > 2), v = U_.st.b; return L.find(g => g[0] + ':' + g[1] === v) || L[0]; },
+  alt(U_) { const g = this.sec(U_); if (!g) return ''; const U3 = Birles.uclu(g[2]), b = Birles.bedel(U3), ok = Birles.yeter(b); return `<div class="alt"><small>${fmt(b.au)} altın${b.dz ? ' · ' + b.dz + ' düş tozu' : ''}</small><button class="btn gold" data-a="birles" ${ok ? '' : 'disabled'}>Birleştir</button></div>`; },
+  stage(U_) {
+    const g = this.sec(U_), r = U_.st.son, S = G.S, it = r || (g ? Birles.sonuc(Birles.uclu(g[2])) : S.eq.silah); if (!it) return heroStage(); const C = RAR[it.ra].c;
+    if (it.s === 'silah') return [Stage.weapon(it.g ? cleanW(it.g, S.cls) : wGenome(S.cls, it.ra, it.up)), { h: 2.1, w: 1.5, c: C, yaw: 1.2 }, it.n, RAR[it.ra].ad];
+    const p = Object.assign({}, G.pl.p, { l: Object.assign({}, G.pl.p.l, { tier: it.ra, cos: undefined, helm: 1 }), wn: null, au: null }); delete p.l.cos; return [Stage.hero(p), { h: 2.3, w: 1.6, c: C, yaw: .3 }, it.n, RAR[it.ra].ad];
+  }
+};
+Object.assign(ACT, {
+  birsec(v, U_) { U_.st.b = v; U_.st.son = null; UI.redraw(1); },
+  birles(v, U_) { const g = PAN.birles.sec(U_); if (!g) return; const r = Birles.yap(Birles.uclu(g[2])); if (!r) return; U_.st.son = r; UI.toast(esc(r.n) + ' oldu', 'good'); if (r.ra === 5) UI.banner(r.n, 'Kızıl eşya doğdu'); UI.redraw(1); Stage.fl = 1.4; Stage.shk = .5; },
+  birhep(v, U_) { const r = Birles.hepsi(); if (!r.n) { UI.toast('Altının yetmiyor'); return; } Snd.fx('rare'); UI.toast(r.n + ' birleştirme yapıldı', 'good'); U_.st.son = r.son; UI.redraw(1); Stage.fl = 1; },
+  birac() { UI.open('birles'); }, adaya() { UI.open('ada'); }
+});
+UNV.push(
+  { k: 'orscu3', g: 'gelisim', r: 1, ad: 'Üçü Bir Eden', s: '10 birleştirme yap', n: 10, h: S => S.stat.bir || 0, o: { atk: 1, def: 2 } },
+  { k: 'kizilk', g: 'gelisim', r: 5, ad: 'Kızıl Kuşanan', s: 'Bir kızıl eşya elde et', n: 1, h: S => S.stat.kz || 0, o: { atk: 5, hp: 3, kh: 10 } },
+  { k: 'kizilh', g: 'gelisim', r: 5, ad: 'Kor Yürekli Han', s: 'Beş parçanın beşi de kızıl olsun', n: 5, h: S => Object.values(S.eq).filter(i => i?.ra === 5).length, o: { atk: 9, hp: 7, crit: 2, kh: 15 } }
+);

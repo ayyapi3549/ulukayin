@@ -1,0 +1,68 @@
+'use strict';
+/* ==================== DOKUZ GÖK KULESİ ==================== */
+/* Dünyanın dışında, göğe asılı bir meydan. 45 kat, dokuz gök. Her kat bir kez ödül verir;
+   geçilen her kat kalıcı güç bırakır (Gök Mührü). Kat bitince sıradaki kendiliğinden başlar. */
+const GOKL = [['Bulut Göğü', '#bfe4ff', 'Bulut Bekçisi'], ['Yel Göğü', '#a8f0d8', 'Yel Bekçisi'], ['Turna Göğü', '#ffd0a0', 'Turna Bekçisi'], ['Şimşek Göğü', '#ffe45a', 'Şimşek Bekçisi'], ['Ayaz Göğü', '#7ad0ff', 'Ayaz Bekçisi'], ['Ay Göğü', '#c0b0ff', 'Ay Dede’nin Kurdu'], ['Güneş Göğü', '#ffb03a', 'Gün Ana’nın Aslanı'], ['Yıldız Göğü', '#ff8ad0', 'Yedi Yıldızın Bekçisi'], ['Ülgen’in Eşiği', '#ffffff', 'Eşiğin Bekçisi']];
+const KBEK = ['domuz', 'yelkusu', 'sigin', 'tasbebek', 'buzkurdu', 'kurt', 'ayi', 'karakon', 'evren'], KATM = .4, KAT = 45;
+const Kule = {
+  on: 0, n: 0, ML: [],
+  get d() { const S = G.S; return S.kule && typeof S.kule === 'object' ? S.kule : (S.kule = { en: 0, g: '' }); },
+  get en() { return clamp(this.d.en | 0, 0, KAT); },
+  seviye: n => clamp(Math.round(1 + n * 1.32), 1, 60),
+  /** bu kat için önerilen güç */
+  oner(n) { return Math.round(Sg.seviye(this.seviye(n) * .72)); },
+  /** Gök Mührü: geçilen her kat için yüzde */
+  muhur() { const n = this.en; return n ? { atk: +(n * KATM).toFixed(1), hp: +(n * KATM).toFixed(1) } : null; },
+  gunVar() { return this.en > 0 && this.d.g !== gunK(); },
+  gunluk() { const n = this.en; return { au: 60 + n * 45 + G.S.lvl * 12, tm: 4 + Math.floor(n / 3), dz: 1 + Math.floor(n / 15) }; },
+  gunAl() { if (!this.gunVar()) return; const o = this.gunluk(); this.d.g = gunK(); G.gold(o.au); Etk.ver(o.tm); G.S.dust += o.dz; UI.toast('+' + o.dz + ' düş tozu', 'dust'); Snd.fx('rare'); G.save(1); },
+  kur() {
+    if (this.g) return; const K = KULE, g = this.g = new THREE.Group(), b = new GB(); b.add(cyl(1, .86, 48), { p: [0, -1, 0], s: [K.r + 1.6, 2, K.r + 1.6], c: '#fff4e0', c2: '#fff4e0', ao: .3, tx: [LAY.parke, 0, .22] }); b.add(cone(28), { p: [0, -12, 0], r: [PI, 0, 0], s: [K.r * .82, 20, K.r * .82], c: '#d8ccc0', c2: '#fff0e0', ao: .5, tx: [LAY.kaya, 0, .12] });
+    b.add(torus(.045, 90), { p: [0, .06, 0], r: [PI / 2, 0, 0], s: K.r + .3, c: '#e3b04b', e: .25 }); for (const r of [6, 13]) b.add(torus(.012, 72), { p: [0, .02, 0], r: [PI / 2, 0, 0], s: r, c: '#e3b04b', e: .3 });
+    b.add(cyl(1, 1, 40), { p: [0, .02, 0], s: [1.7, .05, 1.7], c: '#e3b04b', e: .3 }); b.add(cyl(1, 1, 40), { p: [0, .035, 0], s: [1.35, .05, 1.35], c: '#1c8f88' }); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, u = i % 2 ? 2.7 : 4; b.add(octa(), { p: [Math.sin(a) * (1.5 + u / 2), .02, Math.cos(a) * (1.5 + u / 2)], r: [0, a, 0], s: [i % 2 ? .2 : .34, .035, u / 2], c: i % 2 ? '#a8323a' : '#e3b04b', e: .25 }); } for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; b.add(cyl(1, 1, 24), { p: [Math.sin(a) * 9.5, .02, Math.cos(a) * 9.5], s: [.85, .04, .85], c: GOKL[i][1], e: .35 }); }
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, x = Math.sin(a) * (K.r + .3), z = Math.cos(a) * (K.r + .3); b.add(cyl(.86, 1, 14), { p: [x, 2.6, z], s: [.55, 5.2, .55], c: '#e8dcc4', c2: '#fff6e4', ao: .3 }); b.add(cyl(1, 1, 14), { p: [x, 5.35, z], s: [.8, .3, .8], c: '#e3b04b' }); b.add(octa(), { p: [x, 6.5, z], s: [.45, .75, .45], c: '#ffe9b0', e: 1.4 }); b.add(box(), { p: [x * .985, 3.5, z * .985], r: [0, a, 0], s: [.9, 2.2, .05], c: i % 3 === 0 ? '#1c8f88' : i % 3 === 1 ? '#a8323a' : '#3a5aa8' }); }
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 9 + (i % 7) * 2.6; b.add(rockGeo(120 + i % 5, 2), { p: [Math.cos(a) * r, -4 - (i % 5) * 2.6 - r * .1, Math.sin(a) * r], s: [1.6 + i % 3, 2.4 + i % 4, 1.6 + i % 2], c: '#e8dccc', tx: [LAY.kaya, 0, .2] }); }
+    const m = new THREE.Mesh(b.build(), World.pm); m.receiveShadow = true; m.castShadow = false; g.add(m); this.hm = EM.isik('#bfe4ff', 1.8).clone(); this.ha = [K.r + 5, K.r + 9].map((r, i) => { const h = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 6, 90), this.hm); h.position.y = 5 + i * 5; g.add(h); return h; });
+    const bg = new THREE.PlaneGeometry(1, 1), bm = this.bm = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .34, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 8 + (i % 6) * 5, x = 64 + Math.cos(a) * r, y = 70 + Math.sin(a) * r * .5, R = 18 + i % 9, w = q.createRadialGradient(x, y, 0, x, y, R); w.addColorStop(0, 'rgba(255,255,255,.28)'); w.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = w; q.fillRect(0, 0, 128, 128); } const t = new THREE.CanvasTexture(c); return t; })() });
+    this.bu = []; for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + (i % 3) * .1, r = K.r + 14 + (i * 7) % 34, s = new THREE.Mesh(bg, bm); s.position.set(Math.cos(a) * r, -10 - (i % 5) * 5, Math.sin(a) * r); s.scale.set(34 + i % 4 * 8, 17 + i % 3 * 4, 1); g.add(s); this.bu.push(s); }
+    g.position.set(K.x, K.y, K.z);
+  },
+  gir() {
+    const p = G.pl; if (this.on || Zindan.on || !p.alive) return; if (G.combat > 2.5) { UI.toast('Savaşırken kuleye çıkamazsın'); return; } if (this.en >= KAT) { UI.toast('Dokuz göğün hepsini geçtin. Günlük payını almayı unutma'); return; } Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; this.kur(); const P = p.pos; this.ev = { x: P.x, z: P.z }; if (Math.hypot(P.x, P.z) > W.R - 10) this.ev = { x: 6, z: 58 }; this.on = 1; this.olu = 0; Rn.black_ = 1; Snd.fx('quest'); Fx.pillar(P, 1.8, 18, '#ffffff', 1);
+    setTimeout(() => { if (!this.on) return; KULE.on = 1; G.scene.add(this.g); if (p.ride) p.setRide(0); p.setWolf(0); this.koy(); Rn.black_ = 0; Etk.kut(1); this.kat(this.en + 1, 2.2); }, 420);
+  },
+  koy() { const p = G.pl; p.pos.set(KULE.x, KULE.y, KULE.z + 9); p.vel.set(0, 0, 0); p.vy = 0; p.gr = 1; p.air = 0; p.ry = PI; p.target = null; p.eng = false; if (p.pet) p.pet.pos.copy(p.pos); G.cam.snap = 1; G.cam.yaw = PI; },
+  kat(n, b) { this.n = n; this.bek = b; this.hz = 1; const g = GOKL[Math.floor((n - 1) / 5)]; this.hm.color.set(g[1]).multiplyScalar(1.8); if ((n - 1) % 5 === 0) UI.banner((Math.floor((n - 1) / 5) + 1) + '. gök: ' + g[0], n + '. kattan ' + (n + 4) + '. kata'); },
+  doldur() {
+    const n = this.n, r = mulberry(n * 77), lv = this.seviye(n), bos = n % 5 === 0, gi = Math.floor((n - 1) / 5), hav = [].concat(...MOBS_BY.slice(1, 2 + Math.min(4, Math.floor(gi * .6)))), m = bos ? 2 : 3 + Math.min(4, Math.floor(n / 8)); this.sure = this.T = bos ? 120 : 75;
+    for (let i = 0; i < m; i++) { const a = PI + (i - (m - 1) / 2) * .62, R = 14 + r() * 4; this.dog({ k: hav[Math.floor(r() * hav.length)], lv, x: KULE.x + Math.sin(a) * R, z: KULE.z + Math.cos(a) * R, hostile: 1 }); } if (bos) this.dog({ k: KBEK[gi], lv, sc: 1.8 + gi * .09, el: 'kule', ad: GOKL[gi][2], x: KULE.x, z: KULE.z - 12, hostile: 1 }); this.hz = 0; this.nl = this.ML.length; Snd.fx('roar', bos ? .8 : .3); if (bos) UI.banner(GOKL[gi][2], n + '. katın sahibi', 'boss');
+  },
+  dog(o) { const m = G.spawn(o); m.foe = G.pl; m.kule = 1; m.max = m.hp = Math.round(m.max * (1 + this.n * .06)); m.atk *= 1 + this.n * .05; this.ML.push(m); Fx.pillar(m.pos, 1, 7, GOKL[Math.floor((this.n - 1) / 5)][1], .8); },
+  adim(dt) {
+    if (!this.on || !KULE.on) return; const p = G.pl, P = p.pos, K = KULE; this.ha.forEach((h, i) => { h.rotation.set(PI / 2 + Math.sin(G.now * .3 + i * 2) * .12, Math.cos(G.now * .24 + i) * .12, 0); }); for (const s of this.bu) s.quaternion.copy(Rn.cam.quaternion);
+    if (!p.alive) { if (!this.olu) { this.olu = 1; Etk.yaz(this.n + '. kat', 'Yıkıldın. Kalkınca aşağıda olacaksın', 0); } return; } if (this.olu) { this.in_(this.en ? 'Kuledeki yerin duruyor: ' + (this.en + 1) + '. kat' : 'Kule seni bekliyor'); return; }
+    const d = dist2(P.x, P.z, K.x, K.z); if (d > K.r + 40) { this.in_('', 1); return; } if (d > K.r - .6) { const q = (K.r - .6) / d; P.x = K.x + (P.x - K.x) * q; P.z = K.z + (P.z - K.z) * q; } G.combat = this.hz ? 0 : Math.max(G.combat, .5);
+    for (let i = this.ML.length - 1; i >= 0; i--) { const m = this.ML[i]; if (!m.alive || !G.mobs.includes(m)) { this.ML.splice(i, 1); continue; } const q = dist2(m.pos.x, m.pos.z, K.x, K.z); if (q > K.r - 1) { m.pos.x = K.x + (m.pos.x - K.x) * (K.r - 1) / q; m.pos.z = K.z + (m.pos.z - K.z) * (K.r - 1) / q; } if (m.st === 'idle' || m.st === 'back') { m.st = 'chase'; m.foe = p; } }
+    if (this.hz) { this.bek -= dt; Etk.yaz(this.n + '. kat', 'Önerilen SG ' + Sg.kisa(this.oner(this.n)) + ' · ' + Math.ceil(Math.max(0, this.bek)), clamp(this.bek / 4, 0, 1)); if (this.bek <= 0) this.doldur(); return; }
+    this.sure -= dt; if (!this.ML.length) { this.gec(); return; } if (this.sure <= 0) { this.in_('Süre doldu. ' + this.n + '. kat seni bekliyor'); Snd.fx('die', .6); return; } Etk.yaz(this.n + '. kat', this.ML.length + ' düşman · ' + esur(this.sure), this.sure / this.T);
+  },
+  gec() {
+    const n = this.n, D = this.d, bos = n % 5 === 0, p = G.pl; Fx.pillar(p.pos, 3, 22, GOKL[Math.floor((n - 1) / 5)][1], 1.4); Snd.fx('win'); p.hp = Math.min(p.max, p.hp + p.max * .35); p.mp = p.mpm;
+    if (n >= KAT && !Dukkan.var_('silah', 'dokuz')) { Dukkan.ver('silah', 'dokuz', 1); setTimeout(() => UI.toast('Dokuz Gök silah kostümü senin oldu', 'good'), 2600); }
+    if (n > this.en) { D.en = n; G.gold(40 + n * 30); const sl = Math.min(this.seviye(n), G.S.lvl + 2); G.addXp(mobXp(sl) * (bos ? 8 : 4)); Etk.ver(bos ? 15 : 4); G.S.dust += bos ? 3 : 1; if (bos) G.drop(n % 15 === 0 ? [0, 0, 40, 48, 12] : [0, 20, 55, 23, 2], sl, p.pos); G.recalc(); } G.save(1);
+    if (n >= KAT) { UI.banner('Dokuz göğü geçtin', 'Ülgen kapıyı açtı. Gök Mührü tamamlandı'); this.in_('', 0, 3200); return; } UI.banner(n + '. kat geçildi', 'Gök Mührü: saldırı ve can +%' + fmtOn(n * KATM)); this.kat(n + 1, 4.5);
+  },
+  hedef() { let b = null, bd = 1e9; for (const m of this.ML) if (m.alive) { const d = m.pos.distanceTo(G.pl.pos); if (d < bd) { bd = d; b = m; } } return b; },
+  in_(m, kal, gec) {
+    if (!this.on) return; const bit = () => { KULE.on = 0; this.g?.removeFromParent(); const p = G.pl; if (!kal && p.alive) { p.pos.set(this.ev.x, walkH(this.ev.x, this.ev.z), this.ev.z); p.vel.set(0, 0, 0); p.vy = 0; p.target = null; p.eng = false; if (p.pet) p.pet.pos.copy(p.pos); G.cam.snap = 1; } Rn.black_ = 0; }; this.on = 0; for (const x of this.ML) if (x.alive) x.die(0, 1); this.ML = []; Etk.kut(0); G.combat = 0; UI.auto(0); const son = () => { if (m) UI.toast(m); if (kal) { bit(); return; } Rn.black_ = 1; setTimeout(bit, 420); }; gec ? setTimeout(son, gec) : son();
+  },
+  sayfa() {
+    const n = this.en, q = Math.min(KAT, n + 1), sv = this.seviye(q), o = this.oner(q), g = this.gunluk(), sg = G.power(), gi = Math.floor((q - 1) / 5);
+    return `<div class="det etk" style="--c:${GOKL[gi][1]}"><h4>${n >= KAT ? 'Dokuz göğün hepsi geçildi' : q + '. kat · ' + GOKL[gi][0]}</h4><p>Göğe asılı meydanda her katı geçince kalıcı olarak güçlenirsin. Beş katta bir bekçi çıkar.</p>${n < KAT ? `<p class="note">Önerilen SG <b class="${sg >= o ? 'up' : 'dn'}">${Sg.yaz(o)}</b> · seninki ${Sg.yaz(sg)}</p><div class="row"><button class="btn gold" data-a="kulegir">Kuleye çık</button></div>` : ''}</div>
+<h3>Gök Mührü</h3><div class="st"><div>Geçilen kat <b>${n} / ${KAT}</b></div><div>Kalıcı saldırı <b class="up">+%${fmtOn(n * KATM)}</b></div><div>Kalıcı can <b class="up">+%${fmtOn(n * KATM)}</b></div></div>
+<div class="goks dokuz">${GOKL.map((x, i) => { const k = clamp(n - i * 5, 0, 5); return `<div style="--c:${x[1]};--k:${k / 5}" class="${k === 5 ? 'var' : ''}"><i></i><span>${x[0]}</span><small>${k} / 5</small></div>`; }).join('')}</div>
+<h3>Günlük kule payı</h3><p class="note">Çıktığın en yüksek kata göre her gün bir kez.</p><div class="row"><button class="btn ${this.gunVar() ? 'gold' : 'sec'}" data-a="kulegun" ${this.gunVar() ? '' : 'disabled'}>${n ? this.gunVar() ? 'Payını al' : 'Yarın yine gel' : 'Önce bir kat geç'}</button>${n ? `<span class="cost">${fmt(g.au)} altın · ${g.tm} tamga · ${g.dz} düş tozu</span>` : ''}</div>`;
+  }
+};
+const fmtOn = v => (+v.toFixed(1)).toLocaleString('tr-TR');
+Object.assign(ACT, { kulegir() { Kule.gir(); }, kulegun() { Kule.gunAl(); UI.redraw(); } });
