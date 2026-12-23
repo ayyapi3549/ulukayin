@@ -18,7 +18,7 @@ const Bec = {
   top() { const d = this.d; return d.r.reduce((a, b) => a + b, 0); },
   harcanan() { const d = this.d; return this.top() + d.p.reduce((a, b) => a + b, 0); },
   bos() { return Math.max(0, G.S.lvl - 1 - this.harcanan()); },
-  ekler: i => BEKS[CLS[G.S.cls].sk[i].k ? 'vur' : 'dest'],
+  ekler: i => BEKS[becl()[i].k ? 'vur' : 'dest'],
   /** becerinin o anki çarpanları */
   ham(i) { const d = this.d, n = d.r[i], b = { n, k: 1 + n * .07, r: 1, cd: 1, mp: 1, s: 1 + n * .03, h: 1 + n * .05 }, E = this.ekler(i); BEK.forEach((e, j) => { if (n < e) return; const o = E[j][d.s[i][j]][2]; for (const q in o) b[q] = typeof b[q] === 'number' ? b[q] * o[q] : o[q]; }); return b; },
   acik: i => G.S.lvl >= [1, 2, 4, 6][i],
@@ -42,9 +42,9 @@ const Bec = {
 
   /* ---------- sayfa ---------- */
   sayfa(U_) {
-    const S = G.S, d = this.d, K = CLS[S.cls].sk, i = clamp(U_.st.b ?? 0, 0, 3), k = K[i], n = d.r[i], b = this.ham(i), E = this.ekler(i), bos = this.bos(), y = v => String(Math.round(v * 10) / 10).replace('.', ','), cd = k.cd * b.cd, dn = n < BKN ? Rehber.dene(() => { d.r[i]++; return () => { d.r[i]--; }; }) : 0;
+    const S = G.S, d = this.d, K = becl(), i = clamp(U_.st.b ?? 0, 0, 3), k = K[i], n = d.r[i], b = this.ham(i), E = this.ekler(i), bos = this.bos(), y = v => String(Math.round(v * 10) / 10).replace('.', ','), cd = k.cd * b.cd, dn = n < BKN ? Rehber.dene(() => { d.r[i]++; return () => { d.r[i]--; }; }) : 0;
     return `<div class="unust"><span><b>${bos ? bos + ' beceri puanın var' : 'Bütün puanların dağıtıldı'}</b><small>${G.S.lvl < LVEN ? 'Sıradaki puan ' + sev(G.S.lvl + 1) + '. seviyede' : 'Bütün puanları aldın'}</small></span><span class="unsay"><b>${this.harcanan()}</b><small>harcanan</small></span></div>
-<div class="bcl">${K.map((q, j) => { const a = this.acik(j); return `<button data-a="bcsec" data-v="${j}" class="${j === i ? 'sel' : ''} ${a ? '' : 'kil'}" aria-pressed="${j === i}">${ic(q.ic)}<b>${q.ad}</b><small>${a ? d.r[j] + 1 + '. kademe' : sev([1, 2, 4, 6][j]) + '. seviyede'}</small></button>`; }).join('')}</div>
+${Mizrak.secim()}<div class="bcl">${K.map((q, j) => { const a = this.acik(j); return `<button data-a="bcsec" data-v="${j}" class="${j === i ? 'sel' : ''} ${a ? '' : 'kil'}" aria-pressed="${j === i}">${bcR(q.ic)}<b>${q.ad}</b><small>${a ? d.r[j] + 1 + '. kademe' : sev([1, 2, 4, 6][j]) + '. seviyede'}</small></button>`; }).join('')}</div>
 <div class="det"><h4>${k.ad} <small class="note">${n + 1} / ${BKN + 1}</small></h4><p>${k.d}</p><div class="st">${k.k ? `<div>Hasar <b>%${Math.round(k.k * b.k * 100)}${n < BKN ? ` <i class="up">+${Math.round(k.k * 7)}</i>` : ''}</b></div>` : `<div>Etki <b>%${Math.round(b.k * 100)}${n < BKN ? ' <i class="up">+7</i>' : ''}</b></div>`}<div>Bekleme <b>${y(cd)} sn</b></div><div>Ruh <b>${Math.round(k.mp * b.mp)}</b></div></div>
 <div class="row"><button class="btn ${bos && n < BKN && this.acik(i) ? 'gold' : ''}" data-a="bcart" data-v="${i}" ${bos && n < BKN && this.acik(i) ? '' : 'disabled'}>${n < BKN ? 'Kademe artır' : 'En yüksek kademe'}</button><button class="btn sec" data-a="bcdene" data-v="${i}">Göster</button>${n < BKN && dn > 0 ? `<span class="note">SG <b class="up">+${Sg.kisa(dn)}</b></span>` : ''}</div>
 <div class="bek">${E.map((L, j) => { const a = n >= BEK[j]; return `<div class="${a ? 'ac' : ''}"><small>${BEK[j] + 1}. kademe eki</small>${L.map((e, q) => `<button data-a="bcek" data-v="${i}:${j}:${q}" ${a ? '' : 'disabled'} class="${a && d.s[i][j] === q ? 'sel' : ''}" aria-pressed="${a && d.s[i][j] === q}"><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div>`; }).join('')}</div></div>
@@ -61,6 +61,6 @@ const Bec = {
 Object.assign(ACT, {
   bcsec(v, U_) { U_.st.b = +v; UI.redraw(); }, bcart(v) { if (Bec.art(+v)) { Snd.fx('rare'); UI.redraw(); } }, bcdog(v) { if (Bec.dog(+v)) { Snd.fx('ui'); UI.redraw(); } },
   bcek(v) { const [i, j, q] = v.split(':').map(Number); if (Bec.d.r[i] < BEK[j]) return; Bec.d.s[i][j] = q; Bec.son(); Snd.fx('ui'); UI.redraw(); }, bcdag() { const n = Bec.dagit(); if (n) { Snd.fx('rare'); UI.toast(n + ' puan dağıtıldı', 'good'); } UI.redraw(); }, bcsif() { if (Bec.sifirla()) { Snd.fx('ui'); UI.toast('Puanların geri geldi'); } UI.redraw(); },
-  bcdene(v, U_) { U_.sah?.b?.play(BOYN[G.S.cls][+v], .9); Snd.fx('swing'); }, becac() { UI.open('kisi'); $('#panel .tabs [data-t="bec"]')?.click(); }
+  bcdene(v, U_) { U_.sah?.b?.play(BOYN[Mizrak.on ? 'mizrak' : G.S.cls][+v], .9); Snd.fx('swing'); }, becac() { UI.open('kisi'); $('#panel .tabs [data-t="bec"]')?.click(); }
 });
 UNV.push({ k: 'bec1', g: 'gelisim', r: 3, ad: 'Usta El', s: 'Bir beceriyi 10. kademeye çıkar', n: 10, h: S => 1 + Math.max(0, ...(S.bc?.r || [0])), o: { atk: 4, bk: 2, rh: 10 } });

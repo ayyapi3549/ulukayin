@@ -89,11 +89,34 @@ const ZIN = {
     const O = this.ODA; let bx = P.x, bz = P.z, bd = 1e9; for (let n = 0; n <= kapi; n++) { const o = O[n], q = dist2(P.x, P.z, o.x, o.z), m = o.r - 1.3 - Math.min(r, 3); if (q <= m) return; const e = q - m; if (e < bd) { bd = e; bx = o.x + (P.x - o.x) * m / q; bz = o.z + (P.z - o.z) * m / q; } if (n < kapi) { const w = Math.max(.2, 3.5 - r), z1 = o.z - o.r + 3.4, z0 = O[n + 1].z + O[n + 1].r - 3.4, X = clamp(P.x, o.x - w, o.x + w), Z = clamp(P.z, z0, z1), d = dist2(X, Z, P.x, P.z); if (d < .001) return; if (d < bd) { bd = d; bx = X; bz = Z; } } } P.x = bx; P.z = bz;
   }
 };
+/* her oyuncunun kendi yurdu: gökte küçük bir çayır. Hepsi aynı yerdedir, kimin yurdunda olduğunu `kim` söyler (otag.js) */
+const OTG = {
+  x: -590, y: 120, z: -590, r: 35, on: 0, o: [0, -10], or: 7.4, ag: [17.5, 4], bh: [-17, 3.5], kp: [0, 28],
+  ic(x, z, k = 0) { return Math.hypot(x - this.x, z - this.z) < this.r + k; },
+  ham(x, z) {
+    const X = x - this.x, Z = z - this.z, r = Math.hypot(X, Z), n = Noise.fbm(x * .05 + 3, z * .05, 3); let h = .5 + n * 3.4 + sstep(26, 34, r) * (1.1 + n * 4); const du = (q, a, b) => { h *= sstep(a, b, dist2(X, Z, q[0], q[1])); };
+    du(this.o, 8.6, 13); du(this.ag, 7.6, 11); du(this.bh, 5.6, 9); du(this.kp, 3, 7); du([0, 11], 5, 10); h *= Z > -4 && Z < 28 ? sstep(1.7, 5, Math.abs(X - Math.sin(Z * .16) * 1.1)) : 1; return h - Math.max(0, r - 33.4) ** 2 * .6;
+  },
+  h(x, z) {
+    if (dist2(x - this.x, z - this.z, this.o[0], this.o[1]) < this.or + .1) return this.y + .14;
+    const N = 74; if (!this.H) { this.H = new Float32Array((N + 1) * (N + 1)); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) this.H[j * (N + 1) + i] = this.ham(this.x - 37 + i, this.z - 37 + j); }
+    const u = clamp(x - this.x + 37, 0, N - .001), v = clamp(z - this.z + 37, 0, N - .001), i = u | 0, j = v | 0, k = j * (N + 1) + i, H = this.H; return this.y + lerp(lerp(H[k], H[k + 1], u - i), lerp(H[k + N + 1], H[k + N + 2], u - i), v - j);
+  },
+  /** ağaç, kaya ve çiçekler; kendi rastgelesi var, dünyanın geri kalanı değişmez */
+  ek(put) {
+    const r = mulberry(4107), bos = (X, Z, p) => dist2(X, Z, ...this.o) > 9.4 + p && dist2(X, Z, ...this.ag) > 8.4 + p && dist2(X, Z, ...this.bh) > 6.2 + p && dist2(X, Z, ...this.kp) > 3.4 + p && dist2(X, Z, 0, 11) > 4.6 + p && !(Z > -4 && Z < 28 && Math.abs(X - Math.sin(Z * .16) * 1.1) < 1.6 + p * .6);
+    const ser = (n, R0, R1, p, f) => { let c = 0; for (let t = 0; t < n * 20 && c < n; t++) { const a = r() * TAU, R = Math.sqrt(lerp(R0 * R0, R1 * R1, r())), X = Math.cos(a) * R, Z = Math.sin(a) * R; if (!bos(X, Z, p)) continue; f(this.x + X, this.z + Z, this.h(this.x + X, this.z + Z), X, Z); c++; } };
+    const ag = []; for (let i = 0; i < 9; i++) { const a = -PI / 2 + (i - 4) * .36 + (r() - .5) * .16, R = 27.5 + r() * 4, X = Math.cos(a) * R, Z = Math.sin(a) * R; ag.push([X, Z]); put(i % 3 ? 'kayin1' : 'kayin2', this.x + X, this.z + Z, .72 + r() * .34, { tilt: .1, y: this.h(this.x + X, this.z + Z), a: r() * TAU }); }
+    for (const [X, Z] of [[-27, 17], [26.500, 19], [-29, -9]]) put('kayin1', this.x + X, this.z + Z, .62 + r() * .2, { tilt: .1, y: this.h(this.x + X, this.z + Z) });
+    ser(12, 24, 33, 1.2, (x, z, y) => put('kaya' + (1 + (r() * 3 | 0)), x, z, .35 + r() ** 2 * 1.1, { tilt: .35, sink: .15, y })); ser(16, 14, 33, 1, (x, z, y) => put('cali', x, z, .55 + r() * .5, { y })); ser(170, 4, 33.4, .1, (x, z, y) => put(pick(r, ['cicek', 'cicek2', 'yaprakli', 'yonca', 'bitki', 'cicek']), x, z, .65 + r() * .6, { y, nc: 1 }));
+  }
+};
 /** yürünecek yüzey: zemin, göl buzu; adanın dışında -Infinity */
 function walkH(x, z) {
   if (x < -500 && ADA.ic(x, z)) return ADA.h(x, z);
   if (KULE.on && dist2(x, z, KULE.x, KULE.z) < KULE.r + .8) return KULE.y;
   if (ZIN.on && ZIN.ic(x, z)) return ZIN.h(x, z);
+  if (OTG.on && OTG.ic(x, z)) return OTG.h(x, z);
   if (Math.hypot(x, z) > W.R + 18) return -1e3; let h = groundH(x, z);
   for (const L of W.lakes) if (dist2(x, z, L.x, L.z) < L.r * 1.2) h = Math.max(h, L.ice ? L.y : L.y - 1.05);
   if (biomeAt(x, z) === 5) h = Math.max(h, -.2);
@@ -424,7 +447,7 @@ gl_FragColor=vec4(c,1.);}` });
     const T = this.T = this.templates(), r = mulberry(1234), cells = new Map(), lm = leafMat(this.leaf, { a2c: this.q.msaa }), put = (k, x, z, s, o = {}) => {
       const y = (o.y ?? groundH(x, z)) - (o.sink || .1), m = new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler((o.tilt || 0) * (r() - .5), o.a ?? r() * TAU, (o.tilt || 0) * (r() - .5))), V3(s, s * (o.sy || 1), s)); (cells.get(k) || cells.set(k, []).get(k)).push(m); const q = T[k]; if (q.cr && !o.nc) { if (q.hh === undefined) q.hh = Math.max(...['t', 'l', 'b'].map(e => { if (!q[e]) return 0; q[e].computeBoundingBox(); return q[e].boundingBox.max.y; })); if (q.km !== undefined) { const yz = kayaYuz(q, m); COL.add(x, z, q.cr * s, y + q.hh * s, yz, q.rr * s * 1.1); } else COL.add(x, z, q.cr * s, y + q.hh * s * (o.sy || 1)); }
     };
-    const ok = (x, z, sl = .5, rd = .05) => { const R = Math.hypot(x, z); if (R < 84 || R > W.R - 16) return false; if (roadAt(x, z) > rd || slopeAt(x, z) > sl) return false; for (const L of W.lakes) if (dist2(x, z, L.x, L.z) < L.r * 1.12) return false; for (const A of ARENAS) if (dist2(x, z, A.x, A.z) < A.r * 1.35) return false; for (const T of Tug.yerler()) if (dist2(x, z, T.x, T.z) < 8.5) return false; return true; };
+    const ok = (x, z, sl = .5, rd = .05) => { const R = Math.hypot(x, z); if (R < 84 || R > W.R - 16) return false; if (roadAt(x, z) > rd || slopeAt(x, z) > sl) return false; for (const L of W.lakes) if (dist2(x, z, L.x, L.z) < L.r * 1.12) return false; for (const A of ARENAS) if (dist2(x, z, A.x, A.z) < A.r * 1.35) return false; for (const T of Tug.yerler()) if (dist2(x, z, T.x, T.z) < 8.5) return false; return Gizli.bos(x, z); };
     const sow = (n, bi, f) => { let c = 0; for (let t = 0; t < n * 14 && c < n; t++) { const a = BIO[bi].a + (r() - .5) * 1.5, R = 84 + Math.sqrt(r()) * (W.R - 98), x = Math.cos(a) * R, z = Math.sin(a) * R; if (biomeAt(x, z) !== bi) continue; if (f(x, z)) c++; } }, grp = (x, z, s = .02) => Noise.n2(x * s + 50, z * s);
     const kaya = (n, x, z, s) => put(n + (1 + (r() * 3 | 0)), x, z, s, { tilt: .35, sink: .15 * s }), far = this.q.shadow > 0 ? 1 : .55, top = (n, bi, f) => sow(n * far | 0, bi, f), near = (n, x, z, k, s, d) => { for (let i = 0; i < n; i++) { const a = r() * TAU, q = d * (.4 + r() * .9), X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (ok(X, Z, .8)) put(pick(r, k), X, Z, s * (.7 + r() * .7), { tilt: .25, nc: 1 }); } };
     sow(170, 1, (x, z) => ok(x, z) && grp(x, z) > .10 && (put(r() < .62 ? 'kayin1' : 'kayin2', x, z, .72 + r() * .55, { tilt: .12 }), near(2, x, z, ['cali', 'bitki', 'cicek', 'egrelti'], .9, 2.2), 1)); sow(70, 1, (x, z) => ok(x, z) && (kaya('kaya', x, z, .3 + r() ** 2 * 1.5), near(2, x, z, ['bitki', 'yonca', 'cicek2'], 1, 1.8), 1)); sow(130, 1, (x, z) => ok(x, z) && (put('cali', x, z, .7 + r() * .8), 1)); top(260, 1, (x, z) => ok(x, z) && grp(x, z, .05) > .1 && (put(pick(r, ['cicek', 'cicek2', 'cicek', 'yaprakli', 'yonca']), x, z, .8 + r() * .6), 1)); sow(26, 1, (x, z) => ok(x, z) && (put('balbal', x, z, .9 + r() * .4, { tilt: .2, a: PI + (r() - .5) }), 1));
@@ -440,6 +463,7 @@ gl_FragColor=vec4(c,1.);}` });
     for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + r() * .1, x = Math.cos(a) * (66 + r() * 7), z = Math.sin(a) * (66 + r() * 7); if (roadAt(x, z) < .05) put(r() < .5 ? 'kayin1' : 'kayin2', x, z, .8 + r() * .35); }
     const km = [0, 1, 2, 3].map(kayaMat), kar = karMat(this.leaf, { a2c: this.q.msaa }), bm = leafMat(Doga.bitki, { a2c: this.q.msaa, glow: .15 });
     Orman.kur(this.scene, this.q); const KL = []; const KR = { kayin1: '#8aa040', kayin2: '#d09a40', guz1: '#b85424', guz2: '#cc8838', guz3: '#a83a38', cam: '#2a5a4a', cam2: '#30604c', cam3: '#2a5a4a', olu: '#6a5a60', olu2: '#6a5a60' };
+    OTG.ek(put);
     for (const [t, ms] of cells) { const Q = T[t], kk = Q.km !== undefined, ag = KR[t], P = [], kc = /peri/.test(t) ? .8 : /kaburga/.test(t) ? 1.1 : /diken/.test(t) ? .55 : kk ? .36 : /balbal/.test(t) ? .22 : t === 'mantarB' ? .3 : 0, sm = Q.b && t !== 'mantarB'; for (const part of ['t', 'l', 'b']) if (Q[part]) { const g = Q[part], g1 = Q[part + '1'] || (kc ? paylas(g, seyrelt(g, kc)) : part === 'b' && g.index.count > 900 ? paylas(g, g.index.array.slice(0, Math.floor(g.index.count / 6) * 3)) : null); P.push({ g: g1 ? [g, g1] : [g], m: part === 'b' ? bm : part === 'l' ? (Q.sn ? kar : lm) : kk ? km[Q.km] : ag ? this.pmSway : this.pm, m0: part === 't' && ag ? this.pmGor : t === 'buz' || t === 'kor' || t === 'diken' || t === 'mantarB' ? this.pmBil : null, gol: part !== 'b' && !/cali/.test(t) || t === 'mantarB' }); }
       const o = { gol: !sm && !/cali/.test(t), sey: sm || /cali/.test(t) ? 1 : 0, far: sm ? 78 : /cali/.test(t) ? 130 : kk ? 230 : /kaburga|peri/.test(t) ? 430 : ag ? 460 : 280, d0: /peri/.test(t) ? 48 : /kaburga|diken/.test(t) ? 40 : kk ? 26 : 0 }; if (ag) { o.kart = KL.length; KL.push({ P, c: new THREE.Color(ag), tam: Q.sn || /olu/.test(t) }); } Orman.ekle(t, ms, P, o); }
     Orman.kartlar(KL);

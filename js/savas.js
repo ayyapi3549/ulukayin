@@ -25,8 +25,8 @@ class Iz {
 const _iA = new THREE.Vector3(), _iB = new THREE.Vector3();
 /** kahramanın elindeki silahların izi */
 Hero.prototype.izle = function (dt) {
-  const b = this.body, w = b.wp, A = b.act, tr = this.iz; if (!w || this.p.c === 'yayci') { if (tr) for (const t of tr) t.step(dt, 0); return; } const at = A && /^a\d$|^spin$/.test(A) && !this.wolf && !this.far; if (!at && !(tr && tr[0].L.length)) return; if (!this.iz) this.iz = w.map(() => new Iz(this.scene, this.izc || CCOL[this.p.c]));
-  for (const x of w) x.root.updateWorldMatrix(true, false); const p = b.actT / b.actD, s = A === 'spin' ? .5 : strikeAt(this.p.c, A), on = at && (A === 'spin' || (p > s * .42 && p < s + .24)); this.iz.forEach((t, i) => { if (on && w[i]) { b.tipPos(_iB, 1.02, i); b.tipPos(_iA, .3, i); t.step(dt, 1, _iA, _iB); } else t.step(dt, 0); });
+  const b = this.body, w = b.wp, A = b.act, tr = this.iz; if (!w || this.p.c === 'yayci') { if (tr) for (const t of tr) t.step(dt, 0); return; } const at = A && /^a\d$|^spin$|^delme$/.test(A) && !this.wolf && !this.far; if (!at && !(tr && tr[0].L.length)) return; if (!this.iz) this.iz = w.map(() => new Iz(this.scene, this.izc || CCOL[this.p.c]));
+  for (const x of w) x.root.updateWorldMatrix(true, false); const p = b.actT / b.actD, s = A === 'spin' ? .5 : strikeAt(takm(this), A), on = at && (A === 'spin' || (p > s * .42 && p < s + .24)); this.iz.forEach((t, i) => { if (on && w[i]) { b.tipPos(_iB, 1.02, i); b.tipPos(_iA, .3, i); t.step(dt, 1, _iA, _iB); } else t.step(dt, 0); });
 };
 
 Object.assign(Fx, {
@@ -42,12 +42,12 @@ Object.assign(G, {
   kom: { n: 0, t: 0, best: 0 }, ws: 0,
   /** düz saldırı: canlandırma, iz, adım ve vuruş anı aynı saatte. Sıradaki vuruşa kadar süreyi döndürür */
   atkFx(e, t, cb) {
-    const c = e.p.c, C = e.izc || CCOL[c], K = KOM[c], me = e === this.pl, hs = 1 / (e.haste || 1), vol = me ? 1 : .35, later = (d, f) => Fx.add(new THREE.Object3D(), Math.max(.01, d), null).end = f, q = () => V3(t.pos.x, t.pos.y + Math.min(t.h * .55, 4), t.pos.z);
+    const c = e.p.c, tk = takm(e), mz = tk === 'mizrak', C = e.izc || CCOL[c], K = KOM[tk], me = e === this.pl, hs = 1 / (e.haste || 1), vol = me ? 1 : .35, later = (d, f) => Fx.add(new THREE.Object3D(), Math.max(.01, d), null).end = f, q = () => V3(t.pos.x, t.pos.y + Math.min(t.h * .55, 4), t.pos.z);
     if (this.now - (e.cbT ?? -9) > 1.5) e.cb = -1; e.cb = ((e.cb ?? -1) + 1) % 4; e.cbT = this.now; const n = e.cb, D = K.D[n] * hs, ct = K.c[n] * hs, act = 'a' + (n + 1);
     if (e.wolf) { const d = .42 * hs; e.play('a1', d); later(d * .36, () => { Fx.slash(e.pos, e.ry, 4 + (n === 3 ? 1 : 0), '#8fe8ff', [.35, -.35, .9, 1.35][n], 1.1); Snd.fx('swing', vol); if (n === 3 && me) Fx.shakeAt(e.pos, .3); cb && cb(n, 1); }); return d; }
     if (c === 'alp' || c === 'boru') {
-      e.play(act, D); const s = D * strikeAt(c, act); if (me && e.gr !== 0) { const g = dist2(e.pos.x, e.pos.z, t.pos.x, t.pos.z) - (t.r || 0) - 1.25, L = clamp(g, 0, K.ln[n]), w = Math.min(s, clamp(L / 7, .15, .32)); if (L > .05) later(Math.max(.01, s - w), () => { e.adim = { x: Math.sin(e.ry) * L / w, z: Math.cos(e.ry) * L / w, t: w }; }); }
-      later(s, () => { const F = n === 3; Fx.slash(e.pos, e.ry, (c === 'alp' ? 2.4 : 2) + (F ? .5 : 0), C, [.35, -.35, .15, 1.2][n], 1); Snd.fx('swing', vol * (F ? 1.5 : 1)); if (F) { const x = e.pos.x + Math.sin(e.ry) * 1.7, z = e.pos.z + Math.cos(e.ry) * 1.7, P = V3(x, walkH(x, z), z); if (!e.far) { Fx.ring(P, 2.8, C, .4); Fx.burst(P, 14, '#b8a488', { v: 5, solid: 1, a: .4, k: .6, s: .7, flat: 1, life: .8 }); } if (me) { Fx.shakeAt(e.pos, .34); this.cam.kick = 1; Snd.fx('boom', .25); } } cb && cb(n, F ? 1 : 0); });
+      e.play(act, D); const s = D * strikeAt(tk, act); if (me && e.gr !== 0) { const g = dist2(e.pos.x, e.pos.z, t.pos.x, t.pos.z) - (t.r || 0) - (mz ? 2.5 : 1.25), L = clamp(g, 0, K.ln[n]), w = Math.min(s, clamp(L / 7, .15, .32)); if (L > .05) later(Math.max(.01, s - w), () => { e.adim = { x: Math.sin(e.ry) * L / w, z: Math.cos(e.ry) * L / w, t: w }; }); }
+      later(s, () => { const F = n === 3; if (mz && n === 0) { if (!e.far) { const u = V3(e.pos.x + Math.sin(e.ry) * 2.5, e.pos.y + 1.2, e.pos.z + Math.cos(e.ry) * 2.5); Fx.cut(u, C, 1.5, 0); Fx.burst(u, 8, C, { v: 4, s: .25 }); } } else Fx.slash(e.pos, e.ry, (mz ? 3.7 : c === 'alp' ? 2.4 : 2) + (F ? .5 : 0), C, (mz ? [0, .05, -.55, 1.3] : [.35, -.35, .15, 1.2])[n], 1); Snd.fx('swing', vol * (F ? 1.5 : 1)); if (F) { const u = mz ? 2.8 : 1.7, x = e.pos.x + Math.sin(e.ry) * u, z = e.pos.z + Math.cos(e.ry) * u, P = V3(x, walkH(x, z), z); if (!e.far) { Fx.ring(P, 2.8, C, .4); Fx.burst(P, 14, '#b8a488', { v: 5, solid: 1, a: .4, k: .6, s: .7, flat: 1, life: .8 }); } if (me) { Fx.shakeAt(e.pos, .34); this.cam.kick = 1; Snd.fx('boom', .25); } } cb && cb(n, F ? 1 : 0); });
     } else {
       const o = c === 'kam', F = n === 3; e.play(o ? act : 'shoot', D); const s = D * (o ? strikeAt(c, act) : strikeAt(c, 'shoot'));
       later(s, () => { const f = o ? e.body.tipPos(V3()) : V3(e.pos.x + Math.sin(e.ry) * .6, e.pos.y + 1.4, e.pos.z + Math.cos(e.ry) * .6); Snd.fx(o ? 'cast' : 'bow', vol * (F ? 1.2 : .8)); const go = (dl, off, sz, main) => later(dl, () => { const T = q(); if (off) { T.x += Math.cos(e.ry) * off; T.z -= Math.sin(e.ry) * off; } Fx.arrow(f, T, { c: C, orb: o, s: (o ? .19 : 1.3) * sz, sp: o ? 25 : 44, tgt: off ? null : t, arc: o ? .5 : 0, hit: () => { const p = q(); Fx.burst(p, F ? 16 : 7, C, { v: F ? 6 : 4, s: .3 }); if (F && main) { Fx.ring(V3(p.x, walkH(p.x, p.z), p.z), 2.4, C, .45); if (me) Fx.shakeAt(p, .2); } if (main) cb && cb(n, F ? 1 : 0); } }); }); if (F && !o) { go(.01, -.9, 1, 0); go(.01, .9, 1, 0); go(.01, 0, 1.5, 1); if (me && e.gr !== 0) e.adim = { x: -Math.sin(e.ry) * 7, z: -Math.cos(e.ry) * 7, t: .16 }; } else go(.01, 0, F ? 1.9 : 1, 1); });
@@ -55,8 +55,8 @@ Object.assign(G, {
   },
   /** oyuncunun düz vuruşu bitti: hasar, duraklama, savurma */
   vur(t, n, F) {
-    const p = this.pl, C = CLS[this.S.cls], K = KOM[this.S.cls], k = C.kit * K.k[n], mel = C.rng < 5 || p.wolf, o = F ? { fin: 1, up: 6.2, kb: 1 } : { kb: .28 }; p.mp = Math.min(p.mpm, p.mp + (F ? 7 : 4)); let h = 0;
-    if (mel) { const a = p.ry, R = p.wolf ? 3.4 : K.r[n]; h = this.aoe(p.pos.x + Math.sin(a) * 1.4, p.pos.z + Math.cos(a) * 1.4, R, k, o); if (!h && t.alive && dist2(p.pos.x, p.pos.z, t.pos.x, t.pos.z) - t.r < C.rng + .9) { this.dmgTo(t, k, o); h = 1; } if (h && F) { Fx.slow = Math.max(Fx.slow, .06); this.cam.kick = 1; } } else { h = 1; this.dmgTo(t, k, o); if (F) this.aoe(t.pos.x, t.pos.z, 2.2, k * .45, { kb: .6, not: t }); }
+    const p = this.pl, C = CLS[this.S.cls], K = KOM[takm(p)] || KOM[this.S.cls], k = C.kit * K.k[n], mel = C.rng < 5 || p.wolf, o = F ? { fin: 1, up: 6.2, kb: 1 } : { kb: .28 }; p.mp = Math.min(p.mpm, p.mp + (F ? 7 : 4)); let h = 0;
+    if (mel) { const a = p.ry, R = p.wolf ? 3.4 : K.r[n], mr = K.m?.[n] ?? 1.4; h = this.aoe(p.pos.x + Math.sin(a) * mr, p.pos.z + Math.cos(a) * mr, R, k, o); if (!h && t.alive && dist2(p.pos.x, p.pos.z, t.pos.x, t.pos.z) - t.r < Mizrak.menzil() + .9) { this.dmgTo(t, k, o); h = 1; } if (h && F) { Fx.slow = Math.max(Fx.slow, .06); this.cam.kick = 1; } } else { h = 1; this.dmgTo(t, k, o); if (F) this.aoe(t.pos.x, t.pos.z, 2.2, k * .45, { kb: .6, not: t }); }
     return h;
   },
   /** havadan yere iniş darbesi */

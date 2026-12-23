@@ -3,7 +3,7 @@
 /* Bölüm düğmeleri (dikeyde altta, yatayda solda) hep görünür; sayfa değiştirmek için menüyü kapatmak gerekmez.
    Her bölümün kendi rengi var (a: açık, b: koyu, v: vurgu). Rozet yalnız alınacak bir şey varsa çıkar ve kaç tane olduğunu söyler. */
 const BOL = [
-  { k: 'kahraman', ic: 'man', ad: 'Kahraman', r: ['#2b3f86', '#16204a', '#8fb0ff'], s: ['ev'], i: ['canta', 'dolap', 'kisi', 'yoldas', 'unvan'] },
+  { k: 'kahraman', ic: 'man', ad: 'Kahraman', r: ['#2b3f86', '#16204a', '#8fb0ff'], s: ['ev'], i: ['canta', 'dolap', 'kisi', 'yoldas', 'unvan', 'yurt'] },
   { k: 'macera', ic: 'ada', ad: 'Macera', r: ['#1f6a4c', '#0d3226', '#7fe0a8'], s: ['ada', 'zindan', 'etkin', 'arena', 'harita'] },
   { k: 'guc', ic: 'gelis', ad: 'Güç', r: ['#8a4a16', '#3f1d0a', '#ffb861'], s: ['guclen', 'gelis', 'birles', 'kitap'] },
   { k: 'dost', ic: 'chat', ad: 'Dostlar', r: ['#146a78', '#08333d', '#74e2ea'], s: ['dost', 'oba', 'sira', 'dilek'] },
@@ -12,11 +12,11 @@ const BOL = [
 /** menüde yeri olmayan sayfalar hangi bölümün renginde açılsın */
 const BOLD = { umay: 'kahraman', demirci: 'guc', kader: 'guc', tacir: 'arm', korkut: 'dost', armagan: 'dost', tasi: 'arm', yeni: 'arm', tamek: 'arm', guncel: 'arm', gm: 'arm' };
 /** geri oku nereye döner */
-const GERI = { canta: 'ev', dolap: 'ev', kisi: 'ev', yoldas: 'ev', unvan: 'ev', tasi: 'ayar', yeni: 'ayar', tamek: 'ayar', guncel: 'ayar', gm: 'ayar', armagan: 'dost' };
+const GERI = { canta: 'ev', dolap: 'ev', kisi: 'ev', yoldas: 'ev', unvan: 'ev', yurt: 'ev', tasi: 'ayar', yeni: 'ayar', tamek: 'ayar', guncel: 'ayar', gm: 'ayar', armagan: 'dost' };
 /** sayfa içi sekmelerin simgeleri */
 const SIC = {
   dolap: { kost: 'man', kanat: 'kanat', silah: 'kilic', aura: 'aura', binek: 'horse' }, kisi: { kisi: 'man', bec: 'bolt', takim: 'shield' }, yoldas: { pet: 'paw', binek: 'horse', agil: 'cit' },
-  unvan: { gelisim: 'up', savas: 'kilic', etkin: 'etkin', vip: 'unvan', gizli: 'ghost' }
+  yurt: { yurt: 'yurt', ocak: 'meteor', bahce: 'cicek', susle: 'aura' }, unvan: { gelisim: 'up', savas: 'kilic', etkin: 'etkin', vip: 'unvan', gizli: 'ghost' }
 };
 const Menu = {
   son: {}, n: {}, bul: n => BOL.find(b => b.s.includes(n) || b.i?.includes(n)) || BOL.find(b => b.k === BOLD[n]) || BOL[0],
@@ -53,10 +53,10 @@ const Menu = {
 
   /* ---------- rozetler ---------- */
   sayi: {
-    canta: () => Rehber.iyiler().length, kisi: () => Bec.bos(), yoldas: () => (G.S.yum | 0) + (Yilki.isik() ? 1 : 0), unvan: () => Unvan.isik() ? 1 : 0,
+    canta: () => Rehber.iyiler().length, kisi: () => Bec.bos(), yoldas: () => (G.S.yum | 0) + (Yilki.isik() ? 1 : 0), unvan: () => Unvan.isik() ? 1 : 0, yurt: () => Otag.isik(),
     etkin: () => Kule.gunVar() ? 1 : 0, gelis: () => Gelis.isik() ? (Gelis.yilYeter('binek') ? 1 : 0) + (Gelis.yilYeter('kanat') ? 1 : 0) + (Gelis.bosTas() ? 1 : 0) : 0, birles: () => Birles.gruplar().filter(g => { const u = g[1] > 1 && Birles.uclu(g[2]); return u && Birles.yeter(Birles.bedel(u)); }).length, kitap: () => Kitap.bekleyen().length,
     dost: () => [...G.others.values()].filter(o => Dost.keseVar(o)).length, oba: () => Oba.hazir().length + (Tug.isik() ? 1 : 0),
-    bugun: () => Bugun.bek().length + (Avs.dolu() ? 1 : 0), hediye: () => (Arma.hosVar() ? 1 : 0) + (Arma.girVar() ? 1 : 0) + Arma.svVar().length + (Arma.ilkDur() === 1 ? 1 : 0) + (Sen.isik() ? 1 : 0),
+    bugun: () => Bugun.bek().length + (Avs.dolu() ? 1 : 0), hediye: () => (Arma.hosVar() ? 1 : 0) + (Arma.girVar() ? 1 : 0) + Arma.svVar().length + (Arma.ilkDur() === 1 ? 1 : 0) + (Sen.isik() ? 1 : 0) + (Nvz.isik() ? 1 : 0),
     yol: () => { const D = Dukkan, g = D.gun, y = D.yol, b = D.bas(); let n = g.p.filter((p, i) => p >= g.n[i] && !g.a[i]).length + (D.gunSon(g) ? 1 : 0) + D.hftSay(); for (let i = 1; i <= b; i++) n += (y.a[i] ? 0 : 1) + (y.pr && !y.b[i] ? 1 : 0); return n; }, dukkan: () => (Dukkan.vipVar() ? 1 : 0) + (Dukkan.ayVar() ? 1 : 0)
   },
   isik() {
@@ -69,9 +69,9 @@ const Menu = {
 PAN.ev = {
   ad: 'Kahraman', st: 1,
   body() {
-    const S = G.S, sg = G.power(), no = Sg.esik.find(e => e > sg), al = Sg.esik.filter(e => e <= sg).pop() || 0, gb = Rehber.acik('guclen'), L = [['canta', 'bag', 'Çanta', S.items.length + ' / ' + Dukkan.bag() + ' göz'], ['dolap', 'dolap', 'Dolap', 'Kostüm, kanat, binek'], ['kisi', 'bolt', 'Beceriler'], ['yoldas', 'paw', 'Yoldaş'], ['unvan', 'unvan', 'Unvan']];
+    const S = G.S, sg = G.power(), no = Sg.esik.find(e => e > sg), al = Sg.esik.filter(e => e <= sg).pop() || 0, gb = Rehber.acik('guclen'), L = [['canta', 'bag', 'Çanta', S.items.length + ' / ' + Dukkan.bag() + ' göz'], ['dolap', 'dolap', 'Dolap', 'Kostüm, kanat, binek'], ['kisi', 'bolt', 'Beceriler'], ['yoldas', 'paw', 'Yoldaş'], ['unvan', 'unvan', 'Unvan'], ['yurt', 'yurt', 'Yurdum', Otag.ozet()]];
     return `<div class="sgs"><span><small>Savaş Gücü</small><b>${Sg.yaz(sg)}</b></span><span class="bb"><span class="bar xp"><u style="transform:scaleX(${no ? clamp((sg - al) / (no - al), 0, 1).toFixed(3) : 1})"></u></span><small>${no ? 'Hedef ' + Sg.kisa(no).replace(' ', '\u00a0') : 'Bütün eşikleri geçtin'}</small></span>${gb ? '<button class="btn gold" data-a="gucac" data-v="guclen">Güçlen</button>' : ''}</div>
-<div class="kp">${L.map(([k, i, ad, s]) => { const a = Rehber.acik(k); return `<button class="${s ? 'b' : ''} ${a ? '' : 'kil'}" data-a="gucac" data-v="${k}"><i>${ic(a ? i : 'kilit')}</i><b>${ad}</b>${s && a ? `<small>${s}</small>` : a ? '' : `<small>${Rehber.ne(k, 1)}</small>`}<em class="nb" data-nb="${k}" hidden></em></button>`; }).join('')}</div>`;
+<div class="evk">${L.map(([k, i, ad, s]) => { const a = Rehber.acik(k); return `<button class="${s ? 'b' : ''} ${a ? '' : 'kil'}" data-a="gucac" data-v="${k}"><i>${ic(a ? i : 'kilit')}</i><b>${ad}</b>${s && a ? `<small>${s}</small>` : a ? '' : `<small>${Rehber.ne(k, 1)}</small>`}<em class="nb" data-nb="${k}" hidden></em></button>`; }).join('')}</div>`;
   },
   after() { Menu.yaz(); },
   /** kahramanın iki yanında kuşamı */

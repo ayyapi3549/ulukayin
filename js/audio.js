@@ -59,7 +59,7 @@ const Muz = {
   /** çalan ve sıradaki dışında kalanlar bellekten çıkar */
   at() { const L = Object.keys(this.B).filter(k => !k.endsWith('_v') && this.B[k].b && k !== this.su?.ad && k !== this.is).sort((a, b) => this.B[a].z - this.B[b].z); while (L.length > 1) delete this.B[L.shift()]; for (const k of Object.keys(this.B)) if (k.endsWith('_v') && this.B[k].b && k !== this.su?.ad + '_v') delete this.B[k]; },
   hedef() {
-    if (!G.started) return 'sehir'; const n = Date.now(); if (Arena.on || G.bos()) this.sv = n + 5000; if (this.sv > n) return 'savas';
+    if (!G.started) return 'sehir'; const n = Date.now(); if (OTG.on) return 'sehir'; if (Arena.on || G.bos()) this.sv = n + 5000; if (this.sv > n) return 'savas';
     return Kule.on || ZIN.on || ADA.on ? 'yeralti' : MUZY[Snd.bi] || 'sehir';
   },
   cal(b, L, t, bas, to) { const s = this.c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = MPAY; s.loopEnd = MPAY + L; s.connect(to); s.start(t, bas); return s; },

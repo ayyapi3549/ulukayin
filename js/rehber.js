@@ -2,14 +2,14 @@
 /* ==================== GÜÇLEN: sırada ne var? ==================== */
 /* Menüdeki sayfalar seviyeyle birer birer açılır, böylece yeni gelen hepsini birden görmez.
    Güçlen sayfası o an yapılabilecek işleri, getireceği SG'ye göre sıralar. */
-const RHA = { hediye: 1, bugun: 1, guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, gelis: 7, zindan: 8 };
+const RHA = { hediye: 1, bugun: 1, guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, gelis: 7, zindan: 8, yurt: 9 };
 const Rehber = {
   t: 1, y: new Set(),
   acik: k => (G.S?.lvl || 1) >= (RHA[k] || 1),
   ac(k) { if (!this.acik(k)) { UI.toast(UI.M.find(m => m[0] === k)[2] + ' ' + Rehber.ne(k)); return; } if (this.y.delete(k)) { (G.S.rhg ||= []).push(k); UI.dirty = 1; } UI.open(k); },
   adim(dt) {
-    if (this.mk !== !!(KULE.on || ZIN.on)) { this.mk = !!(KULE.on || ZIN.on); document.body.classList.toggle('mey', this.mk); }
-    if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.rh === undefined) { S.rh = S.lvl; for (const k of ['guclen', 'kitap', 'oba', 'arena', 'ada', 'birles', 'gelis', 'zindan']) if (S.lvl > 1 && this.acik(k)) this.y.add(k); this.boya(); UI.dirty = 1; return; }
+    if (this.mk !== !!(KULE.on || ZIN.on || OTG.on)) { this.mk = !!(KULE.on || ZIN.on || OTG.on); document.body.classList.toggle('mey', this.mk); }
+    if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.rh === undefined) { S.rh = S.lvl; for (const k of ['guclen', 'kitap', 'oba', 'arena', 'ada', 'birles', 'gelis', 'zindan', 'yurt']) if (S.lvl > 1 && this.acik(k)) this.y.add(k); this.boya(); UI.dirty = 1; return; }
     if (S.rh !== S.lvl) { const L = UI.M.filter(m => RHA[m[0]] > S.rh && RHA[m[0]] <= S.lvl && this.acik(m[0])); S.rh = S.lvl; if (L.length) { for (const m of L) this.y.add(m[0]); UI.banner(L.map(m => m[2]).join(', '), L.length > 1 ? 'Menüde yeni sayfalar açıldı' : 'Menüde yeni bir sayfa açıldı'); } this.boya(); UI.dirty = 1; }
     if (this.bl !== S.lvl) this.boya();
   },

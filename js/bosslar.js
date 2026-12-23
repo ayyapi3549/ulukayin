@@ -72,6 +72,7 @@ const Tek = {
   },
   isik() { return this.hak() > 0 && this.d.en > 0; }
 };
+Otag.once(Tek, 'gir'); /* yurttayken önce dünyaya dönülür */
 {
   /* saat bossunun yanında Oto'ya basan onunla savaşmak istiyordur; Oto başka işe gitmesin */
   const ot = UI.auto; UI.auto = function (v, ...x) { const r = ot.call(this, v, ...x), b = G.boss; if (G.auto && b?.alive && G.pl && !(Arena.on || KULE.on || ZIN.on || ADA.on) && dist2(G.pl.pos.x, G.pl.pos.z, b.pos.x, b.pos.z) < 34) G.bosIs = b.ep; return r; };

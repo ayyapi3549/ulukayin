@@ -46,7 +46,7 @@ const Etk = {
     const o = this.on; if (o) { if (!G.pl.alive && !['ocak', 'kervan', 'bilgi', 'ulu', 'ates'].includes(o.k)) { if (o.n > 0 && (o.k === 'yildiz' || o.k === 'geyik' || o.k === 'sandik')) o.son(0); this.birak(ETUR[o.k].ad + ' yarım kaldı' + (o.n > 0 ? ', topladığın sayıldı' : '')); } else if (o.adim(dt) === false) this.birak(); }
     this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = .5; const a = this.an(), T = ETUR[a.k], b = $('#etk'), g = !this.on && !Kule.on && !Arena.on && !Zindan.on && !Balik.on && (a.canli || a.kal < 90) && G.S.q > 2; b.hidden = !g; if (g) { const s = esur(a.kal) + (a.canli ? '' : ' sonra'); if (b._s !== a.k + s) { b._s = a.k + s; b.lastElementChild.innerHTML = '<b>' + T.ad + ' </b>' + s; } b.classList.toggle('live', a.canli); if (b._k !== a.k) { b._k = a.k; b.firstElementChild.innerHTML = ic(T.ic); } }
     if (a.canli && this.du !== a.e && a.kal > 60) { this.du = a.e; if (G.S.q > 2 && !this.on && !Kule.on && !Arena.on && !Zindan.on && !UI.busy()) { UI.banner(T.ad, T.s + ' Üstteki düğmeye dokun, katıl.'); Snd.fx('quest'); } }
-    const gd = this.s.gir, d = gunK(); if ((!gd || gd.d !== d) && !this.gs && G.S.q > 1 && !UI.busy() && !Cine.on && !KULE.on && !ZIN.on && !(G.combat > 0) && G.now > 6) { this.gs = 1; UI.open('hediye', 'giris'); }
+    const gd = this.s.gir, d = gunK(); if ((!gd || gd.d !== d) && !this.gs && G.S.q > 1 && !UI.busy() && !Cine.on && !KULE.on && !ZIN.on && !OTG.on && !(G.combat > 0) && G.now > 6) { this.gs = 1; UI.open('hediye', 'giris'); }
   },
   isik() { const g = this.s.gir; return Kule.gunVar() || (this.an().canli && this.an().k === 'sandik' && !Sen.gece()); }
 };

@@ -85,7 +85,7 @@ void main(){float l=fract(s.x+t*mix(.5,1.1,s.y));vec4 w=modelMatrix*vec4(positio
   },
   /** Weapon ağı hazır olunca çağrılır */
   giydir(w) {
-    const g = w.g, x = g.sk && susOf('silah', g.sk); if (!x || w.sx) return; const geo = w.geos[0], ms = w.mat.userData.uni.uMS.value, bend = w.mat.userData.uni.uBend.value, B = this.profil(w.mn, geo, ms), E = null, S = w.mesh.scale; w.sx = [];
+    const g = w.g, x = g.sk && susOf('silah', g.sk); if (!x || w.sx) return; const geo = w.geos[0], ms = w.mat.userData.uni.uMS.value, bend = w.mat.userData.uni.uBend.value, B = this.profil(w.mn + (g.t === 'mizrak' ? '_m' : ''), geo, ms), E = null, S = w.mesh.scale; w.sx = [];
     if (E) { const e = new THREE.Mesh(E, this.ekM); e.scale.copy(S); e.castShadow = false; w.root.add(e); w.sx.push(e); if (bend) e.rotation.x = -bend * .4; } const k = new THREE.Mesh(w.geos[Math.min(1, w.geos.length - 1)], this.kabuk(x, ms, bend)); k.scale.copy(S); k.renderOrder = 3; w.root.add(k); w.sx.push(k); const t = this.toz(x, B, g.t); t.scale.copy(S); t.renderOrder = 4; w.root.add(t); w.sx.push(t); this.gor(w);
   },
   gor(w) { const l = w.lod || 0; if (w.sx) w.sx.forEach((m, i) => { m.visible = i === w.sx.length - 1 ? l < 1 : l < 2; }); },

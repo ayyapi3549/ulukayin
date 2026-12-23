@@ -1,12 +1,14 @@
 'use strict';
 /* ==================== PİŞMİŞ MODELLER ==================== */
 /* İnsan gövdeleri CC0 Quaternius Universal Base Characters tabanından; kostüm, doku ve ağırlıklar bu oyun için üretildi (assets/). */
+/** gövdesi başka bir modelden gelen, yalnız dokusu ayrı kostümler */
+const GOVT = { kt_nevruz: 'kt_altay' };
 const Mdl = {
   c: {}, qi: 1, own: '', done: 0, total: 0, on: null,
   /** modeli indirir; aynı ad bir kez yüklenir */
   load(n) {
     if (this.c[n]) return this.c[n].p; const e = this.c[n] = { t: null }; this.total++; const pbr = /^((alp|yayci|kam|boru|kx_\w+)_[mf]|kt_\w+)$/.test(n), et = Etc.hazir(), q = this.qi, own = n === this.own, max = pbr ? [et ? 1024 : own ? 1024 : 512, et ? 2048 : 1024, 2048][q] : [et ? 1024 : 512, 1024, 2048][q];
-    const al = () => Promise.all([fetch('assets/' + n + '.json').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.json(); }).then(async j => { j.ham = await acVeri(j); j.veri = null; return j; }), dokuAc('assets/' + n + '.webp', max, { etc: 1, an: q ? 4 : 2 }), pbr ? this.blob('assets/' + n + '_n.webp') : null]).then(([b, tx, nr]) => { if (this.c[n] !== e) return null; e.t = this.parse(n, b, tx); if (nr) e.t.nr = Paket.open(nr, q > 1 || (own && q) ? 1024 : 512); this.done++; this.on?.(); return e.t; }); let dn = 0; const dene = () => al().catch(x => { if (dn < 3 && this.c[n] === e) return new Promise(r => setTimeout(r, [1200, 4000, 9000][dn++])).then(dene); throw x; }); e.p = dene().catch(x => { this.done++; this.on?.(); console.warn('model', x.message); e.bad = 1; return null; });
+    const al = () => Promise.all([fetch('assets/' + (GOVT[n] || n) + '.json').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.json(); }).then(async j => { j.ham = await acVeri(j); j.veri = null; return j; }), dokuAc('assets/' + n + '.webp', max, { etc: 1, an: q ? 4 : 2 }), pbr ? this.blob('assets/' + (GOVT[n] || n) + '_n.webp') : null]).then(([b, tx, nr]) => { if (this.c[n] !== e) return null; e.t = this.parse(n, b, tx); if (nr) e.t.nr = Paket.open(nr, q > 1 || (own && q) ? 1024 : 512); this.done++; this.on?.(); return e.t; }); let dn = 0; const dene = () => al().catch(x => { if (dn < 3 && this.c[n] === e) return new Promise(r => setTimeout(r, [1200, 4000, 9000][dn++])).then(dene); throw x; }); e.p = dene().catch(x => { this.done++; this.on?.(); console.warn('model', x.message); e.bad = 1; return null; });
     return e.p;
   },
   get(n) { return this.c[n]?.t || null; },
@@ -288,11 +290,11 @@ class Beast {
 /* ==================== SİLAH VE KANAT ==================== */
 const TIERC = [['#8d929a', '#c3cad2', '#8a6a44'], ['#7f9ab0', '#8fd8ff', '#b8c0c8'], ['#2f9d95', '#7dffe8', '#d8dfe6'], ['#c8483a', '#ffb04a', '#f0c04a'], ['#6fb8ff', '#d8f8ff', '#fff2c8']];
 const wGenome = (cls, tier, up = 0) => ({ t: { alp: 'kilic', yayci: 'yay', kam: 'asa', boru: 'pence' }[cls], len: 1 + tier * .05, wid: 1 + tier * .1, curve: .02 + (tier % 3) * .05, c1: TIERC[tier][0], c2: TIERC[tier][1], cg: TIERC[tier][2], e: +(tier * .16 + (up >= 9 ? 1 : up >= 7 ? .65 : up >= 5 ? .35 : 0)).toFixed(2), spikes: tier > 2 ? 1 : 0, m: tier });
-const WMOD = { kilic: 'w_kilic', yay: 'w_yay', asa: 'w_asa', pence: 'w_hancer' }, WKAD = g => g.m ?? clamp(Math.round(((g.wid || 1) - 1) * 10), 0, 5),
+const WMOD = { kilic: 'w_kilic', mizrak: 'w_kilic', yay: 'w_yay', asa: 'w_asa', pence: 'w_hancer' }, WKAD = g => g.m ?? clamp(Math.round(((g.wid || 1) - 1) * 10), 0, 5),
   /** silahın modeli: kostümü varsa onunki, yoksa nadirliğinin */
-  wMod = g => { const t = WMOD[g.t] || 'w_kilic'; if (g.sk) return 'ws_' + g.sk + t.slice(1); const k = WKAD(g); return t + (k > 4 ? '3' : k > 1 ? '2' : ''); }, WTINT = ['#d8d4cc', '#c4e6e2', '#ffffff', '#ffd98a', '#cfe4ff', '#ffffff'], WTIP = { kilic: .96, yay: .66, asa: .84, pence: .44 };
+  wMod = g => { const t = WMOD[g.t] || 'w_kilic'; if (g.sk) return 'ws_' + g.sk + t.slice(1); const k = WKAD(g); return t + (k > 4 ? '3' : k > 1 ? '2' : ''); }, WTINT = ['#d8d4cc', '#c4e6e2', '#ffffff', '#ffd98a', '#cfe4ff', '#ffffff'], WTIP = { kilic: .96, yay: .66, asa: .84, pence: .44, mizrak: 1.5 };
 class Weapon {
-  constructor(g) { this.g = g; this.root = new THREE.Group(); const n = this.mn = wMod(g), t = Mdl.get(n), f = t => { if (!t || this.gone) return; const m = this.mat = charMat(t.tx, t.s, { mt: 1, tr: 1, bmp: .06, gem: .35 + Math.min(1.6, g.e || 0) * .8 }), K = m.userData.uni.uK.value, L = 1 + ((g.len || 1) - 1) * .6; if (!g.sk) { const c = g.m === undefined ? tintOf(g.c1, 1.0, .55) : _cA.set(WTINT[g.m] || '#ffffff'); K[4].copy(c); K[3].copy(c); K[2].copy(c).lerp(_cB.set('#ffffff'), .4); } this.geos = t.lods; this.mesh = new THREE.Mesh(this.geos[Math.min(this.lod || 0, 2)], m); golgeAg(this.mesh, () => this.geos[2]?.index); this.mesh.scale.setScalar(L); this.mesh.castShadow = true; this.mesh.customDepthMaterial = depthMat(t.s); this.root.add(this.mesh); this.onfit?.(); }; if (t) f(t); else Mdl.load(n).then(f); }
+  constructor(g) { this.g = g; this.root = new THREE.Group(); const n = this.mn = wMod(g), t = Mdl.get(n), f = t => { if (!t || this.gone) return; const m = this.mat = charMat(t.tx, t.s, { mt: 1, tr: 1, bmp: .06, gem: .35 + Math.min(1.6, g.e || 0) * .8 }), K = m.userData.uni.uK.value, L = 1 + ((g.len || 1) - 1) * .6; if (!g.sk) { const c = g.m === undefined ? tintOf(g.c1, 1.0, .55) : _cA.set(WTINT[g.m] || '#ffffff'); K[4].copy(c); K[3].copy(c); K[2].copy(c).lerp(_cB.set('#ffffff'), .4); } this.geos = g.t === 'mizrak' ? Mizrak.uc(t) : t.lods; if (g.t === 'mizrak') Mizrak.sap(this, L); this.mesh = new THREE.Mesh(this.geos[Math.min(this.lod || 0, 2)], m); golgeAg(this.mesh, () => this.geos[2]?.index); this.mesh.scale.setScalar(L); this.mesh.castShadow = true; this.mesh.customDepthMaterial = depthMat(t.s); this.root.add(this.mesh); this.onfit?.(); }; if (t) f(t); else Mdl.load(n).then(f); }
   get ready() { return !!this.mesh; }
   setLod(l) { if (l === this.lod) return; this.lod = l; if (this.mesh) this.mesh.geometry = this.geos[Math.min(l, this.geos.length - 1)]; }
   dispose() { this.gone = 1; this.root.removeFromParent(); this.mat?.dispose(); }

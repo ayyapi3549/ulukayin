@@ -1,8 +1,16 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.0';
+const SURUM = '2.1';
 const YENI = [
+  ['2.1 ile gelenler', [
+    ['yurt', 'Kendi yurdun', 'Göğe asılı bir çayırda kendi otağın. Balık pişir, bahçeni ek, atlarını tımar et, dostlarını ağırla.', 'gucac', 'yurt', 'yurt'],
+    ['guclen', 'Yeni savaş tuşları', 'Kabartma çerçeveler, sınıfının renginde büyük vuruş düğmesi, bekleyen beceride saniye sayacı.', 'becac', ''],
+    ['mizrak', 'Alp’e mızrak', 'Alp 40. seviyede ikinci silahını açar. Uzun ve geniş vurur, dört yeni becerisi var. Savaşırken kılıçla değiştir.', 'becac', ''],
+    ['goz', 'Gizli yerler', 'Haritada görünmeyen on beş yer. Yaklaşınca küçük haritanın kenarı parlar.', 'tkac', 'kitap:gizli', 'kitap'],
+    ['horse', 'Bineklerin huyu', 'Her bineğin kendine özgü bir hareketi var. Binince zıpla düğmesine iki kez bas.', 'tkac', 'yoldas:binek', 'yoldas'],
+    ['cicek', 'Nevruz şenliği', '15 Mart’ta başlar, on bir gün sürer. Ateşten atla, örs döv, çiçek as, Bahar Hanı kostümünü kazan.', 'gucac', 'bugun']
+  ]],
   ['2.0 ile gelenler', [
     ['gunes', 'Akşam buluşmaları', 'Her gün 13.00 ve 21.00’de günü belli bir buluşma. Birine yetişmen yeter, tam ödül günde bir kezdir.', 'tkac', 'etkin:takvim', 'etkin'],
     ['tomar', 'Bilgi Taşı', 'On cümle: doğruysa sol halkaya, yanlışsa sağ halkaya geç. Gücün değil bildiklerin kazandırır.', 'tkac', 'etkin:takvim', 'etkin'],
@@ -81,7 +89,7 @@ const YENI = [
 ];
 const Yeni = {
   t: 2,
-  adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.srm === SURUM) return; if (S.lvl < 2) { S.srm = SURUM; return; } if (G.S.q < 2 || UI.busy() || Cine.on || KULE.on || ZIN.on || ADA.on || G.combat > 0 || !G.pl.alive || G.now < 5) return; S.srm = SURUM; G.save(1); UI.open('yeni'); }
+  adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.srm === SURUM) return; if (S.lvl < 2) { S.srm = SURUM; return; } if (G.S.q < 2 || UI.busy() || Cine.on || KULE.on || ZIN.on || OTG.on || ADA.on || G.combat > 0 || !G.pl.alive || G.now < 5) return; S.srm = SURUM; G.save(1); UI.open('yeni'); }
 };
 PAN.yeni = {
   ad: 'Yenilikler',

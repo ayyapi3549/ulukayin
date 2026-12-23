@@ -119,7 +119,7 @@ const Gan = {
     ar.call(this, p, i, b, T, t, zn); const c = G.S.cls, X = Gan.T;
     for (const s of ['b', 'z']) if (dort(s) && tekrar[c + s] === i) setTimeout(() => { if (!p.alive || p.ride || !G.started) return; const Q = t?.alive ? V3(t.pos.x, t.pos.y, t.pos.z) : T, dm = this.vur(p, i, b, .6); dm.chain = (a, g, K) => zn(a, g, K, .6); skillFx(p, i, Q, t, dm); p.play(BOYN[c][i], .8); }, 620);
     if (u.has('aybolen') && i === 0) setTimeout(() => { p.kar = Math.max(p.kar || 0, 5); }, 700); if (u.has('sahin') && i === 2) { X.sahin = G.now + 4; Fx.float(V3(p.pos.x, p.pos.y + 2.4, p.pos.z), 'Şahin Gözü', '#ffe08a', 1); }
-    if (u.has('boncuk') && ++X.bec % 9 === 0) { p.cds[i] = 0; p.mp = Math.min(p.mpm, p.mp + CLS[c].sk[i].mp * b.mp); Fx.float(V3(p.pos.x, p.pos.y + 2.4, p.pos.z), 'Dokuzuncu Boncuk', '#d28bff', 1); Snd.fx('rare', .6); }
+    if (u.has('boncuk') && ++X.bec % 9 === 0) { p.cds[i] = 0; p.mp = Math.min(p.mpm, p.mp + becl()[i].mp * b.mp); Fx.float(V3(p.pos.x, p.pos.y + 2.4, p.pos.z), 'Dokuzuncu Boncuk', '#d28bff', 1); Snd.fx('rare', .6); }
   };
   const oran = f => f.frac ? f.frac() : f.hp / (f.max || 1);
   const dt = G.dmgTo; G.dmgTo = function (f, k, o = {}) { if (!o.pet && f?.alive) { if (Gan.T.sahin > this.now) k *= 1.25; if (u.has('asenadisi') && oran(f) < .3) k *= 1.3; } const d = dt.call(this, f, k, o); if (d && o.sk && u.has('umaydali')) { const p = this.pl, X = Gan.T; if (this.now - X.dalT > 1) { X.dalT = this.now; X.dal = 0; } if (X.dal < .04 && p.alive && p.hp < p.max) { X.dal += .01; p.hp = Math.min(p.max, p.hp + p.max * .01); UI.dirty = 1; } } return d; };

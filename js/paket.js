@@ -24,21 +24,21 @@ const Arma = {
   ilkAl() { if (this.ilkDur() !== 1) return 0; const d = this.d.ilk, n = d.n | 0; d.n = n + 1; d.g = gunK(); this.ver(ILKA[n], 'İlk yükleme armağanı, ' + (n + 1) + '. gün'); return 1; },
   kod(m) { const k = hashStr(String(m).trim().toLocaleUpperCase('tr').replace(/İ/g, 'I').replace(/[^A-Z0-9]/g, '')), L = KODL[k]; if (!L) return 'Bu kod tanınmadı. Harfleri yeniden dene.'; if (this.d.kod[k]) return 'Bu kodu daha önce kullandın.'; this.d.kod[k] = 1; this.ver(L, 'Armağan kodu açıldı'); return ''; },
   isikla() { UI.dirty = 1; },
-  isik() { return this.hosVar() || this.girVar() || this.svVar().length > 0 || this.ilkDur() === 1 || Sen.isik(); },
+  isik() { return this.hosVar() || this.girVar() || this.svVar().length > 0 || this.ilkDur() === 1 || Sen.isik() || Nvz.isik(); },
   /** toplayabildiği her şeyi toplar, kaç şey aldığını döndürür */
   topla() {
     let n = 0; const b = UI.banner; UI.banner = () => { }; try {
       n += this.hosAl(); for (const [l] of this.svVar()) n += this.svAl(l); if (this.girVar()) { Etk.girAl(); n++; } n += this.ilkAl(); if (Kule.gunVar()) { Kule.gunAl(); n++; } if (Tug.al()) n++; for (const i of Oba.hazir()) { Oba.al(i); n++; }
-      const D = Dukkan; if (D.ayVar()) { D.ayAl(); n++; } if (D.vipVar()) { D.vipAl(); n++; } { const g = D.gun; g.p.forEach((p, i) => { if (p >= g.n[i] && !g.a[i]) { D.gunAl(i); n++; } }); if (D.gunSon(g)) { D.gunAl('son'); n++; } } { const h = D.hft; h.i.forEach((_, i) => { n += D.hftAl(i); }); n += D.hftAl('son'); } n += Avs.al(1); if (D.yolVar()) { D.yolAl(); n++; } n += Bugun.topla(); if (Sen.acik()) n += Sen.al();
+      const D = Dukkan; if (D.ayVar()) { D.ayAl(); n++; } if (D.vipVar()) { D.vipAl(); n++; } { const g = D.gun; g.p.forEach((p, i) => { if (p >= g.n[i] && !g.a[i]) { D.gunAl(i); n++; } }); if (D.gunSon(g)) { D.gunAl('son'); n++; } } { const h = D.hft; h.i.forEach((_, i) => { n += D.hftAl(i); }); n += D.hftAl('son'); } n += Avs.al(1); if (D.yolVar()) { D.yolAl(); n++; } n += Bugun.topla(); if (Sen.acik()) n += Sen.al(); if (Nvz.acik()) n += Nvz.al();
     } finally { UI.banner = b; } return n;
   }
 };
 /** armağan kutucukları */
 const armK = L => L.map(o => `<span>${odIc(o)}<i>${odAd(o)}</i></span>`).join('');
 PAN.hediye = {
-  ad: 'Armağanlar', get tabs() { return [['arma', 'Armağanlar'], ['giris', 'Her gün'], ...(Sen.acik() ? [['nar', 'Nardugan']] : []), ['ilk', 'İlk yükleme']]; },
+  ad: 'Armağanlar', get tabs() { return [['arma', 'Armağanlar'], ['giris', 'Her gün'], ...(Sen.acik() ? [['nar', 'Nardugan']] : []), ...(Nvz.acik() ? [['nev', 'Nevruz']] : []), ['ilk', 'İlk yükleme']]; },
   body(U_) {
-    const S = G.S, d = Arma.d, t = U_.tab; if (t === 'nar') return Sen.sayfa();
+    const S = G.S, d = Arma.d, t = U_.tab; if (t === 'nar') return Sen.sayfa(); if (t === 'nev') return Nvz.sayfa();
     if (t === 'giris') { const g = Etk.s.gir || { n: 0 }, al = g.d === gunK(), i = al ? (g.n - 1) % 7 : g.n % 7; return `<h3>Her gün bir armağan</h3><p class="note">Gün atlasan da sıran bozulmaz. Yedinci gün en büyüğü gelir.</p><div class="gir">${GIR.map((L, k) => `<div class="${k < i || (k === i && al) ? 'al' : ''} ${k === i && !al ? 'on' : ''} ${k === 6 ? 'buy' : ''}"><b>${k + 1}. gün</b>${armK(L.map(o => o[0] === 'altin' ? ['altin', o[1] + S.lvl * 25] : o))}</div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn gold" data-a="gir" ${al ? 'disabled' : ''}>${al ? 'Yarın yine gel' : 'Bugünkünü al'}</button></div>`; }
     if (t === 'ilk') { const q = Arma.ilkDur(), n = d.ilk.n | 0; return `<h3>İlk yüklemeye armağan</h3><p>İlk alışverişinde tutarı ne olursa olsun bu üç armağan da senin olur. Üç ayrı günde alırsın, süresi hiç dolmaz.</p><div class="gir uc">${ILKA.map((L, k) => `<div class="${k < n ? 'al' : k === n && q === 1 ? 'on' : ''}"><b>${k + 1}. gün</b>${armK(L)}</div>`).join('')}</div><div class="row" style="margin-top:14px">${q === 0 ? '<button class="btn" data-a="dukkana" data-v="akce">Dükkâna bak</button>' : `<button class="btn gold" data-a="pkilk" ${q === 1 ? '' : 'disabled'}>${q === 1 ? n + 1 + '. günü al' : q === 2 ? 'Yarın yine gel' : 'Hepsi sende'}</button>`}</div><p class="note">Bu armağanların hiçbiri sınıf takımı, ulu eşya ya da boss kanadı değil; onlar yalnız oynayarak kazanılır.</p>${DENE}`; }
     const V = Arma.svVar(), s = SVS.find(([l]) => S.lvl < l), hz = Arma.isik();
