@@ -5,8 +5,8 @@
    Giriş numarası (id) bütün dalgaları belirler, sonradan gelen de aynı dalgayı bulur. */
 const ZINB = [
   { k: 'balbal', m: 'tasbebek', ad: 'Taş İni', bad: 'Balbal Bey', nin: 'Balbal Bey’in', un: 'Bin yıldır nöbet tutan taş', s: 'Taşlar kıpırdıyor. İçeride bir bey uyanmış.', ac: 8, lv: 10, sc: 2.3, c: '#ffb04a', t: ['#ffd8a0', '#ffa03a'], ks: ['haydut', 'engerek', 'tasbebek'], us: 'tasbebek', sira: ['vur', 'dalga', 'yagmur', 'yavru'], fis: 1, yav: ['engerek', 'haydut'], ip: 'Yere vurunca dalgalar dışa yürür. Dalga geçince içeri gir.', z: [LAY.kaya, '#d8c4a8', '#b0987c', '#8a7258'], sis: [.075, .047, .03], hem: [1, .85, .68], ses: .8 },
-  { k: 'ayaz', m: 'karakon', ad: 'Ayaz Kuyusu', bad: 'Ayaz Kağan', nin: 'Ayaz Kağan’ın', un: 'Kışı kuyuya saklayan', s: 'Kuyunun dibinde kış hiç bitmiyor.', ac: 22, lv: 25, sc: 2.5, c: '#7ad0ff', t: ['#a8dcff', '#5ac0ff'], ks: ['buzkurdu', 'karakon', 'buzkurdu'], us: 'ayi', sira: ['halka', 'yagmur', 'atil', 'dalga'], fis: 1, yav: ['buzkurdu', 'karakon'], ip: 'Halka çizince dibine gir, kenarda kalan donar.', z: [LAY.kaya, '#c4d8ec', '#8caccc', '#6484a4'], sis: [.03, .06, .1], hem: [.7, .88, 1.08], ses: 1.1 },
-  { k: 'abra', m: 'evren', ad: 'Demir Zindan', bad: 'Abra', nin: 'Abra’nın', un: 'Yeraltı denizinin yılanı', s: 'Erlik’in tutsakları burada bekler. Kapıyı Abra tutar.', ac: 38, lv: 41, sc: 2, c: '#ff5a2a', t: ['#ff9a70', '#ff3a1a'], ks: ['kormos', 'tazi', 'kormos'], us: 'tazi', sira: ['cizgi', 'atil', 'halka', 'yagmur', 'yavru'], yav: ['tazi', 'kormos'], ip: 'Dört yana ışın salar, ardından atılır. Hiç durma.', z: [LAY.kaya, '#c0a49c', '#98706a', '#74484a'], sis: [.075, .024, .02], hem: [1.05, .74, .64], ses: .6 }
+  { k: 'ayaz', m: 'karakura', ad: 'Ayaz Kuyusu', bad: 'Ayaz Kağan', nin: 'Ayaz Kağan’ın', un: 'Kışı kuyuya saklayan', s: 'Kuyunun dibinde kış hiç bitmiyor.', ac: 22, lv: 25, sc: 2.5, c: '#7ad0ff', t: ['#c4ecff', '#5ac0ff'], ks: ['buzkurdu', 'karakon', 'buzkurdu'], us: 'ayi', sira: ['halka', 'yagmur', 'atil', 'dalga'], fis: 1, yav: ['buzkurdu', 'karakon'], ip: 'Halka çizince dibine gir, kenarda kalan donar.', z: [LAY.kaya, '#c4d8ec', '#8caccc', '#6484a4'], sis: [.03, .06, .1], hem: [.7, .88, 1.08], ses: 1.1 },
+  { k: 'abra', m: 'yutpa', ad: 'Demir Zindan', bad: 'Abra', nin: 'Abra’nın', un: 'Yeraltı denizinin yılanı', s: 'Erlik’in tutsakları burada bekler. Kapıyı Abra tutar.', ac: 38, lv: 41, sc: 2, c: '#ff5a2a', t: ['#ff9a78', '#ff3a1a'], ks: ['kormos', 'tazi', 'kormos'], us: 'tazi', sira: ['cizgi', 'atil', 'halka', 'yagmur', 'yavru'], yav: ['tazi', 'kormos'], ip: 'Dört yana ışın salar, ardından atılır. Hiç durma.', z: [LAY.kaya, '#c0a49c', '#98706a', '#74484a'], sis: [.075, .024, .02], hem: [1.05, .74, .64], ses: .6 }
 ];
 const ZINK = [['Olağan', 1, 0, [0, 58, 34, 7, 1]], ['Zor', 1.3, 6, [0, 36, 45, 16, 3]], ['Yiğit', 1.65, 12, [0, 14, 50, 28, 8]]], ZING = 3, ZINS = 480;
 
@@ -25,7 +25,7 @@ class ZinMob extends Mob {
   }
 }
 class ZinBoss extends Boss {
-  constructor(R) { const B = R.B, o = ZIN.ODA[2]; super(B.k, R.no, 1, { B: Object.assign({ c: B.c, bi: 5 }, B, { ad: B.bad, r: (MOB[B.m]?.r || .5) * B.sc * 1.05 }), A: { x: o.x, z: o.z - 5, r: o.r - 3 } }); this.R = R; this.lv = this.mlv = R.lv; this.gor = 40; this.don = 46; this.gez = o.r * .55; this.ry = 0; this.b.u.uTint.value.set(B.t[0]); this.zin = 1; }
+  constructor(R) { const B = R.B, o = ZIN.ODA[2]; super(B.k, R.no, 1, { B: Object.assign({ c: B.c, bi: 5 }, B, { ad: B.bad, r: bossR(B.m) * B.sc * 1.05 }), A: { x: o.x, z: o.z - 5, r: o.r - 3 } }); this.R = R; this.lv = this.mlv = R.lv; this.gor = 40; this.don = 46; this.gez = o.r * .55; this.ry = 0; this.b.u.uTint.value.set(B.t[0]); this.zin = 1; }
   soloHp() { const l = this.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * (150 + l * 5) * .82 * (.85 + .15 * this.R.kat) * Zindan.kisiK(); }
   frac() { return clamp(1 - this.mineF - Zindan.payi(99), 0, 1); }
   bildir() { }
@@ -90,7 +90,7 @@ const Zindan = {
   git(i, k, id) {
     const p = G.pl; if (this.R || !p.alive) return; if (G.combat > 2.5) { UI.toast('Savaşırken zindana inemezsin'); return; } if (Kule.on || Arena.on) { UI.toast('Önce bulunduğun meydandan ayrıl'); return; } if (!ZINB[i] || !ZINK[k]) return;
     Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; UI.bsil(); const P = p.pos, no = hashStr(id) >>> 0; this.ev = Math.hypot(P.x, P.z) > W.R - 10 ? { x: 6, z: 58 } : { x: P.x, z: P.z };
-    this.R = { id, no, i, k, B: ZINB[i], lv: this.seviye(i, k), kat: ZINK[k][1], adim: -1, kapi: 0, ML: [], boss: null, t: 0, sure: ZINS, olu: 0, bek: 2.6, es: 0 }; this.id_ = null; for (const m of new Set([ZINB[i].m, ZINB[i].us, ...ZINB[i].ks, ...ZINB[i].yav])) Mdl.load(m); Rn.black_ = 1; Snd.fx('quest');
+    this.R = { id, no, i, k, B: ZINB[i], lv: this.seviye(i, k), kat: ZINK[k][1], adim: -1, kapi: 0, ML: [], boss: null, t: 0, sure: ZINS, olu: 0, bek: 2.6, es: 0 }; this.id_ = null; for (const m of new Set([ZINB[i].m, ZINB[i].us, ...ZINB[i].ks, ...ZINB[i].yav])) Mdl.load(mMod(m)); Rn.black_ = 1; Snd.fx('quest');
     setTimeout(() => { const R = this.R; if (!R) return; this.kur(i); ZIN.on = 1; G.scene.add(this.g); this.hava(); if (p.ride) p.setRide(0); p.setWolf(0); p.wfT = 0; this.koy(0); p.hp = p.max; p.mp = p.mpm; Rn.black_ = 0; Etk.kut(1); let a = 0; for (const [, q] of this.esler()) a = Math.max(a, q[1] | 0); if (a > 0) { R.adim = Math.min(4, a) - 1; R.kapi = R.adim >= 3 ? 2 : R.adim >= 1 ? 1 : 0; this.koy(R.kapi); } UI.banner(R.B.ad, ZINK[k][0] + ' · ' + R.lv + '. seviye', 'boss'); }, 450);
   },
   koy(n) { const p = G.pl, o = ZIN.ODA[n]; p.pos.set(o.x, o.y, o.z + o.r - 4.5); p.vel.set(0, 0, 0); p.vy = 0; p.gr = 1; p.air = 0; p.ry = PI; p.target = null; p.eng = false; if (p.pet) p.pet.pos.copy(p.pos); G.cam.snap = 1; G.cam.yaw = PI; },

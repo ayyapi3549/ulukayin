@@ -71,7 +71,7 @@ else if(m<4.5){float q=N(vec3(p.x*12.,p.y*7.-t*.7,p.z*12.));k=smoothstep(.5,.9,q
 else if(m<5.5){float q=N(vec3(p.x*14.,p.y*8.+t*1.5,p.z*14.));k=smoothstep(.42,.8,q)*.8*(.4+r)+pow(r,3.)*.7;z=smoothstep(.62,.9,q);}
 else if(m<6.5){float q=fract(p.y*1.4-t*.55);k=smoothstep(.16,.0,abs(q-.5))*.9+pow(r,2.)*.75;z=.35+smoothstep(.1,.0,abs(q-.5));}
 else{float q=N(p*42.);float w=N(vec3(p.x*7.,p.y*5.-t*.5,p.z*7.));k=pow(r,2.)*.7+smoothstep(.86,.98,q)*(1.4+sin(t*5.+q*90.))+w*w*.35;z=smoothstep(.4,.7,w);}
-if(k<.02)discard;vec3 c=mix(a,b,clamp(z,0.,1.))*k*1.35;gl_FragColor=vec4(c,min(1.,k*.6));}` });
+if(k<.02)discard;vec3 c=mix(a,b,clamp(z,0.,1.))*k*1.35;c*=.42;gl_FragColor=vec4(c,min(1.,k*.2));}` });
   },
   /** silahtan kopan tanecikler */
   toz(x, B, t) {
@@ -85,7 +85,7 @@ void main(){float l=fract(s.x+t*mix(.5,1.1,s.y));vec4 w=modelMatrix*vec4(positio
   },
   /** Weapon ağı hazır olunca çağrılır */
   giydir(w) {
-    const g = w.g, x = g.sk && susOf('silah', g.sk); if (!x || w.sx) return; const geo = w.geos[0], ms = w.mat.userData.uni.uMS.value, bend = w.mat.userData.uni.uBend.value, B = this.profil(g.t, geo, ms), E = this.ek(x.k, g.t, B), S = w.mesh.scale; w.sx = [];
+    const g = w.g, x = g.sk && susOf('silah', g.sk); if (!x || w.sx) return; const geo = w.geos[0], ms = w.mat.userData.uni.uMS.value, bend = w.mat.userData.uni.uBend.value, B = this.profil(w.mn, geo, ms), E = null, S = w.mesh.scale; w.sx = [];
     if (E) { const e = new THREE.Mesh(E, this.ekM); e.scale.copy(S); e.castShadow = false; w.root.add(e); w.sx.push(e); if (bend) e.rotation.x = -bend * .4; } const k = new THREE.Mesh(w.geos[Math.min(1, w.geos.length - 1)], this.kabuk(x, ms, bend)); k.scale.copy(S); k.renderOrder = 3; w.root.add(k); w.sx.push(k); const t = this.toz(x, B, g.t); t.scale.copy(S); t.renderOrder = 4; w.root.add(t); w.sx.push(t); this.gor(w);
   },
   gor(w) { const l = w.lod || 0; if (w.sx) w.sx.forEach((m, i) => { m.visible = i === w.sx.length - 1 ? l < 1 : l < 2; }); },

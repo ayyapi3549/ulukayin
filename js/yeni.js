@@ -1,8 +1,13 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '1.3';
+const SURUM = '1.4';
 const YENI = [
+  ['Yeni görünüm', [
+    ['dolap', 'Kahramanlar ve kostümler', 'Dokuz kostüm ve erkek yiğitlerin zırhları baştan modellendi. Dolapta üstünde dene.', 'gucac', 'dolap'],
+    ['ada', 'Bosslar', 'On bir boss yeni bedenine kavuştu. En yakını Boss Adası’nda.', 'gucac', 'ada'],
+    ['gelis', 'Silahlar, kanatlar, binekler', 'Kırktan fazla silah, sekiz kanat ve beş binek yenilendi.', 'gucac', 'gelis']
+  ]],
   ['Yeni oyunlar', [
     ['horse', 'Yılkı atları', 'Yabani sürüye sinerek yaklaş, kement at, sırtında dengede kal. On ayrı don, ağıl ve tay var.', 'agil', '', 'yoldas'],
     ['ada', 'Boss Adası', 'Seviye seviye sekiz boss. Her birinin eşya oranı açıkça yazıyor.', 'gucac', 'ada'],
