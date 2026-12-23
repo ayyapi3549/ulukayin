@@ -127,6 +127,7 @@ ${S.wing ? `<h3>Kanat</h3><div class="row">${['Güneş', 'Turna', 'Erlik'].map((
 ${typeof Tasi === 'object' ? '<h3>Başka cihazda oyna</h3><p class="note">Kahramanını başka telefona ya da uygulamaya götür.</p><div class="row"><button class="btn sec" data-a="tasi">Kahramanını taşı</button></div>' : ''}<h3>Adın</h3><form class="nform name"><input maxlength="16" value="${esc(G.S.name)}" aria-label="Adın" autocomplete="off"><button class="btn sec">Değiştir</button></form>
 <h3>Denetimler</h3><p class="note">Yürü: WASD ya da sol çubuk. Bak: sürükle. Saldır: F. Beceriler: 1 – 4. Yuvarlan: Shift. Zıpla ve yüksel: boşluk. Alçal: C. Binek: R. İksir: Q. Oto: X. Hedef değiştir: Tab. Olta: F.</p>
 <h3>Kaydın</h3><p class="note">${Net.canSync ? 'İlerlemen hesabına kaydediliyor; telefonda aynı hesapla açınca kaldığın yerden sürer.' : 'İlerlemen bu cihaza kaydediliyor.'} Adın, seviyen, dileğin ve dünyadaki yerin bu dünyayı açan herkese görünür.</p><button class="btn red" data-a="sifir">${U_.st.z ? 'Emin misin? Her şey silinir' : 'Yolculuğu sıfırla'}</button>
+<h3>Yenilikler</h3><div class="row"><button class="btn sec" data-a="gucac" data-v="yeni">Neler eklendi?</button></div>
 <h3>Emeği geçenler</h3><p class="note">İnsan gövdeleri, kıyafet tabanları, hareket kitaplığı ve doğa parçaları: Quaternius (CC0). Bazı bossların gövdesi: MakeHuman topluluğu (CC0). İnsan hareketlerinin bir bölümü: CMU Graphics Lab Hareket Yakalama Veritabanı. Çizim kitaplığı: three.js (MIT). Kostümler, yaratıklar, dünya, dokular ve müzik bu oyun için üretildi.</p>`;
     },
     after(U_, b) {

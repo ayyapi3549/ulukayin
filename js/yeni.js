@@ -1,0 +1,32 @@
+'use strict';
+/* ==================== YENİLİKLER ==================== */
+/* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
+const SURUM = '1.3';
+const YENI = [
+  ['Yeni oyunlar', [
+    ['horse', 'Yılkı atları', 'Yabani sürüye sinerek yaklaş, kement at, sırtında dengede kal. On ayrı don, ağıl ve tay var.', 'agil', '', 'yoldas'],
+    ['ada', 'Boss Adası', 'Seviye seviye sekiz boss. Her birinin eşya oranı açıkça yazıyor.', 'gucac', 'ada'],
+    ['zindan', 'Zindanlar', 'Üç zindan, üç kademe. Tek başına ya da dostlarınla gir.', 'gucac', 'zindan'],
+    ['arena', 'Er Meydanı', 'Rakiplerle dövüş, basamak atla ya da dostunu düelloya çağır.', 'gucac', 'arena'],
+    ['etkin', 'Etkinlikler', 'Göç Kervanı, Altın Geyik, Ocak Savunması, Gök Kulesi ve balık tutma.', 'gucac', 'etkin']
+  ]],
+  ['Birlikte', [
+    ['gift', 'Dostluk', 'Dostuna kese ve eşya yolla, düşeni ayağa kaldır, ant içip kan kardeşi olun.', 'gucac', 'dost'],
+    ['oba', 'Oba ve Tuğ Savaşı', 'Obanı kur, haftanın ateşini birlikte yakın, bölgelere tuğunuzu dikin.', 'gucac', 'oba']
+  ]],
+  ['Güçlenme', [
+    ['guclen', 'Güçlen', 'Savaş gücünü sırada en çok ne artırır, tek sayfada gör.', 'gucac', 'guclen'],
+    ['birles', 'Birleştir', 'Aynı eşyadan üç tane, bir üst nadirliğe döner. En üstte Kızıl eşya var.', 'gucac', 'birles'],
+    ['gelis', 'Geliştir', 'Taşlar, soylar, kanat ve binek yıldızları.', 'gucac', 'gelis'],
+    ['unvan', 'Unvanlar', 'Her birinin ayrı gücü var. VIP ve gizli unvanlar da burada.', 'gucac', 'unvan'],
+    ['dolap', 'Dolap', 'Kostüm, kanat, aura ve silah görünüşlerini üstünde dene.', 'gucac', 'dolap']
+  ]]
+];
+const Yeni = {
+  t: 2,
+  adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.srm === SURUM) return; if (S.lvl < 2) { S.srm = SURUM; return; } if (G.S.q < 2 || UI.busy() || Cine.on || KULE.on || ZIN.on || ADA.on || G.combat > 0 || !G.pl.alive || G.now < 5) return; S.srm = SURUM; G.save(1); UI.open('yeni'); }
+};
+PAN.yeni = {
+  ad: 'Yenilikler',
+  body: () => `<p>Sen yokken dünya büyüdü. Bir karta dokun, oraya git.</p>${YENI.map(([b, L]) => `<h3>${b}</h3><div class="yng">${L.map(([i, ad, s, a, v, k]) => { const ac = Rehber.acik(k || v); return `<button data-a="${a}" data-v="${v}" ${ac ? '' : 'disabled'}>${ic(i)}<span><b>${ad}</b><small>${s}</small>${ac ? '' : `<small class="yk">${RHA[k || v]}. seviyede açılır</small>`}</span></button>`; }).join('')}</div>`).join('')}<p class="note" style="margin-top:14px">Yaratıklar, binekler, kristaller ve hava yenilendi. Hareketlerin çoğu gerçek insan hareketinden alındı. Bu sayfayı Ayarlar’da bulursun.</p>`
+};

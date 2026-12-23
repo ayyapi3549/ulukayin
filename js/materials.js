@@ -50,9 +50,13 @@ const Doku = {
   }
 };
 /* üç yüzlü ya da boru eşlemeli doku: tx = (katman+1, u, v) */
-const TX_FP = `uniform highp sampler2DArray uTa,uTn; varying vec3 vTx,vLP,vLN; varying vec2 vTu; vec3 tn_;`,
+const TX_FP = `uniform highp sampler2DArray uTa,uTn; varying vec3 vTx,vLP,vLN; varying vec2 vTu; vec3 tn_, kr_;`,
   TX_VP = 'attribute vec3 tx; varying vec3 vTx,vLP,vLN; varying vec2 vTu;', TX_VB = 'vTx = tx; vLP = position; vLN = normal; vTu = uv;',
-  TX_FC = `tn_ = vec3( 0. );
+  /* 90: billur. İçi bakışa göre kayan çatlaklı, yüzleri ayrı tonda, kenarı ışık tutan taş */
+  TX_FC = `tn_ = vec3( 0. ); kr_ = vec3( 0. );
+if ( vTx.x > 80. ) { vec3 kv_ = normalize( cameraPosition - vWP ), kn_ = normalize( cross( dFdx( vWP ), dFdy( vWP ) ) ), kr2_ = refract( - kv_, kn_, .74 ); float ku_ = vTu.x * 6., kf_ = fract( sin( floor( ku_ ) * 12.9898 + floor( vLP.x * .5 + 9. ) ) * 43758.5453 ), ke_ = smoothstep( .84, .98, abs( fract( ku_ ) - .5 ) * 2. ), kq_ = pow( 1. - abs( dot( kv_, kn_ ) ), 2.5 );
+ vec3 k1_ = vLP + kr2_ * .35, k2_ = vLP + kr2_ * 1.1; float ki_ = texture2D( uDet, vec2( k1_.x + k1_.z, k1_.y * .45 ) * .55 ).r, kj_ = texture2D( uDet, vec2( k2_.z - k2_.x, k2_.y * .5 + 3. ) * .34 ).g; float kc_ = smoothstep( .5, .62, ki_ ) * ( 1. - smoothstep( .62, .74, ki_ ) ), kd_ = smoothstep( .38, .7, kj_ );
+ diffuseColor.rgb *= mix( .34, 1.15, kf_ * .55 + kd_ * .45 ) + ke_ * .5; kr_ = vColor.rgb * ( kq_ * .55 + ke_ * .22 + kc_ * .22 + kd_ * vTu.y * .16 ) * ( 1. + uNight * .9 ); } else
 if ( vTx.x > .5 ) { float l_ = floor( vTx.x + .5 ) - 1.; vec3 q_ = vLP * vTx.z, dx_ = dFdx( q_ ), dy_ = dFdy( q_ ); vec4 a_, n_;
  if ( vTx.y > .001 ) { vec2 u_ = vec2( vTu.x * vTx.y, - vTu.y * vTx.z ), ux_ = dFdx( u_ ), uy_ = dFdy( u_ ); a_ = textureGrad( uTa, vec3( u_, l_ ), ux_, uy_ ); n_ = textureGrad( uTn, vec3( u_, l_ ), ux_, uy_ ) * 2. - 1.; vec3 px_ = dFdx( vWP ), py_ = dFdy( vWP ), N_ = normalize( cross( px_, py_ ) ), T_ = cross( py_, N_ ) * ux_.x + cross( N_, px_ ) * uy_.x, B_ = cross( py_, N_ ) * ux_.y + cross( N_, px_ ) * uy_.y; float iv_ = inversesqrt( max( max( dot( T_, T_ ), dot( B_, B_ ) ), 1e-20 ) ); tn_ = ( T_ * n_.x - B_ * n_.y ) * iv_; }
  else { vec3 w_ = pow( abs( normalize( vLN ) ), vec3( 4. ) ); w_ /= w_.x + w_.y + w_.z; a_ = vec4( 0. ); n_ = a_; vec4 m_;
@@ -60,7 +64,7 @@ if ( vTx.x > .5 ) { float l_ = floor( vTx.x + .5 ) - 1.; vec3 q_ = vLP * vTx.z, 
   if ( w_.y > .02 ) { a_ += w_.y * textureGrad( uTa, vec3( q_.xz, l_ ), dx_.xz, dy_.xz ); m_ = textureGrad( uTn, vec3( q_.xz, l_ ), dx_.xz, dy_.xz ) * 2. - 1.; n_ += w_.y * m_; tn_ += w_.y * vec3( m_.x, 0., - m_.y ); }
   if ( w_.z > .02 ) { a_ += w_.z * textureGrad( uTa, vec3( q_.x, - q_.y, l_ ), vec2( dx_.x, - dx_.y ), vec2( dy_.x, - dy_.y ) ); m_ = textureGrad( uTn, vec3( q_.x, - q_.y, l_ ), vec2( dx_.x, - dx_.y ), vec2( dy_.x, - dy_.y ) ) * 2. - 1.; n_ += w_.z * m_; tn_ += w_.z * vec3( m_.x, m_.y, 0. ); } }
  diffuseColor.rgb *= a_.rgb * 1.9; } else`,
-  TX_FE = 'if ( vTx.x > .5 ) normal = normalize( normal + mat3( viewMatrix ) * tn_ * .85 );';
+  TX_FE = 'totalEmissiveRadiance += kr_; if ( vTx.x > .5 && vTx.x < 80. ) normal = normalize( normal + mat3( viewMatrix ) * tn_ * .85 );';
 /* süzülen bulut gölgeleri */
 const CLOUD_FC = `
 float cs_ = texture2D( uDet, vWP.xz * .0021 + vec2( uTime * .0035, uTime * .0016 ) ).g;
@@ -75,7 +79,7 @@ const govFC = `{ vec3 co_ = uPl - cameraPosition, cp_ = vWP - cameraPosition; fl
 /* Dekor malzemesi: köşe rengi + ışıma */
 function propMat(o = {}) {
   return patch(new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o.mat || {})), {
-    key: 'prop' + (o.sway || 0) + (o.fogk || 1) + (o.glow || 1) + (o.gor ? 'g' : ''), def: o.fogk ? { FOGK: o.fogk.toFixed(1) } : {},
+    key: 'prop' + (o.sway || 0) + (o.fogk || 1) + (o.glow || 1) + (o.gor ? 'g' + o.gor : ''), def: o.fogk ? { FOGK: o.fogk.toFixed(1) } : {},
     vp: 'attribute float emi; varying float vEmi;' + TX_VP,
     vb: 'vEmi = emi;' + TX_VB + (o.sway ? `
 #ifdef USE_INSTANCING
@@ -86,7 +90,7 @@ vec4 ip_ = vec4( 0. );
 float sw_ = position.y * ${o.sway.toFixed(3)} * uWind;
 transformed.x += sin( uTime * 1.3 + ip_.x * .2 + ip_.z * .13 ) * sw_ + sin( uTime * 4. + position.y * 2. + position.x * 3. ) * sw_ * .25;
 transformed.z += cos( uTime * 1.1 + ip_.x * .15 ) * sw_ * .7;` : ''),
-    fp: 'varying float vEmi;' + TX_FP, fc: (o.gor ? govFC : '') + CLOUD_FC + TX_FC + `
+    fp: 'varying float vEmi;' + TX_FP, fc: (o.gor === 2 ? gorFC( .8, 2.2 ) : o.gor ? govFC : '') + CLOUD_FC + TX_FC + `
 diffuseColor.rgb *= .82 + .36 * texture2D( uDet, vWP.xz * .11 + vWP.y * .13 ).r;`,
     fe: TX_FE + `totalEmissiveRadiance += vColor.rgb * vEmi * ${(o.glow || 1).toFixed(2)};`
   });
