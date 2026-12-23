@@ -88,7 +88,7 @@ const Orman = {
   ekle(k, ms, P, o) {
     const n = ms.length, M = new Float32Array(n * 16), C = new Float32Array(n * 5); let s0 = null; for (const p of P) { p.g[0].computeBoundingSphere(); const b = p.g[0].boundingSphere; s0 = s0 ? s0.union(b) : b.clone(); }
     ms.forEach((m, i) => { m.toArray(M, i * 16); const s = m.getMaxScaleOnAxis(); _v.copy(s0.center).applyMatrix4(m); C.set([_v.x, _v.y, _v.z, s0.radius * s, hash2(i, n + k.length)], i * 5); });
-    const T = { k, n, M, C, o, r1: s0.radius, L: new Int8Array(n), P: P.map(p => p.g.map((g, l) => { const im = new THREE.InstancedMesh(g, p.m, n); im.count = 0; im.visible = false; im.frustumCulled = false; im.receiveShadow = true; im.gol = p.gol && this.q.shadow > 0; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.gs = 0; if (im.gol) { let e = 0; im.onBeforeShadow = () => { e = im.count; im.count = im.gs; }; im.onAfterShadow = () => { im.count = e; }; } this.sc.add(im); return im; })) }; this.tur.push(T); return T;
+    const T = { k, n, M, C, o, r1: s0.radius, L: new Int8Array(n), P: P.map(p => p.g.map((g, l) => { const im = new THREE.InstancedMesh(g, !l && p.m0 || p.m, n); im.count = 0; im.visible = false; im.frustumCulled = false; im.receiveShadow = true; im.gol = p.gol && this.q.shadow > 0; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.gs = 0; if (im.gol) { let e = 0; im.onBeforeShadow = () => { e = im.count; im.count = im.gs; }; im.onAfterShadow = () => { im.count = e; }; } this.sc.add(im); return im; })) }; this.tur.push(T); return T;
   },
   /** kart ormanı: karolar pişirilir, tek örneklemeli ağ */
   kartlar(list) {

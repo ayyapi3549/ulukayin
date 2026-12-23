@@ -107,7 +107,7 @@ class Human {
     else if (a === 'spin') { Klip.add(Q, K.s2, .26 + .05 * Math.sin(p * 30), 1); }
     else if (a === 'roar') { const e = sstep(0, .3, p) * (1 - sstep(.72, 1, p)); Klip.add(Q, K.idle, this.t, 1 - e * .9); Klip.add(Q, K.roar, .5 + Math.sin(this.t * 34) * .03, e * .9); }
     else if (a === 'wave' && K.selam) { /* kaldır, salla, indir: süre kısaysa salınım kısalır */ const k = K.selam, U = this.actD > 9, T = U ? this.actT % (k.d + 3) : this.actT, R = (U ? k.d : this.actD) - .78, e = k.d - .78, w = sstep(R - .18, R + .02, T); Klip.add(Q, k, Math.min(T, e), 1 - w); Klip.add(Q, k, e + T - R, w); }
-    else if (HAR_LOOP[a]) { const k = K[HAR_LOOP[a]] || K.idle; Klip.add(Q, k, a === 'work' ? this.t : this.actT, 1); } else Klip.add(Q, K.idle, this.t, 1); Klip.norm(Q); return 1;
+    else if (HAR_LOOP[a]) { const k = K[HAR_LOOP[a]] || K.idle; Klip.add(Q, k, a === 'work' ? this.t : a === 'dance' ? Date.now() / 1000 % 3600 : this.actT, 1); } else Klip.add(Q, K.idle, this.t, 1); Klip.norm(Q); return 1;
   }
   /** st: {mv hız payı, ride, fly, air, vy, fight, sit, sneak, walk} */
   update(dt, st) {

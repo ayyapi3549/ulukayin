@@ -22,7 +22,7 @@ const Etk = {
   get s() { const S = G.S; return S.et && typeof S.et === 'object' ? S.et : (S.et = {}); },
   get tamga() { return Math.max(0, G.S.tm | 0); },
   ver(n, neden) { if (n <= 0) return; G.S.tm = this.tamga + n; UI.toast('+' + n + ' tamga' + (neden ? ', ' + neden : ''), 'dust'); UI.dirty = 1; },
-  tur: e => ESIRA[((e % 4) + 4) % 4],
+  tur: e => ESIRA[((e % ESIRA.length) + ESIRA.length) % ESIRA.length],
   /** o anki ya da sıradaki etkinlik */
   an(t = Date.now() / 1000) { const e = Math.floor(t / EPER), i = t - e * EPER, v = i < ESUR; return { e: v ? e : e + 1, k: this.tur(v ? e : e + 1), canli: v, kal: v ? ESUR - i : EPER - i }; },
   liste(n = 6) { const a = this.an(), L = []; for (let i = 0; i < n; i++) L.push({ e: a.e + i, k: this.tur(a.e + i), t: (a.e + i) * EPER, canli: !i && a.canli }); return L; },
@@ -30,16 +30,16 @@ const Etk = {
   pay(k) { const s = this.s, d = gunK(); if (s.gd !== d) { s.gd = d; s.gn = {}; } const n = s.gn[k] = (s.gn[k] || 0) + 1; return n <= 3 ? 1 : .5; },
   odul(k, t, xp, au, d) { const p = this.pay(k); G.addXp(Math.round(mobXp(G.S.lvl) * xp * p)); G.gold(Math.round((20 + G.S.lvl * 9) * au * p)); if (d) { G.S.dust += d; UI.toast('+' + d + ' düş tozu', 'dust'); } this.ver(Math.max(1, Math.round(t * p)), p < 1 ? 'bugünkü dördüncüden sonra yarısı' : ''); this.s.top = (this.s.top || 0) + 1; G.save(1); },
   katil(k, e) {
-    const p = G.pl; if (!p.alive) return; if (Kule.on || Zindan.on) { UI.toast(Zindan.on ? 'Önce zindandan çık' : 'Önce kuleden in'); return; } if (G.combat > 2.5) { UI.toast('Savaşırken katılamazsın'); return; } if (this.on) this.birak(); UI.close(); UI.auto(0); G.way = null; const a = this.an(); e = e ?? (a.canli && a.k === k ? a.e : a.e - 4);
-    const O = { yaris: Yaris, yildiz: Yildiz, ocak: Ocak, geyik: Geyik }[k]; this.on = new O(e, a.canli && a.k === k && a.e === e); this.kut(1); Snd.fx('quest');
+    const p = G.pl; if (!p.alive) return; if (Kule.on || Zindan.on) { UI.toast(Zindan.on ? 'Önce zindandan çık' : 'Önce kuleden in'); return; } if (G.combat > 2.5) { UI.toast('Savaşırken katılamazsın'); return; } if (this.on) this.birak(); UI.close(); UI.auto(0); G.way = null; const a = this.an(); e = e ?? (a.canli && a.k === k ? a.e : a.e - ESIRA.length);
+    const O = { yaris: Yaris, yildiz: Yildiz, ocak: Ocak, geyik: Geyik, kervan: Kervan }[k]; this.on = new O(e, a.canli && a.k === k && a.e === e); this.kut(1); Snd.fx('quest');
   },
   birak(m) { const o = this.on; if (!o) return; this.on = null; o.bitir?.(); this.kut(0); if (m) UI.toast(m); },
   /** ekrandaki etkinlik kutusu */
   kut(v) { const b = $('#ek'); b.hidden = !v; if (!v) this.kt = ''; },
   yaz(a, b, k) { const t = a + '|' + b; if (this.kt !== t) { this.kt = t; $('#ek b').textContent = a; $('#ek span span').textContent = b; } $('#ek u').style.transform = `scaleX(${clamp(k ?? 1, 0, 1).toFixed(3)})`; },
   adim(dt) {
-    const o = this.on; if (o) { if (!G.pl.alive && o.k !== 'ocak') { this.birak(ETUR[o.k].ad + ' yarım kaldı'); } else if (o.adim(dt) === false) this.birak(); }
-    this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = .5; const a = this.an(), T = ETUR[a.k], b = $('#etk'), g = !this.on && !Kule.on && !Arena.on && !Zindan.on && !Balik.on && (a.canli || a.kal < 90) && G.S.q > 2; b.hidden = !g; if (g) { const s = a.canli ? T.ad + ' ' + esur(a.kal) : T.ad + ' ' + esur(a.kal) + ' sonra'; if (b._s !== s) { b._s = s; b.lastElementChild.textContent = s; } b.classList.toggle('live', a.canli); if (b._k !== a.k) { b._k = a.k; b.firstElementChild.innerHTML = ic(T.ic); } }
+    const o = this.on; if (o) { if (!G.pl.alive && o.k !== 'ocak' && o.k !== 'kervan') { this.birak(ETUR[o.k].ad + ' yarım kaldı'); } else if (o.adim(dt) === false) this.birak(); }
+    this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = .5; const a = this.an(), T = ETUR[a.k], b = $('#etk'), g = !this.on && !Kule.on && !Arena.on && !Zindan.on && !Balik.on && (a.canli || a.kal < 90) && G.S.q > 2; b.hidden = !g; if (g) { const s = esur(a.kal) + (a.canli ? '' : ' sonra'); if (b._s !== a.k + s) { b._s = a.k + s; b.lastElementChild.innerHTML = '<b>' + T.ad + ' </b>' + s; } b.classList.toggle('live', a.canli); if (b._k !== a.k) { b._k = a.k; b.firstElementChild.innerHTML = ic(T.ic); } }
     if (a.canli && this.du !== a.e && a.kal > 60) { this.du = a.e; if (G.S.q > 2 && !this.on && !Kule.on && !Arena.on && !Zindan.on && !UI.busy()) { UI.banner(T.ad, T.s + ' Sol üstteki düğmeyle katıl.'); Snd.fx('quest'); } }
     const gd = this.s.gir, d = gunK(); if ((!gd || gd.d !== d) && !this.gs && G.S.q > 1 && !UI.busy() && !Cine.on && !KULE.on && !ZIN.on && !(G.combat > 0) && G.now > 6) { this.gs = 1; UI.open('etkin'); $('#panel .tabs [data-t="giris"]')?.click(); }
   },

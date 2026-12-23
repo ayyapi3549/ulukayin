@@ -45,7 +45,7 @@ const Guc = {
   },
   topla(dn) { const T = {}; for (const [, o] of this.kaynak(dn)) for (const k in o) T[k] = (T[k] || 0) + o[k]; return T; },
   /** ham değerlere katkıyı işler */
-  isle(b, o) { const y = k => 1 + (o[k] || 0) / 100; return { atk: b.atk * y('atk'), max: Math.round(b.max * y('hp')), def: b.def * y('def'), crit: Math.min(.65, b.crit + (o.crit || 0) / 100), spd: b.spd * y('spd') }; },
+  isle(b, o) { const y = k => 1 + (o[k] || 0) / 100; return { atk: b.atk * y('atk'), max: Math.round(b.max * y('hp')), def: b.def * y('def'), crit: Math.min(.65, b.crit + (o.crit || 0) / 100), spd: b.spd * y('spd'), kh: o.kh || 0 }; },
   guc: q => Sg.guc(q),
   /** bu süs takılınca güç ne olur: [şimdi, sonra] */
   fark(t, k) { const b = G.pl.ham; return b ? [this.guc(this.isle(b, G.pl.oz)), this.guc(this.isle(b, this.topla({ t, k })))] : [0, 0]; },

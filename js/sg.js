@@ -5,7 +5,7 @@
    Savaş hesabı bu sayıyı kullanmaz; yalnız gösterilir, sıralanır ve kule için ölçü olur. */
 const Sg = {
   den(p) { return Math.round(1e6 * Math.pow(Math.max(1, p) / 7400, 1.8)); },
-  ham: q => q.atk * 4 + q.max * .55 + q.def * 7 + q.crit * 300,
+  ham: q => q.atk * 4 * (1 + (q.kh || 0) * .0025 + (q.bc || 0) * .006) + q.max * .55 + q.def * 7 + q.crit * 300 + q.atk * Math.max(0, q.crit - .07) * 1.6,
   guc(q) { return this.den(this.ham(q)); },
   get(){ return G.pl ? this.guc(G.pl) : 0; },
   /** l seviyesinde, kuşamı yerinde bir yolcunun gücü */
@@ -26,7 +26,7 @@ const Sg = {
   kutla() { const S = G.S; let k = S.sgk || 0, t = 0; while (k < this.esik.length && this.son >= this.esik[k]) { k++; t += 1 + k; } if (k === (S.sgk || 0)) return; S.sgk = k; S.dust += t; UI.banner(this.yaz(this.esik[k - 1]) + ' SG', 'Savaş gücün yeni bir göğe ulaştı · +' + t + ' düş tozu'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2, 16, '#ffd46a', 1.6); G.save(1); UI.dirty = 1; },
   bas(n) { const b = this.b || (this.b = $('#me .sg b')); if (b._n !== n) { b._n = n; b.textContent = this.yaz(n); } },
   adim(dt) {
-    if (this.z <= 0) return; this.z -= dt; this.t += dt; const k = 1 - Math.pow(1 - clamp(this.t / 1.15, 0, 1), 3); this.v = lerp(this.g0, this.son, k); this.bas(Math.round(this.v)); const e = this.e || (this.e = $('#sgp')), me = this.m || (this.m = $('#me .sg'));
+    if (this.z <= 0) return; if (this.goster && UI.bq?.length && (this.gw = (this.gw || 0) + dt) < 9) return; this.gw = 0; this.z -= dt; this.t += dt; const k = 1 - Math.pow(1 - clamp(this.t / 1.15, 0, 1), 3); this.v = lerp(this.g0, this.son, k); this.bas(Math.round(this.v)); const e = this.e || (this.e = $('#sgp')), me = this.m || (this.m = $('#me .sg'));
     if (this.goster) { this.goster = 0; e.hidden = false; e.className = this.art >= 0 ? 'on' : 'on az'; e.getAnimations?.().forEach(a => { a.cancel(); a.play(); }); me.classList.toggle('az', this.art < 0); me.classList.add('on'); }
     e.firstElementChild.textContent = this.yaz(this.v); e.lastElementChild.textContent = (this.art >= 0 ? '+' : '−') + this.yaz(Math.abs(this.art)); if (this.z <= 0) { this.v = this.son; this.bas(this.son); e.hidden = true; e.className = ''; me.classList.remove('on'); this.art = 0; }
   },

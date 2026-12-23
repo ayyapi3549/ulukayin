@@ -2,14 +2,14 @@
 /* ==================== GÜÇLEN: sırada ne var? ==================== */
 /* Menüdeki sayfalar seviyeyle birer birer açılır, böylece yeni gelen hepsini birden görmez.
    Güçlen sayfası o an yapılabilecek işleri, getireceği SG'ye göre sıralar. */
-const RHA = { guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, zindan: 8 };
+const RHA = { guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, gelis: 7, zindan: 8 };
 const Rehber = {
   t: 1, y: new Set(),
   acik: k => (G.S?.lvl || 1) >= (RHA[k] || 1),
   ac(k) { if (!this.acik(k)) { UI.toast(UI.M.find(m => m[0] === k)[2] + ' ' + RHA[k] + '. seviyede açılır'); return; } if (this.y.delete(k)) { (G.S.rhg ||= []).push(k); UI.dirty = 1; } UI.open(k); },
   adim(dt) {
     if (this.mk !== !!(KULE.on || ZIN.on)) { this.mk = !!(KULE.on || ZIN.on); document.body.classList.toggle('mey', this.mk); }
-    if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.rh === undefined) { S.rh = S.lvl; for (const k of ['guclen', 'kitap', 'oba', 'arena', 'ada', 'birles', 'zindan']) if (S.lvl > 1 && this.acik(k)) this.y.add(k); this.boya(); UI.dirty = 1; return; }
+    if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.rh === undefined) { S.rh = S.lvl; for (const k of ['guclen', 'kitap', 'oba', 'arena', 'ada', 'birles', 'gelis', 'zindan']) if (S.lvl > 1 && this.acik(k)) this.y.add(k); this.boya(); UI.dirty = 1; return; }
     if (S.rh !== S.lvl) { const L = UI.M.filter(m => RHA[m[0]] > S.rh && RHA[m[0]] <= S.lvl); S.rh = S.lvl; if (L.length) { for (const m of L) this.y.add(m[0]); UI.banner(L.map(m => m[2]).join(', '), L.length > 1 ? 'Menüde yeni sayfalar açıldı' : 'Menüde yeni bir sayfa açıldı'); } this.boya(); UI.dirty = 1; }
     if (this.bl !== S.lvl) this.boya();
   },
@@ -19,7 +19,7 @@ const Rehber = {
   dene(f) { const S = G.S, geri = f(S); let g = 0; try { g = Sg.guc(Guc.isle(G.taban(S), Guc.topla())); } finally { geri(); } return g - G.power(); },
   ek(o) { const T = Guc.topla(); for (const k in o) T[k] = (T[k] || 0) + o[k]; return Sg.guc(Guc.isle(G.pl.ham, T)) - G.power(); },
   /** en iyi eşyaların hepsi takılsa */
-  iyiler() { const S = G.S, L = {}; for (const it of S.items) { const e = L[it.s] || S.eq[it.s]; if (!e || itemPow(it) > itemPow(e)) L[it.s] = it; } return Object.values(L); },
+  iyiler() { const S = G.S, L = {}, g = G.power(); for (const it of S.items) { const e = S.eq[it.s]; if (e && itemPow(it) < itemPow(e) * .85) continue; const v = e ? Sg.dene(it) : 1e15 + itemPow(it); if (v > g + 1 && (!L[it.s] || v > L[it.s][1])) L[it.s] = [it, v]; } return Object.values(L).map(x => x[0]); },
   ors() { let b = null; for (const it of Object.values(G.S.eq)) { if (!it || it.up >= 9) continue; const c = upCost(it), g = this.dene(() => { it.up++; return () => it.up--; }), r = upRate(it.up), v = g * r / Math.max(30, c); if (c <= G.S.au && (!b || v > b.v)) b = { it, c, g, r, v }; } return b; },
   sus() { let b = null; const d = Dukkan.d; for (const t of ['kost', 'silah', 'kanat', 'aura', 'iz']) for (const x of SUS[t] || []) { if (d.tak[t] === x.k || !Dukkan.var_(t, x.k)) continue; const f = Guc.fark(t, x.k), g = f[1] - f[0]; if (g > 0 && (!b || g > b.g)) b = { t, x, g }; } return b; },
   unvan() { let b = null; const T = Unvan.takili(); for (const u of UNV) { if (u === T || !Unvan.sahip(u)) continue; const f = Unvan.fark(u.k), g = f[1] - f[0]; if (g > 0 && (!b || g > b.g)) b = { u, g }; } return b; },
@@ -31,13 +31,15 @@ const Rehber = {
     { const u = this.unvan(); if (u) A.push({ ic: 'unvan', ad: u.u.ad + ' unvanı daha güçlü', s: Guc.kisa(u.u.o, 4), g: u.g, b: 'Tak', a: 'gucun', v: u.u.k }); }
     { const s = this.sus(); if (s) A.push({ ic: 'dolap', ad: s.x.ad + ' takılı değil', s: SUST[s.t] || 'Silah kostümü', g: s.g, b: 'Tak', a: 'gucsus', v: s.t + ':' + s.x.k }); }
     { const g = Birles.gruplar().find(g => { const u = Birles.uclu(g[2]); return u && Birles.yeter(Birles.bedel(u)); }); if (g) { const u = Birles.uclu(g[2]), r = Birles.sonuc(u), f = Sg.dene(r) - sg; A.push({ ic: 'birles', ad: 'Üç eşya birleşmeye hazır', s: RAR[r.ra].ad + ' ' + SLOT[r.s].toLocaleLowerCase('tr') + ' olacak', g: Math.max(0, f), b: 'Birleştir', a: 'gucac', v: 'birles' }); } }
+    if (Bec.bos()) { const n = Bec.bos(), d = Bec.d, e = { r: d.r.slice(), p: d.p.slice() }; A.push({ ic: 'dash', ad: n + ' beceri puanın var', s: 'Becerilerin hasarını ve etkisini artırır', g: this.dene(() => { const h = Bec.son; Bec.son = () => { }; Bec.dagit(); Bec.son = h; return () => { d.r.splice(0, 4, ...e.r); d.p.splice(0, 3, ...e.p); }; }), b: 'Dağıt', a: 'becac' }); }
+    if (this.acik('gelis')) { const f = Gelis.dagitFark(); if (f > 0) A.push({ ic: 'gelis', ad: Gelis.bosTas() ? 'Boş yuvan ve takılacak taşın var' : 'Taşlarını daha iyi dizebilirsin', s: 'En güçlü taşlar yuvalara dağıtılır', g: f, b: 'Tak', a: 'gucdag' }); for (const k of ['binek', 'kanat']) if (Gelis.yilYeter(k)) A.push({ ic: k === 'binek' ? 'horse' : 'kanat', ad: k === 'binek' ? 'Bineğin beslenmeye hazır' : 'Kanadına tüy ekleyebilirsin', s: YIL[k].bs[Gelis.basamak(k)] + ', ' + Gelis.d[k] + ' yıldız', g: this.dene(() => { const d = Gelis.d, o = d[k]; d[k]++; return () => { d[k] = o; }; }), b: 'Git', a: 'geliste', v: k }); }
     { const o = this.ors(); if (o) A.push({ ic: 'anvil2', ad: o.it.n + ' +' + (o.it.up + 1) + ' olabilir', s: fmt(o.c) + ' altın, tutma olasılığı %' + Math.round(o.r * 100), g: o.g, b: 'Örse git', a: 'gucors', v: o.it.s }); }
-    if (Kule.gunVar()) A.push({ ic: 'etkin', ad: 'Günlük kule payın hazır', s: Kule.gunluk().tm + ' tamga ve altın', b: 'Al', a: 'guckul' }); if (Oba.hazir().length) A.push({ ic: 'oba', ad: 'Obanın haftalık ödülü hazır', s: OHED[Oba.hazir()[0]][1] + ' ateşi', b: 'Al', a: 'gucac', v: 'oba' });
+    if (Kule.gunVar()) A.push({ ic: 'etkin', ad: 'Günlük kule payın hazır', s: Kule.gunluk().tm + ' tamga ve altın', b: 'Al', a: 'guckul' }); if (Tug.isik()) A.push({ ic: 'oba', ad: 'Tuğ payın birikti', s: Tug.pay() + ' tamga ve altın', b: 'Al', a: 'tugac' }); if (Oba.hazir().length) A.push({ ic: 'oba', ad: 'Obanın haftalık ödülü hazır', s: OHED[Oba.hazir()[0]][1] + ' ateşi', b: 'Al', a: 'gucac', v: 'oba' });
     A.sort((a, b) => (b.g || 0) - (a.g || 0));
     const q = G.Q; if (q) B.push({ ic: 'rib', ad: 'Destan: ' + q.ad, s: q.s + (q.xp ? ' · ' + fmt(q.xp) + ' deneyim' : ''), b: 'Götür', a: 'gucoto' });
     if (this.acik('ada')) { let i = -1; ADAB.forEach((b, k) => { if (!Ada.olu(k) && Ada.oner(k) <= sg * 1.1 && b.lv <= S.lvl + 6) i = k; }); if (i >= 0) { const O = Ada.oran(i); B.push({ ic: 'ada', ad: ADAB[i].ad + ' uyanık, gücün yetiyor', s: 'Efsanevi ve üstü %' + (O[2] + O[3]).toLocaleString('tr-TR') + ', destansı %' + O[1].toLocaleString('tr-TR'), b: 'Adaya', a: 'adagit', v: i }); } }
     if (Kule.en < KAT) { const n = Kule.en + 1, o = Kule.oner(n), y = sg >= o * .9; B.push({ ic: 'etkin', ad: 'Gök Kulesi ' + n + '. kat', s: 'Önerilen SG ' + Sg.kisa(o) + (y ? '' : ', biraz daha güçlen'), g: this.ek({ atk: KATM, hp: KATM }), b: 'Çık', a: 'kulegir', z: !y }); }
-    if (this.acik('arena') && Arena.kalan()) B.push({ ic: 'arena', ad: 'Er Meydanı', s: 'Bugün ' + Arena.kalan() + ' dövüş hakkın var', b: 'Bak', a: 'gucac', v: 'arena' }); if (this.acik('zindan') && Zindan.kalan()) B.push({ ic: 'zindan', ad: 'Zindan', s: 'Bugün ' + Zindan.kalan() + ' sandığın var, dostunla +%25', b: 'Bak', a: 'gucac', v: 'zindan' }); if (this.acik('oba') && !Oba.d) B.push({ ic: 'oba', ad: 'Bir obaya katıl', s: 'Hep +%2 deneyim, yanındaki her obadaş için +%2 daha', b: 'Bak', a: 'gucac', v: 'oba' });
+    if (this.acik('arena') && Arena.kalan()) B.push({ ic: 'arena', ad: 'Er Meydanı', s: 'Bugün ' + Arena.kalan() + ' dövüş hakkın var', b: 'Bak', a: 'gucac', v: 'arena' }); if (this.acik('zindan') && Zindan.kalan()) B.push({ ic: 'zindan', ad: 'Zindan', s: 'Bugün ' + Zindan.kalan() + ' sandığın var, dostunla +%25', b: 'Bak', a: 'gucac', v: 'zindan' }); if (S.lvl >= 6 && Tug.hak() && Tug.say() < 5) { const i = TUGL.findIndex((q, i) => Tug.acik(i) && Tug.kim(i) < 1); if (i >= 0) B.push({ ic: 'oba', ad: 'Tuğ savaşı', s: TUGL[i].ad + ': ' + ozList(TUGL[i].o), b: 'Bak', a: 'tugac' }); } if (this.acik('oba') && !Oba.d) B.push({ ic: 'oba', ad: 'Bir obaya katıl', s: 'Hep +%2 deneyim, yanındaki her obadaş için +%2 daha', b: 'Bak', a: 'gucac', v: 'oba' });
     if (this.acik('etkin')) { const a = Etk.an(); B.push({ ic: ETUR[a.k].ic, ad: ETUR[a.k].ad + (a.canli ? ' sürüyor' : ''), s: (a.canli ? 'Bitmesine ' : 'Başlamasına ') + esur(a.kal) + ' · tamga ve deneyim', b: 'Bak', a: 'gucac', v: 'etkin' }); }
     return [A, B];
   },

@@ -3,7 +3,7 @@
 const U = {
   uTime: { value: 0 }, uDet: { value: null }, uWind: { value: 1 }, uPl: { value: V3() }, uSun: { value: V3(0, 1, 0) },
   uRim: { value: new THREE.Color(.5, .7, 1) }, uNight: { value: 0 }, uHM: { value: null }, uCM: { value: null }, uCam: { value: V3() },
-  uTa: { value: null }, uTn: { value: null }, uOt: { value: null }
+  uTa: { value: null }, uTn: { value: null }, uOt: { value: null }, uIslak: { value: 0 }
 };
 /* yumuşak, çizgi film tadında ışık geçişi ve uzağa doğru yumuşayan sis */
 THREE.ShaderChunk.lights_lambert_pars_fragment = THREE.ShaderChunk.lights_lambert_pars_fragment
@@ -66,10 +66,16 @@ const CLOUD_FC = `
 float cs_ = texture2D( uDet, vWP.xz * .0021 + vec2( uTime * .0035, uTime * .0016 ) ).g;
 diffuseColor.rgb *= mix( .66, 1.06, smoothstep( .36, .62, cs_ ) );`;
 
+/* kamerayla oyuncu arasına giren yaprak ve gövde noktalanarak açılır */
+const gorFC = (a, b) => `{ vec3 co_ = uPl + vec3( 0., 1.1, 0. ) - cameraPosition, cp_ = vWP - cameraPosition; float cl_ = length( co_ ); if ( cl_ < 16. ) { float ct_ = dot( cp_, co_ ) / ( cl_ * cl_ ); if ( ct_ < .97 ) { float cr_ = length( cp_ - co_ * clamp( ct_, 0., 1. ) ), ck_ = smoothstep( ${a.toFixed(2)}, ${b.toFixed(2)}, cr_ ); if ( ck_ < fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) + .02 ) discard; } } }`;
+
+/* gövdeler boydan boya açılır: yalnız yatay uzaklığa bakılır */
+const govFC = `{ vec3 co_ = uPl - cameraPosition, cp_ = vWP - cameraPosition; float cl_ = dot( co_.xz, co_.xz ); if ( cl_ < 256. && cl_ > 1. ) { float ct_ = dot( cp_.xz, co_.xz ) / cl_; if ( ct_ < .93 ) { float cr_ = length( cp_.xz - co_.xz * clamp( ct_, 0., 1. ) ), ck_ = max( min( smoothstep( .5, 1.5, cr_ ), smoothstep( .7, 3.2, length( cp_ ) ) ), smoothstep( 5., 8., vWP.y - uPl.y ) ); if ( ck_ < fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) + .02 ) discard; } } }`;
+
 /* Dekor malzemesi: köşe rengi + ışıma */
 function propMat(o = {}) {
   return patch(new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o.mat || {})), {
-    key: 'prop' + (o.sway || 0) + (o.fogk || 1) + (o.glow || 1), def: o.fogk ? { FOGK: o.fogk.toFixed(1) } : {},
+    key: 'prop' + (o.sway || 0) + (o.fogk || 1) + (o.glow || 1) + (o.gor ? 'g' : ''), def: o.fogk ? { FOGK: o.fogk.toFixed(1) } : {},
     vp: 'attribute float emi; varying float vEmi;' + TX_VP,
     vb: 'vEmi = emi;' + TX_VB + (o.sway ? `
 #ifdef USE_INSTANCING
@@ -80,7 +86,7 @@ vec4 ip_ = vec4( 0. );
 float sw_ = position.y * ${o.sway.toFixed(3)} * uWind;
 transformed.x += sin( uTime * 1.3 + ip_.x * .2 + ip_.z * .13 ) * sw_ + sin( uTime * 4. + position.y * 2. + position.x * 3. ) * sw_ * .25;
 transformed.z += cos( uTime * 1.1 + ip_.x * .15 ) * sw_ * .7;` : ''),
-    fp: 'varying float vEmi;' + TX_FP, fc: CLOUD_FC + TX_FC + `
+    fp: 'varying float vEmi;' + TX_FP, fc: (o.gor ? govFC : '') + CLOUD_FC + TX_FC + `
 diffuseColor.rgb *= .82 + .36 * texture2D( uDet, vWP.xz * .11 + vWP.y * .13 ).r;`,
     fe: TX_FE + `totalEmissiveRadiance += vColor.rgb * vEmi * ${(o.glow || 1).toFixed(2)};`
   });
@@ -99,8 +105,8 @@ vec4 ip_ = vec4( 0. );
 float s1_ = sin( uTime * 1.3 + ip_.x * .2 + ip_.z * .13 ) * position.y * .012 * uWind;
 transformed.x += s1_ * ${(o.big || 1).toFixed(1)} + sin( uTime * 3.1 + position.x * 2.3 + position.y * 1.7 ) * .045 * ${(o.big || 1).toFixed(1)} * uWind;
 transformed.y += sin( uTime * 2.3 + position.z * 2.9 ) * .035 * ${(o.big || 1).toFixed(1)} * uWind;`,
-    fp: 'varying float vEmi;', /* kamerayla oyuncu arasına giren yapraklar noktalanarak açılır */
-    fc: `{ vec3 co_ = uPl + vec3( 0., 1.1, 0. ) - cameraPosition, cp_ = vWP - cameraPosition; float cl_ = length( co_ ); if ( cl_ < 16. ) { float ct_ = dot( cp_, co_ ) / ( cl_ * cl_ ); if ( ct_ < .97 ) { float cr_ = length( cp_ - co_ * clamp( ct_, 0., 1. ) ), ck_ = smoothstep( .9, 2.6, cr_ ); if ( ck_ < fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) + .02 ) discard; } } }` + (o.a2c ? 'diffuseColor.a = clamp( ( diffuseColor.a - .42 ) / max( fwidth( diffuseColor.a ), .08 ) + .5, 0., 1. );' : '') + CLOUD_FC,
+    fp: 'varying float vEmi;',
+    fc: gorFC( .9, 2.6 ) + (o.a2c ? 'diffuseColor.a = clamp( ( diffuseColor.a - .42 ) / max( fwidth( diffuseColor.a ), .08 ) + .5, 0., 1. );' : '') + CLOUD_FC,
     fe: `float bk_ = pow( max( dot( normalize( vWP - cameraPosition ), uSun ), 0. ), 3. );
 totalEmissiveRadiance += diffuseColor.rgb * ( ( .16 + bk_ * .8 ) * ( 1. - uNight ) + vEmi + ${(o.glow || 0).toFixed(2)} * uNight );`
   });

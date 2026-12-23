@@ -66,9 +66,9 @@ const _dm = {}; function depthMat(s) { const k = s.toFixed(4); if (_dm[k]) retur
 /* ==================== CANAVAR, BİNEK, YOLDAŞ ==================== */
 /* m: model · plan: hareket düzeni · mt: maden/altın bölgeleri · eye: göz ışıması · ap: A duruşunu indir · seat: binici yüksekliği */
 const KND = {
-  kurt: { plan: 'quad' }, domuz: { plan: 'quad' }, haydut: { plan: 'quad', eye: .5 }, buzkurdu: { plan: 'quad', eye: 1, gem: .7 }, tazi: { plan: 'quad', eye: 2, gem: 1.5 }, ayi: { plan: 'quad' }, sigin: { plan: 'quad' },
-  cin: { plan: 'biped', eye: .6 }, kutuk: { plan: 'biped', eye: 1.2 }, tasbebek: { plan: 'biped', gem: 1.4 }, karakon: { plan: 'biped', eye: 1 }, kormos: { plan: 'biped', eye: 1.5 }, tepegoz: { plan: 'biped', eye: .7, club: 1 },
-  engerek: { plan: 'snake', up: 4, eye: .7 }, evren: { plan: 'snake', up: 5, eye: 1.5, gem: 1.4 }, yelkusu: { plan: 'bird', eye: .4 },
+  kurt: { plan: 'quad' }, domuz: { plan: 'quad', bmp: .02 }, haydut: { plan: 'quad', eye: .4, bmp: .015 }, buzkurdu: { plan: 'quad', eye: 1, gem: .7 }, tazi: { plan: 'quad', eye: 2, gem: 1.5 }, ayi: { plan: 'quad' }, sigin: { plan: 'quad' },
+  cin: { plan: 'biped', eye: .5, club: 1, bmp: .022 }, kutuk: { plan: 'biped', eye: 1.2, club: 1, bmp: .025 }, tasbebek: { plan: 'biped', gem: 1.4 }, karakon: { plan: 'biped', eye: 1, club: 1, bmp: .022 }, kormos: { plan: 'biped', eye: 1.2, club: 1, bmp: .022 }, tepegoz: { plan: 'biped', eye: .7, club: 1 },
+  engerek: { plan: 'snake', up: 4, eye: .6, bmp: .02 }, evren: { plan: 'snake', up: 5, eye: 1.5, gem: 1.4 }, yelkusu: { plan: 'bird', eye: .3, bmp: .015 },
   sahmeran: { plan: 'snake', up: 4, woman: 1, mt: 1, ap: 1, gem: 1.2 }, erlik: { plan: 'biped', mt: 1, ap: 1, sword: 1, al: { body: 'hips' }, gem: 1.6 },
   tulpar: { plan: 'quad', seat: 1.56, sz: -.06, mt: 1, gem: .8, bmp: .012 }, goksigin: { plan: 'quad', seat: 1.56, sz: -.06, mt: 1, gem: .8, bmp: .014 }, gokboru: { plan: 'quad', seat: 1.38, sz: -.06, mt: 1, gem: .9, eye: .8, op: [1], bmp: .016 }, gokkurt: { m: 'gokboru', plan: 'quad', mt: 1, gem: .9, eye: .8, op: [], bmp: .016 },
   karayel: { m: 'tulpar', plan: 'quad', seat: 1.56, sz: -.06, mt: 1, bmp: .02, gem: 1.5, eye: 2.4, par: .10, kor: 1, boya: ['#2c2a3a', '#c89a80', '#ff6a24'] }, altinsigin: { m: 'goksigin', plan: 'quad', seat: 1.56, sz: -.06, mt: 1, bmp: .02, gem: 1.1, par: .08, boya: ['#f0bc84', '#ffffff', '#7af0e0'] }
@@ -263,10 +263,10 @@ const KNT = { dur: [.62, -.70, 0, .22, .56, 0, -.70, 0, -.78, 0], kos: [.44, -.4
 class BackWing {
   constructor(c) {
     this.root = new THREE.Group(); this.k = c[2] ? 'kanat2' : 'kanat1'; const f = t => {
-      if (!t || this.gone) return; const der = c[2] ? 1 : 0, m = this.mat = charMat(t.tx, t.s, { pal: 1, mt: 1, side: 1, gem: der ? .75 : .9 }), u = m.userData.uni, A = u.uA.value, B = u.uB.value, C = u.uC.value, W = '#ffffff', set = (i, a, b, d) => { A[i].copy(a); B[i].copy(b); C[i].copy(d); }, k = (x, s = 1) => mulC(x, s), x = mixC;
+      if (!t || this.gone) return; const der = c[2] ? 1 : 0, m = this.mat = charMat(t.tx, t.s, { pal: 1, mt: 1, side: 1, gem: (der ? .75 : .9) * (1 + .16 * (c[3] || 0)) }), u = m.userData.uni, A = u.uA.value, B = u.uB.value, C = u.uC.value, W = '#ffffff', set = (i, a, b, d) => { A[i].copy(a); B[i].copy(b); C[i].copy(d); }, k = (x, s = 1) => mulC(x, s), x = mixC;
       if (der) { set(2, x(c[1], c[0], .06), x(c[1], c[0], .45), x(c[0], W, .15)); set(5, x(c[1], c[0], .05), k(c[0], .95), x(c[0], '#ffe9a0', .55)); set(4, x('#1c1210', c[1], .4), x('#6a5040', c[0], .25), x(W, c[0], .25)); set(6, k('#d8a040'), k('#6a4014'), k('#fff0c0')); }
       else { set(2, k(c[1], .60), k(c[0], .80), k(x(W, c[1], .5), .85)); set(4, k('#e6b04c'), k('#7a4a18'), k('#fff2c8')); set(5, k(c[0], 1.1), k(c[0], .6), k(W)); set(6, k('#e6b04c'), k('#7a4a18'), k('#fff2c8')); }
-      const s = skinned(t, t.lods[0], m); this.t = t; this.B = s.B; this.mesh = s.m; this.lod = 0; s.m.frustumCulled = false; golgeAg(s.m, () => t.lods[Math.min(2, t.lods.length - 1)].index); s.m.scale.setScalar(1.08); s.m.position.z = -.05; this.root.add(s.m); this.root.updateMatrixWorld(); this.q = null; this.ph = 0; this.am = 0;
+      const s = skinned(t, t.lods[0], m); this.t = t; this.B = s.B; this.mesh = s.m; this.lod = 0; s.m.frustumCulled = false; golgeAg(s.m, () => t.lods[Math.min(2, t.lods.length - 1)].index); s.m.scale.setScalar(1.08 * (1 + .055 * (c[3] || 0))); s.m.position.z = -.05; this.root.add(s.m); this.root.updateMatrixWorld(); this.q = null; this.ph = 0; this.am = 0;
     }, t = Mdl.get(this.k); if (t) f(t); else Mdl.load(this.k).then(f);
   }
   /** uzaktaki oyuncunun kanadı daha az üçgenle çizilir; vitrinde hep en ayrıntılı */
