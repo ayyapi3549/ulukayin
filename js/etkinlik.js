@@ -19,6 +19,9 @@ const EM = { m: {}, isik(c, k = 2.4) { return this.m[c + k] ||= new THREE.MeshBa
 /** ortada, açık ve düz bir yer */
 function acikYer(ep, bi, r0, r1, bos = 5) { for (let i = 0; i < 60; i++) { const a = BIO[bi].a + (hash2(ep * 5 + i, bi * 13) - .5) * .8, R = lerp(r0, r1, hash2(ep * 11 + i, bi * 7)), x = Math.cos(a) * R, z = Math.sin(a) * R; if (slopeAt(x, z) < .32 && groundH(x, z) > 1.5 && COL.free(x, z, bos) && !W.lakes.some(L => dist2(x, z, L.x, L.z) < L.r * 1.4) && !ARENAS.some(A => dist2(x, z, A.x, A.z) < A.r * 1.7)) return { x, z }; } return { x: BIO[bi].x * 170, z: BIO[bi].z * 170 }; }
 
+/** çevresi de düz bir yer: yaratıklar yamaçta takılmasın */
+function duzYer(ep, bi, r0, r1, bos) { let b = null, bs = 1e9; for (let i = 0; i < 14; i++) { const c = acikYer(ep + i * 977, bi, r0, r1, bos), h = walkH(c.x, c.z); let s = 0; for (let j = 0; j < 24; j++) { const a = j / 12 * TAU, R = j < 12 ? 15 : 28, x = c.x + Math.cos(a) * R, z = c.z + Math.sin(a) * R; s = Math.max(s, Math.abs(walkH(x, z) - h), COL.free(x, z, .8) ? 0 : 3); } if (s < bs) { bs = s; b = c; } if (bs < 3.5) break; } return b; }
+
 const Etk = {
   on: null, ek: null,
   get s() { const S = G.S; return S.et && typeof S.et === 'object' ? S.et : (S.et = {}); },
@@ -33,14 +36,14 @@ const Etk = {
   odul(k, t, xp, au, d) { const p = this.pay(k); G.addXp(Math.round(mobXp(G.S.lvl) * xp * p * 5)); G.gold(Math.round((20 + G.S.lvl * 9) * au * p)); if (d) { G.S.dust += d; UI.toast('+' + d + ' düş tozu', 'dust'); } this.ver(Math.max(1, Math.round(t * p)), p < 1 ? 'bugünkü dördüncüden sonra yarısı' : ''); this.s.top = (this.s.top || 0) + 1; G.save(1); },
   katil(k, e) {
     const p = G.pl; if (!p.alive) return; if (Kule.on || Zindan.on) { UI.toast(Zindan.on ? 'Önce zindandan çık' : 'Önce kuleden in'); return; } if (G.combat > 2.5) { UI.toast('Savaşırken katılamazsın'); return; } if (this.on) this.birak(); UI.close(); UI.auto(0); G.way = null; const a = this.an(); e = e ?? (a.canli && a.k === k ? a.e : a.e - ESIRA.length);
-    const O = { yaris: Yaris, yildiz: Yildiz, ocak: Ocak, geyik: Geyik, kervan: Kervan, sandik: Sandik }[k]; this.on = new O(e, a.canli && a.k === k && a.e === e); this.kut(1); Snd.fx('quest');
+    const O = { yaris: Yaris, yildiz: Yildiz, ocak: Ocak, geyik: Geyik, kervan: Kervan, sandik: Sandik, bilgi: Bilgi, ulu: Ulu, ates: ObaAtes }[k]; this.on = new O(e, a.canli && a.k === k && a.e === e); this.kut(1); Snd.fx('quest');
   },
   birak(m) { const o = this.on; if (!o) return; this.on = null; o.bitir?.(); this.kut(0); if (m) UI.toast(m); },
   /** ekrandaki etkinlik kutusu */
   kut(v) { const b = $('#ek'); b.hidden = !v; if (!v) this.kt = ''; },
   yaz(a, b, k) { const t = a + '|' + b; if (this.kt !== t) { this.kt = t; $('#ek b').textContent = a; $('#ek span span').textContent = b; } $('#ek u').style.transform = `scaleX(${clamp(k ?? 1, 0, 1).toFixed(3)})`; },
   adim(dt) {
-    const o = this.on; if (o) { if (!G.pl.alive && o.k !== 'ocak' && o.k !== 'kervan') { if (o.n > 0 && (o.k === 'yildiz' || o.k === 'geyik' || o.k === 'sandik')) o.son(0); this.birak(ETUR[o.k].ad + ' yarım kaldı' + (o.n > 0 ? ', topladığın sayıldı' : '')); } else if (o.adim(dt) === false) this.birak(); }
+    const o = this.on; if (o) { if (!G.pl.alive && !['ocak', 'kervan', 'bilgi', 'ulu', 'ates'].includes(o.k)) { if (o.n > 0 && (o.k === 'yildiz' || o.k === 'geyik' || o.k === 'sandik')) o.son(0); this.birak(ETUR[o.k].ad + ' yarım kaldı' + (o.n > 0 ? ', topladığın sayıldı' : '')); } else if (o.adim(dt) === false) this.birak(); }
     this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = .5; const a = this.an(), T = ETUR[a.k], b = $('#etk'), g = !this.on && !Kule.on && !Arena.on && !Zindan.on && !Balik.on && (a.canli || a.kal < 90) && G.S.q > 2; b.hidden = !g; if (g) { const s = esur(a.kal) + (a.canli ? '' : ' sonra'); if (b._s !== a.k + s) { b._s = a.k + s; b.lastElementChild.innerHTML = '<b>' + T.ad + ' </b>' + s; } b.classList.toggle('live', a.canli); if (b._k !== a.k) { b._k = a.k; b.firstElementChild.innerHTML = ic(T.ic); } }
     if (a.canli && this.du !== a.e && a.kal > 60) { this.du = a.e; if (G.S.q > 2 && !this.on && !Kule.on && !Arena.on && !Zindan.on && !UI.busy()) { UI.banner(T.ad, T.s + ' Üstteki düğmeye dokun, katıl.'); Snd.fx('quest'); } }
     const gd = this.s.gir, d = gunK(); if ((!gd || gd.d !== d) && !this.gs && G.S.q > 1 && !UI.busy() && !Cine.on && !KULE.on && !ZIN.on && !(G.combat > 0) && G.now > 6) { this.gs = 1; UI.open('hediye', 'giris'); }
@@ -94,12 +97,15 @@ class Yildiz {
 /* ---------- Ocak Savunması ---------- */
 class Ocak {
   constructor(e, canli) {
-    this.k = 'ocak'; this.canli = canli; const S = G.S, bi = S.lvl < 8 ? 1 : S.lvl < 15 ? 2 : S.lvl < 23 ? 3 : S.lvl < 32 ? 4 : 5; this.bi = bi; const c = acikYer(e, bi, 120, 190, 7); this.pos = V3(c.x, walkH(c.x, c.z), c.z); this.alive = true; this.hp = 1; this.dal = 0; this.bw = 4; this.ML = []; this.g = new THREE.Group(); this.g.position.copy(this.pos); this.r = 1.4;
+    this.k = 'ocak'; this.canli = canli; const S = G.S, bi = S.lvl < 8 ? 1 : S.lvl < 15 ? 2 : S.lvl < 23 ? 3 : S.lvl < 32 ? 4 : 5; this.bi = bi; const c = duzYer(e, bi, 120, 190, 7); this.pos = V3(c.x, walkH(c.x, c.z), c.z); this.alive = true; this.hp = 1; this.dal = 0; this.bw = 4; this.ML = []; this.g = new THREE.Group(); this.g.position.copy(this.pos); this.r = 1.4;
     if (!Ocak.g) { const b = new GB(); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; b.add(rockGeo(90 + i, 2), { p: [Math.cos(a) * 1.25, .18, Math.sin(a) * 1.25], s: [.42, .36, .38], r: [0, a, 0], c: '#e0d4c4', tx: [LAY.kaya, 0, .5] }); } for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; b.add(cyl(1, .9, 7), { p: [Math.cos(a) * .38, .5, Math.sin(a) * .38], r: [Math.sin(a) * .62, 0, -Math.cos(a) * .62], s: [.13, 1.3, .13], c: '#b08058', tx: [LAY.ahsap, 0, .7] }); } for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; b.add(cyl(1, 1, 7), { p: [Math.cos(a) * 2.6, 1.3, Math.sin(a) * 2.6], s: [.07, 2.6, .07], c: '#6a4428' }); b.add(box(), { p: [Math.cos(a) * 2.6, 2.1, Math.sin(a) * 2.6], r: [0, -a, 0], s: [.03, .8, .5], c: i % 2 ? '#a8323a' : '#1c8f88' }); } Ocak.g = b.build(); }
-    const m = new THREE.Mesh(Ocak.g, World.pm); m.castShadow = m.receiveShadow = true; this.g.add(m); this.al = Fx.bmat('#ff8a2a', 2); this.f = new THREE.Mesh(Ocak.f ||= new THREE.ConeGeometry(.62, 2.1, 9, 1, true).translate(0, 1.2, 0), this.al); this.g.add(this.f); G.scene.add(this.g); UI.tp(c.x + 4, c.z + 4); this.en = this.canli ? 8 : 5;
+    const m = new THREE.Mesh(Ocak.g, World.pm); m.castShadow = m.receiveShadow = true; this.g.add(m); this.al = Fx.bmat('#ff8a2a', 2); this.f = new THREE.Mesh(Ocak.f ||= new THREE.ConeGeometry(.62, 2.1, 9, 1, true).translate(0, 1.2, 0), this.al); this.g.add(this.f); G.scene.add(this.g); UI.tp(c.x + 5.5, c.z + 5.5); this.en = this.canli ? 8 : 5;
+  }
+  alev(dt) {
+    const f = this.f; this.t = (this.t || 0) + dt; f.scale.set(1 + Math.sin(this.t * 13) * .1, (.35 + this.hp * .75) * (1 + Math.sin(this.t * 17) * .12), 1 + Math.cos(this.t * 11) * .1); f.rotation.y += dt * 3; if (rnd() < dt * 40) Fx.p(this.pos.x + (rnd() - .5) * .9, this.pos.y + .7 + rnd(), this.pos.z + (rnd() - .5) * .9, 0, 2 + rnd() * 1.6, 0, .9, .35 * (.4 + this.hp), _cA.set(rnd() < .5 ? '#ff7a1c' : '#ffc23a'), {});
   }
   adim(dt) {
-    const P = G.pl.pos, f = this.f; this.t = (this.t || 0) + dt; f.scale.set(1 + Math.sin(this.t * 13) * .1, (.35 + this.hp * .75) * (1 + Math.sin(this.t * 17) * .12), 1 + Math.cos(this.t * 11) * .1); f.rotation.y += dt * 3; if (rnd() < dt * 40) Fx.p(this.pos.x + (rnd() - .5) * .9, this.pos.y + .7 + rnd(), this.pos.z + (rnd() - .5) * .9, 0, 2 + rnd() * 1.6, 0, .9, .35 * (.4 + this.hp), _cA.set(rnd() < .5 ? '#ff7a1c' : '#ffc23a'), {});
+    this.alev(dt); const P = G.pl.pos;
     for (let i = this.ML.length - 1; i >= 0; i--) { const m = this.ML[i]; if (!m.alive || !G.mobs.includes(m)) { this.ML.splice(i, 1); continue; } if (m.foe === this && dist2(m.pos.x, m.pos.z, this.pos.x, this.pos.z) < m.r + 3.2) this.hp -= dt * .009 * (m.el ? 4 : 1); }
     if (this.hp <= 0) { this.alive = false; UI.banner('Ocak söndü', this.dal > 1 ? this.dal - 1 + ' dalgayı durdurdun' : 'Bir dahaki sefere'); Snd.fx('die'); return this.son(this.dal - 1, 0); }
     if (dist2(P.x, P.z, this.pos.x, this.pos.z) > 90 && this.t > 3 && !Rn.black_) { UI.toast('Ocaktan uzaklaştın'); return this.son(this.dal - 1, 0); }

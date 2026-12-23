@@ -18,7 +18,7 @@ class ZinMob extends Mob {
   update(dt) {
     if (this.alive) {
       this.oran(); if (this.alive) {
-        if ((this.ft = (this.ft || 0) - dt) <= 0) { this.ft = .6; let b = null, bd = 1e9; for (const q of Zindan.uyeler()) if (q.alive) { const d = dist2(q.pos.x, q.pos.z, this.pos.x, this.pos.z); if (d < bd) { bd = d; b = q; } } this.foe = b || G.pl; if (this.st === 'idle' || this.st === 'back') this.st = 'chase'; }
+        if ((this.ft = (this.ft || 0) - dt) <= 0) { this.ft = .6; let b = null, bd = 1e9; for (const q of Zindan.uyeler()) if (q.alive) { const d = dist2(q.pos.x, q.pos.z, this.pos.x, this.pos.z) - (q.cek || 0); if (d < bd) { bd = d; b = q; } } this.foe = b || G.pl; if (this.st === 'idle' || this.st === 'back') this.st = 'chase'; }
         const Y = Zindan.yer(this.j); if (Y && !this.air && !this.lun) { const d = dist2(Y[0], Y[1], this.pos.x, this.pos.z); if (d > 1.2) { const k = d > 9 ? 1 : 1 - Math.exp(-2.4 * dt); this.pos.x += (Y[0] - this.pos.x) * k; this.pos.z += (Y[1] - this.pos.z) * k; } }
       }
     } const r = super.update(dt); if (r) ZIN.kis(this.pos, Zindan.R?.kapi ?? 2, this.r); return r;
@@ -156,7 +156,7 @@ PAN.zindan = {
   sec(U_) { const s = U_.st, d = Zindan.d; if (s.i === undefined) { s.i = 0; ZINB.forEach((b, i) => { if (Zindan.bas(i)) s.i = i; }); s.k = 0; for (let k = 1; k < 3; k++) if (Zindan.acik(s.i, k) && Zindan.oner(s.i, k) <= G.power() * 1.1) s.k = k; } if (d.gr !== d.g) { d.gr = d.g; UI.dirty = 1; } return [s.i, s.k]; },
   body(U_) {
     const [i, k] = this.sec(U_), B = ZINB[i], S = G.S, sg = G.power(), on = Zindan.oner(i, k), a = Zindan.acik(i, k), d = Zindan.d, n = Zindan.kalan(), O = [...G.others.values()], w = ZINK[k][3];
-    return `<p>Üç oda, beş dalga, sonunda bir bey. Tek başına inebilir ya da en çok üç dostunu yanına alabilirsin.</p>
+    return `<p>Üç oda, beş dalga, sonunda bir bey. Yanına en çok üç dostunu alabilirsin. Tek inersen sana bir gezgin katılır.</p>
 <div class="arl zil">${ZINB.map((b, j) => `<button data-a="zinsec" data-v="${j}" class="${j === i ? 'sel' : ''} ${!Zindan.bas(j) ? 'kpl' : ''}" aria-pressed="${j === i}" style="--c:${b.c}"><img alt="" src="${Icon.mob(b.m)}"><span><b>${b.ad}</b><small>${!Zindan.bas(j) ? Zindan.ne(j) : b.s}</small></span><span class="ap"><b>${sev(b.lv)}.</b><small>seviye</small></span></button>`).join('')}</div>
 <div class="seg zik">${ZINK.map((z, j) => `<button data-a="zinkad" data-v="${j}" aria-pressed="${j === k}" class="${j === k ? 'sel' : ''}" ${Zindan.acik(i, j) ? '' : 'disabled'}><b>${z[0]}</b><small>${Zindan.acik(i, j) ? sev(Zindan.seviye(i, j)) + '. seviye' : !Zindan.bas(i) ? 'Kapalı' : ZINK[j - 1]?.[0] + ' bitince'}</small></button>`).join('')}</div>
 <div class="det etk" style="--c:${B.c}"><h4>${B.bad} <small class="note">${B.un}</small></h4><p>${B.ip}</p><p class="note">Önerilen SG <b class="${sg >= on ? 'up' : 'dn'}">${Sg.yaz(on)}</b> · seninki ${Sg.yaz(sg)}${d.r[i + '.' + k] ? ' · en iyi süren ' + esn(d.r[i + '.' + k]) : ''}</p><div class="row"><button class="btn gold" data-a="zingit" ${a ? '' : 'disabled'}>${a ? 'Zindana in' : Zindan.ne(i)}</button><span class="cost">${n} sandık hakkın var${Birik.birikmis(d, ZING) ? ', ' + Birik.birikmis(d, ZING) + ' tanesi birikmiş' : ''}</span></div></div>

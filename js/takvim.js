@@ -27,7 +27,7 @@ const TKV = [
   [20, 'ayaz', 'Ayaz Kuyusu', 'zindan', 'İkinci zindan. Kuyunun dibinde kış hiç bitmiyor.', 'gucac', 'zindan'],
   [21, 'demir', 'Demir Zindan', 'zindan', 'Üçüncü zindan. En zor kademesi seninle birlikte derinleşir.', 'gucac', 'zindan'],
   [22, 'tek4', 'Dördüncü sınav hakkı', 'arena', 'Ata Sınavı’nda her gün bir ödüllü tekrar daha.', 'tkac', 'ada:tek', 1],
-  [23, 'arm1', 'Yol azığı', 'gift', 'Akçe, düş tozu ve muska.', '', '', 1, [['akce', 40], ['toz', 10], ['mus', 2]]],
+  [23, 'gures', 'Yoldaş güreşi', 'claw', 'Yoldaşını meydana çıkar. Rakibin duruşunu oku, doğru oyunu seç.', 'tkac', 'yoldas:gures', 0, [['akce', 40], ['toz', 10], ['mus', 2]]],
   [24, 'bereket2', 'Altın bereketi', 'coin', 'Bereketli bölgede altın da %30 fazla düşer.', 'git', 'bereket', 1],
   [25, 'arm2', 'Tamga kesesi', 'gift', 'Bol tamga ve iksir.', '', '', 1, [['tamga', 80], ['iksir', 15], ['toz', 8]]],
   [26, 'altin2', 'Uzun altın saat', 'gunes', 'Altın saat doksan dakika sürer.', 'tkac', 'bugun:takvim', 1],
@@ -71,7 +71,7 @@ const Takvim = {
   },
   haber(n) {
     const q = TKV[n - 1], y = TKV[n]; Snd.fx('quest'); UI.dirty = 1; Fx.pillar(G.pl.pos, 2.4, 18, '#8fe6dc', 1.6);
-    if (q) { UI.banner(q[2] + (q[8] ? '' : ' açıldı'), n + '. gün · ' + q[4], 'boss'); const s = { gucac: q[6], tkac: q[6].split(':')[0] }[q[5]]; if (s && s !== 'bugun') Rehber.y.add(s); Array.isArray(q[8]) ? setTimeout(() => Arma.ver(q[8], q[2]), 3500) : q[8] && this.esya(q[8]); }
+    if (q) { UI.banner(q[2] + (q[8] && q[1] !== 'gures' ? '' : ' açıldı'), n + '. gün · ' + q[4], 'boss'); const s = { gucac: q[6], tkac: q[6].split(':')[0] }[q[5]]; if (s && s !== 'bugun') Rehber.y.add(s); Array.isArray(q[8]) ? setTimeout(() => Arma.ver(q[8], q[2]), 3500) : q[8] && this.esya(q[8]); }
     else if (n % 7 === 0) { UI.banner(n + '. gün', 'Haftalık yol armağanın: kesin efsanevi bir eşya', 'boss'); this.esya(3); }
     if (y) setTimeout(() => UI.toast('Yarın: ' + y[2], 'good'), 6500);
   },

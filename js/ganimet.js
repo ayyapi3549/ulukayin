@@ -24,7 +24,7 @@ const ULUN = 60;
 
 /* ---------- kanatlar: o yüzde olasılık, n kesin gelen telek ---------- */
 const KANK = {
-  turna: { o: 2, n: 40, y: 'Gök Yarışı ve Yıldız Yağmuru', e: ['yaris', 'yildiz'] }, zumrut: { o: 2, n: 40, y: 'Ocak Savunması, Altın Geyik ve Göç Kervanı', e: ['ocak', 'geyik', 'kervan'] },
+  turna: { o: 2, n: 40, y: 'Gök Yarışı, Yıldız Yağmuru, Bilgi Taşı ve Sandık Gecesi', e: ['yaris', 'yildiz', 'bilgi', 'sandik'] }, zumrut: { o: 2, n: 40, y: 'Ocak Savunması, Altın Geyik, Göç Kervanı, Ulu Boss ve Oba Ocağı', e: ['ocak', 'geyik', 'kervan', 'ulu', 'ates'] },
   gokk: { o: 1, n: 60, y: 'Tepegöz ve Şahmeran' }, erlikk: { o: 1, n: 40, y: 'Erlik Han' }, kork: { o: 1, n: 60, y: 'zindanların Yiğit kademesi' }, karask: { o: .5, n: 120, y: 'Kızıl Ada’da Yutpa ve Karaş Han' }
 };
 const KHAK = 5, KBIR = 20, yuz = v => '%' + (+v.toFixed(1)).toLocaleString('tr-TR');
@@ -132,7 +132,7 @@ const Gan = {
   /* dostların kazandığı duyulur */
   const ne = G.netEv; G.netEv = function (q, t, a) { if (t !== 'Gk' && t !== 'Gu') return ne.call(this, q, t, a); const o = this.others.get(q.id); if (!o || this.now - (o.gkT ?? -99) < 8) return; o.gkT = this.now; const x = t === 'Gk' ? susOf('kanat', a[0]) : ULU[o.p.c]?.[a[0] | 0]; if (!x) return; UI.chat('', o.name + ', ' + x.ad + (t === 'Gk' ? ' kazandı' : ' adlı ulu eşyayı buldu'), 'sys'); Fx.pillar(o.pos, 2.4, 20, t === 'Gk' ? x.c[0] : '#ffd46a', 2); Snd.fx('rare', .6); };
   const st = G.start; G.start = function (S) { const r = st.call(this, S); Gan.acilis(); return r; };
-  for (const k in KANK) for (const e of KANK[k].e || []) ETUR[e].o += ' · ' + yuz(KANK[k].o) + ' ' + susOf('kanat', k).ad;
+  for (const k in KANK) for (const e of KANK[k].e || []) if (ETUR[e]) ETUR[e].o += ' · ' + yuz(KANK[k].o) + ' ' + susOf('kanat', k).ad;
   /* karakter sayfası sekmesi */
   const K = PAN.kisi, b0 = K.body; K.tabs.push(['takim', 'Sınıf eşyaları']); K.body = function (U_) { return U_.tab === 'takim' ? Gan.sayfa() : b0.call(this, U_); };
   /* Güçlen: en yakın kanat */

@@ -1,8 +1,16 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '1.9';
+const SURUM = '2.0';
 const YENI = [
+  ['2.0 ile gelenler', [
+    ['gunes', 'Akşam buluşmaları', 'Her gün 13.00 ve 21.00’de günü belli bir buluşma. Birine yetişmen yeter, tam ödül günde bir kezdir.', 'tkac', 'etkin:takvim', 'etkin'],
+    ['tomar', 'Bilgi Taşı', 'On cümle: doğruysa sol halkaya, yanlışsa sağ halkaya geç. Gücün değil bildiklerin kazandırır.', 'tkac', 'etkin:takvim', 'etkin'],
+    ['boss', 'Ulu Boss ve Oba Ocağı', 'Biri herkesin birlikte vurduğu dev boss, öteki birlikte korunan tek ateş. On dalga dayan.', 'tkac', 'etkin:takvim', 'etkin'],
+    ['zindan', 'Zindanda yol arkadaşı', 'Tek inersen yanına bir gezgin gelir. Hangi sınıf olacağını sen seçersin.', 'gucac', 'zindan', 'zindan'],
+    ['claw', 'Yoldaş güreşi', 'Kapış, Çelme, Diren. Gezginlerle ya da aynı dünyadaki oyuncularla bir dakikalık güreş.', 'tkac', 'yoldas:gures', 'gures'],
+    ['unvan', 'Oba ligi', 'Obalar haftalık puanlarıyla yarışır. Pazartesi günü sırana göre ödül gelir.', 'tkac', 'oba:lig', 'oba']
+  ]],
   ['1.9 ile gelenler', [
     ['tomar', 'Baştan yazılan hikâye', 'Görevler artık birbirine bağlı. Kim ne istiyor, neden gidiyorsun, sahneler ve on beş yan hikâye anlatıyor.', 'gucac', 'destan'],
     ['man', 'Arkadaş ekle', 'Kodunu ver ya da yakındaki oyuncuyu ekle. Çevrimiçi olunca görür, yazışır, yanına gidersin.', 'tkac', 'dost:ark', 'dost'],
