@@ -11,11 +11,13 @@ const Bugun = {
     L.push({ ic: 'gift', ad: 'Günlük armağanını al', s: 'Yedi günde bir en büyüğü gelir', p: 10, v: !Arma.girVar(), b: 'Al', a: 'armaga', x: 'giris' });
     if (R.acik('etkin')) L.push({ ic: T.ic, ad: 'Bir etkinliğe katıl', s: T.ad + (a.canli ? ' sürüyor, ' + esur(a.kal) + ' kaldı' : ' ' + esur(a.kal) + ' sonra başlıyor'), p: 15, v: e > 0, b: 'Bak', a: 'gucac', x: 'etkin', ac: a.canli });
     if (R.acik('zindan')) L.push({ ic: 'zindan', ad: 'Zindandan sandık çıkar', s: Zindan.kalan() + ' sandık hakkın var', p: 15, v: Zindan.d.n > 0, b: 'Zindana', a: 'gucac', x: 'zindan' });
-    if (R.acik('ada')) L.push({ ic: 'ada', ad: 'Bir boss yen', s: 'Kızıl Ada’dan ya da dünyadan', p: 15, v: d.boss > 0, b: 'Adaya', a: 'gucac', x: 'ada' });
+    if (R.acik('ada')) L.push({ ic: 'boss', ad: 'Saat bossunda pay sahibi ol', s: (Saat.canli() ? BOSS[Saat.k(Saat.ep())].ad + ' uyanık' : esur(G.bossT) + ' sonra uyanıyor') + ' · günde üç değerli ödül', p: 15, v: Saat.d.n > 0, b: 'Bosslar', a: 'tkac', x: 'ada:saat', ac: Saat.canli() });
+    if (Takvim.acik('tek')) L.push({ ic: 'arena', ad: 'Ata Sınavı’na gir', s: Tek.d.en < TEKN ? 'Sıradaki ' + (Tek.d.en + 1) + '. basamak: ' + Tek.ad(Tek.d.en + 1) : Tek.hak() + ' ödüllü tekrar hakkın var', p: 10, v: d.tek > 0, b: 'Sınava', a: 'tkac', x: 'ada:tek' });
+    if (Takvim.altinVar()) L.push({ ic: 'gunes', ad: 'Altın saatini başlat', s: Takvim.altinDk + ' dakika boyunca av deneyimi %50 fazla', p: 5, v: false, b: 'Başlat', a: 'altinbas' });
     if (R.acik('arena')) L.push({ ic: 'arena', ad: 'Er Meydanı’nda dövüş', s: Arena.kalan() + ' hakkın var, yenilsen de sayılır', p: 10, v: Arena.d.n > 0, b: 'Meydana', a: 'gucac', x: 'arena' });
     L.push({ ic: 'yol', ad: 'Günlük işlerden üçünü bitir', s: Math.min(3, is) + ' / 3 · avlanırken kendiliğinden ilerler', p: 30, k: Math.min(3, is) / 3, v: is > 2, b: 'İşler', a: 'gucac', x: 'yol' });
     if (G.Q || S.bq) L.push({ ic: 'rib', ad: 'Bir görev ya da av ilanı bitir', s: G.Q ? G.Q.ad : MOB[S.bq.k].ad + ' avı', p: 20, v: d.gor > 0, b: 'Götür', a: 'gucoto' }); else L.push({ ic: 'rib', ad: 'Bir görev ya da av ilanı bitir', s: 'Yazıt Bekçisi yeni ilan verir', p: 20, v: d.gor > 0, b: 'Git', a: 'git', x: 'ilan' });
-    if (R.acik('etkin')) L.push({ ic: 'etkin', ad: 'Gök Kulesi’nden payını al', s: Kule.en ? 'Her gün bir kez' : 'Önce birinci kata çık', p: 10, v: Kule.en > 0 && !Kule.gunVar(), b: Kule.en ? 'Al' : 'Çık', a: Kule.en ? 'bgkule' : 'gucac', x: 'etkin' });
+    if (Takvim.acik('kule')) L.push({ ic: 'etkin', ad: 'Gök Kulesi’nden payını al', s: Kule.en ? 'Her gün bir kez' : 'Önce birinci kata çık', p: 10, v: Kule.en > 0 && !Kule.gunVar(), b: Kule.en ? 'Al' : 'Çık', a: Kule.en ? 'bgkule' : 'tkac', x: 'etkin:kule' });
     return L;
   },
   /** küçük seviyede açık iş azdır; çubuk yine 100 üstünden dolar */

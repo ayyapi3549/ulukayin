@@ -98,13 +98,13 @@ const Gan = {
   },
   /** kuşanınca takım gücü kaybolacaksa söyler */
   bozar(it) { const e = G.S.eq[it.s], t = e?.tk; if (!t || e === it || it.tk === t) return ''; const n = this.sayim()[t], c = this.T_()[t]; return n === 2 || n === 4 ? `<p class="note" style="color:#ffb0a4">Kuşanırsan ${c.ad} takımının ${n} parça gücü gider: ${n === 4 ? c.y[0] : Guc.kisa(c.o, 9)}.</p>` : ''; },
-  yukDug(it) { if (!it.tk && !it.ul || it.lv >= G.S.lvl) return ''; const b = this.yukBedel(it), v = G.S.au >= b.au && G.S.dust >= b.dz; return `<button class="btn ${v ? 'gold' : 'sec'}" data-a="yukselt" data-v="${it.id}">${G.S.lvl}. seviyeye yükselt</button><span class="cost">${fmt(b.au)} altın, ${b.dz} düş tozu</span>`; },
+  yukDug(it) { if (!it.tk && !it.ul || it.lv >= G.S.lvl) return ''; const b = this.yukBedel(it), v = G.S.au >= b.au && G.S.dust >= b.dz; return `<button class="btn ${v ? 'gold' : 'sec'}" data-a="yukselt" data-v="${it.id}">${sev(G.S.lvl)}. seviyeye yükselt</button><span class="cost">${fmt(b.au)} altın, ${b.dz} düş tozu</span>`; },
 
   /* ---------- sayfa ---------- */
   sayfa() {
     const S = G.S, N = this.sayim(), d = this.d, C = CLS[S.cls];
     const tk = t => { const c = this.T_()[t], n = N[t], kn = TKN[t] - (d.t[t] | 0); return `<div class="det"><h4>${c.ad} takımı <small class="note">üstünde ${n} / 5</small></h4><div class="eq">${Object.keys(SLOT).map(k => { const p = this.parca(t, k); return p ? itBtn(p, 'esyaya', p.id, S.eq[k] === p ? 'sel' : '') : `<span class="it bos"><span>${SLOT[k]}</span></span>`; }).join('')}</div><div class="gtk"><span class="${n > 1 ? 'var' : ''}">2 parça: ${Guc.kisa(c.o, 9)}</span><span class="${n > 3 ? 'var' : ''}">4 parça: <b>${c.y[0]}</b>. ${c.y[1]}</span></div><p class="note">${t === 'b' ? `Kızıl Ada’da her yeniş ${yuz(TKO.b)}, dünya bossları ${yuz(40)}` : `Zindan sandığı kademesine göre ${TKO.z.map(yuz).join(', ')}`}. Önce eksik parçan gelir, en geç ${kn} ${t === 'b' ? 'yenişte' : 'sandıkta'} kesindir.</p><div class="row"><button class="btn sec" data-a="gucac" data-v="${t === 'b' ? 'ada' : 'zindan'}">${t === 'b' ? 'Kızıl Ada' : 'Zindan'}</button></div></div>`; };
-    return `<p>Bunları yalnız ${C.ad} taşır. Satılmaz, dükkânda bulunmaz; boss ve zindandan düşer. Dört parça bir takım, bir de ulu eşya en güçlü dizilimdir.</p>${tk('b')}${tk('z')}<h3>Ulu eşyalar</h3>${this.U_().map(u => { const e = this.uluBul(u.k), o = e && S.eq[e.s] === e; return `<div class="det ulu ${e ? 'var' : ''}"><h4>${e ? `<span style="color:${RAR[e.ra].c}">${u.ad}</span>` : u.ad} <small class="note">${SLOT[u.s]}${e ? ', ' + e.lv + '. seviye' + (o ? ', üstünde' : '') : ''}</small></h4><p class="yet">${u.y}</p><p class="note">“${u.soz}”</p>${e ? `<div class="row"><button class="btn sec" data-a="esyaya" data-v="${e.id}">Çantada gör</button></div>` : ''}</div>`; }).join('')}<p class="note">Kızıl Ada’nın üçüncü bossundan sonra ${yuz(1)}, dünya bosslarında ${yuz(2)}, zindanın Yiğit kademesinde ${yuz(1)}. En geç ${Math.max(1, ULUN - d.us)} yenişte biri kesin gelir. İkincisi düşerse eşyan bir nadirlik yükselir.</p>`;
+    return `<p>Bunları yalnız ${C.ad} taşır. Satılmaz, dükkânda bulunmaz; boss ve zindandan düşer. Dört parça bir takım, bir de ulu eşya en güçlü dizilimdir.</p>${tk('b')}${tk('z')}<h3>Ulu eşyalar</h3>${this.U_().map(u => { const e = this.uluBul(u.k), o = e && S.eq[e.s] === e; return `<div class="det ulu ${e ? 'var' : ''}"><h4>${e ? `<span style="color:${RAR[e.ra].c}">${u.ad}</span>` : u.ad} <small class="note">${SLOT[u.s]}${e ? ', ' + sev(e.lv) + '. seviye' + (o ? ', üstünde' : '') : ''}</small></h4><p class="yet">${u.y}</p><p class="note">“${u.soz}”</p>${e ? `<div class="row"><button class="btn sec" data-a="esyaya" data-v="${e.id}">Çantada gör</button></div>` : ''}</div>`; }).join('')}<p class="note">Kızıl Ada’nın üçüncü bossundan sonra ${yuz(1)}, dünya bosslarında ${yuz(2)}, zindanın Yiğit kademesinde ${yuz(1)}. En geç ${Math.max(1, ULUN - d.us)} yenişte biri kesin gelir. İkincisi düşerse eşyan bir nadirlik yükselir.</p>`;
   }
 };
 
@@ -126,7 +126,7 @@ const Gan = {
   const hp = G.hurtPl; G.hurtPl = function (d, s, r) { hp.call(this, d, s, r); const p = this.pl, X = Gan.T; if (u.has('tasyurek') && p.alive && p.hp < p.max * .35 && this.now >= X.yurek) { X.yurek = this.now + 45; p.shT = Math.max(p.shT || 0, 4); p.shield(1); Fx.ring(p.pos, 4, '#c8d8e8'); Snd.fx('heal'); Fx.float(V3(p.pos.x, p.pos.y + 2.4, p.pos.z), 'Taş Yürek', '#dfe8f4', 1.2); } };
   const vu = Silah.vurus; Silah.vurus = function (f) { vu.call(this, f); if (!u.has('turnateli') || ++Gan.T.vur % 6) return; const x = f.pos.x, y = f.pos.y + 1, z = f.pos.z; setTimeout(() => { const L = G.foes().filter(q => q !== f && dist2(x, z, q.pos.x, q.pos.z) < 8 + q.r).sort((a, b) => dist2(x, z, a.pos.x, a.pos.z) - dist2(x, z, b.pos.x, b.pos.z)).slice(0, 3); for (const q of L) { Fx.bolt(V3(x, y, z), V3(q.pos.x, q.pos.y + .9, q.pos.z), '#bff4ec', .06); G.dmgTo(q, .5, { pet: 1, nocrit: 1, yan: 1 }); } }, 60); };
   const kl = G.killed; G.killed = function (m) { const p = this.pl; if (u.has('tasma') && p.wolf && p.wfT > 0) p.wfT = Math.min(30, p.wfT + 1.5); return kl.call(this, m); };
-  const bd = G.bossDown; G.bossDown = function (b) { bd.call(this, b); if (b.mineF > 0) Gan.dunya(b); };
+  const bd = G.bossDown; G.bossDown = function (b) { bd.call(this, b); if (b.tam) Gan.dunya(b); };
   /* etkinlik bitince: yalnız canlı olanlar telek verir */
   const od = Etk.odul; Etk.odul = function (k, ...a) { const c = this.on?.canli; od.call(this, k, ...a); if (c) for (const q in KANK) if (KANK[q].e?.includes(k)) Gan.telek(q); };
   /* dostların kazandığı duyulur */
@@ -139,7 +139,7 @@ const Gan = {
   const rl = Rehber.liste; Rehber.liste = function () { const r = rl.call(this); if (this.acik('etkin')) { let m = null; for (const k in KANK) { const v = Gan.say(k) / KANK[k].n; if (!Dukkan.var_('kanat', k) && Gan.hak(k).n && (!m || v > m[1])) m = [k, v]; } if (m) { const x = susOf('kanat', m[0]); r[1].push({ ic: 'kanat', ad: x.ad + ', ' + Gan.say(m[0]) + ' / ' + KANK[m[0]].n + ' telek', s: 'Kaynağı: ' + KANK[m[0]].y, b: 'Bak', a: 'kanata', v: m[0] }); } } return r; };
 }
 Object.assign(ACT, {
-  yukselt(v) { const it = byId(v); if (it && Gan.yuk(it)) { Snd.fx('anvil'); UI.toast(it.n + ' ' + it.lv + '. seviyeye yükseldi', 'good'); } UI.redraw(1); },
+  yukselt(v) { const it = byId(v); if (it && Gan.yuk(it)) { Snd.fx('anvil'); UI.toast(it.n + ' ' + sev(it.lv) + '. seviyeye yükseldi', 'good'); } UI.redraw(1); },
   takima() { UI.open('kisi'); $('#panel .tabs [data-t="takim"]')?.click(); }, esyaya(v) { UI.open('canta'); UI.U_.st.id = +v; UI.redraw(1); },
   kanata(v) { UI.open('dolap'); UI.U_.st.k_kanat = v; $('#panel .tabs [data-t="kanat"]')?.click(); }
 });

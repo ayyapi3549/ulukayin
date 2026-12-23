@@ -28,14 +28,14 @@ const Menu = {
   /** bölümün açılacak sayfası: en son bakılan, yoksa açık olan ilk sayfa */
   ilk(b) { const s = this.son[b.k]; return s && Rehber.acik(s) ? s : b.s.find(k => Rehber.acik(k)); },
   bolum(k) {
-    const b = BOL.find(x => x.k === k); if (!b) return; const p = this.ilk(b); if (!p) { UI.toast(b.ad + ' ' + Math.min(...b.s.map(x => RHA[x] || 1)) + '. seviyede açılır'); return; }
+    const b = BOL.find(x => x.k === k); if (!b) return; const p = this.ilk(b); if (!p) { UI.toast(b.ad + ' ' + Rehber.ne(b.s.slice().sort((x, y) => (RHA[x] || 1) - (RHA[y] || 1))[0])); return; }
     if (UI.cur === p) { if (!UI.cur || !document.body.classList.contains('pan')) return; $('.pb').scrollTop = 0; return; } if (b === this.bul(UI.cur) && b.s.includes(UI.cur)) { $('.pb').scrollTop = 0; return; } Rehber.ac(p);
   },
   /** başlık, bölüm düğmeleri ve sekmeler */
   ciz(n, U_) {
     const D = PAN[n], b = this.bul(n), P = $('.pw'), ust = b.s.includes(n) && b.s.length > 1; if (ust) this.son[b.k] = n; P.style.cssText = `--a:${b.r[0]};--b:${b.r[1]};--v:${b.r[2]}`; P.dataset.b = b.k; Stage.zemin(b.r[0], b.r[1]);
     $('h2', P).textContent = ust ? b.ad : n === 'ev' ? 'Kahraman' : D.ad; $('.ge', P).hidden = !GERI[n]; P.classList.toggle('skl', ust);
-    const S = $('.sek', P); S.hidden = !ust; S.innerHTML = !ust ? '' : b.s.map(k => { const m = UI.M.find(q => q[0] === k), a = Rehber.acik(k); return `<button data-p="${k}" class="${a ? '' : 'kil'}" ${k === n ? 'aria-current="page"' : ''}><i>${ic(a ? m[1] : 'kilit')}</i><b>${m[2]}</b>${a ? `${Rehber.y.has(k) ? '<em class="yn">Yeni</em>' : ''}<em class="nb" data-nb="${k}" hidden></em>` : `<em class="sv">${RHA[k]}. sv</em>`}</button>`; }).join('');
+    const S = $('.sek', P); S.hidden = !ust; S.innerHTML = !ust ? '' : b.s.map(k => { const m = UI.M.find(q => q[0] === k), a = Rehber.acik(k); return `<button data-p="${k}" class="${a ? '' : 'kil'}" ${k === n ? 'aria-current="page"' : ''}><i>${ic(a ? m[1] : 'kilit')}</i><b>${m[2]}</b>${a ? `${Rehber.y.has(k) ? '<em class="yn">Yeni</em>' : ''}<em class="nb" data-nb="${k}" hidden></em>` : `<em class="sv">${Rehber.ne(k, 1)}</em>`}</button>`; }).join('');
     $$('.bolb button', P).forEach(x => { const on = x.dataset.b === b.k, q = BOL.find(z => z.k === x.dataset.b); on ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); x.classList.toggle('kil', !this.ilk(q)); });
     const T = $('.tabs', P), L = D.tabs || [], I = SIC[n]; T.className = 'tabs' + (I ? ' byk' : ''); T.hidden = L.length < 2; T.innerHTML = L.length < 2 ? '' : L.map(t => `<button data-t="${t[0]}">${I ? `<i>${ic(I[t[0]] || 'etkin')}</i>` : ''}<b>${t[1]}</b></button>`).join(''); this.sekme(); this.yaz();
   },
@@ -71,7 +71,7 @@ PAN.ev = {
   body() {
     const S = G.S, sg = G.power(), no = Sg.esik.find(e => e > sg), al = Sg.esik.filter(e => e <= sg).pop() || 0, gb = Rehber.acik('guclen'), L = [['canta', 'bag', 'Çanta', S.items.length + ' / ' + Dukkan.bag() + ' göz'], ['dolap', 'dolap', 'Dolap', 'Kostüm, kanat, binek'], ['kisi', 'bolt', 'Beceriler'], ['yoldas', 'paw', 'Yoldaş'], ['unvan', 'unvan', 'Unvan']];
     return `<div class="sgs"><span><small>Savaş Gücü</small><b>${Sg.yaz(sg)}</b></span><span class="bb"><span class="bar xp"><u style="transform:scaleX(${no ? clamp((sg - al) / (no - al), 0, 1).toFixed(3) : 1})"></u></span><small>${no ? 'Hedef ' + Sg.kisa(no).replace(' ', '\u00a0') : 'Bütün eşikleri geçtin'}</small></span>${gb ? '<button class="btn gold" data-a="gucac" data-v="guclen">Güçlen</button>' : ''}</div>
-<div class="kp">${L.map(([k, i, ad, s]) => { const a = Rehber.acik(k); return `<button class="${s ? 'b' : ''} ${a ? '' : 'kil'}" data-a="gucac" data-v="${k}"><i>${ic(a ? i : 'kilit')}</i><b>${ad}</b>${s && a ? `<small>${s}</small>` : a ? '' : `<small>${RHA[k]}. seviyede</small>`}<em class="nb" data-nb="${k}" hidden></em></button>`; }).join('')}</div>`;
+<div class="kp">${L.map(([k, i, ad, s]) => { const a = Rehber.acik(k); return `<button class="${s ? 'b' : ''} ${a ? '' : 'kil'}" data-a="gucac" data-v="${k}"><i>${ic(a ? i : 'kilit')}</i><b>${ad}</b>${s && a ? `<small>${s}</small>` : a ? '' : `<small>${Rehber.ne(k, 1)}</small>`}<em class="nb" data-nb="${k}" hidden></em></button>`; }).join('')}</div>`;
   },
   after() { Menu.yaz(); },
   /** kahramanın iki yanında kuşamı */
@@ -80,7 +80,7 @@ PAN.ev = {
     const u = Dolap.ust('kanat'), x = u && susOf('kanat', u), g = Rehber.acik('gelis') ? Gelis.d.kanat : 0, kn = `<button class="kus ${u ? 'kn' : 'bos'}" style="--rc:${u ? (x ? x.c[0] : BKAN[0]) : '#8a93b8'}" data-a="dolaba" data-v="kanat" aria-label="Kanat">${u ? `<img alt="" src="${rsm('k_' + u)}">` : '<span>Kanat</span>'}${g ? `<small>+${g}</small>` : ''}</button>`;
     return `<div class="evs l ustk">${es('baslik')}${es('zirh')}${es('cizme')}</div><div class="evs r ustk">${es('silah')}${es('tilsim')}${kn}</div>`;
   },
-  alt() { const S = G.S, u = Unvan.takili(); return `<div class="alt"><small>${u ? Unvan.yaz(u, 1) + ' · ' : ''}${S.lvl}. seviye ${CLS[S.cls].ad}</small></div>`; },
+  alt() { const S = G.S, u = Unvan.takili(); return `<div class="alt"><small>${u ? Unvan.yaz(u, 1) + ' · ' : ''}${S.sv}. seviye ${CLS[S.cls].ad}</small></div>`; },
   stage() { const r = heroStage(); r[1] = { h: 2.24, w: 1.5, c: Menu.bul('ev').r[2], yaw: .3, ly: .47 }; return r; }
 };
 

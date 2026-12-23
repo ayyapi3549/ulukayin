@@ -1,8 +1,8 @@
 'use strict';
 /* ==================== BECERİ KADEMELERİ VE DOĞUŞTAN GÜÇLER ==================== */
-/* Her seviye bir puan verir. Dört beceri onar kademe, üç doğuştan güç sekizer basamak alır.
+/* Her iç seviye (yaklaşık on görünen seviye) bir puan verir. Dört beceri on beşer kademe, üç doğuştan güç on dörder basamak alır.
    4., 7. ve 10. kademede beceriye bir ek seçilir; seçim sonradan parasız değişir. */
-const BKN = 9, BPN = 8, BEK = [3, 6, 9];
+const BKN = 14, BPN = 14, BEK = [3, 6, 9];
 const BEKS = {
   vur: [[['Geniş', 'Etki alanı %18 büyür', { r: 1.18 }], ['Keskin', 'Hasarı %12 artar', { k: 1.12 }]], [['Çevik', '%15 daha çabuk dolar', { cd: .85 }], ['Tutumlu', '%40 daha az ruh harcar', { mp: .6 }]], [['Yankı', '%35 olasılıkla kendiliğinden bir kez daha, yarı güçle çıkar', { yan: 1 }], ['Kutlu', 'Değdiği her düşman canının %1,2’sini geri verir, en çok %5', { kut: 1 }]]],
   dest: [[['Uzun Soluk', 'Etkisi %25 uzun sürer', { s: 1.25 }], ['Gür Öz', 'Şifası ve ruhların gücü %20 artar', { h: 1.2, k: 1.2 }]], [['Çevik', '%15 daha çabuk dolar', { cd: .85 }], ['Tutumlu', '%40 daha az ruh harcar', { mp: .6 }]], [['Taze Kan', 'Kullanınca öbür becerilerin 3 saniye erken dolar', { taz: 1 }], ['Kutlu El', 'Kullanınca canının %8’i geri gelir', { kel: 1 }]]]
@@ -43,8 +43,8 @@ const Bec = {
   /* ---------- sayfa ---------- */
   sayfa(U_) {
     const S = G.S, d = this.d, K = CLS[S.cls].sk, i = clamp(U_.st.b ?? 0, 0, 3), k = K[i], n = d.r[i], b = this.ham(i), E = this.ekler(i), bos = this.bos(), y = v => String(Math.round(v * 10) / 10).replace('.', ','), cd = k.cd * b.cd, dn = n < BKN ? Rehber.dene(() => { d.r[i]++; return () => { d.r[i]--; }; }) : 0;
-    return `<div class="unust"><span><b>${bos ? bos + ' beceri puanın var' : 'Bütün puanların dağıtıldı'}</b><small>Her seviye bir puan verir</small></span><span class="unsay"><b>${this.harcanan()}</b><small>harcanan</small></span></div>
-<div class="bcl">${K.map((q, j) => { const a = this.acik(j); return `<button data-a="bcsec" data-v="${j}" class="${j === i ? 'sel' : ''} ${a ? '' : 'kil'}" aria-pressed="${j === i}">${ic(q.ic)}<b>${q.ad}</b><small>${a ? d.r[j] + 1 + '. kademe' : [1, 2, 4, 6][j] + '. seviyede'}</small></button>`; }).join('')}</div>
+    return `<div class="unust"><span><b>${bos ? bos + ' beceri puanın var' : 'Bütün puanların dağıtıldı'}</b><small>${G.S.lvl < LVEN ? 'Sıradaki puan ' + sev(G.S.lvl + 1) + '. seviyede' : 'Bütün puanları aldın'}</small></span><span class="unsay"><b>${this.harcanan()}</b><small>harcanan</small></span></div>
+<div class="bcl">${K.map((q, j) => { const a = this.acik(j); return `<button data-a="bcsec" data-v="${j}" class="${j === i ? 'sel' : ''} ${a ? '' : 'kil'}" aria-pressed="${j === i}">${ic(q.ic)}<b>${q.ad}</b><small>${a ? d.r[j] + 1 + '. kademe' : sev([1, 2, 4, 6][j]) + '. seviyede'}</small></button>`; }).join('')}</div>
 <div class="det"><h4>${k.ad} <small class="note">${n + 1} / ${BKN + 1}</small></h4><p>${k.d}</p><div class="st">${k.k ? `<div>Hasar <b>%${Math.round(k.k * b.k * 100)}${n < BKN ? ` <i class="up">+${Math.round(k.k * 7)}</i>` : ''}</b></div>` : `<div>Etki <b>%${Math.round(b.k * 100)}${n < BKN ? ' <i class="up">+7</i>' : ''}</b></div>`}<div>Bekleme <b>${y(cd)} sn</b></div><div>Ruh <b>${Math.round(k.mp * b.mp)}</b></div></div>
 <div class="row"><button class="btn ${bos && n < BKN && this.acik(i) ? 'gold' : ''}" data-a="bcart" data-v="${i}" ${bos && n < BKN && this.acik(i) ? '' : 'disabled'}>${n < BKN ? 'Kademe artır' : 'En yüksek kademe'}</button><button class="btn sec" data-a="bcdene" data-v="${i}">Göster</button>${n < BKN && dn > 0 ? `<span class="note">SG <b class="up">+${Sg.kisa(dn)}</b></span>` : ''}</div>
 <div class="bek">${E.map((L, j) => { const a = n >= BEK[j]; return `<div class="${a ? 'ac' : ''}"><small>${BEK[j] + 1}. kademe eki</small>${L.map((e, q) => `<button data-a="bcek" data-v="${i}:${j}:${q}" ${a ? '' : 'disabled'} class="${a && d.s[i][j] === q ? 'sel' : ''}" aria-pressed="${a && d.s[i][j] === q}"><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div>`; }).join('')}</div></div>

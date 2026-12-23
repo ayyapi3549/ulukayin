@@ -50,7 +50,7 @@ class Kervan {
     if (this.canli && Date.now() / 1000 > ebas(this.e) + EPER - 10) return this.son(this.dal, 0); Etk.yaz(this.ML.length ? this.ML.length + ' yağmacı' : 'Kökova’ya ' + Math.max(0, Math.round(this.R - KRV.r1)) + ' m', 'Kol ' + this.dal + ' / ' + this.n + ' · araba %' + Math.ceil(this.hp * 100), this.hp);
   }
   salla() {
-    const w = this.dal++, L = MOBS_BY[this.bi], S = G.S, lv = clamp(S.lvl - 1 + Math.floor(w / 3), 1, 60), son = this.dal === this.n, n = Math.min(6, 3 + (w >> 1)), a = this.ry, h = (i, j) => hash2(this.e * 31 + w * 7 + i, j * 13 + this.bi); G.slotById('');
+    const w = this.dal++, L = MOBS_BY[this.bi], S = G.S, lv = clamp(S.lvl - 1 + Math.floor(w / 3), 1, LVEN), son = this.dal === this.n, n = Math.min(6, 3 + (w >> 1)), a = this.ry, h = (i, j) => hash2(this.e * 31 + w * 7 + i, j * 13 + this.bi); G.slotById('');
     const cik = (i, o) => { const yn = i % 2 ? 1 : -1, il = 7 + h(i, 1) * 9, ya = yn * (14 + h(i, 2) * 6), x = this.pos.x + Math.sin(a) * il + Math.cos(a) * ya, z = this.pos.z + Math.cos(a) * il - Math.sin(a) * ya, id = 'kv' + this.e + '.' + w + '.' + i, s = { id, s: w * 10 + i, x, z, lv, dead: 0 }; s.m = G.spawn(Object.assign({ slot: this.canli ? s : null, lv, x, z, hostile: 1 }, o)); if (this.canli) G._si.set(id, s); s.m.foe = this; this.ML.push(s.m); Fx.pillar(V3(x, walkH(x, z), z), .8, 5, '#ff6a2a', .7); };
     for (let i = 0; i < n; i++) cik(i, { k: L[Math.min(2, Math.floor(h(i, 3) * (1 + w * .4)))] }); if (son) cik(n, { k: L[2], sc: 1.7, el: 'kervan', ad: 'Yağmacı Başı' }); UI.banner(son ? 'Son kol' : 'Yağmacılar', son ? 'Başları da geldi' : 'Yolun iki yanından çıktılar', 'rg'); Snd.fx('roar', .4);
   }

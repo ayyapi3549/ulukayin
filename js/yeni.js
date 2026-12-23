@@ -1,8 +1,18 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '1.8';
+const SURUM = '1.9';
 const YENI = [
+  ['1.9 ile gelenler', [
+    ['tomar', 'Baştan yazılan hikâye', 'Görevler artık birbirine bağlı. Kim ne istiyor, neden gidiyorsun, sahneler ve on beş yan hikâye anlatıyor.', 'gucac', 'destan'],
+    ['man', 'Arkadaş ekle', 'Kodunu ver ya da yakındaki oyuncuyu ekle. Çevrimiçi olunca görür, yazışır, yanına gidersin.', 'tkac', 'dost:ark', 'dost'],
+    ['boss', 'Saat bossu', 'Her saat başı uyanır, herkes aynı cana vurur. Günün ilk üç yenişi değerli ödül getirir.', 'tkac', 'ada:saat', 'saat'],
+    ['arena', 'Ata Sınavı', 'Yalnız senin girdiğin boss meydanı. Elli beş basamak, her biri bir öncekinden güçlü.', 'tkac', 'ada:tek', 'tek'],
+    ['gunes', 'Yolculuk Takvimi', 'Her gün oyuna girince yeni bir özellik ya da armağan açılır, otuz gün sürer.', 'tkac', 'bugun:takvim', 'bugun'],
+    ['guclen', '1000 seviye', 'Sınır 1000 oldu ve her seviye gücünü artırır. Eski kahramanların gücü durur, seviyeleri yeni ölçüye çevrildi.', 'gucac', 'guclen'],
+    ['map', 'Gök kapıları', 'Uzak yerlere artık kapıdan geçersin. Yanına vardığın kapı uyanır, sonra hep açık kalır.', 'gucac', 'kapi'],
+    ['drum', 'Yeni müzik', 'Her bölgenin kendi ezgisi var. Savaşta davullar katılır, bossların ayrı parçası çalar.', 'gucac', 'ayar']
+  ]],
   ['1.8 ile gelenler', [
     ['sandik', 'Avcı Sandığı', 'Sen yokken de dolar. İçinde deneyim, altın, eşya ve taş birikir, tek dokunuşla topla.', 'gucac', 'bugun'],
     ['anvil2', 'Örs çubuğu', 'Tutmayan vuruş çubuğu doldurur, dolunca kesin tutar. Basamak artık hiç düşmez.', 'git', 'temir'],
@@ -67,5 +77,5 @@ const Yeni = {
 };
 PAN.yeni = {
   ad: 'Yenilikler',
-  body: () => `<p>Sen yokken dünya büyüdü. Bir karta dokun, oraya git.</p>${YENI.map(([b, L]) => `<h3>${b}</h3><div class="yng">${L.map(([i, ad, s, a, v, k]) => { const ac = Rehber.acik(k || v); return `<button data-a="${a}" data-v="${v}" ${ac ? '' : 'disabled'}>${ic(i)}<span><b>${ad}</b><small>${s}</small>${ac ? '' : `<small class="yk">${RHA[k || v]}. seviyede açılır</small>`}</span></button>`; }).join('')}</div>`).join('')}<p class="note" style="margin-top:14px">Yaratıklar, binekler, kristaller ve hava yenilendi. Hareketlerin çoğu gerçek insan hareketinden alındı. Bu sayfayı Ayarlar’da bulursun.</p>`
+  body: () => `<p>Sen yokken dünya büyüdü. Bir karta dokun, oraya git.</p>${YENI.map(([b, L]) => `<h3>${b}</h3><div class="yng">${L.map(([i, ad, s, a, v, k]) => { const ac = Rehber.acik(k || v); return `<button data-a="${a}" data-v="${v}" ${ac ? '' : 'disabled'}>${ic(i)}<span><b>${ad}</b><small>${s}</small>${ac ? '' : `<small class="yk">${Rehber.ne(k || v)}</small>`}</span></button>`; }).join('')}</div>`).join('')}<p class="note" style="margin-top:14px">Yaratıklar, binekler, kristaller ve hava yenilendi. Hareketlerin çoğu gerçek insan hareketinden alındı. Bu sayfayı Ayarlar’da bulursun.</p>`
 };

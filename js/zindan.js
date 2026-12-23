@@ -11,7 +11,7 @@ const ZINB = [
 const ZINK = [['Olağan', 1, 0, [0, 58, 34, 7, 1]], ['Zor', 1.3, 6, [0, 36, 45, 16, 3]], ['Yiğit', 1.65, 12, [0, 14, 50, 28, 8]]], ZING = 3, ZINT = 9, ZINS = 480;
 
 class ZinMob extends Mob {
-  constructor(o, j) { super(o); this.j = j; this.kule = 1; this.zin = 1; this.pay = 0; this.max = this.hp = Math.round(this.max * o.kat * (this.el ? .42 : 1) * 1.25); this.atk *= o.kat; this.foe = G.pl; }
+  constructor(o, j) { super(o); this.j = j; this.kule = 1; this.zin = 1; this.pay = 0; this.max = this.hp = Math.round(this.max * o.kat * (this.el ? .62 : 1) * 2.4); this.atk *= o.kat; this.foe = G.pl; }
   /** pay: bu yaratığa verdiğim hasarın canına oranı; kişi artınca can da artar */
   hurt(d, o = {}) { if (!this.alive) return; const h = this.hp; this.hp = 1e12; super.hurt(d, o); this.hp = h; this.pay += d / (this.max * Zindan.kisiK()); this.oran(); }
   oran() { if (!this.alive) return; const f = 1 - this.pay - Zindan.payi(this.j); this.hp = Math.max(0, f) * this.max; if (f <= 0) { this.dmgBy = performance.now(); this.die(1); } }
@@ -26,7 +26,7 @@ class ZinMob extends Mob {
 }
 class ZinBoss extends Boss {
   constructor(R) { const B = R.B, o = ZIN.ODA[2]; super(B.k, R.no, 1, { B: Object.assign({ c: B.c, bi: 5 }, B, { ad: B.bad, r: bossR(B.m) * B.sc * 1.05 }), A: { x: o.x, z: o.z - 5, r: o.r - 3 } }); this.R = R; this.lv = this.mlv = R.lv; this.gor = 40; this.don = 46; this.gez = o.r * .55; this.ry = 0; this.b.u.uTint.value.set(B.t[0]); this.zin = 1; }
-  soloHp() { const l = this.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * (135 + l * 4.2) * .82 * (.85 + .15 * this.R.kat) * Zindan.kisiK(); }
+  soloHp() { const l = this.lv; return bosDps(l) * BOSN.zindan * (.85 + .15 * this.R.kat) * Zindan.kisiK(); }
   frac() { return clamp(1 - this.mineF - Zindan.payi(99), 0, 1); }
   bildir() { }
   atkPl(k) { const l = this.lv, h = baseHp(l) + (5 + l * 2.3) * 10, d = baseDef(l) + (5 + l * 2.3) * 1.4; G.hurtPl(h * k * .8 * this.R.kat * (1 + d * 1.15 / 100), this); }
@@ -38,9 +38,12 @@ const Zindan = {
   get on() { return this.R ? 1 : 0; },
   get d() { const S = G.S, d = S.zin && typeof S.zin === 'object' ? S.zin : (S.zin = {}); Birik.don(d, ZING, ZINT); d.t |= 0; if (!d.y || typeof d.y !== 'object') d.y = {}; if (!d.r || typeof d.r !== 'object') d.r = {}; return d; },
   kalan() { return Birik.kalan(this.d, ZING); },
-  seviye: (i, k) => ZINB[i].lv + ZINK[k][2],
+  /** 62. iç seviyeden sonra Demir Zindan'ın en zor kademesi oyuncuyla birlikte derinleşir */
+  seviye: (i, k) => Math.max(ZINB[i].lv + ZINK[k][2], i === 2 ? (G.S?.lvl || 1) - 8 + k * 4 : 0),
   oner(i, k) { return Math.round(Sg.seviye(this.seviye(i, k)) * .5 * (1 + k * .22)); },
-  acik(i, k) { return G.S.lvl >= ZINB[i].ac && (!k || (this.d.y[i + '.' + (k - 1)] | 0) > 0); },
+  bas(i) { return Takvim.acik(['zindan', 'ayaz', 'demir'][i], G.S.lvl >= ZINB[i].ac); },
+  ne(i) { return G.S.tk?.e ? sev(ZINB[i].ac) + '. seviyede açılır' : Takvim.kilit(['zindan', 'ayaz', 'demir'][i]) + '. gün açılır'; },
+  acik(i, k) { return this.bas(i) && (!k || (this.d.y[i + '.' + (k - 1)] | 0) > 0); },
 
   /* ---------- dostlar ---------- */
   /** ağdan gelen durum: [giriş, adım, [[no, pay, x, z]…]] */
@@ -91,7 +94,7 @@ const Zindan = {
     const p = G.pl; if (this.R || !p.alive) return; if (G.combat > 2.5) { UI.toast('Savaşırken zindana inemezsin'); return; } if (Kule.on || Arena.on) { UI.toast('Önce bulunduğun meydandan ayrıl'); return; } if (!ZINB[i] || !ZINK[k]) return;
     Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; UI.bsil(); const P = p.pos, no = hashStr(id) >>> 0; this.ev = Math.hypot(P.x, P.z) > W.R - 10 ? { x: 6, z: 58 } : { x: P.x, z: P.z };
     this.R = { id, no, i, k, B: ZINB[i], lv: this.seviye(i, k), kat: ZINK[k][1], adim: -1, kapi: 0, ML: [], boss: null, t: 0, sure: ZINS, olu: 0, bek: 2.6, es: 0 }; this.id_ = null; for (const m of new Set([ZINB[i].m, ZINB[i].us, ...ZINB[i].ks, ...ZINB[i].yav])) Mdl.load(mMod(m)); Rn.black_ = 1; Snd.fx('quest');
-    setTimeout(() => { const R = this.R; if (!R) return; this.kur(i); ZIN.on = 1; G.scene.add(this.g); this.hava(); if (p.ride) p.setRide(0); p.setWolf(0); p.wfT = 0; this.koy(0); p.hp = p.max; p.mp = p.mpm; Rn.black_ = 0; Etk.kut(1); let a = 0; for (const [, q] of this.esler()) a = Math.max(a, q[1] | 0); if (a > 0) { R.adim = Math.min(4, a) - 1; R.kapi = R.adim >= 3 ? 2 : R.adim >= 1 ? 1 : 0; this.koy(R.kapi); } UI.banner(R.B.ad, ZINK[k][0] + ' · ' + R.lv + '. seviye', 'boss'); }, 450);
+    setTimeout(() => { const R = this.R; if (!R) return; this.kur(i); ZIN.on = 1; G.scene.add(this.g); this.hava(); if (p.ride) p.setRide(0); p.setWolf(0); p.wfT = 0; this.koy(0); p.hp = p.max; p.mp = p.mpm; Rn.black_ = 0; Etk.kut(1); let a = 0; for (const [, q] of this.esler()) a = Math.max(a, q[1] | 0); if (a > 0) { R.adim = Math.min(4, a) - 1; R.kapi = R.adim >= 3 ? 2 : R.adim >= 1 ? 1 : 0; this.koy(R.kapi); } UI.banner(R.B.ad, ZINK[k][0] + ' · ' + sev(R.lv) + '. seviye', 'boss'); }, 450);
   },
   koy(n) { const p = G.pl, o = ZIN.ODA[n]; p.pos.set(o.x, o.y, o.z + o.r - 4.5); p.vel.set(0, 0, 0); p.vy = 0; p.gr = 1; p.air = 0; p.ry = PI; p.target = null; p.eng = false; if (p.pet) p.pet.pos.copy(p.pos); G.cam.snap = 1; G.cam.yaw = PI; },
   cik(m, gec = 0, kal = 0) {
@@ -124,20 +127,20 @@ const Zindan = {
   /* ---------- ödül ---------- */
   bitti() {
     const R = this.R; if (!R || R.son) return; R.son = 1; const S = G.S, d = this.d, B = R.B, a = R.i + '.' + R.k, tam = this.kalan() > 0, es = R.es, sn = Math.round(R.t), ilk = !d.y[a], lv = Math.min(R.lv, S.lvl + 3), hz = sn < 90; d.n++; d.t++; d.y[a] = (d.y[a] | 0) + 1; const eski = d.r[a]; if (!eski || sn < eski) d.r[a] = sn; if (es) d.d = (d.d | 0) + 1;
-    const c = (tam ? 1 : .3) * (1 + (es ? .25 : 0)); G.addXp(mobXp(lv) * 15 * (1 + R.k * .3) * c); G.gold((120 + R.lv * 34) * (1 + R.k * .35) * c); Etk.ver(Math.max(1, Math.round((8 + R.i * 4 + R.k * 4) * c))); S.dust += tam ? 2 + R.i + R.k + (hz ? 1 : 0) : 0; Snd.fx('win'); UI.banner(B.ad + ' temizlendi', esn(sn) + (es ? ' · dostunla birlikte +%25' : '') + (hz ? ' · hızlı bitiş' : '') + (!eski || sn < eski ? ' · en iyi süren' : ''), 'boss'); Fx.pillar(G.pl.pos, 3, 24, B.c, 2);
+    const c = (tam ? 1 : .3) * (1 + (es ? .25 : 0)); G.addXp(dkXp(lv, 8) * (1 + R.k * .3) * c); G.gold((120 + R.lv * 34) * (1 + R.k * .35) * c); Etk.ver(Math.max(1, Math.round((8 + R.i * 4 + R.k * 4) * c))); S.dust += tam ? 2 + R.i + R.k + (hz ? 1 : 0) : 0; Muz.zafer(); UI.banner(B.ad + ' temizlendi', esn(sn) + (es ? ' · dostunla birlikte +%25' : '') + (hz ? ' · hızlı bitiş' : '') + (!eski || sn < eski ? ' · en iyi süren' : ''), 'boss'); Fx.pillar(G.pl.pos, 3, 24, B.c, 2);
     setTimeout(() => { if (!tam) { UI.toast('Sandık hakkın bitti. Yarın üç yenisi gelir'); return; } const n = 1 + (R.k > 0 ? 1 : 0) + (ilk ? 1 : 0); for (let j = 0; j < n; j++) { let c = G.roll(ZINK[R.k][3]); if (ilk && !j) c = Math.max(c, 2); const it = G.item(pick(rnd, Object.keys(SLOT)), Math.max(1, lv), c); it.n = adla(B.nin, pick(rnd, iad(it.s, S.cls))); it.kb = 1.06; G.give(it, G.pl.pos); } Gan.zindan(R.k, lv); G.save(1); }, 1500);
     if (ilk && R.k < 2) setTimeout(() => UI.toast(B.ad + ': ' + ZINK[R.k + 1][0] + ' kademe açıldı', 'good'), 3200); G.prog('zindan', B.k); UI.dirty = 1; G.save(1); this.cik('', 6500);
   },
   hedef() { const R = this.R, P = G.pl.pos; if (!R) return null; if (R.boss?.alive && R.boss.t > 1.5) return R.boss; let b = null, bd = 1e9; for (const m of R.ML) if (m.alive) { const d = m.pos.distanceTo(P); if (d < bd) { bd = d; b = m; } } return b; },
   /** oto-yürüyüş ve işaret: sıradaki odanın ortası, önce geçidin ağzı */
   yol() { const R = this.R, P = G.pl.pos; if (!R || R.son || R.adim < 0) return null; const n = Math.min(R.kapi, (R.adim + 1) >> 1), o = ZIN.ODA[n], q = ZIN.ODA[Math.max(0, n - 1)]; if (dist2(P.x, P.z, o.x, o.z) < o.r - 3) return null; return P.z > q.z - q.r + 3 && Math.abs(P.x - q.x) > 2.2 ? { x: q.x, z: q.z - q.r + 6 } : { x: o.x, z: o.z + o.r - 5 }; },
-  isik() { return G.S.lvl >= 8 && this.kalan() > 0 && this.d.n === 0 && this.d.gr !== this.d.g; },
+  isik() { return Rehber.acik('zindan') && this.kalan() > 0 && this.d.n === 0 && this.d.gr !== this.d.g; },
   /** küçük harita: odalar ve kapılar */
   harita(g, f, k) { g.save(); g.fillStyle = '#1a0a10'; g.fillRect(0, 0, 4000, 4000); const T = this.R?.B.c || '#ffb04a'; ZIN.ODA.forEach((o, n) => { const [x, y] = f(o.x, o.z); g.globalAlpha = this.R && this.R.kapi < n ? .35 : 1; g.fillStyle = '#6a5040'; if (n) { const q = ZIN.ODA[n - 1], [X, Y] = f(q.x, q.z); g.fillRect(X - 4 * k, Math.min(Y, y), 8 * k, Math.abs(Y - y)); } g.beginPath(); g.arc(x, y, o.r * k, 0, TAU); g.fill(); g.strokeStyle = T; g.lineWidth = 2; g.stroke(); }); g.globalAlpha = 1; g.restore(); },
   /* ---------- dost çağırma ---------- */
   yeniId() { return this.id_ ||= G.S.kim.slice(-6) + (Date.now() % 1e7).toString(36); },
   cagir(id, i, k) { const o = G.others.get(id); if (!o) return; const n = this.R ? this.R.id : this.yeniId(); Net.ev('zc', id, n, this.R ? this.R.i : i, this.R ? this.R.k : k); (this.cg ||= {})[id] = Date.now(); UI.toast(o.name + ' zindana çağrıldı', 'good'); },
-  olay(q, a) { const o = G.others.get(q.id); if (!o || a[0] !== G.peerId() || this.R) return; const id = str(a[1], 16), i = num(a[2], 0, 2, 0) | 0, k = num(a[3], 0, 2, 0) | 0; if (!/^[a-z0-9]{4,16}$/i.test(id)) return; Cagri.ac({ k: 'zi' + q.id, ad: o.name + ' seni zindana çağırıyor', s: ZINB[i].ad + ' · ' + ZINK[k][0] + ' · ' + this.seviye(i, k) + '. seviye. Dostunla +%25 ödül.', ev: 'Katıl', t: 40, evet: () => this.git(i, k, id) }); }
+  olay(q, a) { const o = G.others.get(q.id); if (!o || a[0] !== G.peerId() || this.R) return; const id = str(a[1], 16), i = num(a[2], 0, 2, 0) | 0, k = num(a[3], 0, 2, 0) | 0; if (!/^[a-z0-9]{4,16}$/i.test(id)) return; Cagri.ac({ k: 'zi' + q.id, ad: o.name + ' seni zindana çağırıyor', s: ZINB[i].ad + ' · ' + ZINK[k][0] + ' · ' + sev(this.seviye(i, k)) + '. seviye. Dostunla +%25 ödül.', ev: 'Katıl', t: 40, evet: () => this.git(i, k, id) }); }
 };
 
 /* ---------- oyuna bağlantılar ---------- */
@@ -150,15 +153,15 @@ const Zindan = {
 
 PAN.zindan = {
   ad: 'Zindan', st: 1,
-  sec(U_) { const s = U_.st, d = Zindan.d; if (s.i === undefined) { s.i = 0; ZINB.forEach((b, i) => { if (G.S.lvl >= b.ac) s.i = i; }); s.k = 0; for (let k = 1; k < 3; k++) if (Zindan.acik(s.i, k) && Zindan.oner(s.i, k) <= G.power() * 1.1) s.k = k; } if (d.gr !== d.g) { d.gr = d.g; UI.dirty = 1; } return [s.i, s.k]; },
+  sec(U_) { const s = U_.st, d = Zindan.d; if (s.i === undefined) { s.i = 0; ZINB.forEach((b, i) => { if (Zindan.bas(i)) s.i = i; }); s.k = 0; for (let k = 1; k < 3; k++) if (Zindan.acik(s.i, k) && Zindan.oner(s.i, k) <= G.power() * 1.1) s.k = k; } if (d.gr !== d.g) { d.gr = d.g; UI.dirty = 1; } return [s.i, s.k]; },
   body(U_) {
     const [i, k] = this.sec(U_), B = ZINB[i], S = G.S, sg = G.power(), on = Zindan.oner(i, k), a = Zindan.acik(i, k), d = Zindan.d, n = Zindan.kalan(), O = [...G.others.values()], w = ZINK[k][3];
     return `<p>Üç oda, beş dalga, sonunda bir bey. Tek başına inebilir ya da en çok üç dostunu yanına alabilirsin.</p>
-<div class="arl zil">${ZINB.map((b, j) => `<button data-a="zinsec" data-v="${j}" class="${j === i ? 'sel' : ''} ${S.lvl < b.ac ? 'kpl' : ''}" aria-pressed="${j === i}" style="--c:${b.c}"><img alt="" src="${Icon.mob(b.m)}"><span><b>${b.ad}</b><small>${S.lvl < b.ac ? b.ac + '. seviyede açılır' : b.s}</small></span><span class="ap"><b>${b.lv}.</b><small>seviye</small></span></button>`).join('')}</div>
-<div class="seg zik">${ZINK.map((z, j) => `<button data-a="zinkad" data-v="${j}" aria-pressed="${j === k}" class="${j === k ? 'sel' : ''}" ${Zindan.acik(i, j) ? '' : 'disabled'}><b>${z[0]}</b><small>${Zindan.acik(i, j) ? Zindan.seviye(i, j) + '. seviye' : S.lvl < B.ac ? 'Kapalı' : ZINK[j - 1]?.[0] + ' bitince'}</small></button>`).join('')}</div>
-<div class="det etk" style="--c:${B.c}"><h4>${B.bad} <small class="note">${B.un}</small></h4><p>${B.ip}</p><p class="note">Önerilen SG <b class="${sg >= on ? 'up' : 'dn'}">${Sg.yaz(on)}</b> · seninki ${Sg.yaz(sg)}${d.r[i + '.' + k] ? ' · en iyi süren ' + esn(d.r[i + '.' + k]) : ''}</p><div class="row"><button class="btn gold" data-a="zingit" ${a ? '' : 'disabled'}>${a ? 'Zindana in' : B.ac + '. seviyede açılır'}</button><span class="cost">${n} sandık hakkın var${Birik.birikmis(d, ZING) ? ', ' + Birik.birikmis(d, ZING) + ' tanesi birikmiş' : ''}</span></div></div>
+<div class="arl zil">${ZINB.map((b, j) => `<button data-a="zinsec" data-v="${j}" class="${j === i ? 'sel' : ''} ${!Zindan.bas(j) ? 'kpl' : ''}" aria-pressed="${j === i}" style="--c:${b.c}"><img alt="" src="${Icon.mob(b.m)}"><span><b>${b.ad}</b><small>${!Zindan.bas(j) ? Zindan.ne(j) : b.s}</small></span><span class="ap"><b>${sev(b.lv)}.</b><small>seviye</small></span></button>`).join('')}</div>
+<div class="seg zik">${ZINK.map((z, j) => `<button data-a="zinkad" data-v="${j}" aria-pressed="${j === k}" class="${j === k ? 'sel' : ''}" ${Zindan.acik(i, j) ? '' : 'disabled'}><b>${z[0]}</b><small>${Zindan.acik(i, j) ? sev(Zindan.seviye(i, j)) + '. seviye' : !Zindan.bas(i) ? 'Kapalı' : ZINK[j - 1]?.[0] + ' bitince'}</small></button>`).join('')}</div>
+<div class="det etk" style="--c:${B.c}"><h4>${B.bad} <small class="note">${B.un}</small></h4><p>${B.ip}</p><p class="note">Önerilen SG <b class="${sg >= on ? 'up' : 'dn'}">${Sg.yaz(on)}</b> · seninki ${Sg.yaz(sg)}${d.r[i + '.' + k] ? ' · en iyi süren ' + esn(d.r[i + '.' + k]) : ''}</p><div class="row"><button class="btn gold" data-a="zingit" ${a ? '' : 'disabled'}>${a ? 'Zindana in' : Zindan.ne(i)}</button><span class="cost">${n} sandık hakkın var${Birik.birikmis(d, ZING) ? ', ' + Birik.birikmis(d, ZING) + ' tanesi birikmiş' : ''}</span></div></div>
 <h3>Sandıkta ne var?</h3><div class="oran">${[4, 3, 2, 1].map(r => `<div style="--c:${RAR[r].c};--k:${w[r] / 60}"><span>${RAR[r].ad} eşya</span><i></i><b>%${w[r]}</b></div>`).join('')}</div><p class="note">Her sandıkta ${k ? 'iki' : 'bir'} eşya, altın, tamga ve düş tozu var. İlk bitirişte bir eşya fazladan gelir, en az destansıdır. Her gün üç hak gelir. Kullanmadığın birikir, en çok ${ZINT} olur. Hakkın bitince ödül üçte bire iner. Otoyu kapatıp kendi elinle bitirirsen günde 10 zafere dek ek ödül gelir.</p>
-<h3>Dostlarını çağır <small class="note">+%25 deneyim, altın ve tamga</small></h3>${O.length ? `<div class="li">${O.map(o => { const c = Zindan.cg?.[o.net.id] > Date.now() - 4e4; return `<div><img alt="" src="${Icon.hero(o.p.l, o.p.w)}"><span><b>${esc(o.name)}</b><small>${o.lv}. seviye ${CLS[o.p.c].ad}</small></span><button class="btn ${c ? 'sec' : ''}" data-a="zincag" data-v="${esc(o.net.id)}" ${a ? '' : 'disabled'}>${c ? 'Çağrıldı' : 'Çağır'}</button></div>`; }).join('')}</div><p class="note">Önce çağır, sonra in. Dostun sonradan da yetişebilir. Kişi arttıkça yaratıkların canı da artar.</p>` : '<p>Aynı dünyada bir dostun olunca burada görünür.</p>'}`;
+<h3>Dostlarını çağır <small class="note">+%25 deneyim, altın ve tamga</small></h3>${O.length ? `<div class="li">${O.map(o => { const c = Zindan.cg?.[o.net.id] > Date.now() - 4e4; return `<div><img alt="" src="${Icon.hero(o.p.l, o.p.w)}"><span><b>${esc(o.name)}</b><small>${o.sv}. seviye ${CLS[o.p.c].ad}</small></span><button class="btn ${c ? 'sec' : ''}" data-a="zincag" data-v="${esc(o.net.id)}" ${a ? '' : 'disabled'}>${c ? 'Çağrıldı' : 'Çağır'}</button></div>`; }).join('')}</div><p class="note">Önce çağır, sonra in. Dostun sonradan da yetişebilir. Kişi arttıkça yaratıkların canı da artar.</p>` : '<p>Aynı dünyada bir dostun olunca burada görünür.</p>'}`;
   },
   alt(U_) { const [i, k] = this.sec(U_), a = Zindan.acik(i, k); return `<div class="alt"><small>${ZINK[k][0]} · SG ${Sg.kisa(Zindan.oner(i, k))}</small><button class="btn gold" data-a="zingit" ${a ? '' : 'disabled'}>${a ? 'Zindana in' : 'Kapalı'}</button></div>`; },
   stage(U_) { const B = ZINB[this.sec(U_)[0]], b = new Beast(B.m, 1); b.u.uTint.value.set(B.t[0]); let t = 2; return [{ root: b.root, h: b.h * 1.04, b, update: dt => { b.update(dt, { mv: 0 }); if ((t -= dt) < 0 && !b.act) { t = 4 + rnd() * 3; b.play(rnd() < .5 ? 'a1' : 'cast', 1.6); } }, dispose: () => b.dispose() }, { h: b.h * 1.12, w: Math.max(1.6, b.h * 1.1), c: B.c, yaw: .5, im: rsm('m_' + (B.r || B.m)) }, B.bad, 'yeraltı']; }

@@ -9,8 +9,8 @@ const UNR = [['#f4ead8', '#b9a88c', '#00000000'], ['#c4ffd0', '#4fbf78', '#3adf8
 const _st = S => S.stat, _es = S => S.et || {}, _sy = (S, k) => _es(S).say?.[k] || 0;
 /** k anahtar, g bölüm, r renk, ad, s koşul, n hedef, h ölçülen değer, o katkı */
 const UNV = [
-  ...[[1, 'yolcu', 0, 'Yolcu', { hp: 1 }], [5, 'akinci', 0, 'Akıncı', { atk: 1, spd: 1 }], [10, 'batur', 1, 'Batur', { atk: 2, hp: 1 }], [15, 'tarkan', 1, 'Tarkan', { def: 3, hp: 2 }], [20, 'yabgu', 2, 'Yabgu', { atk: 3, crit: 1 }], [27, 'tigin', 2, 'Tigin', { atk: 3, hp: 3, bk: 1 }], [34, 'kagan', 3, 'Kağan', { atk: 4, hp: 4, def: 3 }], [42, 'gokkagan', 4, 'Gök Kağan', { atk: 5, hp: 5, crit: 2 }], [50, 'bekci', 5, 'Ulukayın Bekçisi', { atk: 7, hp: 7, def: 5, crit: 2 }]]
-    .map(([n, k, r, ad, o]) => ({ k, g: 'gelisim', r, ad, s: n + '. seviyeye ulaş', n, h: S => S.lvl, o })),
+  ...[[1, 'yolcu', 0, 'Yolcu', { hp: 1 }], [5, 'akinci', 0, 'Akıncı', { atk: 1, spd: 1 }], [10, 'batur', 1, 'Batur', { atk: 2, hp: 1 }], [15, 'tarkan', 1, 'Tarkan', { def: 3, hp: 2 }], [20, 'yabgu', 2, 'Yabgu', { atk: 3, crit: 1 }], [27, 'tigin', 2, 'Tigin', { atk: 3, hp: 3, bk: 1 }], [34, 'kagan', 3, 'Kağan', { atk: 4, hp: 4, def: 3 }], [42, 'gokkagan', 4, 'Gök Kağan', { atk: 5, hp: 5, crit: 2 }], [50, 'bekci', 5, 'Ulukayın Bekçisi', { atk: 7, hp: 7, def: 5, crit: 2 }], [62, 'gokeri', 5, 'Dokuz Gök Eri', { atk: 8, hp: 9, def: 5, crit: 2 }], [74, 'yildizkagan', 5, 'Yıldız Kağan', { atk: 9, hp: 10, def: 6, crit: 3 }], [87, 'ulukagan', 5, 'Ulu Kağan', { atk: 11, hp: 11, def: 7, crit: 3 }], [100, 'binyil', 5, 'Binyılın Kağanı', { atk: 14, hp: 14, def: 9, crit: 4 }]]
+    .map(([n, k, r, ad, o]) => ({ k, g: 'gelisim', r, ad, s: sev(n) + '. seviyeye ulaş', n: sev(n), h: S => S.sv || sev(S.lvl), o })),
   ...[[1e5, 'sg1', 1, 'Dağ Deviren', { atk: 2, def: 2 }], [5e5, 'sg2', 2, 'Yer Titreten', { atk: 3, hp: 2 }], [1e6, 'sg3', 3, 'Milyon Yürekli', { atk: 4, hp: 4 }], [3e6, 'sg4', 4, 'Göğü Tutan', { atk: 6, hp: 5, def: 4 }], [1e7, 'sg5', 5, 'Dokuz Göğün Gücü', { atk: 8, hp: 8, crit: 3 }]]
     .map(([n, k, r, ad, o]) => ({ k, g: 'gelisim', r, ad, s: 'Savaş gücün ' + n.toLocaleString('tr-TR') + ' olsun', n, h: S => S.stat.sg || 0, o, sg: 1 })),
   { k: 'orsci', g: 'gelisim', r: 1, ad: 'Örs Dostu', s: '25 kez başarıyla döv', n: 25, h: S => _st(S).up || 0, o: { au: 5, def: 1 } },
@@ -61,7 +61,7 @@ const Unvan = {
   get d() { const S = G.S; return S.unv && typeof S.unv === 'object' ? S.unv : (S.unv = {}); },
   sahip(u) { return u.vip ? Dukkan.vip >= u.n : !!this.d[u.k]; },
   /** takılı unvan; hiç seçilmediyse gelişim unvanlarının en yükseği */
-  takili() { const S = G.S, u = S.un ? unvOf(S.un) : null; if (S.un === '') return null; if (u && this.sahip(u)) return u; return UNV.filter(q => q.g === 'gelisim' && !q.sg && q.n > 0 && /seviyeye/.test(q.s) && S.lvl >= q.n).pop() || UNV[0]; },
+  takili() { const S = G.S, u = S.un ? unvOf(S.un) : null; if (S.un === '') return null; if (u && this.sahip(u)) return u; return UNV.filter(q => q.g === 'gelisim' && !q.sg && q.n > 0 && /seviyeye/.test(q.s) && S.sv >= q.n).pop() || UNV[0]; },
   say() { return UNV.filter(u => !u.vip && this.d[u.k]).length; },
   /** defter katkısı */
   defter() { const n = this.say(), v = +(n * UNK).toFixed(1); return n ? { atk: v, hp: v } : null; },

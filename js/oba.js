@@ -22,7 +22,7 @@ const Oba = {
   puanla(n) { const d = this.d; if (!d) return; const h = haftaK(), u = d.u[this.ben]; if (d.al?.h !== h) d.al = { h }; d.u[this.ben] = [G.S.name, h, (u && u[1] === h ? u[2] : 0) + n, G.S.lvl, Date.now()]; },
   olay(k, n = 1) { const d = this.d; if (!d || !OPU[k]) return; const o = this.top(); this.puanla(OPU[k][0] * n); const y = this.top(); for (const [s, ad] of OHED) if (o < s && y >= s) { UI.banner('Oba ateşi: ' + ad, 'Haftanın hedefi doldu. Oba sayfasında payını al'); Snd.fx('win'); UI.dirty = 1; } },
   /** bu haftaki üyeler, puana göre */
-  uye() { const d = this.d; if (!d) return []; const h = haftaK(), cv = this.cev(); return Object.entries(d.u).map(([id, u]) => ({ id, ad: str(u[0], 16) || 'Yolcu', p: u[1] === h ? num(u[2], 0, 1e6, 0) : 0, lv: num(u[3], 1, 99, 1) | 0, z: num(u[4], 0, 1e14, 0), ben: id === this.ben, on: id === this.ben || cv.some(o => o.obi === id) })).sort((a, b) => b.p - a.p); },
+  uye() { const d = this.d; if (!d) return []; const h = haftaK(), cv = this.cev(); return Object.entries(d.u).map(([id, u]) => ({ id, ad: str(u[0], 16) || 'Yolcu', p: u[1] === h ? num(u[2], 0, 1e6, 0) : 0, lv: num(u[3], 1, LVEN, 1) | 0, z: num(u[4], 0, 1e14, 0), ben: id === this.ben, on: id === this.ben || cv.some(o => o.obi === id) })).sort((a, b) => b.p - a.p); },
   top() { return this.uye().reduce((a, u) => a + u.p, 0); },
   /** aynı obadan, şu an dünyada olanlar */
   cev() { const d = this.d; if (!d) return []; const z = this.iz(d.k); return [...G.others.values()].filter(o => o.p.ob?.[0] === z); },
@@ -50,6 +50,8 @@ const TAMG = (c, t, k = '') => `<span class="tamga ${k}" style="--c:${ORENK[c] |
 const Cagri = {
   L: [], ac(o) { if (this.L.some(q => q.k === o.k) || this.L.length > 3) return; this.L.push(o); if (this.L.length === 1) this.goster(); },
   goster() { const o = this.L[0], e = $('#cag'); clearTimeout(this.z); if (!o) { e.hidden = true; return; } e.hidden = false; $('b', e).textContent = o.ad; $('p', e).textContent = o.s; const [a, b] = $$('button', e); a.textContent = o.ev; b.textContent = o.ha || 'Şimdi değil'; a.onclick = () => this.bit(1); b.onclick = () => this.bit(0); Snd.fx('quest'); this.z = setTimeout(() => this.bit(0), (o.t || 20) * 1000); },
+  /** soru başka yerden yanıtlandı */
+  kapat(k) { const i = this.L.findIndex(q => q.k === k); if (i < 0) return; this.L.splice(i, 1); if (!i) this.goster(); },
   bit(v) { clearTimeout(this.z); const o = this.L.shift(); if (o) { v ? o.evet() : o.hayir?.(); } this.goster(); }
 };
 
@@ -88,7 +90,7 @@ ${d.n ? '' : '<p class="note">Obanın adı ve damgası, aynı dünyada bir obada
 <h3>Haftanın ateşi <small class="note">${Sg.yaz(T)} puan</small></h3>
 <div class="obh">${OHED.map(([n, ad, o], i) => { const hz = H.includes(i), al = d.al?.h === h && d.al[i]; return `<div class="${T >= n ? 'd' : ''}" style="--k:${sv(i)}"><b>${ad}</b><small>${Sg.yaz(n)} puan</small><i class="bar"><u style="transform:scaleX(${sv(i).toFixed(3)})"></u></i><small>${o.tm} tamga${o.dz ? ', ' + o.dz + ' düş tozu' : ''}${o.it ? ', eşya' : ''}, altın</small><button class="btn ${hz ? 'gold' : 'sec'}" data-a="obaal" data-v="${i}" ${hz ? '' : 'disabled'}>${al ? 'Alındı' : hz ? 'Payını al' : 'Bekliyor'}</button></div>`; }).join('')}</div>
 <p class="note">Hedef her pazartesi yenilenir. ${Object.values(OPU).map(([p, a]) => a + ' ' + p).join(' · ')} puan.</p>
-<h3>Üyeler</h3><div class="li uye">${U3.map((u, i) => `<div class="${u.ben ? 'me' : ''}"><span class="n">${i + 1}</span><span><b>${esc(u.ad)}</b><small>${u.lv}. seviye${u.ben ? ' · sen' : u.on ? ' · şu an burada' : ''}</small></span><span class="k">${Sg.yaz(u.p)}</span></div>`).join('')}</div>
+<h3>Üyeler</h3><div class="li uye">${U3.map((u, i) => `<div class="${u.ben ? 'me' : ''}"><span class="n">${i + 1}</span><span><b>${esc(u.ad)}</b><small>${sev(u.lv)}. seviye${u.ben ? ' · sen' : u.on ? ' · şu an burada' : ''}</small></span><span class="k">${Sg.yaz(u.p)}</span></div>`).join('')}</div>
 <h3>Oba sohbeti</h3><div class="msg obm">${Oba.L.length ? Oba.L.map(([n, t, b]) => `<p class="${b ? 'ben' : ''}"><b>${esc(n)}</b> ${esc(t)}</p>`).join('') : '<p class="note">Yazdıkların yalnız obadaşlarının ekranında görünür.</p>'}</div><form class="nform obs"><input maxlength="120" placeholder="Obana seslen" aria-label="Oba sohbeti" autocomplete="off"><button class="btn">Söyle</button></form>
 <p class="note">Gizli bilgi yazma: oyunun ortak kanalından geçer.</p>
 <div class="row" style="margin-top:16px"><button class="btn sec" data-a="obacik">${s.em ? 'Eminim, ayrıl' : 'Obadan ayrıl'}</button></div>`;

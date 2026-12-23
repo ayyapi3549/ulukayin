@@ -82,7 +82,7 @@ function randomPet(seed, hint = {}) {
 }
 const PSK = { ates: 'Köz Tükürüğü', su: 'Şifa Damlası', yel: 'Yel Bıçağı', toprak: 'Taş Kabuk', isik: 'Umay Işığı', golge: 'Can Emme', buz: 'Kırağı Nefesi', simsek: 'Çakın' };
 
-const TITLES = [[1, 'Yolcu'], [5, 'Akıncı'], [10, 'Batur'], [15, 'Tarkan'], [20, 'Yabgu'], [27, 'Tigin'], [34, 'Kağan'], [42, 'Gök Kağan'], [50, 'Ulukayın Bekçisi']];
+const TITLES = [[1, 'Yolcu'], [5, 'Akıncı'], [10, 'Batur'], [15, 'Tarkan'], [20, 'Yabgu'], [27, 'Tigin'], [34, 'Kağan'], [42, 'Gök Kağan'], [50, 'Ulukayın Bekçisi'], [62, 'Dokuz Gök Eri'], [74, 'Yıldız Kağan'], [87, 'Ulu Kağan'], [100, 'Binyılın Kağanı']];
 const titleOf = lv => { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (lv >= l) t = n; return t; };
 
 /* ---------- görevler ---------- */
@@ -124,9 +124,31 @@ const TIPS = ['Tulpar’dayken dünyanın kenarından ötesine uçmayı dene.', 
 const xpEski = lv => (30 * Math.pow(lv, 1.6) + 18 * lv) * (1 + clamp(lv - 5, 0, 30) * .085);
 const xpV1 = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .1 + Math.pow(Math.max(0, lv - 30), 2) * .01)); /* 1.4'e kadarki eğri; yalnız eski kayıtları çevirmek için */
 const xpNeed = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .07 + Math.pow(Math.max(0, lv - 30), 2) * .004));
+/* ---------- görünen seviye: 1-1000 ---------- */
+/* Güç, canavar ve eşya hesabı 1-100 arası "iç seviye" ile yürür (S.lvl, it.lv, m.lv). Oyuncu ise 1-1000 arası seviyeyi görür (S.sv).
+   Aradaki eğri: her görünen seviye gücü biraz artırır, ortalama onu bir iç seviye eder.
+   Tempo saatle tanımlı: günde bir buçuk saat oynayan ilk gün 85, ilk ay 360, üçüncü ay 550 dolayına gelir; 1000 bir yılı aşar. */
+const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 1450, SVK = 2.826, XPDK = 50;
+const icL = sv => 1 + (LVEN - 1) * Math.pow((clamp(sv, 1, SVEN) - 1) / (SVEN - 1), 1 / SVU), icS = sv => Math.floor(icL(sv) + 1e-6);
+/** iç seviyenin görünen karşılığı: o iç seviyeye ilk erişilen basamak */
+const sev = l => l <= 1 ? 1 : Math.min(SVEN, Math.ceil(1 + (SVEN - 1) * Math.pow((l - 1) / (LVEN - 1), SVU) - 1e-6));
+/** bir basamağın avla geçen süresi (dakika) ve deneyim karşılığı */
+const svDk = sv => .1 + .14 * Math.min(1, sv / 40) + 60 * SVT * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK));
+/** bir iç seviyenin toplam süresi, dakika */
+const icDk = l => 60 * SVT * (Math.pow((l + 1) / LVEN, SVK) - Math.pow(l / LVEN, SVK));
+/** m dakikalık avın deneyimi: ödüller bununla ölçülür */
+const dkXp = (l, m) => mobXp(l) * XPDK * m, svNeed = sv => Math.round(svDk(Math.min(sv, SVEN - 1)) * XPDK * mobXp(icL(sv)));
+/** 45. iç seviyeden sonra bütün dünya oyuncuyla birlikte yükselir: her bölgenin canavarı ona denk olur */
+const GOKB = 46, gokLv = (lv, h = 0) => { const l = G.S?.lvl || 1; return l < GOKB ? lv : Math.max(lv, l - 3 + Math.floor(h * 4)); };
 const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .12), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .6), mobXp = lv => (9 + 5.6 * lv + .42 * lv * lv) * (1 + clamp((lv - 4) / 14, 0, 1) * .95);
 const baseAtk = lv => 11 + 3.7 * lv + .1 * lv * lv, baseHp = lv => 120 + 27 * lv + .9 * lv * lv, baseDef = lv => 3 + 1.4 * lv;
-const upRate = u => [1, 1, 1, .9, .8, .7, .6, .48, .36][u] ?? .3, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((25 + it.lv * 9) * (1 + it.up * .9) * (1 + it.ra * .5));
+/* boss canları süreyle tanımlı: orta kuşamlı bir oyuncunun saniyelik hasarı ölçüldü, can onun katı.
+   vurK: becerilerle birlikte saniyede kaç saldırı gücü vurulduğu */
+const nakG = l => baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3, vurK = l => 3.2 + .082 * l, bosDps = l => nakG(l) * 1.7 * vurK(l);
+const BOSN = { saat: 360, hikaye: 100, ada: 200, tek: 130, zindan: 120 };
+/** ortak bossta payların toplamı: kalabalık arttıkça boss da dayanır (iki kişi 1,3, dört kişi 1,7, on kişi 2,5 kat hızlı) */
+const PAYU = 2.5, payTop = L => { let t = 0; for (const f of L) if (f > 0) t += Math.pow(f, PAYU); return Math.pow(t, 1 / PAYU); };
+const upRate = u => [1, 1, 1, .9, .8, .7, .6, .48, .36][u] ?? .3, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((25 + it.lv * 9) * (1 + it.up * .9) * (1 + it.ra * .5) * (1 + it.lv / 30));
 /* Örs çubuğu: tutmayan her vuruş bir göz doldurur, dolu çubukta sıradaki vuruş kesin tutar. CUB: o basamakta en çok kaç vuruş gerekir */
 const CUB = [1, 1, 1, 2, 3, 3, 4, 5, 7], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : upRate(it.up), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
 /* nadirliğin güce katkısı: kızıl eşya ancak üç gökselin birleşmesinden doğar */

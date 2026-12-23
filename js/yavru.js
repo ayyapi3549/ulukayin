@@ -19,7 +19,7 @@ const YIKI = [['Av ve görev', 'su', 'yel', 'Canın dolar, dalgalar çabuk temiz
 const Yav = {
   cd: { a: 0, b: 0 }, b: {}, t: 0,
   bir() { const S = G.S; return S.pets[S.pet]; },
-  iki() { const S = G.S; return S.lvl >= YV2 ? S.pets.find(p => p.y2 && p !== S.pets[S.pet]) : null; },
+  iki() { const S = G.S; return Takvim.acik('iki', S.lvl >= YV2) ? S.pets.find(p => p.y2 && p !== S.pets[S.pet]) : null; },
   g: (p, y) => (1 + p.ra * .06 + p.lv * .005) * (y ? .7 : 1),
   /** sıradaki hazır yetenek */
   sira() { const a = this.bir(), b = this.iki(); return a && this.cd.a <= 0 ? ['a', a] : b && this.cd.b <= 0 ? ['b', b] : a ? (b && this.cd.b < this.cd.a ? ['b', b] : ['a', a]) : b ? ['b', b] : null; },
@@ -53,7 +53,7 @@ const Yav = {
   /** Yoldaş sayfasındaki bölüm */
   kart(p, act) {
     const S = G.S, T = YVT[p.el], g = this.g(p), iki = this.iki(), i = S.pets.indexOf(p), var_ = e => S.pets.some(q => q.el === e);
-    return `<div class="det"><h4>${ic(T.ic)} ${T.ad}</h4><p class="yet">${T.y(g)}. ${T.cd} saniyede bir.</p><p class="note"><b>Ne zaman:</b> ${T.n}.</p>${act ? '<p class="note">Sağ alttaki pati düğmesiyle sen kullanırsın, otoda kendi kullanır.</p>' : S.lvl < YV2 ? `<p class="note">İkinci yoldaş yeri ${YV2}. seviyede açılır.</p>` : `<div class="row"><button class="btn ${p.y2 ? 'sec' : ''}" data-a="yvyedek" data-v="${i}">${p.y2 ? 'İkinci yerden çıkar' : 'İkinci yere al'}</button><span class="cost">yeteneği %70 güçte, katkısı yarım</span></div>`}</div>
+    return `<div class="det"><h4>${ic(T.ic)} ${T.ad}</h4><p class="yet">${T.y(g)}. ${T.cd} saniyede bir.</p><p class="note"><b>Ne zaman:</b> ${T.n}.</p>${act ? '<p class="note">Sağ alttaki pati düğmesiyle sen kullanırsın, otoda kendi kullanır.</p>' : !Takvim.acik('iki', S.lvl >= YV2) ? `<p class="note">İkinci yoldaş yeri ${S.tk?.e ? sev(YV2) + '. seviyede' : Takvim.kilit('iki') + '. gün'} açılır.</p>` : `<div class="row"><button class="btn ${p.y2 ? 'sec' : ''}" data-a="yvyedek" data-v="${i}">${p.y2 ? 'İkinci yerden çıkar' : 'İkinci yere al'}</button><span class="cost">yeteneği %70 güçte, katkısı yarım</span></div>`}</div>
 <h3>Hangi ikili?</h3><div class="li">${YIKI.map(([a, x, y, s]) => `<div>${ic(YVT[x].ic)}<span><b>${a}: ${YVT[x].ad} + ${YVT[y].ad}</b><small>${s}</small><small>${[x, y].map(e => `<span style="color:${var_(e) ? EL[e].c : 'inherit'}">${EL[e].ad} özlü${var_(e) ? ' var' : ' yok'}</span>`).join(' · ')}</small></span></div>`).join('')}</div>${iki ? `<p class="note">İkinci yerde: <b>${esc(iki.ad)}</b>, ${YVT[iki.el].ad}</p>` : ''}`;
   }
 };

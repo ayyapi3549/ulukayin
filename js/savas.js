@@ -46,7 +46,7 @@ Object.assign(G, {
     if (this.now - (e.cbT ?? -9) > 1.5) e.cb = -1; e.cb = ((e.cb ?? -1) + 1) % 4; e.cbT = this.now; const n = e.cb, D = K.D[n] * hs, ct = K.c[n] * hs, act = 'a' + (n + 1);
     if (e.wolf) { const d = .42 * hs; e.play('a1', d); later(d * .36, () => { Fx.slash(e.pos, e.ry, 4 + (n === 3 ? 1 : 0), '#8fe8ff', [.35, -.35, .9, 1.35][n], 1.1); Snd.fx('swing', vol); if (n === 3 && me) Fx.shakeAt(e.pos, .3); cb && cb(n, 1); }); return d; }
     if (c === 'alp' || c === 'boru') {
-      e.play(act, D); const s = D * strikeAt(c, act); if (me && e.gr !== 0) { const g = dist2(e.pos.x, e.pos.z, t.pos.x, t.pos.z) - (t.r || 0) - 1.25, L = clamp(g, 0, K.ln[n]), w = Math.min(.15, s); if (L > .05) later(Math.max(.01, s - w), () => { e.adim = { x: Math.sin(e.ry) * L / w, z: Math.cos(e.ry) * L / w, t: w }; }); }
+      e.play(act, D); const s = D * strikeAt(c, act); if (me && e.gr !== 0) { const g = dist2(e.pos.x, e.pos.z, t.pos.x, t.pos.z) - (t.r || 0) - 1.25, L = clamp(g, 0, K.ln[n]), w = Math.min(s, clamp(L / 7, .15, .32)); if (L > .05) later(Math.max(.01, s - w), () => { e.adim = { x: Math.sin(e.ry) * L / w, z: Math.cos(e.ry) * L / w, t: w }; }); }
       later(s, () => { const F = n === 3; Fx.slash(e.pos, e.ry, (c === 'alp' ? 2.4 : 2) + (F ? .5 : 0), C, [.35, -.35, .15, 1.2][n], 1); Snd.fx('swing', vol * (F ? 1.5 : 1)); if (F) { const x = e.pos.x + Math.sin(e.ry) * 1.7, z = e.pos.z + Math.cos(e.ry) * 1.7, P = V3(x, walkH(x, z), z); if (!e.far) { Fx.ring(P, 2.8, C, .4); Fx.burst(P, 14, '#b8a488', { v: 5, solid: 1, a: .4, k: .6, s: .7, flat: 1, life: .8 }); } if (me) { Fx.shakeAt(e.pos, .34); this.cam.kick = 1; Snd.fx('boom', .25); } } cb && cb(n, F ? 1 : 0); });
     } else {
       const o = c === 'kam', F = n === 3; e.play(o ? act : 'shoot', D); const s = D * (o ? strikeAt(c, act) : strikeAt(c, 'shoot'));
@@ -56,7 +56,7 @@ Object.assign(G, {
   /** oyuncunun düz vuruşu bitti: hasar, duraklama, savurma */
   vur(t, n, F) {
     const p = this.pl, C = CLS[this.S.cls], K = KOM[this.S.cls], k = C.kit * K.k[n], mel = C.rng < 5 || p.wolf, o = F ? { fin: 1, up: 6.2, kb: 1 } : { kb: .28 }; p.mp = Math.min(p.mpm, p.mp + (F ? 7 : 4)); let h = 0;
-    if (mel) { const a = p.ry, R = p.wolf ? 3.4 : K.r[n]; h = this.aoe(p.pos.x + Math.sin(a) * 1.4, p.pos.z + Math.cos(a) * 1.4, R, k, o); if (!h && t.alive && dist2(p.pos.x, p.pos.z, t.pos.x, t.pos.z) - t.r < C.rng + .9) { this.dmgTo(t, k, o); h = 1; } if (h) { Fx.slow = Math.max(Fx.slow, F ? .085 : .038); this.cam.kick = Math.max(this.cam.kick || 0, F ? 1 : .3); } } else { h = 1; this.dmgTo(t, k, o); if (F) this.aoe(t.pos.x, t.pos.z, 2.2, k * .45, { kb: .6, not: t }); }
+    if (mel) { const a = p.ry, R = p.wolf ? 3.4 : K.r[n]; h = this.aoe(p.pos.x + Math.sin(a) * 1.4, p.pos.z + Math.cos(a) * 1.4, R, k, o); if (!h && t.alive && dist2(p.pos.x, p.pos.z, t.pos.x, t.pos.z) - t.r < C.rng + .9) { this.dmgTo(t, k, o); h = 1; } if (h && F) { Fx.slow = Math.max(Fx.slow, .06); this.cam.kick = 1; } } else { h = 1; this.dmgTo(t, k, o); if (F) this.aoe(t.pos.x, t.pos.z, 2.2, k * .45, { kb: .6, not: t }); }
     return h;
   },
   /** havadan yere iniş darbesi */

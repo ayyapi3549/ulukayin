@@ -53,14 +53,14 @@ const Ortak = {
 
   basla() {
     const al = (k, y) => { try { let v = localStorage.getItem(k); if (!v && y) localStorage.setItem(k, v = y()); return v; } catch (e) { return y ? y() : null; } }, rs = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
-    this.uid = al('ulukayin.kimlik', () => 'u' + rs(13)); this.id = this.uid.slice(0, 9) + rs(4); const q = new URLSearchParams(location.search).get('dunya'); this.kod = this.temizKod(q) || this.temizKod(al(this.ANAHTAR)) || 'D1'; if (q) { try { localStorage.setItem(this.ANAHTAR, this.kod); } catch (e) { } try { history.replaceState(null, '', location.pathname); } catch (e) { } }
+    this.uid = al('ulukayin.kimlik', () => 'u' + rs(13)); this.id = this.uid.slice(0, 9) + rs(4); const Q = new URLSearchParams(location.search), q = Q.get('dunya'), ar = this.temizKod(Q.get('ark')); this.kod = this.temizKod(q) || this.temizKod(al(this.ANAHTAR)) || 'D1'; if (q) { try { localStorage.setItem(this.ANAHTAR, this.kod); } catch (e) { } } if (ar.length === 8) try { localStorage.setItem('ulukayin.ark', ar); } catch (e) { } if (q || ar) try { history.replaceState(null, '', location.pathname); } catch (e) { }
     if (!window.crypto?.subtle || !window.WebSocket) { this.durum = 'hata'; return; }
     try { const o = JSON.parse(localStorage.getItem('ulukayin.sicil') || '{}'); this.lb = o.lb || {}; this.dilek = o.dl || {}; } catch (e) { }
-    this.anahtar = this.kur(this.kod); this.bag = this.sunucu.map((u, i) => { const b = new Mqtt(u, 'ulk' + this.id, { durum: () => this.baglanti(), ileti: (b, k, v) => this.ileti(b, k, v) }); b.i = i; return b; });
+    this.anahtar = this.kur(this.kod); this.bag = this.sunucu.map((u, i) => { const b = new Mqtt(u, 'ulk' + this.id, { durum: () => this.baglanti(), ileti: (b, k, v, e) => this.ileti(b, k, v, e) }); b.i = i; return b; });
     this.gmA = this.kur('GM DEFTERİ'); this.gmA.then(A => { this.gmK = A.konu + '/d'; for (const b of this.bag) if (b.acik) b.abone(this.gmK); });
     this.ilk = new Promise(r => this.ilkAc = r); setInterval(() => this.tik(), 500);
     addEventListener('online', () => { for (const b of this.bag) if (!b.acik) { b.kop(b.w); b.uyan(); } });
-    const uyu = () => { if (this.uykuda) return; this.uykuda = 1; this.gonder('b', 0, 1); setTimeout(() => { if (this.uykuda) for (const b of this.bag) b.dur(); }, 250); }, kalk = () => { clearTimeout(this.ut); if (!this.uykuda) return; this.uykuda = 0; for (const b of this.bag) b.uyan(); };
+    const uyu = () => { if (this.uykuda) return; this.uykuda = 1; this.gonder('b', 0, 1); this.uyuK?.(); setTimeout(() => { if (this.uykuda) for (const b of this.bag) b.dur(); }, 250); }, kalk = () => { clearTimeout(this.ut); if (!this.uykuda) return; this.uykuda = 0; for (const b of this.bag) b.uyan(); };
     document.addEventListener('visibilitychange', () => { clearTimeout(this.ut); if (document.hidden) this.ut = setTimeout(uyu, 4000); else kalk(); }); addEventListener('pagehide', uyu); addEventListener('pageshow', kalk);
     const use = n => n === 'room' ? this.ilk.then(() => this.oda()) : n === 'db' ? Promise.resolve(this.db()) : n === 'user' ? Promise.resolve({ id: async () => this.uid }) : Promise.reject({ code: 'not_granted' }); window.claude = { use };
   },
@@ -75,7 +75,7 @@ const Ortak = {
   /* ---- bağlantı ---- */
   get maske() { let m = 0; for (const b of this.bag) if (b.acik) m |= 1 << b.i; return m; },
   async baglanti() {
-    const A = await this.anahtar, v = !!this.maske, once = this.durum; this.durum = v ? 'acik' : 'baglaniyor'; if (v) { this.ilkAc(); for (const b of this.bag) if (b.acik && b.kk !== b.w) { b.kk = b.w; if (b.gw !== b.w) { b.gw = b.w; b.gt = 0; b.ga = performance.now(); if (this.gmK) b.abone(this.gmK); } b.abone(A.konu + '/e/+'); b.abone(A.konu + '/lb/+'); b.abone(A.konu + '/dl/+'); clearTimeout(this.sz); this.sz = setTimeout(() => { this.gonder('s', this.hepsi(), 1); this.sicilYolla(); }, 350); } }
+    const A = await this.anahtar, v = !!this.maske, once = this.durum; this.durum = v ? 'acik' : 'baglaniyor'; if (v) { this.ilkAc(); for (const b of this.bag) if (b.acik && b.kk !== b.w) { b.kk = b.w; if (b.gw !== b.w) { b.gw = b.w; b.gt = 0; b.ga = performance.now(); if (this.gmK) b.abone(this.gmK); } this.acK?.(b); b.abone(A.konu + '/e/+'); b.abone(A.konu + '/lb/+'); b.abone(A.konu + '/dl/+'); clearTimeout(this.sz); this.sz = setTimeout(() => { this.gonder('s', this.hepsi(), 1); this.sicilYolla(); }, 350); } }
     if (once !== this.durum) for (const f of this.cc) f({ state: v ? 'connected' : 'reconnecting' });
   },
   /** başka dünyaya geçiş: eskisine veda edilir, yenisine selam verilir */
@@ -97,7 +97,12 @@ const Ortak = {
   },
   /* ---- alma ---- */
   duyur(ch) { for (const f of this.ca) f(ch); },
-  async ileti(b, konu, v) {
+  /** başka işler (arkadaşlar) için konu dinleme: f(sunucu, konu, veri, sunucuda duran eski ileti mi) */
+  dny: new Map(), dinle(kok, f, alt = '') { this.dny.set(kok, [f, kok + alt]); for (const b of this.bag || []) b.abone(kok + alt); }, birak(kok) { const q = this.dny.get(kok); if (!q) return; this.dny.delete(kok); for (const b of this.bag || []) b.birak(q[1]); },
+  /** sunucuda duran iletiyi bütün açık bağlantılara yazar; veri yoksa siler */
+  async birakYaz(A, konu, o, b) { const v = o === undefined ? new Uint8Array(0) : await this.sifrele(A, o); let n = 0; for (const x of b ? [b] : this.bag || []) if (x.yolla(konu, v, 1)) n++; return n; },
+  async ileti(b, konu, v, eski) {
+    for (const [k, q] of this.dny) if (konu === k || konu.startsWith(k + '/')) { if (v.length > 28 && v.length < 12000 && !this.yasak) q[0](b, konu, v, eski); return; }
     if (konu === this.gmK) { if (v.length > 28 && v.length < 24000) { if (this.gmGel) this.gmGel(b, v); else (this.gmB ||= []).push([b, v]); } return; }
     if (this.tasi && konu === this.tasi.konu) { this.tasi.gel(v); return; } if (this.yasak || v.length < 29 || v.length > 24000) return; const A = await this.anahtar; if (!konu.startsWith(A.konu + '/')) return; const [t, id] = konu.slice(A.konu.length + 1).split('/'); if (!id || id === this.id || !/^[a-z0-9]{6,20}$/.test(id)) return;
     let m; try { m = await this.coz(A, v); } catch (e) { return; } if (A !== await this.anahtar) return; if (t === 'lb' || t === 'dl') { this.sicil(t, id, m); return; } if (!Array.isArray(m) || !Number.isFinite(m[0])) return; const [n, tur, d, mk] = m, now = performance.now(); let e = this.es.get(id);

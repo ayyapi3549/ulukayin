@@ -25,7 +25,7 @@ const Net = {
   /** iki kayıttan hangisi sürer: ötekinin yerine geçen, yoksa daha ileri olan, eşitse yenisi */
   best(a, b) {
     if (!a || !b) return a || b; const rp = (x, y) => [].concat(x.rp || []).includes(y.kim); if (rp(a, b)) return a; if (rp(b, a)) return b; if ((a.v === 1) !== (b.v === 1)) return a.v === 1 ? a : b;
-    const d = (b.lvl || 0) - (a.lvl || 0) || (b.xp || 0) - (a.xp || 0) || (b.seen || 0) - (a.seen || 0); return d > 0 ? b : a;
+    const sv = q => q.sv || sev(clamp(q.lvl | 0, 1, LVEN)), d = sv(b) - sv(a) || (b.xp || 0) - (a.xp || 0) || (b.seen || 0) - (a.seen || 0); return d > 0 ? b : a;
   },
   get path() { return 'data/users/' + this.uid + '/save'; },
   /** buluttaki kayıt; canSync ancak sunucu kesin yanıt verince açılır, böylece bilinmeyen bir kaydın üstüne yazılmaz */
