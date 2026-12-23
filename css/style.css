@@ -248,3 +248,13 @@ body:has(#kem:not([hidden])) #olta { display: none; } .dzg #act, .dzg #joy, .dzg
 
 /* yenilikler */
 .yng { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; } .yng button { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; min-height: 72px; border-radius: 12px; background: rgba(34, 8, 15, .34); box-shadow: inset 0 0 0 1px rgba(232, 182, 78, .28); } .yng button:active { background: rgba(34, 8, 15, .55); } .yng .g { width: 34px; height: 34px; flex: none; color: #ffd98a; } .yng b { display: block; font: 700 18px/1.2 var(--h); } .yng small { display: block; font-size: 14px; line-height: 1.35; color: var(--dim); } .yng .yk { color: #ffd98a; } .yng button:disabled { opacity: .62; }
+
+/* dükkân: seçili satır, adet düğmeleri, eksik akçe, gelen model */
+.li > .sec { cursor: pointer; } .li > .sec.sel { box-shadow: inset 0 0 0 2.5px var(--gold); background: rgba(232, 182, 78, .16); } .li > .sec:focus-visible { outline: 2px solid var(--gold); }
+.li > .adt { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px 12px; background: none; } .adt .btn { display: grid; justify-items: center; gap: 2px; min-width: 92px; flex: 1 1 92px; padding: 7px 10px; line-height: 1.15; } .adt .btn b { font-size: 15px; } .adt .btn .ak { font-size: 15px; }
+.btn.eks { opacity: .8; } .li .k small.dn { font-size: 14px; font-weight: 600; margin-top: 3px; }
+.ps.yuk::before { content: ""; position: absolute; left: 50%; top: 40%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 4px solid rgba(255, 233, 190, .25); border-top-color: #ffd98a; animation: dnk .9s linear infinite; } .ps.yuk::after { content: "Getiriliyor"; position: absolute; left: 0; right: 0; top: calc(40% + 36px); text-align: center; font: 600 15px var(--f); color: #ffe9bf; text-shadow: 0 1px 5px #000; } @keyframes dnk { to { transform: rotate(1turn); } }
+.kart img[src^="data:image/gif"] { border-radius: 50%; background: radial-gradient(circle, rgba(255, 217, 138, .28), rgba(255, 217, 138, 0) 68%); animation: bkl 1.1s ease-in-out infinite alternate; } @keyframes bkl { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ps.yuk::before, .kart img[src^="data:image/gif"] { animation-duration: 3s; } }
+/* sayfa açıkken bildirimler başlık çizgisinde durur, içeriği kapatmaz */
+.pan #toasts { top: 8px !important; gap: 4px; } .pan #toasts .to { font-size: 14px; padding: 5px 12px; } .pan #toasts .to:nth-last-child(n+3) { display: none; } .yumb { margin: 0 0 12px; }

@@ -29,7 +29,7 @@ const Hava = {
     const rs = Math.max(0, 1 - tot); H.sis += rs; H.rz += rs; const hz = this.at ? 60 : kp ? 3 : .42; for (const k in W_) W_[k] = damp(W_[k], H[k], hz, dt); if (ck > .02) { _cA.multiplyScalar(1 / ck); this.c.lerp(_cA, 1 - Math.exp(-dt * hz * 2)); } this.at = 0; this.isl = damp(this.isl, W_.yg > .25 ? 1 : 0, W_.yg > .25 ? .16 : .045, dt); if (this.zor && this.hizli) this.isl = W_.yg > .25 ? 1 : 0; U.uIslak.value = this.isl; U.uWind.value = W_.rz;
     const nt = U.uNight.value, kap = W_.kap, S = World, sk = S.su; if (sk.kap) { sk.kap.value = kap; sk.kapC.value.copy(this.c).multiplyScalar(lerp(1, .16, nt)); }
     if (kap > .004) {
-      const f = S.fog; f.color.lerp(_cB.copy(this.c).multiplyScalar(lerp(1, .16, nt)), kap * .88); f.near *= lerp(1, .55, kap); f.far *= W_.sis; S.sun.intensity *= 1 - .74 * kap; S.sun.color.lerp(_cB.setRGB(.86, .92, 1), kap * .5); S.hemi.intensity *= 1 + .16 * kap; S.hemi.color.lerp(_cB.copy(this.c).multiplyScalar(1.15), kap * .45); sk.sunC.value.multiplyScalar(1 - .9 * kap); U.uRim.value.multiplyScalar(1 - .55 * kap); if (Rn.sunI) Rn.sunI.k *= 1 - .9 * kap;
+      const f = S.fog; f.color.lerp(_cB.copy(this.c).multiplyScalar(lerp(1, .16, nt)), kap * .88); f.near *= lerp(1, .55, kap); f.far *= W_.sis; S.sun.intensity *= 1 - .62 * kap; S.sun.color.lerp(_cB.setRGB(.86, .92, 1), kap * .5); S.hemi.intensity *= 1 + .62 * kap; S.hemi.color.lerp(_cB.copy(this.c).multiplyScalar(1.15), kap * .45); sk.sunC.value.multiplyScalar(1 - .9 * kap); U.uRim.value.multiplyScalar(1 - .55 * kap); if (Rn.sunI) Rn.sunI.k *= 1 - .9 * kap;
       for (const m of S.wm) m.material.uniforms.ff.value = f.far;
     }
     /* şimşek: tek, yumuşak parlama; hareketi azaltan ayarda yok */

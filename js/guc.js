@@ -4,7 +4,7 @@
 const OZN = {
   atk: 'Saldırı', hp: 'Can', def: 'Savunma', crit: 'Kritik şansı', kh: 'Kritik hasarı', em: 'Can çalma', bk: 'Beceri bekleme', spd: 'Koşu hızı', bn: 'Binek hızı', ch: 'Can yenilenmesi', rh: 'Ruh yenilenmesi', ik: 'İksir şifası', xp: 'Deneyim', au: 'Altın'
 };
-const ozYaz = (k, v) => (k === 'bk' ? '−' : '+') + '%' + String(v).replace('.', ',');
+const ozYaz = (k, v) => (k === 'bk' ? '−' : '+') + '%' + String(Math.round(v * 10) / 10).replace('.', ',');
 /** o: yüzde katkılar, y: özel yetenek [ad, anlatım] */
 const SOZ = {
   'kost:gok': { o: { hp: 8, def: 10, atk: 4 }, y: ['Güneş Kalkanı', 'Savaşta canın %30’un altına inince 5 saniyelik kalkan açılır. Dakikada bir çalışır.'] },
@@ -41,7 +41,7 @@ const Guc = {
     for (const t of ['kost', 'silah', 'kanat', 'aura', 'iz']) { const k = tk(t); if (k) L.push([susOf(t, k).ad, SOZ[t + ':' + k].o, t]); else if (t === 'kanat' && S.wing) L.push(['Bahar kanadı', KOZ, t]); }
     const m = dn?.t === 'binek' ? susOf('binek', dn.k).i : S.mount ? S.mt || 0 : -1; if (m >= 0) { const q = m >= YILB ? Yilki.at() : 0; L.push(q ? [q.ad, Yilki.katki(q), 'binek'] : [MOUNTS[m].ad, BOZ[m] || {}, 'binek']); }
     const p = dn?.t === 'pet' ? dn.k : this.petK(S.pets[S.pet]); if (p) L.push([susOf('pet', p).ad, SOZ['pet:' + p].o, 'pet']);
-    if (v) L.push(['VIP ' + v, VOZ[v], 'vip']); const n = this.kol() + (dn && !Dukkan.var_(dn.t, dn.k) ? 1 : 0); if (n) L.push(['Koleksiyon (' + n + ' süs)', { atk: n * KOLK, hp: n * KOLK }, 'kol']); const mh = Kule.muhur(), bl = Balik.katki(); if (mh) L.push(['Gök Mührü (' + Kule.en + '. kat)', mh, 'kule']); if (bl) L.push(['Balık defteri', bl, 'balik']); const uk = dn?.t === 'unvan' ? unvOf(dn.k) : Unvan.takili(), ud = Unvan.defter(); if (uk) L.push(['Unvan: ' + uk.ad, uk.o, 'unvan']); const kc = Birles.katki(); if (kc) L.push(['Kızıl kuşam (' + Birles.say() + ' parça)', kc, 'kizil']); if (ud) L.push(['Unvan defteri (' + Unvan.say() + ')', ud, 'defter']); return L;
+    if (v) L.push(['VIP ' + v, VOZ[v], 'vip']); if (S.kut > 0) { const n = +(Math.min(100, S.kut) * .4).toFixed(1); L.push(['Kut ' + S.kut, { atk: n, hp: n, def: n }, 'kut']); } const n = this.kol() + (dn && !Dukkan.var_(dn.t, dn.k) ? 1 : 0); if (n) L.push(['Koleksiyon (' + n + ' süs)', { atk: n * KOLK, hp: n * KOLK }, 'kol']); const mh = Kule.muhur(), bl = Balik.katki(); if (mh) L.push(['Gök Mührü (' + Kule.en + '. kat)', mh, 'kule']); if (bl) L.push(['Balık defteri', bl, 'balik']); const uk = dn?.t === 'unvan' ? unvOf(dn.k) : Unvan.takili(), ud = Unvan.defter(); if (uk) L.push(['Unvan: ' + uk.ad, uk.o, 'unvan']); const kc = Birles.katki(); if (kc) L.push(['Kızıl kuşam (' + Birles.say() + ' parça)', kc, 'kizil']); if (ud) L.push(['Unvan defteri (' + Unvan.say() + ')', ud, 'defter']); return L;
   },
   topla(dn) { const T = {}; for (const [, o] of this.kaynak(dn)) for (const k in o) T[k] = (T[k] || 0) + o[k]; return T; },
   /** ham değerlere katkıyı işler */
@@ -58,7 +58,7 @@ const Guc = {
   /** karakter sayfası dökümü */
   dokum() { const L = this.kaynak(); return L.length ? `<h3>Üstündekilerin katkısı</h3>${this.sat(this.topla())}<div class="li kay">${L.map(([a, o]) => `<div><span><b>${a}</b><small>${this.kisa(o, 9)}</small></span></div>`).join('')}</div>` : ''; },
   /** eşya, takılınca ne verir */
-  esya(it) { const P = itemPow(it); return { silah: [['Saldırı', P * 1.45]], zirh: [['Can', P * 5.2], ['Savunma', P * .5]], baslik: [['Can', P * 3.4], ['Savunma', P * .35]], cizme: [['Savunma', P * .3], ['Hız', Math.min(16, P * .06), 1]], tilsim: [['Saldırı', P * .35], ['Kritik', P * .11, 1]] }[it.s].map(([a, v, y]) => a + (y ? ' +%' + v.toFixed(1).replace('.', ',') : ' +' + fmt(v))).join(', '); },
+  esya(it) { const P = itemPow(it); return { silah: [['Saldırı', P * 1.45]], zirh: [['Can', P * 5.2], ['Savunma', P * .5]], baslik: [['Can', P * 3.4], ['Savunma', P * .35]], cizme: [['Savunma', P * .3], ['Hız', Math.min(16, P * .06), 1]], tilsim: [['Saldırı', P * .35], ['Kritik', P * .11, 1]] }[it.s].map(([a, v, y]) => a + (y ? ' +%' + v.toFixed(1).replace('.', ',') : ' +' + Sg.sy(v))).join(', '); },
 
   /* ---------- özel yetenekler ---------- */
   var_(t, k) { const d = Dukkan.d; return d.tak[t] === k && Dukkan.var_(t, k); },
@@ -74,5 +74,5 @@ const Guc = {
   /** kritik vuruş */
   kritik(f, o) { if (o.pet || o.yan || rnd() > .25 || !this.var_('kost', 'kizil')) return; const x = f.pos.x, y = f.pos.y, z = f.pos.z; setTimeout(() => { Fx.ring(V3(x, y, z), 3, '#ff6a2a', .5); Fx.burst(V3(x, y + .8, z), 22, '#ff7a2a', { v: 6, s: .4, g: -2 }); G.aoe(x, z, 2.8, .45, { pet: 1, nocrit: 1, yan: 1 }); }, 90); },
   /** havadaki ikinci zıplayış */
-  zipla(p) { const P = p.pos; if (this.var_('kanat', 'kork')) { Fx.ring(V3(P.x, p.floor(), P.z), 3.6, '#ff6a2a', .6); Fx.burst(P, 26, '#ff7a2a', { v: 5, s: .4, flat: 1 }); G.aoe(P.x, P.z, 3.4, .8, { pet: 1, nocrit: 1, yan: 1 }); } if (this.t.es <= 0 && this.var_('kanat', 'zumrut') && p.hp < p.max) { this.t.es = 6; p.hp = Math.min(p.max, p.hp + p.max * .05); Fx.burst(P, 18, '#7af0a0', { v: 2, g: -2, s: .35 }); Fx.float(V3(P.x, P.y + 2, P.z), '+' + fmt(p.max * .05), '#8fffa0', 1); UI.dirty = 1; } }
+  zipla(p) { const P = p.pos; if (this.var_('kanat', 'kork')) { Fx.ring(V3(P.x, p.floor(), P.z), 3.6, '#ff6a2a', .6); Fx.burst(P, 26, '#ff7a2a', { v: 5, s: .4, flat: 1 }); G.aoe(P.x, P.z, 3.4, .8, { pet: 1, nocrit: 1, yan: 1 }); } if (this.t.es <= 0 && this.var_('kanat', 'zumrut') && p.hp < p.max) { this.t.es = 6; p.hp = Math.min(p.max, p.hp + p.max * .05); Fx.burst(P, 18, '#7af0a0', { v: 2, g: -2, s: .35 }); Fx.float(V3(P.x, P.y + 2, P.z), '+' + Sg.sy(p.max * .05), '#8fffa0', 1); UI.dirty = 1; } }
 };

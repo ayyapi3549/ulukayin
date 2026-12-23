@@ -9,7 +9,9 @@ const QUAL = [
 /** kameraya uzaklığa göre canlı ayrıntı kademesi (0 en ince) */
 const lodSec = (d, h = 2) => { const L = Rn.q.lod, k = (Rn.yk ? Rn.yk.uz : 1) * Math.max(1, h * .42); return d < L[0] * k ? 0 : d < L[1] * k ? 1 : d < L[2] * k ? 2 : 3; };
 const Rn = {
-  scale: 1, hurt: 0, fade: 1, sat: 1, fr: 0, kare: 60, golR: 34,
+  /** ayarlardaki parlaklık: yalnız gölgeleri açar, ışıklı yerleri yakmaz */
+  parla(v) { this.ay = .05 + .45 * num(v, 0, 1, .38); },
+  scale: 1, hurt: 0, fade: 1, sat: 1, ay: .22, fr: 0, kare: 60, golR: 34,
   init(canvas, qi) {
     this.qi = qi; this.q = QUAL[qi];
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -30,12 +32,12 @@ float o=1.-clamp(oc/11.*2.5,0.,.86);gl_FragColor=vec4(mix(o,1.,smoothstep(45.,85
     this.mR = M(`varying vec2 u;uniform sampler2D t;uniform vec2 px,sp;uniform vec3 sv,sc;uniform float on,mist;${DP}
 void main(){vec3 rd=normalize(vec3((u*2.-1.)*cp.zw,-1.));float ph=max(dot(rd,sv),0.),z=min(lz(texture2D(dt,u).r),700.);vec3 c=sc*(pow(ph,5.)*.34+pow(ph,28.)*.25)*(1.-exp(-z*.0055*mist));
 if(on>.01){vec2 d=(sp-u)/22.;float an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 q=u+d*an;float s=0.,w=1.;for(int i=0;i<22;i++){float k=step(.99995,texture2D(dt,q).r)*step(abs(q.x-.5),.5)*step(abs(q.y-.5),.5);s+=k*w;w*=.955;q+=d;}c+=sc*s/22.*on*.62*smoothstep(1.25,.1,length((sp-u)*vec2(px.y/px.x,1.)));}gl_FragColor=vec4(c,1.);}`, Object.assign(du(), { t: { value: null }, sp: { value: new THREE.Vector2() }, sv: { value: V3() }, sc: { value: new THREE.Color() }, on: { value: 0 }, mist: { value: 1 } }));
-    this.mF = M(`varying vec2 u;uniform sampler2D t,b,ao,ry;uniform float bk,time,hurt,sat,fade;uniform vec2 asp;
+    this.mF = M(`varying vec2 u;uniform sampler2D t,b,ao,ry;uniform float bk,time,hurt,sat,fade,ay;uniform vec2 asp;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 d=u-.5;vec3 c=texture2D(t,u).rgb;
-float A=texture2D(ao,u).r;c*=mix(vec3(A),vec3(1.),vec3(.10,.05,0.)*(1.-A)+smoothstep(1.2,3.5,max(c.r,max(c.g,c.b))));c+=texture2D(ry,u).rgb;c+=texture2D(b,u).rgb*bk;c*=.90;c=mix(c,aces(c),.84);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.16*sat);{vec3 q=clamp(c,0.,1.);c=mix(c,q*q*(3.-2.*q),.22);}c+=vec3(-.006,.002,.012)*(1.-smoothstep(0.,.35,l))+vec3(.016,.008,-.012)*smoothstep(.35,.9,l);
+float A=texture2D(ao,u).r;c*=mix(vec3(A),vec3(1.),vec3(.10,.05,0.)*(1.-A)+smoothstep(1.2,3.5,max(c.r,max(c.g,c.b))));c+=texture2D(ry,u).rgb;c+=texture2D(b,u).rgb*bk;c*=.90;c=mix(c,aces(c),.84);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.16*sat);{vec3 q=clamp(c,0.,1.);c=mix(c,q*q*(3.-2.*q),.22);}{float L_=max(dot(c,vec3(.2126,.7152,.0722)),1e-4),a_=pow(L_,1./(1.+ay));c*=mix(a_/L_,1.,smoothstep(.10,.62,L_));}c+=vec3(-.006,.002,.012)*(1.-smoothstep(0.,.35,l))+vec3(.016,.008,-.012)*smoothstep(.35,.9,l);
 float v=dot(d*asp,d*asp);c*=1.-v*.30;c=mix(c,vec3(.55,.02,.02),clamp(hurt*smoothstep(.08,.55,v)*1.6,0.,.85));c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
-c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c*fade,1.);}`, { fade: { value: 1 }, t: { value: null }, b: { value: null }, ao: { value: null }, ry: { value: null }, bk: { value: .42 }, time: { value: 0 }, hurt: { value: 0 }, sat: { value: 1 }, asp: { value: new THREE.Vector2(1, 1) } });
+c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c*fade,1.);}`, { fade: { value: 1 }, t: { value: null }, b: { value: null }, ao: { value: null }, ry: { value: null }, bk: { value: .42 }, time: { value: 0 }, hurt: { value: 0 }, sat: { value: 1 }, ay: { value: .22 }, asp: { value: new THREE.Vector2(1, 1) } });
     /* keskin büyütme: kenarı koruyan bikübik okuma + yerel sınırlı keskinleştirme */
     this.mS = M(`varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform float k,fade;void main(){vec2 p=u/px,c=floor(p-.5)+.5,f=p-c;vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),wA=w1+w2,a=(c+w2/wA)*px,b=(c-1.)*px,d=(c+2.)*px;
 vec3 m=texture2D(t,a).rgb,L=texture2D(t,vec2(b.x,a.y)).rgb,R=texture2D(t,vec2(d.x,a.y)).rgb,D=texture2D(t,vec2(a.x,b.y)).rgb,Y=texture2D(t,vec2(a.x,d.y)).rgb;float s=wA.x*wA.y+w0.x*wA.y+w3.x*wA.y+wA.x*w0.y+wA.x*w3.y;vec3 q=(m*wA.x*wA.y+L*w0.x*wA.y+R*w3.x*wA.y+D*wA.x*w0.y+Y*wA.x*w3.y)/s;
@@ -61,6 +63,6 @@ vec3 n1=texture2D(t,u+vec2(px.x,0.)).rgb,n2=texture2D(t,u-vec2(px.x,0.)).rgb,n3=
       if (this.rA) { dp(this.mA, this.rA.width, this.rA.height); this.pass(this.mA, this.rA); this.mB.uniforms.t.value = this.rA.texture; this.mB.uniforms.px.value.set(1 / this.rA.width, 1 / this.rA.height); this.pass(this.mB, this.rB); }
       if (this.rR) { const u = dp(this.mR, this.rR.width, this.rR.height), S = this.sunI || (this.sunI = { d: V3(0, 1, 0), c: new THREE.Color(), k: 0, mist: 1 }), v = u.sv.value.copy(S.d).transformDirection(C.matrixWorldInverse), on = v.z < -.05; u.sp.value.set(on ? .5 + .5 * v.x / -v.z / (ty * C.aspect) : 9, on ? .5 + .5 * v.y / -v.z / ty : 9); u.on.value = on ? S.k * sstep(1.6, .7, Math.hypot(u.sp.value.x - .5, u.sp.value.y - .5) * 1.4) : 0; u.sc.value.copy(S.c); u.mist.value = S.mist; this.pass(this.mR, this.rR); } }
     this.mF.uniforms.ao.value = this.rB && !this.yk?.sade ? this.rB.texture : this.white; this.mF.uniforms.ry.value = this.rR && !this.yk?.sade ? this.rR.texture : this.black;
-    const u = this.mF.uniforms; u.t.value = this.rt.texture; u.b.value = B.length ? B[0].texture : this.black; u.hurt.value = this.hurt; u.sat.value = this.sat; this.pass(this.mF, this.rL); this.mS.uniforms.fade.value = this.fade; this.pass(this.mS, null); this.draws = r.info.render.calls; this.tris = r.info.render.triangles;
+    const u = this.mF.uniforms; u.t.value = this.rt.texture; u.b.value = B.length ? B[0].texture : this.black; u.hurt.value = this.hurt; u.sat.value = this.sat; u.ay.value = this.ay; this.pass(this.mF, this.rL); this.mS.uniforms.fade.value = this.fade; this.pass(this.mS, null); this.draws = r.info.render.calls; this.tris = r.info.render.triangles;
   }
 };

@@ -36,7 +36,7 @@ const Bec = {
   vur(p, i, b, yari = 1) { let kt = 0; return (x, z, r, k, o) => { const n = G.aoe(x, z, r * b.r, k * b.k * yari, Object.assign({ sk: 1 }, o)); if (b.kut && n && kt < .05 && p.alive) { const v = Math.min(.05 - kt, n * .012); kt += v; p.hp = Math.min(p.max, p.hp + p.max * v); UI.dirty = 1; } return n; }; },
   /** beceri çıktıktan sonra: yankı, taze kan, kutlu el */
   ardi(p, i, b, T, t, zincir) {
-    if (b.taz) for (let j = 0; j < 4; j++) if (j !== i) p.cds[j] = Math.max(0, p.cds[j] - 3); if (b.kel) { p.hp = Math.min(p.max, p.hp + p.max * .08); Fx.float(V3(p.pos.x, p.pos.y + 2.1, p.pos.z), '+' + fmt(p.max * .08), '#8fffa0', 1.1); }
+    if (b.taz) for (let j = 0; j < 4; j++) if (j !== i) p.cds[j] = Math.max(0, p.cds[j] - 3); if (b.kel) { p.hp = Math.min(p.max, p.hp + p.max * .08); Fx.float(V3(p.pos.x, p.pos.y + 2.1, p.pos.z), '+' + Sg.sy(p.max * .08), '#8fffa0', 1.1); }
     if (b.yan && rnd() < .35) setTimeout(() => { if (!p.alive || p.ride || !G.started) return; const Q = t?.alive ? V3(t.pos.x, t.pos.y, t.pos.z) : T, dm = this.vur(p, i, b, .5); dm.chain = (s, g, K) => zincir(s, g, K, .5); Fx.float(V3(p.pos.x, p.pos.y + 2.5, p.pos.z), 'Yankı!', '#ffe08a', 1.3); skillFx(p, i, Q, t, dm); }, 850);
   },
 

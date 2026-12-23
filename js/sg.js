@@ -14,6 +14,12 @@ const Sg = {
   kisa(n) { return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace('.', ',') + ' Mn' : n >= 1e5 ? Math.round(n / 1e3) + ' bin' : this.yaz(n); },
   /** bu eşya takılsa SG ne olur */
   dene(it) { const S = G.S, e = S.eq[it.s]; S.eq[it.s] = it; let g = 0; try { g = this.guc(Guc.isle(G.taban(S), Guc.topla())); } finally { if (e) S.eq[it.s] = e; else delete S.eq[it.s]; } return g; },
+  /** Ekrana yazılan can ve hasar. Savaş hesabı küçük sayılarla yürür; burada seviyeye göre aynı oranda büyütülür,
+      böylece bir vuruş hep SG'nin onda biri dolayında görünür ve güçle birlikte büyür. */
+  kat: l => 16 + 1.3 * l + .013 * l * l,
+  sy(v) { v = Math.max(v > 0 ? 1 : 0, Math.round(v * this.kat(G.S?.lvl || 1))); return v >= 1e6 ? (v / 1e6).toFixed(v >= 1e8 ? 0 : v >= 1e7 ? 1 : 2).replace('.', ',') + ' Mn' : this.yaz(v); },
+  /** dar yerler için: 232 bin */
+  sk(v) { return this.kisa(Math.max(v > 0 ? 1 : 0, Math.round(v * this.kat(G.S?.lvl || 1)))); },
   esik: [1e4, 5e4, 1e5, 25e4, 5e5, 1e6, 2e6, 3e6, 5e6, 8e6, 12e6, 2e7],
 
   /* ---------- gösterge ---------- */

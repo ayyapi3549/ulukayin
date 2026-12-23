@@ -1,8 +1,16 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '1.4';
+const SURUM = '1.5';
 const YENI = [
+  ['1.5 ile gelenler', [
+    ['man', 'Hasar ve can', 'Sayılar artık savaş gücünle birlikte büyüyor. Vuruşların on binlere, yüz binlere çıkar.', 'gucac', 'kisi'],
+    ['guclen', 'Daha çok deneyim', 'Yaratıklar, görevler ve bosslar daha çok deneyim veriyor. 60. seviyeden sonra Kut basamakları açılır.', 'gucac', 'guclen'],
+    ['rib', 'Göğün Buyrukları', 'Destan bitince görevler sürüyor. Her beşincisinde ulu canavar, yumurta ve Gök Akçe var.', 'gucac', 'guclen'],
+    ['horse', 'Uçuş', 'Binekler havada koşuyor, dönüşte yatıyor, tepeleri kendi aşıyor.', 'gucac', 'yoldas'],
+    ['dukkan', 'Dükkân', 'Eşyalar dokununca seçiliyor, eksik akçen düğmenin üstünde yazıyor.', 'gucac', 'dukkan'],
+    ['gear', 'Işık', 'Alacakaranlık ve fırtına aydınlandı. Ayarlar’a parlaklık çubuğu geldi.', 'gucac', 'ayar']
+  ]],
   ['Yeni görünüm', [
     ['dolap', 'Kahramanlar ve kostümler', 'Dokuz kostüm ve erkek yiğitlerin zırhları baştan modellendi. Dolapta üstünde dene.', 'gucac', 'dolap'],
     ['ada', 'Bosslar', 'On bir boss yeni bedenine kavuştu. En yakını Boss Adası’nda.', 'gucac', 'ada'],

@@ -26,7 +26,7 @@ class ZinMob extends Mob {
 }
 class ZinBoss extends Boss {
   constructor(R) { const B = R.B, o = ZIN.ODA[2]; super(B.k, R.no, 1, { B: Object.assign({ c: B.c, bi: 5 }, B, { ad: B.bad, r: bossR(B.m) * B.sc * 1.05 }), A: { x: o.x, z: o.z - 5, r: o.r - 3 } }); this.R = R; this.lv = this.mlv = R.lv; this.gor = 40; this.don = 46; this.gez = o.r * .55; this.ry = 0; this.b.u.uTint.value.set(B.t[0]); this.zin = 1; }
-  soloHp() { const l = this.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * (150 + l * 5) * .82 * (.85 + .15 * this.R.kat) * Zindan.kisiK(); }
+  soloHp() { const l = this.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * (135 + l * 4.2) * .82 * (.85 + .15 * this.R.kat) * Zindan.kisiK(); }
   frac() { return clamp(1 - this.mineF - Zindan.payi(99), 0, 1); }
   bildir() { }
   atkPl(k) { const l = this.lv, h = baseHp(l) + (5 + l * 2.3) * 10, d = baseDef(l) + (5 + l * 2.3) * 1.4; G.hurtPl(h * k * .8 * this.R.kat * (1 + d * 1.15 / 100), this); }

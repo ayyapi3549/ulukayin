@@ -21,7 +21,7 @@ SOZ['kanat:karask'] = { o: { atk: 9, crit: 3, kh: 12 } };
 class AdaBoss extends Boss {
   constructor(i, ep) { const B = ADAB[i], [x, z] = ADA.yer(i); super(B.k, ep, 0, { B: Object.assign(B, { r: bossR(B.m) * B.sc * 1.05 }), A: { x, z, r: ADA.ar } }); this.i = i; this.lv = this.mlv = B.lv; this.gor = ADA.ar + 3; this.don = ADA.ar + 8; this.gez = ADA.ar * .6; this.ada = 1; this.ry = Math.atan2(ADA.x - x, ADA.z - z); this.vt = -99; this.b.u.uTint.value.set(B.t[0]); this.b.root.rotation.y = this.ry; }
   /** boss canı kendi seviyesine göre, tek kişinin yaklaşık bir dakikası */
-  soloHp() { const l = this.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * (150 + l * 5); }
+  soloHp() { const l = this.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * (135 + l * 4.2); }
   frac() { let f = this.mineF; for (const p of Net.peers.values()) f += Ada.pay(p, this.i, this.ep); return clamp(1 - f, 0, 1); }
   bildir() { Ada.kir = 1; }
   /** aynı seviyede, kuşamı yerinde bir yolcunun canına oranla; savunma işler */

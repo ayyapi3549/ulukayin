@@ -62,7 +62,7 @@ class Boss {
   /** o: {B: tanım, A: dövüş yeri} — verilmezse dünya bossu */
   constructor(k, ep, solo, o) { const B = this.B = o?.B || BOSS[k], A = this.A = o?.A || ARENAS.find(a => a.k === k); this.k = k; this.ep = ep; this.solo = solo; this.name = B.ad; this.pos = V3(A.x, walkH(A.x, A.z), A.z); this.alive = true; this.b = new Beast(B.m || k, B.sc); this.h = this.b.h; this.r = B.r || B.sc * (KND[B.m || k].plan === 'snake' ? .55 : .5); this.fr = 1; this.mineF = 0; this.lv = solo ? 40 : G.pl.lv; this.ry = Math.atan2(-A.x, -A.z); this.t = 0; this.cd = 3.5; this.n = 0; this.b.u.uDis.value = 1; G.scene.add(this.b.root); this.b.root.position.copy(this.pos); this.max = 1; this.poi = 0; this.stag = 0; this.gor = 46; this.don = 60; this.gez = 14; this.col = B.c || (k === 'sahmeran' ? '#4aff9a' : '#ff4a22'); this.sira = B.sira || ['vur', 'yagmur', 'cizgi', 'vur', 'yavru']; }
   get hp() { return this.fr; }
-  soloHp() { const l = G.pl.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * 190; }
+  soloHp() { const l = G.pl.lv; return (baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3) * 160; }
   frac() { let f = this.mineF + (this.botF || 0); if (!this.solo) for (const p of Net.peers.values()) { const q = p.d.bd; if (Array.isArray(q) && q[0] === this.ep) f += num(q[1], 0, 1.5, 0); } return clamp(1 - f, 0, 1); }
   bildir() { G.bd = [this.ep, +this.mineF.toFixed(4)]; }
   dustu() { G.bossDown(this); }
