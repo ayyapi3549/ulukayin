@@ -114,7 +114,9 @@ const BOTSAY = ['Vadiye taş düştü, kim geliyor?', 'Dokuza bastım, elim titr
 const TIPS = ['Tulpar’dayken dünyanın kenarından ötesine uçmayı dene.', 'Göktaşları her bölgeye iki dakikada bir düşer.', 'Dünya bossları herkes için aynı anda gelir.', 'Silahın +5, +7 ve +9’da parlar.', 'Bağlantıyı paylaştığın arkadaşların aynı dünyada belirir.', 'Oto düğmesi görevleri de kendi yürütür.', 'Dilek çaputuna yazdığını Göktürk harfleriyle herkes görür.', 'Umay’a düşünü anlat, yumurta o şekli alsın.'];
 
 /* denge */
-const xpNeed = lv => Math.round((30 * Math.pow(lv, 1.6) + 18 * lv) * (1 + clamp(lv - 5, 0, 30) * .085));
+/* seviye eğrisi: ilk altı seviye çabuk geçer, sonra her basamak biraz daha emek ister */
+const xpEski = lv => (30 * Math.pow(lv, 1.6) + 18 * lv) * (1 + clamp(lv - 5, 0, 30) * .085);
+const xpNeed = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .1 + Math.pow(Math.max(0, lv - 30), 2) * .01));
 const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .4), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .6), mobXp = lv => 9 + 5.6 * lv + .42 * lv * lv;
 const baseAtk = lv => 11 + 3.7 * lv + .1 * lv * lv, baseHp = lv => 120 + 27 * lv + .9 * lv * lv, baseDef = lv => 3 + 1.4 * lv;
 const upRate = u => [1, 1, 1, .9, .8, .7, .6, .48, .36][u] ?? .3, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((25 + it.lv * 9) * (1 + it.up * .9) * (1 + it.ra * .5));

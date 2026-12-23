@@ -10,7 +10,7 @@ const Dolap = {
   /** şu an üstünde olan */
   ust(t) { const S = G.S, d = Dukkan.d; if (t === 'binek') return S.mount ? MOUNTS[S.mt || 0].k : ''; const k = d.tak[t]; if (k && Dukkan.var_(t, k)) return k; return t === 'kanat' && S.wing && S.wst !== 9 ? 'b' + S.wst % 3 : ''; },
   liste(t) {
-    const S = G.S, L = []; if (t === 'binek') return MOUNTS.map((m, i) => ({ k: m.k, i, ad: m.ad, sende: i ? S.mts.includes(i) : !!S.mount, s: ['Kanatlı gök atı. Uçarken dünyayı ilk o gösterir.', 'Boynuzunda ay taşıyan geyik. Bastığı yer yeşerir.', 'Göktürklere yol gösteren kurt. Yelesi yıldız tozu.', 'Gece yarısı doğmuş at. Tüylerinin ucu kor kor yanar.', 'Tan altını tüylü, ay boynuzlu geyik.'][i], o: BOZ[i] }));
+    const S = G.S, L = []; if (t === 'binek') return MOUNTS.slice(0, YILB).map((m, i) => ({ k: m.k, i, ad: m.ad, sende: i ? S.mts.includes(i) : !!S.mount, s: ['Kanatlı gök atı. Uçarken dünyayı ilk o gösterir.', 'Boynuzunda ay taşıyan geyik. Bastığı yer yeşerir.', 'Göktürklere yol gösteren kurt. Yelesi yıldız tozu.', 'Gece yarısı doğmuş at. Tüylerinin ucu kor kor yanar.', 'Tan altını tüylü, ay boynuzlu geyik.'][i], o: BOZ[i] }));
     L.push({ k: '', ad: this.bos[t][0], s: this.bos[t][1], sende: 1 }); if (t === 'kanat') BKAN.forEach((c, i) => L.push({ k: 'b' + i, ad: BKAD[i], c, s: 'Destan görevinde kazandığın bahar kanadının rengi.', sende: !!S.wing, o: KOZ })); return L.concat(SUS[t].map(x => Object.assign({ sende: Dukkan.var_(t, x.k), dk: 1 }, x)));
   },
   /** nereden gelir */

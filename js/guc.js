@@ -39,7 +39,7 @@ const Guc = {
   kaynak(dn) {
     const S = G.S, d = Dukkan.d, L = [], v = Dukkan.vip, tk = t => dn?.t === t ? dn.k : d.tak[t] && Dukkan.var_(t, d.tak[t]) ? d.tak[t] : null;
     for (const t of ['kost', 'silah', 'kanat', 'aura', 'iz']) { const k = tk(t); if (k) L.push([susOf(t, k).ad, SOZ[t + ':' + k].o, t]); else if (t === 'kanat' && S.wing) L.push(['Bahar kanadı', KOZ, t]); }
-    const m = dn?.t === 'binek' ? susOf('binek', dn.k).i : S.mount ? S.mt || 0 : -1; if (m >= 0) L.push([MOUNTS[m].ad, BOZ[m], 'binek']);
+    const m = dn?.t === 'binek' ? susOf('binek', dn.k).i : S.mount ? S.mt || 0 : -1; if (m >= 0) { const q = m >= YILB ? Yilki.at() : 0; L.push(q ? [q.ad, Yilki.katki(q), 'binek'] : [MOUNTS[m].ad, BOZ[m] || {}, 'binek']); }
     const p = dn?.t === 'pet' ? dn.k : this.petK(S.pets[S.pet]); if (p) L.push([susOf('pet', p).ad, SOZ['pet:' + p].o, 'pet']);
     if (v) L.push(['VIP ' + v, VOZ[v], 'vip']); const n = this.kol() + (dn && !Dukkan.var_(dn.t, dn.k) ? 1 : 0); if (n) L.push(['Koleksiyon (' + n + ' süs)', { atk: n * KOLK, hp: n * KOLK }, 'kol']); const mh = Kule.muhur(), bl = Balik.katki(); if (mh) L.push(['Gök Mührü (' + Kule.en + '. kat)', mh, 'kule']); if (bl) L.push(['Balık defteri', bl, 'balik']); const uk = dn?.t === 'unvan' ? unvOf(dn.k) : Unvan.takili(), ud = Unvan.defter(); if (uk) L.push(['Unvan: ' + uk.ad, uk.o, 'unvan']); const kc = Birles.katki(); if (kc) L.push(['Kızıl kuşam (' + Birles.say() + ' parça)', kc, 'kizil']); if (ud) L.push(['Unvan defteri (' + Unvan.say() + ')', ud, 'defter']); return L;
   },
