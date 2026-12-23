@@ -63,12 +63,12 @@ const Titre = {
 const Rahat = {
   ayar() {
     const o = G.S.opt, seg = (a, v, L) => `<span class="seg">${L.map(q => `<button data-a="${a}" data-v="${q[0]}" aria-pressed="${v === q[0]}">${q[1]}</button>`).join('')}</span>`;
-    return `<h3>Rahatlık</h3><div class="set"><label>Hasar sayısı${seg('rhs', o.hs | 0, [[0, 'Hepsi'], [1, 'Kritik'], [2, 'Kapalı']])}</label><label>Başkalarının kanadı${seg('rkg', o.kg === 0 ? 0 : 1, [[1, 'Göster'], [0, 'Gizle']])}</label>${Titre.var_ ? `<label>Titreşim${seg('rtit', o.tit === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label>` : ''}</div><div class="gmd" style="margin-top:14px"><i>${ic('kar')}</i><span><b>Serin mod</b><small>Ekran kararır, kahramanın avlanmayı sürdürür. Telefon az ısınır, pil az gider.</small></span><button class="btn" data-a="serin">Başlat</button></div>`;
+    return `<h3>Rahatlık</h3><div class="set"><label>Hasar sayısı${seg('rhs', o.hs | 0, [[0, 'Hepsi'], [1, 'Kritik'], [2, 'Kapalı']])}</label><label>Başkalarının kanadı${seg('rkg', o.kg === 0 ? 0 : 1, [[1, 'Göster'], [0, 'Gizle']])}</label><label>Kanat alevi ve çarkı${seg('rka', o.ka === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label>${Titre.var_ ? `<label>Titreşim${seg('rtit', o.tit === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label>` : ''}</div><div class="gmd" style="margin-top:14px"><i>${ic('kar')}</i><span><b>Serin mod</b><small>Ekran kararır, kahramanın avlanmayı sürdürür. Telefon az ısınır, pil az gider.</small></span><button class="btn" data-a="serin">Başlat</button></div>`;
   },
   /** başka oyuncunun kanadı ve aurası */
   gizle(o) { const g = G.S?.opt?.kg === 0; if (!g && !o._gz) return; o._gz = g; o.body?.wn?.forEach(w => { w.root.visible = !g; }); if (o.aur) o.aur.o.root.visible = !g; }
 };
-Object.assign(ACT, { rhs(v) { G.S.opt.hs = +v; G.save(1); UI.redraw(); }, rkg(v) { G.S.opt.kg = +v; G.save(1); UI.redraw(); }, rtit(v) { G.S.opt.tit = +v; Titre.ver(40, 0); G.save(1); UI.redraw(); }, serin() { Serin.ac(); } });
+Object.assign(ACT, { rhs(v) { G.S.opt.hs = +v; G.save(1); UI.redraw(); }, rkg(v) { G.S.opt.kg = +v; G.save(1); UI.redraw(); }, rka(v) { G.S.opt.ka = +v; G.save(1); UI.redraw(); }, rtit(v) { G.S.opt.tit = +v; Titre.ver(40, 0); G.save(1); UI.redraw(); }, serin() { Serin.ac(); } });
 
 /* ---------- ekran uyumasın: oto sürerken ---------- */
 const Uyanik = { t: 0, adim(dt) { if ((this.t -= dt) > 0) return; this.t = 4; const g = !!(G.auto || Serin.on) && !document.hidden; if (g && !this.k && !this.b && navigator.wakeLock) { this.b = 1; navigator.wakeLock.request('screen').then(k => { this.b = 0; this.k = k; k.addEventListener('release', () => { this.k = null; }); }, () => { this.b = 0; this.t = 60; }); } else if (!g && this.k) { this.k.release().catch(() => { }); this.k = null; } } };

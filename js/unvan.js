@@ -53,22 +53,27 @@ const UNV = [
   { k: 'ucdev', g: 'gizli', r: 4, ad: 'Üç Devin Avcısı', s: 'Üç dünya bossunun üçünü de devirdin', i: 'Biri göz, biri orman, biri…', n: 3, h: S => Object.keys(_st(S).bk || {}).length, o: { atk: 5, def: 3, kh: 6 } },
   { k: 'suslu', g: 'gizli', r: 3, ad: 'Dolabı Dar Gelen', s: '15 süsün oldu', i: 'Aynanın önünden geçemeyen bilir.', n: 15, h: () => Guc.kol(), o: { au: 6, atk: 2, hp: 2 } }
 ];
-const unvOf = k => UNV.find(u => u.k === k);
+/** yönetici unvanı: yalnız GM anahtarı olan takabilir. Başkaları ancak imzası doğruysa görür */
+const GMU = { k: 'gm', g: 'gizli', r: 6, ad: 'GM', s: 'Oyunun yöneticisi. Bu unvan yalnız GM koduyla açılır', n: 1, h: () => 1, gm: 1, vip: 1, o: { atk: 60, hp: 60, def: 45, crit: 12, kh: 60, em: 6, bk: 25, spd: 20, bn: 30, ch: 200, rh: 100, ik: 100, xp: 50, au: 50 } };
+UNR.push(['#fffbe2', '#ffb300', '#ffd34a']);
+const unvOf = k => k === 'gm' ? GMU : UNV.find(u => u.k === k);
 
 const Unvan = {
   ilk: 1, t: 1, rs: {},
   /** kazanılanlar: anahtar → zaman */
   get d() { const S = G.S; return S.unv && typeof S.unv === 'object' ? S.unv : (S.unv = {}); },
-  sahip(u) { return u.vip ? Dukkan.vip >= u.n : !!this.d[u.k]; },
+  sahip(u) { return u.gm ? !!Gm.key : u.vip ? Dukkan.vip >= u.n : !!this.d[u.k]; },
   /** takılı unvan; hiç seçilmediyse gelişim unvanlarının en yükseği */
-  takili() { const S = G.S, u = S.un ? unvOf(S.un) : null; if (S.un === '') return null; if (u && this.sahip(u)) return u; return UNV.filter(q => q.g === 'gelisim' && !q.sg && q.n > 0 && /seviyeye/.test(q.s) && S.sv >= q.n).pop() || UNV[0]; },
+  takili() { const S = G.S, u = S.un ? unvOf(S.un) : null; if (S.un === '') return null; if (u && this.sahip(u)) return u; if (!S.un && Gm.mod && Gm.key) return GMU; return UNV.filter(q => q.g === 'gelisim' && !q.sg && q.n > 0 && /seviyeye/.test(q.s) && S.sv >= q.n).pop() || UNV[0]; },
   say() { return UNV.filter(u => !u.vip && this.d[u.k]).length; },
   /** defter katkısı */
   defter() { const n = this.say(), v = +(n * UNK).toFixed(1); return n ? { atk: v, hp: v } : null; },
-  tak(k) { G.S.un = k; G.recalc(); G.save(); UI.dirty = 1; },
+  /** GM unvanı takılıyken güç kaydı ve sıralama yazılmaz: rekorlar oyuncuların kalır */
+  gmTak() { return this.takili() === GMU; },
+  tak(k) { G.S.un = k; if (Gm.key) Gm.rozet(); G.recalc(); G.save(); UI.dirty = 1; },
   /** yeni kazanılanlar */
   bak() {
-    const S = G.S, D = this.d, Y = []; S.stat.sg = Math.max(S.stat.sg || 0, G.power()); S.stat.kb = Math.max(S.stat.kb || 0, G.kom?.best || 0);
+    const S = G.S, D = this.d, Y = []; if (!this.gmTak()) S.stat.sg = Math.max(S.stat.sg || 0, G.power()); S.stat.kb = Math.max(S.stat.kb || 0, G.kom?.best || 0);
     for (const u of UNV) if (!u.vip && !D[u.k] && num(u.h(S), 0, 1e12, 0) >= u.n) { D[u.k] = Date.now(); Y.push(u); }
     const v = Dukkan.vip; if ((S.unvv || 0) !== v) { if (v > (S.unvv || 0) && !this.ilk) { const u = unvOf('vip' + v); this.haber(u); } S.unvv = v; }
     if (!Y.length) { this.ilk = 0; return; }
@@ -90,9 +95,37 @@ const Unvan = {
     g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (u.r > 1) { g.shadowColor = R[2]; g.shadowBlur = (u.r > 3 ? 11 : 7) * D; } g.strokeStyle = 'rgba(28,4,12,.95)'; g.lineWidth = 3.6; g.strokeText(u.ad, cx, cy + .5); const f = g.createLinearGradient(0, cy - 9, 0, cy + 9); f.addColorStop(0, '#ffffff'); f.addColorStop(.35, R[0]); f.addColorStop(1, R[1]); g.fillStyle = f; g.fillText(u.ad, cx, cy + .5); g.shadowBlur = 0; c._w = W0; c._h = H0; return this.rs[q] = c;
   },
   /** g: üst katman; x, y levhanın alt orta noktası */
-  ciz(g, k, x, y, s = 1) { const c = this.levha(k); if (!c) return; const w = c._w * s, h = c._h * s; g.drawImage(c, x - w / 2, y - h, w, h); },
+  ciz(g, k, x, y, s = 1) { if (k === 'gm') { GmLevha.ciz(g, x, y, s); return; } const c = this.levha(k); if (!c) return; const w = c._w * s, h = c._h * s; g.drawImage(c, x - w / 2, y - h, w, h); },
   /** sayfalarda gösterim */
   yaz(u, buy) { return `<span class="unv r${u.r}${buy ? ' buy' : ''}">${u.ad}</span>`; }
+};
+
+/* ---------- GM levhası: dönen ışınlar, altın kanatlar, yazının üstünden geçen parıltı, yıldızlar ---------- */
+const GmLevha = {
+  c: null, W: 190, H: 84, Y: [[-58, -16, 0], [54, -21, .37], [-26, 19, .62], [70, 9, .81], [-76, 7, .19], [22, -27, .5]],
+  yap() {
+    if (this.c) return this.c; if (!document.fonts?.check?.('800 16px Marhey')) return null; const D = 3, W = this.W, H = this.H, cx = W / 2, cy = H / 2 - 2, tuv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w * D; c.height = h * D; const g = c.getContext('2d'); g.scale(D, D); f(g); return c; };
+    const isin = tuv(120, 120, g => { g.translate(60, 60); for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); const l = i & 1 ? 58 : 42, z = g.createLinearGradient(0, 0, 0, -l); z.addColorStop(0, 'rgba(255,214,90,.0)'); z.addColorStop(.35, 'rgba(255,214,90,.42)'); z.addColorStop(1, 'rgba(255,170,30,0)'); g.fillStyle = z; g.beginPath(); g.moveTo(-2, 0); g.lineTo(-5.5, -l); g.lineTo(5.5, -l); g.lineTo(2, 0); g.fill(); } }),
+      hale = tuv(W, H, g => { g.translate(cx, cy); g.scale(1, .52); const z = g.createRadialGradient(0, 0, 4, 0, 0, 88); z.addColorStop(0, 'rgba(255,196,64,.62)'); z.addColorStop(.45, 'rgba(255,140,20,.26)'); z.addColorStop(1, 'rgba(255,120,0,0)'); g.fillStyle = z; g.fillRect(-W, -H, W * 2, H * 2); }),
+      yazi = (g, st) => { g.font = '800 40px Marhey'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; st(g); },
+      alt = tuv(W, H, g => {
+        /* iki yanda üç telekli altın kanat */
+        for (const s of [-1, 1]) { g.save(); g.translate(cx + s * 33, cy + 2); g.scale(s, 1); for (let i = 0; i < 4; i++) { const a = -.62 + i * .30, L = 46 - i * 7; g.save(); g.rotate(a); const z = g.createLinearGradient(0, 0, L, 0); z.addColorStop(0, '#fff6c8'); z.addColorStop(.4, '#ffc52e'); z.addColorStop(1, '#b86a00'); g.beginPath(); g.moveTo(0, -1); g.bezierCurveTo(L * .3, -9, L * .8, -7, L, -1.5); g.bezierCurveTo(L * .75, 3, L * .35, 4.5, 0, 3); g.closePath(); g.strokeStyle = 'rgba(46,8,10,.92)'; g.lineWidth = 3.4; g.stroke(); g.fillStyle = z; g.fill(); g.strokeStyle = 'rgba(255,250,220,.75)'; g.lineWidth = .8; g.beginPath(); g.moveTo(3, 0); g.quadraticCurveTo(L * .5, -4, L - 4, -1.6); g.stroke(); g.restore(); } g.restore(); }
+        /* taç */
+        g.save(); g.translate(cx, cy - 24); g.beginPath(); g.moveTo(-15, 5); g.lineTo(-17, -6); g.lineTo(-8, 0); g.lineTo(0, -11); g.lineTo(8, 0); g.lineTo(17, -6); g.lineTo(15, 5); g.closePath(); g.strokeStyle = 'rgba(46,8,10,.95)'; g.lineWidth = 3.6; g.lineJoin = 'round'; g.stroke(); let z = g.createLinearGradient(0, -11, 0, 5); z.addColorStop(0, '#fffbe0'); z.addColorStop(.5, '#ffcb3a'); z.addColorStop(1, '#d98400'); g.fillStyle = z; g.fill(); for (const [x, y, r, c] of [[0, -.5, 2.5, '#ff3b4e'], [-9.5, 1.6, 1.6, '#4fe3ff'], [9.5, 1.6, 1.6, '#4fe3ff']]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x - r * .3, y - r * .35, r * .32, 0, TAU); g.fill(); } g.restore();
+        yazi(g, g => { g.shadowColor = '#ff9a00'; g.shadowBlur = 16 * D; g.strokeStyle = 'rgba(52,6,10,.98)'; g.lineWidth = 9; g.strokeText('GM', cx, cy + 5); g.shadowBlur = 0; g.strokeStyle = '#ffdf7a'; g.lineWidth = 4.6; g.strokeText('GM', cx, cy + 5); g.strokeStyle = '#6a1c04'; g.lineWidth = 2; g.strokeText('GM', cx, cy + 5); const z = g.createLinearGradient(0, cy - 13, 0, cy + 22); z.addColorStop(0, '#ffffff'); z.addColorStop(.36, '#ffe684'); z.addColorStop(.52, '#ffb31a'); z.addColorStop(.58, '#fff0a8'); z.addColorStop(1, '#f08a00'); g.fillStyle = z; g.fillText('GM', cx, cy + 5); });
+        g.font = '800 9.5px Marhey'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(40,4,12,.95)'; g.lineWidth = 3.4; g.strokeText('OYUN YÖNETİCİSİ', cx, cy + 31); g.fillStyle = '#ffe9a8'; g.fillText('OYUN YÖNETİCİSİ', cx, cy + 31);
+      }), maske = tuv(W, H, g => yazi(g, g => { g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeText('GM', cx, cy + 5); g.fillText('GM', cx, cy + 5); })), ust = document.createElement('canvas'); ust.width = maske.width; ust.height = maske.height;
+    return this.c = { isin, hale, alt, maske, ust, ug: ust.getContext('2d'), D };
+  },
+  ciz(g, x, y, s) {
+    const c = this.yap(); if (!c) return; const t = performance.now() / 1000, W = this.W, H = this.H, D = c.D, a0 = g.globalAlpha; g.save(); g.translate(x, y - H * s); g.scale(s, s); g.translate(-W / 2, 0); const cx = W / 2, cy = H / 2 - 2;
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (.75 + .25 * Math.sin(t * 2.4)); g.drawImage(c.hale, 0, 0, W, H); g.globalAlpha = a0 * .9; for (const k of [.35, -.24]) { g.save(); g.translate(cx, cy + 3); g.scale(1.25, .72); g.rotate(t * k); g.drawImage(c.isin, -60, -60, 120, 120); g.restore(); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = a0; g.drawImage(c.alt, 0, 0, W, H);
+    const p = t % 2.6 / 1.15; if (p < 1) { const q = c.ug, X = (cx - 60 + p * 120) * D; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, c.ust.width, c.ust.height); q.drawImage(c.maske, 0, 0); q.globalCompositeOperation = 'source-in'; const z = q.createLinearGradient(X - 16 * D, 0, X + 16 * D, 9 * D); z.addColorStop(0, 'rgba(255,255,255,0)'); z.addColorStop(.5, 'rgba(255,255,255,.95)'); z.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = z; q.fillRect(0, 0, c.ust.width, c.ust.height); g.globalCompositeOperation = 'lighter'; g.drawImage(c.ust, 0, 0, W, H); }
+    g.globalCompositeOperation = 'lighter'; for (const [dx, dy, f] of this.Y) { const l = (t * .55 + f) % 1, k = Math.sin(l * PI) ** 3; if (k < .03) continue; const r = 2 + k * 6.5; g.globalAlpha = a0 * k; g.fillStyle = '#fff6cf'; g.save(); g.translate(cx + dx, cy + dy); g.rotate(l * 1.2); g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, m = i & 1 ? r * .16 : r; g.lineTo(Math.cos(a) * m, Math.sin(a) * m); } g.fill(); g.restore(); }
+    g.restore(); g.globalAlpha = a0;
+  }
 };
 
 /* ---------- sayaçlar ---------- */
@@ -106,13 +139,14 @@ const Unvan = {
 PAN.unvan = {
   ad: 'Unvanlar', st: 1, tabs: UNG,
   body(U_) {
-    const S = G.S, s = U_.st, t = U_.tab, L = UNV.filter(u => u.g === t), T = Unvan.takili(); S.unvy = 0; const sec = this.sec(U_), var_ = Unvan.sahip(sec), giz = q => q.g === 'gizli' && !Unvan.sahip(q), n = Unvan.say(), top = UNV.filter(u => !u.vip).length, h = num(sec.h(S), 0, 1e12, 0), f = var_ && sec !== T ? Unvan.fark(sec.k) : null;
+    const S = G.S, s = U_.st, t = U_.tab, L = this.liste(t), T = Unvan.takili(); S.unvy = 0; const sec = this.sec(U_), var_ = Unvan.sahip(sec), giz = q => q.g === 'gizli' && !Unvan.sahip(q), n = Unvan.say(), top = UNV.filter(u => !u.vip).length, h = num(sec.h(S), 0, 1e12, 0), f = var_ && sec !== T ? Unvan.fark(sec.k) : null;
     return `<div class="unust"><span>${T ? Unvan.yaz(T, 1) : '<b>Unvan takılı değil</b>'}<small>${T ? Guc.kisa(T.o, 5) : 'Bir unvan seçip tak'}</small></span><span class="unsay"><b>${n} / ${top}</b><small>defterde · saldırı ve can +%${fmtOn(n * UNK)}</small></span></div>
 <div class="unl">${L.map(u => { const v = Unvan.sahip(u), g = giz(u); return `<button data-a="unsec" data-v="${u.k}" class="${u === sec ? 'sel' : ''} ${v ? '' : 'yok'}" aria-pressed="${u === sec}">${g ? '<span class="unv r0">? ? ?</span>' : Unvan.yaz(u)}<small class="${u === T ? 'ust' : ''}">${u === T ? 'Takılı' : v ? 'Sende' : g ? 'Gizli' : u.n > 1 ? Sg.kisa(Math.min(u.n, num(u.h(S), 0, 1e12, 0))) + ' / ' + Sg.kisa(u.n) : 'Sende yok'}</small></button>`; }).join('')}</div>
-<div class="det">${giz(sec) ? `<h4>Gizli unvan</h4><p>${sec.i}</p><p class="note">Koşulu ancak yerine getirince görünür.</p>` : `<h4>${sec.ad}</h4><p>${sec.s}${var_ && !sec.vip && Unvan.d[sec.k] > 1e6 ? `. <span class="note">${new Date(Unvan.d[sec.k]).toLocaleDateString('tr-TR')} günü kazandın.</span>` : ''}</p>${var_ || sec.n < 2 ? '' : `<span class="bar xp" style="height:9px"><u style="transform:scaleX(${clamp(h / sec.n, 0, 1).toFixed(3)})"></u></span><p class="note">${Sg.yaz(Math.min(h, sec.n))} / ${Sg.yaz(sec.n)}</p>`}${Guc.sat(sec.o)}`}${f ? `<p class="gf">Takınca SG <b>${Sg.yaz(f[0])}</b> → <b class="${f[1] >= f[0] ? 'up' : ''}">${Sg.yaz(f[1])}</b></p>` : ''}<div class="row">${var_ ? sec === T ? '<button class="btn sec" data-a="uncik">Çıkar</button><span class="cost">Şu an takılı</span>' : '<button class="btn gold" data-a="untak">Bu unvanı tak</button>' : sec.vip ? '<button class="btn" data-a="unvip">VIP sayfasını aç</button>' : ''}</div></div>
+<div class="det">${giz(sec) ? `<h4>Gizli unvan</h4><p>${sec.i}</p><p class="note">Koşulu ancak yerine getirince görünür.</p>` : `<h4>${sec.ad}</h4><p>${sec.s}${var_ && !sec.vip && Unvan.d[sec.k] > 1e6 ? `. <span class="note">${new Date(Unvan.d[sec.k]).toLocaleDateString('tr-TR')} günü kazandın.</span>` : ''}</p>${var_ || sec.n < 2 ? '' : `<span class="bar xp" style="height:9px"><u style="transform:scaleX(${clamp(h / sec.n, 0, 1).toFixed(3)})"></u></span><p class="note">${Sg.yaz(Math.min(h, sec.n))} / ${Sg.yaz(sec.n)}</p>`}${Guc.sat(sec.o)}`}${f ? `<p class="gf">Takınca SG <b>${Sg.yaz(f[0])}</b> → <b class="${f[1] >= f[0] ? 'up' : ''}">${Sg.yaz(f[1])}</b></p>` : ''}<div class="row">${var_ ? sec === T ? '<button class="btn sec" data-a="uncik">Çıkar</button><span class="cost">Şu an takılı</span>' : '<button class="btn gold" data-a="untak">Bu unvanı tak</button>' : sec.vip && !sec.gm ? '<button class="btn" data-a="unvip">VIP sayfasını aç</button>' : ''}</div></div>
 <div class="row"><button class="btn sec" data-a="ungor">${S.ug === 0 ? 'Başımın üstünde göster' : 'Başımın üstünde gizle'}</button><span class="note">${t === 'vip' ? 'VIP unvanları deftere sayılmaz, takınca katkı verir.' : 'Takılı unvan bütün katkısını verir, defterdekiler azar azar ekler.'}</span></div>`;
   },
-  sec(U_) { const L = UNV.filter(u => u.g === U_.tab), T = Unvan.takili(); return L.find(u => u.k === U_.st['u_' + U_.tab]) || L.find(u => u === T) || L.find(u => Unvan.sahip(u)) || L[0]; },
+  liste(t) { const L = UNV.filter(u => u.g === t); return Gm.key && t === 'gizli' ? [GMU, ...L] : L; },
+  sec(U_) { const L = this.liste(U_.tab), T = Unvan.takili(); return L.find(u => u.k === U_.st['u_' + U_.tab]) || L.find(u => u === T) || L.find(u => Unvan.sahip(u)) || L[0]; },
   alt(U_) { const u = this.sec(U_), v = Unvan.sahip(u), h = clamp(num(u.h(G.S), 0, 1e12, 0) / u.n, 0, 1); return `<div class="alt">${u.g === 'gizli' && !v ? `<small>${u.i}</small>` : `<small>${Guc.kisa(u.o, 5)}</small>${v ? u === Unvan.takili() ? '<span class="gf">Takılı</span>' : '<button class="btn gold" data-a="untak">Tak</button>' : `<small class="ks">${u.s}</small>${u.n > 1 ? `<span class="bar xp"><u style="transform:scaleX(${h.toFixed(3)})"></u></span>` : ''}`}`}</div>`; },
   stage(U_) { const s = U_.st, u = this.sec(U_), g = u.g === 'gizli' && !Unvan.sahip(u); return [Stage.hero(G.pl.p), { h: 2.4, w: 1.8, c: UNR[u.r][1], yaw: .35 }, g ? '? ? ?' : u.ad, g ? 'gizli' : u.ad]; }
 };

@@ -18,11 +18,11 @@ const Etc = {
   hazir() {
     if (this.ok !== null) return this.ok; this.ok = false; try {
       const r = Rn.r, gl = r.getContext(); if (!r.extensions.has('WEBGL_compressed_texture_etc')) return false;
-      this.m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, lv: { value: 0 }, sz: { value: new THREE.Vector2(1, 1) } }, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `precision highp float;precision highp int;uniform highp sampler2D t;uniform int lv;uniform vec2 sz;out vec4 o;
+      this.m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, lv: { value: 0 }, sz: { value: new THREE.Vector2(1, 1) }, of: { value: 0 } }, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `precision highp float;precision highp int;uniform highp sampler2D t;uniform int lv;uniform vec2 sz;uniform float of;out vec4 o;
 const vec4 T[8]=vec4[8](vec4(2,8,-2,-8),vec4(5,17,-5,-17),vec4(9,29,-9,-29),vec4(13,42,-13,-42),vec4(18,60,-18,-60),vec4(24,80,-24,-80),vec4(33,106,-33,-106),vec4(47,183,-47,-183));
 const vec3 L=vec3(.35,.55,.10);vec3 P[16];
 float alt(int f,int s,vec3 b,out int tb,out uint ix){float be=1e9;tb=0;ix=0u;for(int k=0;k<8;k++){float e=0.;uint m=0u;for(int i=0;i<16;i++){int x=i>>2,y=i&3;if(((f==0?x:y)>>1)!=s)continue;vec3 d=P[i]-b;float g=dot(d,L);vec4 q=abs(vec4(g)-T[k]);int j=0;float w=q.x;if(q.y<w){w=q.y;j=1;}if(q.z<w){w=q.z;j=2;}if(q.w<w){w=q.w;j=3;}vec3 r=P[i]-clamp(b+T[k][j],0.,255.);e+=dot(r*r,L);m|=uint(j&1)<<uint(i);m|=uint(j>>1)<<uint(i+16);}if(e<be){be=e;tb=k;ix=m;}}return be;}
-void main(){ivec2 c=ivec2(gl_FragCoord.xy);int hi=c.x&1;ivec2 bk=ivec2(c.x>>1,c.y)*4;for(int i=0;i<16;i++)P[i]=floor(texelFetch(t,min(bk+ivec2(i>>2,i&3),ivec2(sz)-1),lv).rgb*255.+.5);
+void main(){ivec2 c=ivec2(gl_FragCoord.xy-vec2(0.,of));int hi=c.x&1;ivec2 bk=ivec2(c.x>>1,c.y)*4;for(int i=0;i<16;i++)P[i]=floor(texelFetch(t,min(bk+ivec2(i>>2,i&3),ivec2(sz)-1),lv).rgb*255.+.5);
 float be=1e9;uint H=0u,W=0u;for(int f=0;f<2;f++){vec3 a=vec3(0.),b=vec3(0.);for(int i=0;i<16;i++){if(((f==0?(i>>2):(i&3))>>1)==0)a+=P[i];else b+=P[i];}a*=.125;b*=.125;
 ivec3 A=ivec3(clamp(floor(a/255.*31.+.5),0.,31.)),B=ivec3(clamp(floor(b/255.*31.+.5),0.,31.)),D=B-A;bool df=all(greaterThanEqual(D,ivec3(-4)))&&all(lessThanEqual(D,ivec3(3)));vec3 qa,qb;uint h;
 if(df){qa=vec3((A<<3)|(A>>2));qb=vec3((B<<3)|(B>>2));uvec3 u=uvec3(A),d=uvec3(D&7);h=(u.r<<27)|(d.r<<24)|(u.g<<19)|(d.g<<16)|(u.b<<11)|(d.b<<8)|2u;}
@@ -30,26 +30,38 @@ else{A=ivec3(clamp(floor(a/17.+.5),0.,15.));B=ivec3(clamp(floor(b/17.+.5),0.,15.
 int t0,t1;uint i0,i1;float e=alt(f,0,qa,t0,i0)+alt(f,1,qb,t1,i1);if(e<be){be=e;H=h|(uint(t0)<<5)|(uint(t1)<<2)|uint(f);W=i0|i1;}}
 uint v=hi==0?H:W;o=vec4(float(v>>24),float((v>>16)&255u),float((v>>8)&255u),float(v&255u))/255.;}` });
       /* kendini sına: kodla, geri oku, karşılaştır */
-      const S = 32, px = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) px.set([x * 8, y * 8, (x ^ y) * 6, 255], (y * S + x) * 4); const q = new THREE.DataTexture(px, S, S); q.generateMipmaps = true; q.minFilter = THREE.LinearMipmapLinearFilter; q.needsUpdate = true; const c = this.kod(q, S); q.dispose(); c.minFilter = c.magFilter = THREE.NearestFilter; c.colorSpace = THREE.NoColorSpace; const rt = new THREE.WebGLRenderTarget(S, S, { depthBuffer: false }), m = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: c } }, vertexShader: 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}' }); while (gl.getError()); Rn.pass(m, rt); const o = new Uint8Array(S * S * 4); r.readRenderTargetPixels(rt, 0, 0, S, S, o); r.setRenderTarget(null); let e = 0; for (let i = 0; i < o.length; i++) if (i % 4 < 3) e += Math.abs(o[i] - px[i]); e /= S * S * 3; this.hata = e; this.ok = e < 14 && !gl.getError(); rt.dispose(); m.dispose(); c.dispose();
+      const S = 32, px = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) px.set([x * 8, y * 8, (x ^ y) * 6, 255], (y * S + x) * 4); const q = new THREE.DataTexture(px, S, S); q.generateMipmaps = true; q.minFilter = THREE.LinearMipmapLinearFilter; q.needsUpdate = true; const c = this.doku(this.mip(q, S, S), S, S); q.dispose(); c.minFilter = c.magFilter = THREE.NearestFilter; c.colorSpace = THREE.NoColorSpace; const rt = new THREE.WebGLRenderTarget(S, S, { depthBuffer: false }), m = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: c } }, vertexShader: 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}' }); while (gl.getError()); Rn.pass(m, rt); const o = new Uint8Array(S * S * 4); r.readRenderTargetPixels(rt, 0, 0, S, S, o); r.setRenderTarget(null); let e = 0; for (let i = 0; i < o.length; i++) if (i % 4 < 3) e += Math.abs(o[i] - px[i]); e /= S * S * 3; this.hata = e; this.ok = e < 14 && !gl.getError(); rt.dispose(); m.dispose(); c.dispose();
     } catch (x) { console.warn('etc', x.message); this.ok = false; } return this.ok;
   },
   /** ara boyları (mip) hazır doku -> sıkışık doku */
-  kod(t, S, S2 = S) { const c = new THREE.CompressedTexture(this.mip(t, S, S2), S, S2, THREE.RGB_ETC2_Format, THREE.UnsignedByteType); c.minFilter = THREE.LinearMipmapLinearFilter; c.magFilter = THREE.LinearFilter; c.colorSpace = THREE.SRGBColorSpace; c.needsUpdate = true; return c; },
+  async kod(t, S, S2 = S) { return this.doku(await this.topla(await this.kodla(t, S, S2)), S, S2); },
+  doku(m, S, S2) { const c = new THREE.CompressedTexture(m, S, S2, THREE.RGB_ETC2_Format, THREE.UnsignedByteType); c.minFilter = THREE.LinearMipmapLinearFilter; c.magFilter = THREE.LinearFilter; c.colorSpace = THREE.SRGBColorSpace; c.needsUpdate = true; return c; },
+  /** bütün boyları tek hedefe kodlar. Oyun sürerken karelere bölünür, açılışta bir kerede biter */
+  kodla(t, S, S2) { return this.sira = (this.sira || Promise.resolve()).then(() => this.kodla_(t, S, S2), () => this.kodla_(t, S, S2)); },
+  async kodla_(t, S, S2) {
+    const L = [], r = Rn.r, u = this.m.uniforms, W = Math.max(1, S >> 2) * 2; let y = 0; for (let a = S, b = S2; ; a = Math.max(1, a >> 1), b = Math.max(1, b >> 1)) { const w = (a + 3 >> 2) * 2, h = b + 3 >> 2; L.push({ y, w, h, a, b }); y += h; if (a === 1 && b === 1) break; }
+    const rt = new THREE.WebGLRenderTarget(W, y, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), BUT = Rn.qi ? 98304 : 49152; let kal = BUT; rt.scissorTest = true;
+    for (let l = 0; l < L.length; l++) { const q = L[l]; for (let k = 0; k < q.h;) {
+      const oyun = typeof G === 'object' && G.started; if (oyun && kal <= 0) { await kareSon(); kal = BUT; } const n = oyun ? Math.min(q.h - k, Math.max(8, Math.floor(kal / q.w))) : q.h - k; kal -= n * q.w;
+      const e = r.getRenderTarget(), ac = r.autoClear; r.autoClear = false; u.t.value = t; u.lv.value = l; u.sz.value.set(q.a, q.b); u.of.value = q.y; rt.viewport.set(0, q.y, q.w, q.h); rt.scissor.set(0, q.y + k, q.w, n); r.setRenderTarget(rt); Rn.qm.material = this.m; r.render(Rn.qs, Rn.qc); r.setRenderTarget(e); r.autoClear = ac; k += n; } }
+    u.t.value = null; return { rt, L };
+  },
+  async topla(q) { const D = await Geri.oku(q.rt, q.L.map(x => [0, x.y, x.w, x.h])); q.rt.dispose(); let v = 0; for (let i = 0; i < D[0].length; i += 509) v |= D[0][i]; if (!v) { this.ok = false; throw Error('etc okunamadı'); } return q.L.map((x, i) => ({ data: D[i], width: x.a, height: x.b })); },
   mip(t, S, S2) {
     const r = Rn.r, old = r.getRenderTarget(), mips = [], rt = new THREE.WebGLRenderTarget(Math.max(1, S >> 2) * 2, Math.max(1, S2 >> 2), { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), u = this.m.uniforms, gl = r.getContext(); u.t.value = t; Rn.qm.material = this.m;
     for (let l = 0, a = S, b = S2; ; l++, a = Math.max(1, a >> 1), b = Math.max(1, b >> 1)) { const w = a + 3 >> 2, h = b + 3 >> 2; u.lv.value = l; u.sz.value.set(a, b); rt.viewport.set(0, 0, w * 2, h); r.setRenderTarget(rt); r.render(Rn.qs, Rn.qc); const d = new Uint8Array(w * h * 8); gl.readPixels(0, 0, w * 2, h, gl.RGBA, gl.UNSIGNED_BYTE, d); mips.push({ data: d, width: a, height: b }); if (a === 1 && b === 1) break; }
     r.setRenderTarget(old); rt.dispose(); return mips;
   },
   /** katman katman çizilen dizi doku: ciz(i, bağlam) */
-  dizi(R, n, ciz) {
-    const c = document.createElement('canvas'); c.width = c.height = R; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; const L = []; for (let i = 0; i < n; i++) { ciz(i, g); const t = new THREE.CanvasTexture(c); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; L.push(this.mip(t, R, R)); t.dispose(); }
-    const mips = L[0].map((m, k) => { const q = m.data.length, d = new Uint8Array(q * n); L.forEach((x, i) => d.set(x[k].data, i * q)); return { data: d, width: m.width, height: m.height }; }), t = new THREE.CompressedArrayTexture(mips, R, R, n, THREE.RGB_ETC2_Format, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+  async dizi(R, n, ciz) {
+    const c = document.createElement('canvas'); c.width = c.height = R; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; const L = []; for (let i = 0; i < n; i++) { ciz(i, g); const t = new THREE.CanvasTexture(c); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; const q = await this.kodla(t, R, R); L.push(this.topla(q)); t.dispose(); } const M = await Promise.all(L);
+    const mips = M[0].map((m, k) => { const q = m.data.length, d = new Uint8Array(q * n); M.forEach((x, i) => d.set(x[k].data, i * q)); return { data: d, width: m.width, height: m.height }; }), t = new THREE.CompressedArrayTexture(mips, R, R, n, THREE.RGB_ETC2_Format, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
   }
 };
 /** resim -> doku: büyütmez, gerekirse küçültür, olanak varsa sıkıştırır, kaynağı bellekten atar */
 async function dokuAc(u, max, o = {}) {
   const b = await fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.blob(); }); let im = await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const S = im.width; if (S > max) { let q; try { q = await createImageBitmap(im, { resizeWidth: max, resizeHeight: Math.round(im.height * max / S), resizeQuality: 'high', premultiplyAlpha: 'none' }); } catch (e) { } if (q) { im.close?.(); im = q; } }
-  const t = new THREE.Texture(im); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; const p2 = v => (v & v - 1) === 0; if (o.etc && p2(im.width) && p2(im.height) && Etc.hazir()) { const c = Etc.kod(t, im.width, im.height); c.anisotropy = o.an || 1; t.dispose(); im.close?.(); return c; }
+  const t = new THREE.Texture(im); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; const p2 = v => (v & v - 1) === 0; if (o.etc && p2(im.width) && p2(im.height) && Etc.hazir()) try { const c = await Etc.kod(t, im.width, im.height); c.anisotropy = o.an || 1; t.dispose(); im.close?.(); return c; } catch (e) { console.warn(e.message); }
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.an || 1; const w = im.width, h = im.height; t.onUpdate = () => { t.onUpdate = null; t.userData.w = w; im.close?.(); t.source.data = { width: w, height: h }; }; return t;
 }
 
@@ -133,12 +145,17 @@ vec3 k=c.rgb/max(c.a,.01);k*=k*(.6+.4*k)*(1.16+.28*fract(rn*7.3));vec3 n=normali
 /* ==================== KARE UYUMU ==================== */
 /* Görüntü önce ayrıntıdan kısar, çözünürlüğe en son ve az dokunur; bulanıklaşma yerine sadeleşir. */
 const Uyum = {
-  k: 0, ft: 16, n: 0, iyi: 0, don: 0,
+  k: 0, ft: 16, n: 0, iyi: 0, don: 0, sb: 0, sn: 0, k0: 0, tv: 0,
   B: [{ uz: 1, s: 1, g: 1, c: 1 }, { uz: .8, s: 1, g: 2, c: .75 }, { uz: .65, s: .9, g: 3, c: .5, sade: 1 }, { uz: .5, s: .8, g: 4, c: .35, sade: 1 }, { uz: .42, s: .7, g: 0, c: .25, sade: 1 }],
   uygula() { const b = Rn.yk = this.B[this.k]; if (Math.abs(Rn.scale - b.s) > .01) { Rn.scale = b.s; Rn.resize(); } Orman.fr = 99; },
+  /** iPhone düşük güç modunda ekranı 30 karede tutar: iki basamak kısmak süreyi hiç değiştirmediyse sınır telefonundur, ayrıntı geri gelir */
+  sabit() { return this.sn > 60 && this.sb / this.sn > .86; },
   adim(real) {
-    if (document.hidden || real > .24 || UI.cur || Cine.on || !G.started) { this.n = 0; return; } const h = Rn.kare === 30 ? 41 : 21.5; this.ft = lerp(this.ft, real * 1000, .05); if (++this.n < 90) return;
-    if (this.ft > h && this.k < 4) { this.k++; this.n = 0; this.iyi = 0; this.don++; this.uygula(); } else if (this.ft < h * .82) { if (++this.iyi > 1500 && this.k > 0 && this.don < 5) { this.k--; this.iyi = 0; this.n = 0; this.uygula(); } } else this.iyi = 0;
+    if (document.hidden || real > .24 || UI.cur || Cine.on || !G.started) { this.n = 0; this.sb = this.sn = 0; return; } const now = performance.now(); if (this.tv && now > this.tv) this.tv = 0; const h = Rn.kare === 30 || this.tv ? 41 : 21.5; this.ft = lerp(this.ft, real * 1000, .05); this.sn++; if (Math.abs(real * 1000 - 33.4) < 2.2) this.sb++; if (++this.n < 90) return;
+    if (this.ft > h && this.k < 4) {
+      if (!this.k) this.k0 = 0; if (h < 30 && this.k - this.k0 >= 2 && this.sabit()) { this.k = this.k0; this.tv = now + 24e4; this.n = 0; this.iyi = 0; this.sb = this.sn = 0; this.uygula(); return; }
+      if (!this.sabit()) this.k0 = this.k + 1; this.k++; this.n = 0; this.iyi = 0; this.sb = this.sn = 0; this.don++; this.uygula();
+    } else if (this.ft < h * .82) { if (++this.iyi > 1500 && this.k > 0 && this.don < 5) { this.k--; this.iyi = 0; this.n = 0; this.uygula(); } } else this.iyi = 0; if (this.sn > 600) this.sb = this.sn = 0;
   }
 };
 /** uzun süredir görünmeyen modellerin dokularını ve ağlarını bellekten atar */

@@ -1,8 +1,13 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.1';
+const SURUM = '2.2';
 const YENI = [
+  ['2.2 ile gelenler', [
+    ['kanat', 'Alev alan kanatlar', 'Her kanat kendi renginde yanar. Koşunca ve uçunca alevler arkana savrulur.', 'gucac', 'dolap:kanat', 'dolap'],
+    ['iz', 'Kanat Çarkı', 'Sırtında dönen halkalar savaşırken dolar, dolunca kanadının gücünü salar: ateş, ayaz, şifa ya da hız.', 'gucac', 'dolap:kanat', 'dolap'],
+    ['guclen', 'Daha akıcı oyun', 'Yeni bir yere girince, eşya düşünce ve sayfa açınca olan takılmalar azaldı. Oyun daha çabuk açılır.', 'gucac', 'ayar']
+  ]],
   ['2.1 ile gelenler', [
     ['yurt', 'Kendi yurdun', 'Göğe asılı bir çayırda kendi otağın. Balık pişir, bahçeni ek, atlarını tımar et, dostlarını ağırla.', 'gucac', 'yurt', 'yurt'],
     ['guclen', 'Yeni savaş tuşları', 'Kabartma çerçeveler, sınıfının renginde büyük vuruş düğmesi, bekleyen beceride saniye sayacı.', 'becac', ''],

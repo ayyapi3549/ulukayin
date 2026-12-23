@@ -3,7 +3,7 @@
 /* pr: sahne çözünürlüğü · cpr: ekrana keskinleştirerek büyütülen çözünürlük · orman: yakın/orta uzaklık · uzak: arazi kademeleri · lod: canlı kademeleri */
 const QUAL = [
   { ad: 'Düşük', pr: 1.1, cpr: 1.6, shadow: 0, gk: 1, bloom: 0, grass: 6500, parts: 220, msaa: 2, r11: 1, far: .75, ao: 0, ray: 0, orman: [9, 34], uzak: [55, 130], lod: [4, 17, 42], kart: 96 },
-  { ad: 'Orta', pr: 1.5, cpr: 2, shadow: 1024, gk: 2, bloom: 4, grass: 16000, parts: 420, msaa: 2, far: .95, ao: 0, ray: 1, orman: [22, 62], uzak: [95, 220], lod: [10, 26, 60], kart: 128 },
+  { ad: 'Orta', pr: 1.5, cpr: 2, shadow: 1024, gk: 2, bloom: 4, grass: 16000, parts: 420, msaa: 2, r11: 1, far: .95, ao: 0, ray: 1, orman: [22, 62], uzak: [95, 220], lod: [10, 26, 60], kart: 128 },
   { ad: 'Yüksek', pr: 2, cpr: 2.5, shadow: 2048, gk: 1, bloom: 5, grass: 30000, parts: 700, msaa: 4, far: 1, ao: 1, ray: 1, orman: [38, 95], uzak: [170, 340], lod: [18, 45, 95], kart: 160 }
 ];
 /** kameraya uzaklığa göre canlı ayrıntı kademesi (0 en ince) */
@@ -15,7 +15,7 @@ const Rn = {
   init(canvas, qi) {
     this.qi = qi; this.q = QUAL[qi];
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-    r.shadowMap.enabled = this.q.shadow > 0; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; { const c = r.shadowMap.render; r.shadowMap.render = (l, s, k) => { const m = this.sun?.shadow.map; m?.gec?.(1); c.call(r.shadowMap, l, s, k); m?.gec?.(0); }; } r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false;
+    r.shadowMap.enabled = this.q.shadow > 0; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; { const c = r.shadowMap.render; r.shadowMap.render = (l, s, k) => { const m = this.sun?.shadow.map; m?.gec?.(1); c.call(r.shadowMap, l, s, k); m?.gec?.(0); }; } r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.debug.checkShaderErrors = !!window.GLDENE;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(55, 1, .15, 1700);
     const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.qc = new THREE.Camera(); this.qm = new THREE.Mesh(tri); this.qm.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.qm);
     const vs = 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', M = (fs, uni) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: uni, depthTest: false, depthWrite: false });
@@ -59,7 +59,7 @@ gl_FragColor=vec4(q,1.);}`, { t: { value: null }, px: { value: new THREE.Vector2
   pass(m, t) { this.qm.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); },
   render(dt) {
     const r = this.r, sm = this.sun?.shadow.map, gk = this.yk?.g ?? this.q.gk; r.info.reset(); if (sm) { this.fr++; const T = this.sun.target.position, at = this.gAt ||= new THREE.Vector3(1e9, 0, 0); if (gk && (this.fr % Math.max(gk, this.q.gk) === 0 || at.distanceToSquared(T) > 144)) { r.shadowMap.needsUpdate = true; at.copy(T); this.sun.updateMatrixWorld(); this.sun.target.updateMatrixWorld(); } }
-    r.setRenderTarget(this.rt); r.autoClear = true; r.render(this.scene, this.cam); r.autoClear = false; const B = this.bl;
+    r.setRenderTarget(this.rt); Derle.adim(this.scene, this.cam); r.autoClear = true; r.render(this.scene, this.cam); r.autoClear = false; const B = this.bl;
     if (B.length) { let s = this.rt; B.forEach((b, i) => { const u = this.mD.uniforms; u.t.value = s.texture; u.px.value.set(1 / s.width, 1 / s.height); u.first.value = i ? 0 : 1; this.pass(this.mD, b); s = b; }); for (let i = B.length - 1; i > 0; i--) { const u = this.mU.uniforms; u.t.value = B[i].texture; u.px.value.set(1 / B[i].width, 1 / B[i].height); u.k.value = 1; this.pass(this.mU, B[i - 1]); } }
     if (this.rt.depthTexture && !this.yk?.sade) { const C = this.cam, ty = Math.tan(C.fov * PI / 360), dp = (m, w, h) => { const u = m.uniforms; u.dt.value = this.rt.depthTexture; u.cp.value.set(C.near, C.far, ty * C.aspect, ty); u.px.value.set(1 / w, 1 / h); return u; };
       if (this.rA) { dp(this.mA, this.rA.width, this.rA.height); this.pass(this.mA, this.rA); this.mB.uniforms.t.value = this.rA.texture; this.mB.uniforms.px.value.set(1 / this.rA.width, 1 / this.rA.height); this.pass(this.mB, this.rB); }

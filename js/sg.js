@@ -29,7 +29,7 @@ const Sg = {
     if (!G.pl || !G.started) return; const n = this.get(), S = G.S; if (!this.v) { this.v = this.g0 = this.son = n; this.bas(n); if (S.sgk === undefined) S.sgk = this.esik.filter(e => n >= e).length; return; }
     const d = n - this.son; if (!d) return; this.son = n; this.g0 = this.v; this.t = 0; this.art = this.z > 0 ? this.art + d : d; this.z = 2.6; this.goster = 1; clearTimeout(this.et); this.et = setTimeout(() => this.kutla(), 1300);
   },
-  kutla() { const S = G.S; let k = S.sgk || 0, t = 0; while (k < this.esik.length && this.son >= this.esik[k]) { k++; t += 1 + k; } if (k === (S.sgk || 0)) return; S.sgk = k; S.dust += t; UI.banner(this.yaz(this.esik[k - 1]) + ' SG', 'Savaş gücün yeni bir göğe ulaştı · +' + t + ' düş tozu'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2, 16, '#ffd46a', 1.6); G.save(1); UI.dirty = 1; },
+  kutla() { if (Unvan.gmTak()) return; const S = G.S; let k = S.sgk || 0, t = 0; while (k < this.esik.length && this.son >= this.esik[k]) { k++; t += 1 + k; } if (k === (S.sgk || 0)) return; S.sgk = k; S.dust += t; UI.banner(this.yaz(this.esik[k - 1]) + ' SG', 'Savaş gücün yeni bir göğe ulaştı · +' + t + ' düş tozu'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2, 16, '#ffd46a', 1.6); G.save(1); UI.dirty = 1; },
   bas(n) { const b = this.b || (this.b = $('#me .sg b')); if (b._n !== n) { b._n = n; b.textContent = this.yaz(n); } },
   adim(dt) {
     if (this.z <= 0) return; if (this.goster && UI.bq?.length && (this.gw = (this.gw || 0) + dt) < 9) return; this.gw = 0; this.z -= dt; this.t += dt; const k = 1 - Math.pow(1 - clamp(this.t / 1.15, 0, 1), 3); this.v = lerp(this.g0, this.son, k); this.bas(Math.round(this.v)); const e = this.e || (this.e = $('#sgp')), me = this.m || (this.m = $('#me .sg'));
