@@ -66,18 +66,23 @@ const Cagri = {
   };
 }
 
+/** obanın resmi: sancak seçtiğin renkle dalgalanır, ateş haftalık hedefe göre büyür, her üye bir çadır kurar */
+const obaSahne = (c, t, ad, at, n) => {
+  const r = ORENK[c] || ORENK[0], cd = (x, y, k, o = 1) => `<g transform="translate(${x} ${y}) scale(${k})" opacity="${o}"><path d="M-34 0V-20C-30-36-12-46 0-48c12 2 30 12 34 28V0z" fill="#e9dcc0"/><path d="M-34-20C-30-36-12-46 0-48c12 2 30 12 34 28z" fill="#cbb48c"/><path d="M-34-20h68v5h-68z" fill="${r}"/><path d="M-8 0v-19a8 8 0 0 1 16 0V0z" fill="#5a1c24"/><path d="M-5-48h10v-5H-5z" fill="#8d6a44"/></g>`, Y = [[92, 142, 1.05], [508, 142, 1.05], [170, 126, .78], [430, 126, .78], [30, 126, .7], [570, 126, .7], [226, 118, .55], [374, 118, .55]];
+  return `<div class="osah" style="--c:${r}"><svg viewBox="0 0 600 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="oat" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#ffb347" stop-opacity=".85"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs><path d="M0 120C90 84 170 104 250 88s180-22 350 22v60H0z" fill="#0c3a44"/><path d="M0 138c120-22 260-20 330-18s190 8 270 18v32H0z" fill="#0f2c30"/><ellipse cx="300" cy="150" rx="${(150 * at + 60).toFixed(0)}" ry="${(66 * at + 22).toFixed(0)}" fill="url(#oat)"/>${Y.map((q, i) => cd(...q, i < Math.max(1, n) ? 1 : .22)).reverse().join('')}<path d="M276 158l48-9M276 149l48 9" stroke="#6b4526" stroke-width="7" stroke-linecap="round"/><g class="alv" transform="translate(300 152) scale(${(.5 + at * .75).toFixed(2)})"><path d="M0 0c-24-2-26-28-10-44 2 10 8 10 8 2 0-12-2-20 6-32 2 18 22 30 18 54C20-6 12 0 0 0z" fill="#ff8a2a"/><path d="M0 0c-13-1-14-16-5-26 2 6 6 4 6-6 6 8 13 16 10 24C9-2 5 0 0 0z" fill="#ffe08a"/></g></svg><span class="sck">${TAMG(c, t, 'b')}</span><b>${esc(ad)}</b></div>`;
+};
 PAN.oba = {
   ad: 'Oba',
   body(U_) {
     const d = Oba.d, s = U_.st; if (!d) {
       const c = s.c ??= hashStr(G.S.kim) >>> 3 & 7, t = s.t ??= hashStr(G.S.kim) >>> 7 & 7;
-      return `<p>Oba, dostlarınla kurduğun ocaktır. Hepinizin yaptığı her iş haftalık ortak hedefe sayılır, ödülünü her üye ayrı alır.</p>
+      return `${obaSahne(c, t, s.n || 'Obanın adı', .45, 1)}<p>Oba, dostlarınla kurduğun ocaktır. Hepinizin yaptığı her iş haftalık ortak hedefe sayılır, ödülünü her üye ayrı alır.</p>
 <h3>Yeni oba kur</h3><form class="nform obk"><input maxlength="14" placeholder="Obanın adı" aria-label="Obanın adı" autocomplete="off" value="${esc(s.n || '')}"><button class="btn gold">Obayı kur</button></form>
 <div class="tsec" role="group" aria-label="Damga">${OTAM.map((x, i) => `<button type="button" data-a="obat" data-v="${i}" aria-pressed="${i === t}">${TAMG(c, i)}</button>`).join('')}</div><div class="rsec" role="group" aria-label="Renk">${ORENK.map((x, i) => `<button type="button" data-a="obac" data-v="${i}" aria-pressed="${i === c}" style="--c:${x}" aria-label="${i + 1}. renk"></button>`).join('')}</div>
 <h3>Dostunun obasına katıl</h3><form class="nform obg"><input maxlength="8" placeholder="6 harflik oba kodu" aria-label="Oba kodu" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn">Katıl</button></form>`;
     }
     const U3 = Oba.uye(), T = Oba.top(), H = Oba.hazir(), h = haftaK(), son = OHED[OHED.length - 1][0], C = Oba.cev(), k = v => (v * 100).toFixed(1) + '%', sv = i => { let a = i ? OHED[i - 1][0] : 0; return clamp((T - a) / (OHED[i][0] - a), 0, 1); };
-    return `<div class="obust">${TAMG(d.c, d.t, 'b')}<span><b>${esc(d.n || 'Oba ' + d.k)}</b><small>${U3.length} üye · ${C.length ? C.length + ' obadaşın burada' : 'şu an yalnız sen buradasın'}</small></span><span class="unsay"><b>+%${Oba.katki().xp}</b><small>deneyim</small></span></div>
+    return `${obaSahne(d.c, d.t, d.n || 'Oba ' + d.k, .3 + .7 * clamp(T / son, 0, 1), U3.length)}<div class="obust"><span><small>${U3.length} üye · ${C.length ? C.length + ' obadaşın burada' : 'şu an yalnız sen buradasın'}</small></span><span class="unsay"><b>+%${Oba.katki().xp}</b><small>deneyim</small></span></div>
 ${d.n ? '' : '<p class="note">Obanın adı ve damgası, aynı dünyada bir obadaşınla karşılaşınca gelir.</p>'}
 <div class="row" style="margin:10px 0 4px"><span class="obkod">Oba kodu <b>${d.k}</b></span><button class="btn" data-a="obapay">Dostlarına gönder</button></div>
 <h3>Haftanın ateşi <small class="note">${Sg.yaz(T)} puan</small></h3>
@@ -89,7 +94,7 @@ ${d.n ? '' : '<p class="note">Obanın adı ve damgası, aynı dünyada bir obada
 <div class="row" style="margin-top:16px"><button class="btn sec" data-a="obacik">${s.em ? 'Eminim, ayrıl' : 'Obadan ayrıl'}</button></div>`;
   },
   after(U_, b) {
-    const f = (s, g) => { const e = $(s, b); if (e) e.onsubmit = v => { v.preventDefault(); g($('input', e)); }; }; const i = $('.obk input', b); if (i) i.oninput = () => U_.st.n = i.value;
+    const f = (s, g) => { const e = $(s, b); if (e) e.onsubmit = v => { v.preventDefault(); g($('input', e)); }; }; const i = $('.obk input', b); if (i) i.oninput = () => { U_.st.n = i.value; const e = $('.osah b', b); if (e) e.textContent = i.value.trim() || 'Obanın adı'; };
     f('.obk', e => { const n = str(e.value, 14).trim(); if (n.length < 2) { UI.toast('Obana bir ad ver'); e.focus(); return; } Oba.kur(n, U_.st.c, U_.st.t); UI.redraw(); }); f('.obg', e => { const k = Oba.kod(e.value); if (k.length !== 6) { UI.toast('Oba kodu 6 harf olmalı'); return; } Oba.gir(k, '', hashStr(k) >>> 2 & 7, hashStr(k) >>> 5 & 7); UI.toast('Obaya katıldın', 'good'); UI.redraw(); }); f('.obs', e => { const t = e.value; e.value = ''; e.blur(); Oba.soyle(t); });
     const m = $('.obm', b); if (m) m.scrollTop = 1e6;
   }

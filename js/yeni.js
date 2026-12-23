@@ -1,15 +1,22 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '1.6';
+const SURUM = '1.7';
 const YENI = [
+  ['1.7 ile gelenler', [
+    ['man', 'Yeni menü', 'Beş bölüm hep elinin altında, her birinin rengi ayrı. Menüyü kapatmadan sayfa değiştir.', 'gucac', 'ev'],
+    ['dolap', 'Dolap', 'Kostüm, kanat, silah ve binekler gerçek resmiyle. Dokun, üstünde gör.', 'gucac', 'dolap'],
+    ['oba', 'Oban canlandı', 'Her obadaşın için bir çadır kurulur, ocağın ateşi haftanın hedefiyle büyür.', 'gucac', 'oba'],
+    ['cup', 'Sıralama ve Dilek Ağacı', 'Kürsü, kendi yerin ve rekorların tek sayfada. Dileğini dala bağla.', 'gucac', 'sira'],
+    ['gift', 'Duyurular ve sürpriz armağanlar', 'Yönetimden gelen duyurular Bugün sayfasında, armağanlar Hediyeler sayfasında.', 'gucac', 'bugun']
+  ]],
   ['1.6 ile gelenler', [
     ['gift', 'Armağanlar', 'Hoş geldin bohçası, seviye sandıkları ve armağan kodu tek sayfada. Hepsini tek dokunuşla topla.', 'armaga', ''],
     ['etkin', 'Nardugan tombalası', 'Avlandıkça taş düşer, kartın dolar. Her akşam 21.00’de meydana armağan yağar.', 'armaga', 'nar'],
     ['man', 'Sınıfına özel eşyalar', 'Her sınıfın iki takımı ve iki ulu eşyası var. Dört parça bir becerini değiştirir.', 'gucac', 'kisi'],
     ['kanat', 'Kanatlar', 'İlk kanat armağan. Ötekiler boss ve etkinlikten düşer, telek çubuğu dolunca kesin gelir.', 'dolaba', 'kanat'],
     ['paw', 'Yoldaş yeteneği', 'Yoldaşının büyük yeteneğini artık sen kullanıyorsun. 20. seviyede ikinci yer açılır.', 'gucac', 'yoldas'],
-    ['guclen', 'Bugün', 'Ne yapacağını tek sayfada gör. 90 puan yeter, kaçan gün bir şey yakmaz.', 'gucac', 'guclen'],
+    ['gunes', 'Bugün', 'Ne yapacağını tek sayfada gör. 90 puan yeter, kaçan gün bir şey yakmaz.', 'gucac', 'bugun'],
     ['anvil2', 'Dövmeyi aktar', 'Yeni eşya bulunca eskisinin dövmesi ona geçer. Parasız ve kesin.', 'gucac', 'canta'],
     ['dolap', 'Kadın kahramanlar', 'Dört sınıfın kadın kahramanı yeni zırhlarına kavuştu.', 'gucac', 'dolap'],
     ['gear', 'Rahatlık', 'Menü beş başlıkta toplandı. Ayarlar’a yazı boyu, sohbete hazır sözler geldi.', 'gucac', 'ayar']

@@ -19,7 +19,9 @@ const Net = {
   ev(...a) { this.ring.push([this.seq++, ...a]); if (this.ring.length > 7) this.ring.shift(); this.dirty = true; },
   get n() { return this.peers.size; },
   /* ---- kayıt ---- */
-  local() { try { const s = localStorage.getItem('ulukayin2.v1'); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
+  /** GM kahramanı ayrı yerde durur; asıl kahramana dokunmaz */
+  get yer() { return typeof Gm === 'object' && Gm.mod ? 'ulukayin2.gm' : 'ulukayin2.v1'; }, get gm() { return this.yer !== 'ulukayin2.v1'; },
+  local() { try { const s = localStorage.getItem(this.yer); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
   /** iki kayıttan hangisi sürer: ötekinin yerine geçen, yoksa daha ileri olan, eşitse yenisi */
   best(a, b) {
     if (!a || !b) return a || b; const rp = (x, y) => [].concat(x.rp || []).includes(y.kim); if (rp(a, b)) return a; if (rp(b, a)) return b; if ((a.v === 1) !== (b.v === 1)) return a.v === 1 ? a : b;
@@ -33,7 +35,7 @@ const Net = {
       if (performance.now() - t0 > ms) break; await new Promise(r => setTimeout(r, 700));
     } return c;
   },
-  async load() { const L = this.local(); if (!this.db || !this.uid) { this.late(); return L; } const c = await this.cloud(6000); if (!this.canSync) this.late(); return this.best(L, c); },
+  async load() { const L = this.local(); if (this.gm) return L; if (!this.db || !this.uid) { this.late(); return L; } const c = await this.cloud(6000); if (!this.canSync) this.late(); return this.best(L, c); },
   /** bağlantı sonradan gelirse kaydı arkadan eşler */
   late() {
     const cl = window.claude; if (this.lt || !cl?.use) return; this.lt = 1; (async () => {
@@ -42,7 +44,7 @@ const Net = {
     })();
   },
   save(o, now) {
-    try { localStorage.setItem('ulukayin2.v1', JSON.stringify(o)); } catch (e) { } if (!this.db || !this.uid || !this.canSync) return; const t = Date.now(); if (!now && t - (this.ls || 0) < 25000) return; const k = JSON.stringify(Object.assign({}, o, { seen: 0, x: 0, z: 0 })); if (k === this.lk) return; this.lk = k; this.ls = t;
+    try { localStorage.setItem(this.yer, JSON.stringify(o)); } catch (e) { } if (this.gm || !this.db || !this.uid || !this.canSync) return; const t = Date.now(); if (!now && t - (this.ls || 0) < 25000) return; const k = JSON.stringify(Object.assign({}, o, { seen: 0, x: 0, z: 0 })); if (k === this.lk) return; this.lk = k; this.ls = t;
     this.write(this.path, o).then(ok => { if (ok === false) { this.canSync = false; this.lk = null; } });
   },
   /** belge başına tek yazım; arada gelenler birleşir. Yetki yoksa false döner */
@@ -54,8 +56,8 @@ const Net = {
     const say = f => s => { try { f(s.docs.map(d => ({ id: d.id, ...d.data() }))); } catch (e) { console.warn(e); } };
     try { this.db.collection('lb').orderBy('g', 'desc').limit(100).onSnapshot(say(a => { this.lbd = a; this.onlb?.(); }), () => { }); this.db.collection('dilek').orderBy('z', 'desc').limit(200).onSnapshot(say(a => { this.wishes = a.filter(w => typeof w.t === 'string').concat(this.wishes.filter(w => w.id === 'ben')); this.onwish?.(); }), () => { }); } catch (e) { console.warn(e); }
   },
-  lb(o) { if (!this.db || !this.uid || this.lbNo) return; const k = JSON.stringify(Object.assign({}, o, { t: 0 })); if (k === this.lbk) return; this.lbk = k; this.write('lb/' + this.uid, o).then(ok => { if (ok === false) this.lbNo = 1; }); },
-  wish(o) { const me = () => { this.wishes = this.wishes.filter(w => w.id !== 'ben').concat({ id: 'ben', ...o }); this.onwish?.(); }; if (this.db && this.uid) this.write('dilek/' + this.uid, o).then(ok => { if (ok === false) me(); }); else me(); },
+  lb(o) { if (this.gm || !this.db || !this.uid || this.lbNo) return; const k = JSON.stringify(Object.assign({}, o, { t: 0 })); if (k === this.lbk) return; this.lbk = k; this.write('lb/' + this.uid, o).then(ok => { if (ok === false) this.lbNo = 1; }); },
+  wish(o) { const me = () => { this.wishes = this.wishes.filter(w => w.id !== 'ben').concat({ id: 'ben', ...o }); this.onwish?.(); }; if (!this.gm && this.db && this.uid) this.write('dilek/' + this.uid, o).then(ok => { if (ok === false) me(); }); else me(); },
   /* ---- yapay zekâ ---- */
   async json(prompt, opt = {}) { if (!this.sample) throw { code: 'none' }; return this.sample.json(prompt, Object.assign({ cache: false }, opt)); }
 };

@@ -55,7 +55,7 @@ const Bec = {
 {
   const kay = Guc.kaynak; Guc.kaynak = function (dn) { const L = kay.call(this, dn), t = Bec.kat(); if (Object.keys(t).length) L.push(['Doğuştan güçler', t, 'dog']); return L; };
   const isl = Guc.isle; Guc.isle = function (b, o) { const r = isl.call(this, b, o); r.bc = Bec.top(); return r; };
-  const K = PAN.kisi, bd = K.body; K.tabs = [['kisi', 'Kahraman'], ['bec', 'Beceriler']]; K.body = function (U_) { return U_.tab === 'bec' ? Bec.sayfa(U_) : bd.call(this, U_); };
+  const K = PAN.kisi, bd = K.body; K.tabs = [['bec', 'Beceriler'], ['kisi', 'Özellikler']]; K.body = function (U_) { return U_.tab === 'bec' ? Bec.sayfa(U_) : bd.call(this, U_); };
   K.stage = U_ => { const r = heroStage(); U_.sah = r[0]; return r; };
 }
 Object.assign(ACT, {

@@ -57,6 +57,7 @@ const Ortak = {
     if (!window.crypto?.subtle || !window.WebSocket) { this.durum = 'hata'; return; }
     try { const o = JSON.parse(localStorage.getItem('ulukayin.sicil') || '{}'); this.lb = o.lb || {}; this.dilek = o.dl || {}; } catch (e) { }
     this.anahtar = this.kur(this.kod); this.bag = this.sunucu.map((u, i) => { const b = new Mqtt(u, 'ulk' + this.id, { durum: () => this.baglanti(), ileti: (b, k, v) => this.ileti(b, k, v) }); b.i = i; return b; });
+    this.gmA = this.kur('GM DEFTERİ'); this.gmA.then(A => { this.gmK = A.konu + '/d'; for (const b of this.bag) if (b.acik) b.abone(this.gmK); });
     this.ilk = new Promise(r => this.ilkAc = r); setInterval(() => this.tik(), 500);
     addEventListener('online', () => { for (const b of this.bag) if (!b.acik) { b.kop(b.w); b.uyan(); } });
     const uyu = () => { if (this.uykuda) return; this.uykuda = 1; this.gonder('b', 0, 1); setTimeout(() => { if (this.uykuda) for (const b of this.bag) b.dur(); }, 250); }, kalk = () => { clearTimeout(this.ut); if (!this.uykuda) return; this.uykuda = 0; for (const b of this.bag) b.uyan(); };
@@ -74,7 +75,7 @@ const Ortak = {
   /* ---- bağlantı ---- */
   get maske() { let m = 0; for (const b of this.bag) if (b.acik) m |= 1 << b.i; return m; },
   async baglanti() {
-    const A = await this.anahtar, v = !!this.maske, once = this.durum; this.durum = v ? 'acik' : 'baglaniyor'; if (v) { this.ilkAc(); for (const b of this.bag) if (b.acik && b.kk !== b.w) { b.kk = b.w; b.abone(A.konu + '/e/+'); b.abone(A.konu + '/lb/+'); b.abone(A.konu + '/dl/+'); clearTimeout(this.sz); this.sz = setTimeout(() => { this.gonder('s', this.hepsi(), 1); this.sicilYolla(); }, 350); } }
+    const A = await this.anahtar, v = !!this.maske, once = this.durum; this.durum = v ? 'acik' : 'baglaniyor'; if (v) { this.ilkAc(); for (const b of this.bag) if (b.acik && b.kk !== b.w) { b.kk = b.w; if (b.gw !== b.w) { b.gw = b.w; b.gt = 0; b.ga = performance.now(); if (this.gmK) b.abone(this.gmK); } b.abone(A.konu + '/e/+'); b.abone(A.konu + '/lb/+'); b.abone(A.konu + '/dl/+'); clearTimeout(this.sz); this.sz = setTimeout(() => { this.gonder('s', this.hepsi(), 1); this.sicilYolla(); }, 350); } }
     if (once !== this.durum) for (const f of this.cc) f({ state: v ? 'connected' : 'reconnecting' });
   },
   /** başka dünyaya geçiş: eskisine veda edilir, yenisine selam verilir */
@@ -86,7 +87,7 @@ const Ortak = {
   hepsi() { const o = {}; for (const k in this.ben) if (!this.HIZLI.includes(k)) o[k] = this.ben[k]; o.h = this.HIZLI.map(k => this.ben[k] ?? 0); return o; },
   /** herkesi kapsayan en hızlı sunucu; yoksa hepsi */
   yol(hep) { const a = this.bag.filter(b => b.acik); if (hep || a.length < 2) return a; const o = a.filter(b => { for (const e of this.es.values()) if (!(e.maske >> b.i & 1)) return false; return true; }).sort((x, y) => x.rtt - y.rtt); return o.length ? [o[0]] : a; },
-  async gonder(t, d, hep) { if (!this.bag || !this.maske) return; const A = await this.anahtar, v = await this.sifrele(A, [this.sira++, t, d, this.maske]); for (const b of this.yol(hep)) b.yolla(A.konu + '/e/' + this.id, v); if (t === 't' || t === 's') this.tamT = performance.now(); this.son = performance.now(); },
+  async gonder(t, d, hep) { if (!this.bag || !this.maske || (this.yasak && t !== 'b')) return; const A = await this.anahtar, v = await this.sifrele(A, [this.sira++, t, d, this.maske]); for (const b of this.yol(hep)) b.yolla(A.konu + '/e/' + this.id, v); if (t === 't' || t === 's') this.tamT = performance.now(); this.son = performance.now(); },
   /** yakında biri varsa saniyede 7, uzaktaysa 1-2 gönderilir */
   ara() { if (!this.es.size) return 1e9; let d = 1e9; const p = this.ben.p; if (p) for (const e of this.es.values()) { const q = e.presence.p; if (Array.isArray(q)) d = Math.min(d, Math.hypot(q[0] - p[0], q[2] - p[2])); } const k = Math.max(1, this.es.size / 14); return (d < 70 ? 145 : d < 180 ? 400 : 900) * k; },
   iste() { if (this.gz || !this.es.size) return; this.gz = setTimeout(() => { this.gz = 0; if (!this.kir.size || !this.maske) return; const o = {}, ev = this.kir.has('ev'); if (this.HIZLI.some(k => this.kir.has(k))) o.h = this.HIZLI.map(k => this.ben[k] ?? 0); for (const k of this.kir) if (!this.HIZLI.includes(k)) o[k] = this.ben[k] === undefined ? null : this.ben[k]; const onem = ev || 's' in o; this.kir.clear(); this.gonder('d', o, onem); }, Math.max(0, (this.kir.has('ev') ? 90 : this.ara()) - (performance.now() - (this.son || 0)))); },
@@ -97,7 +98,8 @@ const Ortak = {
   /* ---- alma ---- */
   duyur(ch) { for (const f of this.ca) f(ch); },
   async ileti(b, konu, v) {
-    if (this.tasi && konu === this.tasi.konu) { this.tasi.gel(v); return; } if (v.length < 29 || v.length > 24000) return; const A = await this.anahtar; if (!konu.startsWith(A.konu + '/')) return; const [t, id] = konu.slice(A.konu.length + 1).split('/'); if (!id || id === this.id || !/^[a-z0-9]{6,20}$/.test(id)) return;
+    if (konu === this.gmK) { if (v.length > 28 && v.length < 24000) { if (this.gmGel) this.gmGel(b, v); else (this.gmB ||= []).push([b, v]); } return; }
+    if (this.tasi && konu === this.tasi.konu) { this.tasi.gel(v); return; } if (this.yasak || v.length < 29 || v.length > 24000) return; const A = await this.anahtar; if (!konu.startsWith(A.konu + '/')) return; const [t, id] = konu.slice(A.konu.length + 1).split('/'); if (!id || id === this.id || !/^[a-z0-9]{6,20}$/.test(id)) return;
     let m; try { m = await this.coz(A, v); } catch (e) { return; } if (A !== await this.anahtar) return; if (t === 'lb' || t === 'dl') { this.sicil(t, id, m); return; } if (!Array.isArray(m) || !Number.isFinite(m[0])) return; const [n, tur, d, mk] = m, now = performance.now(); let e = this.es.get(id);
     if (tur === 'b') { if (e && n > e.n) { this.es.delete(id); this.duyur({ peers: [], joined: [], left: [e] }); } return; }
     if (tur === 'i') { if (Array.isArray(d) && d.includes(this.id) && now - (this.yt || -1e9) > 1500) { this.yt = now; setTimeout(() => this.gonder('t', this.hepsi(), 1), Math.random() * 250); } return; }
@@ -108,10 +110,15 @@ const Ortak = {
     if (deg || yeni) this.duyur({ peers: [e], joined: yeni ? [e] : [], left: [] }); if (yeni) this.iste();
   },
 
+  /* ---- yönetim defteri: her dünyada aynı konuda, sunucuda "son ileti" olarak durur; içeriği imzalıdır (gm.js) ---- */
+  async gmYolla(o, b) { const A = await this.gmA, v = await this.sifrele(A, o); let n = 0; for (const x of b ? [b] : this.bag) if (x.yolla(this.gmK, v, 1)) n++; return n; },
+  /** yönetim bu cihazı ortak dünyadan çıkardı ya da geri aldı */
+  yasakla(v) { if (!!this.yasak === !!v) return; if (v) { this.gonder('b', 0, 1); this.yasak = 1; const g = [...this.es.values()]; this.es.clear(); if (g.length) this.duyur({ peers: [], joined: [], left: g }); } else { this.yasak = 0; this.gonder('s', this.hepsi(), 1); } },
+
   /* ---- sıralama ve dilekler: sunucuda "son ileti" olarak durur, her telefonda da saklanır ---- */
   sicil(t, id, o) { if (!o || typeof o !== 'object') return; const K = t === 'lb' ? this.lb : this.dilek, z = t === 'lb' ? 't' : 'z', T = num(o[z], 0, Date.now() + 9e5, 0); if (!T || (K[id] && K[id][z] >= T)) return; K[id] = o; const a = Object.keys(K); if (a.length > 200) delete K[a.sort((x, y) => K[x][z] - K[y][z])[0]]; this.sicilSay(); },
   sicilSay() { clearTimeout(this.sc); this.sc = setTimeout(() => { try { localStorage.setItem('ulukayin.sicil', JSON.stringify({ lb: this.lb, dl: this.dilek })); } catch (e) { } for (const ad in this.izle) for (const f of this.izle[ad]) f(); }, 250); },
-  async sicilYolla(t) { const A = await this.anahtar; for (const [k, K] of [['lb', this.lb], ['dl', this.dilek]]) { if (t && t !== k || !K[this.uid]) continue; const v = await this.sifrele(A, K[this.uid]); for (const b of this.bag) b.yolla(A.konu + '/' + k + '/' + this.uid, v, 1); } },
+  async sicilYolla(t) { if (this.yasak || Net.gm) return; const A = await this.anahtar; for (const [k, K] of [['lb', this.lb], ['dl', this.dilek]]) { if (t && t !== k || !K[this.uid]) continue; const v = await this.sifrele(A, K[this.uid]); for (const b of this.bag) b.yolla(A.konu + '/' + k + '/' + this.uid, v, 1); } },
   db() {
     const T = ad => ad === 'lb' ? this.lb : this.dilek;
     return {

@@ -2,7 +2,7 @@
 /* ==================== GÜÇLEN: sırada ne var? ==================== */
 /* Menüdeki sayfalar seviyeyle birer birer açılır, böylece yeni gelen hepsini birden görmez.
    Güçlen sayfası o an yapılabilecek işleri, getireceği SG'ye göre sıralar. */
-const RHA = { hediye: 1, guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, gelis: 7, zindan: 8 };
+const RHA = { hediye: 1, bugun: 1, guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, gelis: 7, zindan: 8 };
 const Rehber = {
   t: 1, y: new Set(),
   acik: k => (G.S?.lvl || 1) >= (RHA[k] || 1),
@@ -13,8 +13,8 @@ const Rehber = {
     if (S.rh !== S.lvl) { const L = UI.M.filter(m => RHA[m[0]] > S.rh && RHA[m[0]] <= S.lvl); S.rh = S.lvl; if (L.length) { for (const m of L) this.y.add(m[0]); UI.banner(L.map(m => m[2]).join(', '), L.length > 1 ? 'Menüde yeni sayfalar açıldı' : 'Menüde yeni bir sayfa açıldı'); } this.boya(); UI.dirty = 1; }
     if (this.bl !== S.lvl) this.boya();
   },
-  /** menü düğmelerinin kilidi */
-  boya() { this.bl = G.S.lvl; for (const b of $$('#menu button')) { const k = b.dataset.p, a = this.acik(k); b.classList.toggle('kil', !a); let e = $('.sv', b); if (!a && !e) { e = document.createElement('i'); e.className = 'sv'; b.append(e); } if (e) e.textContent = a ? '' : RHA[k] + '. sv'; } },
+  /** açılan sayfalar menüde de açılsın */
+  boya() { this.bl = G.S.lvl; if (UI.cur) Menu.ciz(UI.cur, UI.U_); },
   /** kuşam denemesi: f geçici değişikliği yapar, geri alma işlevi döndürür */
   dene(f) { const S = G.S, geri = f(S); let g = 0; try { g = Sg.guc(Guc.isle(G.taban(S), Guc.topla())); } finally { geri(); } return g - G.power(); },
   ek(o) { const T = Guc.topla(); for (const k in o) T[k] = (T[k] || 0) + o[k]; return Sg.guc(Guc.isle(G.pl.ham, T)) - G.power(); },
@@ -49,7 +49,7 @@ const Rehber = {
   isik() { const S = G.S; return this.acik('guclen') && (this.iyiler().length > 0 || !!this.unvan() || Kitap.yeni > 3); }
 };
 PAN.guclen = {
-  ad: 'Bugün', st: 1, tabs: [['bugun', 'Bugün'], ['guc', 'Güçlen']],
+  ad: 'Güçlen',
   body() {
     const S = G.S, sg = G.power(), [A, B] = Rehber.liste(), no = Sg.esik.find(e => e > sg), al = Sg.esik.filter(e => e <= sg).pop() || 0, o = Sg.seviye(S.lvl), k = sg / o, E = Object.keys(SLOT).map(s => [s, S.eq[s], S.eq[s] ? itemPow(S.eq[s]) : 0]), m = Math.max(1, ...E.map(e => e[2])), z = E.slice().sort((a, b) => a[2] - b[2])[0];
     const kart = (x) => `<div class="gu ${x.z ? 'z' : ''}"><span class="kic">${ic(x.ic)}</span><span><b>${esc(x.ad)}</b><small>${esc(x.s)}</small></span>${x.g > 0 ? `<em class="up">+${Sg.kisa(x.g)}</em>` : '<em></em>'}<button class="btn ${x.g > 0 && !x.z ? 'gold' : 'sec'}" data-a="${x.a}" ${x.v !== undefined ? `data-v="${x.v}"` : ''}>${x.b}</button></div>`;
@@ -57,8 +57,7 @@ PAN.guclen = {
 <h3>Hemen yapabileceklerin</h3>${A.length ? `<div class="gul">${A.map(kart).join('')}</div>` : '<p>Elindeki her şeyi kullandın. Şimdi yeni şeyler kazanma zamanı.</p>'}
 <h3>Güç kazanabileceğin yerler</h3><div class="gul">${B.map(kart).join('')}</div>
 <h3>Kuşamın</h3><div class="oran kus">${E.map(([s, it, p]) => `<div style="--c:${it ? RAR[it.ra].c : '#8a7a70'};--k:${p / m}"><span>${SLOT[s]}</span><i></i><b>${it ? fmt(wear(p)) : 'Boş'}</b></div>`).join('')}</div><p class="note">${z[2] > m * .93 ? 'Kuşamın dengeli, hepsini birlikte yükselt.' : `En zayıf halkan: <b>${SLOT[z[0]].toLocaleLowerCase('tr')}</b>. ${z[1] ? 'Onu dövmek ya da daha iyisini bulmak en çok kazandırır.' : 'Buraya ne taksan güçlenirsin.'}`}</p>`;
-  },
-  stage() { return [Stage.hero(G.pl.p), { h: 2.4, w: 1.8, c: RAR[clamp(G.tier(), 0, 5)].c, yaw: .35 }, G.S.name, 'güç']; }
+  }
 };
 Object.assign(ACT, {
   guckus() { const o = G.power(); for (const i of Rehber.iyiler()) G.equip(i, 1); Snd.fx('anvil'); UI.toast('SG +' + Sg.kisa(G.power() - o), 'good'); G.save(1); UI.redraw(1); }, guckit() { Kitap.al(); UI.redraw(); }, gucun(v) { Unvan.tak(v); Snd.fx('rare'); UI.redraw(1); },

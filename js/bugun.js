@@ -32,8 +32,7 @@ const Bugun = {
   }
 };
 {
-  const K = PAN.guclen, b0 = K.body; K.body = function (U_) { return U_.tab === 'guc' ? b0.call(this, U_) : Bugun.sayfa(); };
-  const i0 = Rehber.isik; Rehber.isik = function () { return this.acik('guclen') && (Bugun.isik() || i0.call(this)); };
+  PAN.bugun = { ad: 'Bugün', body: () => Bugun.sayfa() };
   const ga = Gan.ada, du = Gan.dunya, tn = G.turnIn, bq = G.bqDone; Gan.ada = function (...a) { Bugun.say('boss'); return ga.apply(this, a); }; Gan.dunya = function (b) { Bugun.say('boss'); return du.call(this, b); }; G.turnIn = function (...a) { Bugun.say('gor'); return tn.apply(this, a); }; G.bqDone = function (...a) { Bugun.say('gor'); return bq.apply(this, a); };
   Object.assign(ACT, { bgkule() { Kule.gunAl(); UI.redraw(); } });
 }
@@ -45,7 +44,7 @@ const HSOZ = ['Selam!', 'Boss var, gel!', 'Zindana gidelim mi?', 'Bana yardım e
 }
 
 /* ==================== YAZI BOYU ==================== */
-const Yazi = { L: [[1, 'Olağan'], [1.12, 'Büyük'], [1.25, 'Daha büyük']], uygula() { document.documentElement.style.setProperty('--yz', G.S?.opt?.yz || 1); } };
+const Yazi = { L: [[1, 'Olağan'], [1.12, 'Büyük'], [1.25, 'En büyük']], uygula() { document.documentElement.style.setProperty('--yz', G.S?.opt?.yz || 1); } };
 {
   const st = G.start; G.start = function (S) { const r = st.call(this, S); Yazi.uygula(); return r; };
   const A = PAN.ayar, b0 = A.body; A.body = function (U_) { const v = G.S.opt.yz || 1; return b0.call(this, U_).replace('<label>Müzik', `<label>Yazı boyu<span class="seg">${Yazi.L.map(q => `<button data-a="yaziboy" data-v="${q[0]}" aria-pressed="${v === q[0]}">${q[1]}</button>`).join('')}</span></label><label>Müzik`); };

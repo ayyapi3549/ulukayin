@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" href="simge/192.png"><link rel="apple-touch-icon" href="simge/180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ulukayın">
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
 <main id="game"><canvas id="c" aria-label="Oyun dünyası"></canvas><canvas id="o" aria-hidden="true"></canvas></main>
@@ -42,12 +43,10 @@
   </div>
 </div>
 
-<div id="sgp" hidden aria-hidden="true"><b></b><small>Savaş Gücü</small><i></i></div>
 <div id="cag" hidden role="alertdialog" aria-live="assertive"><b></b><p></p><div class="row"><button class="btn gold"></button><button class="btn sec"></button></div></div>
-<div id="toasts" role="status"></div>
-<div id="ban" aria-live="polite"></div>
+<div id="ust"><div id="gmo" hidden></div><div id="toasts" role="status"></div><div id="ban" aria-live="polite"></div><div id="sgp" hidden aria-hidden="true"><b></b><small>Savaş Gücü</small><i></i></div></div>
 <section id="dlg" hidden><img alt=""><div><h3></h3><p></p><div class="row"></div></div></section>
-<section id="panel" hidden role="dialog" aria-modal="true"><div class="pw"><header><h2></h2><div class="tabs"></div><button class="rb xb" aria-label="Kapat"></button></header><div class="pc"><div class="ps"></div><div class="pb"></div></div></div></section>
+<section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pad"><div class="pw"><i class="zem"></i><i class="kl"></i><header><button class="ge" aria-label="Geri" hidden></button><h2 id="pad"></h2><nav class="sek" aria-label="Bölümün sayfaları"></nav><span class="cps"></span><button class="rb xb" aria-label="Kapat"></button></header><div class="tabs"></div><div class="pc"><div class="ps"></div><div class="pb"></div></div><nav class="bolb" aria-label="Bölümler"></nav></div></section>
 <section id="egg" hidden role="dialog" aria-modal="true"><div class="es"></div><div class="et"></div></section>
 <section id="dead" hidden><h2>Yıkıldın</h2><p></p><button class="btn">Kalk</button></section>
 <section id="title" hidden></section>
@@ -87,7 +86,8 @@
 <script src="js/birles.js"></script><script src="js/ada.js"></script>
 <script src="js/kitap.js"></script><script src="js/oba.js"></script>
 <script src="js/arena.js"></script>
-<script src="js/zindan.js"></script><script src="js/gelis.js"></script><script src="js/beceri.js"></script><script src="js/tug.js"></script><script src="js/hava.js"></script><script src="js/davran.js"></script><script src="js/kervan.js"></script><script src="js/yilki.js"></script><script src="js/dost.js"></script><script src="js/yeni.js"></script><script src="js/rehber.js"></script><script src="js/ganimet.js"></script><script src="js/yavru.js"></script><script src="js/paket.js"></script><script src="js/senlik.js"></script><script src="js/bugun.js"></script><script src="js/buyruk.js"></script>
+<script src="js/zindan.js"></script><script src="js/gelis.js"></script><script src="js/beceri.js"></script><script src="js/tug.js"></script><script src="js/hava.js"></script><script src="js/davran.js"></script><script src="js/kervan.js"></script><script src="js/yilki.js"></script><script src="js/dost.js"></script><script src="js/yeni.js"></script><script src="js/rehber.js"></script><script src="js/ganimet.js"></script><script src="js/yavru.js"></script><script src="js/paket.js"></script><script src="js/senlik.js"></script><script src="js/bugun.js"></script><script src="js/buyruk.js"></script><script src="js/resim.js"></script><script src="js/menu.js"></script>
+<script src="js/gm.js"></script>
 <script src="js/surum.js"></script>
 <script src="js/kabuk.js"></script>
 <script src="js/guncel.js"></script>

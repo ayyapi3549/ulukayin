@@ -66,7 +66,7 @@ const Tasi = {
   /** gelen kayıt oyunun beklediği biçimde mi */
   denet(d) { const S = d && typeof d === 'object' ? Main.fix(d) : null; if (!S || !Number.isFinite(S.lvl) || S.lvl < 1 || S.lvl > 60) return null; S.name = str(S.name, 16) || 'Yolcu'; return S; },
   /** gelen kahramanla sür: eskisi bir köşede saklanır */
-  al(S) { const e = Net.local(); G.started = false; try { if (e) localStorage.setItem('ulukayin2.onceki', JSON.stringify(e)); S.rp = [].concat(S.rp || [], e?.kim && e.kim !== S.kim ? e.kim : []).slice(-8); S.seen = Date.now(); localStorage.setItem('ulukayin2.v1', JSON.stringify(S)); } catch (x) { UI.toast('Kayıt yazılamadı', 'warn'); G.started = true; return; } if (Net.db && Net.uid && Net.canSync) Net.write(Net.path, S); UI.toast(S.name + ' geldi, dünya yenileniyor', 'good'); setTimeout(() => location.reload(), 1100); }
+  al(S) { const e = Net.local(); G.started = false; try { if (e) localStorage.setItem(Net.gm ? 'ulukayin2.gm.onceki' : 'ulukayin2.onceki', JSON.stringify(e)); S.rp = [].concat(S.rp || [], e?.kim && e.kim !== S.kim ? e.kim : []).slice(-8); S.seen = Date.now(); localStorage.setItem(Net.yer, JSON.stringify(S)); } catch (x) { UI.toast('Kayıt yazılamadı', 'warn'); G.started = true; return; } if (!Net.gm && Net.db && Net.uid && Net.canSync) Net.write(Net.path, S); UI.toast(S.name + ' geldi, dünya yenileniyor', 'good'); setTimeout(() => location.reload(), 1100); }
 };
 PAN.tasi = {
   ad: 'Kahramanını taşı',

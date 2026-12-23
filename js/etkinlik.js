@@ -4,6 +4,8 @@
    Yerler ve yollar o anın numarasından üretilir; aynı dünyadaki herkes aynı halkayı, aynı yıldızı görür.
    Kazanılan "tamga" ile Dolap'taki bütün kostümler parasız alınır. */
 const EPER = 900, ESUR = 300;
+/** etkinliğin başladığı an, saniye (yönetimin başlattıkları kendi anını taşır) */
+const ebas = e => e >= 4e6 ? Gm.d?.et?.e === e ? Gm.d.et.t : 0 : e * EPER;
 const ETUR = {
   yaris: { ad: 'Gök Yarışı', ic: 'horse', c: '#7ad8ff', s: 'Halkaların içinden geç, çizgiye önce sen var.', o: 'En çok 30 tamga' },
   yildiz: { ad: 'Yıldız Yağmuru', ic: 'meteor', c: '#ffd46a', s: 'Gökten yıldız düşüyor. Sönmeden topla.', o: 'En çok 40 tamga' },
@@ -25,7 +27,7 @@ const Etk = {
   tur: e => ESIRA[((e % ESIRA.length) + ESIRA.length) % ESIRA.length],
   /** o anki ya da sıradaki etkinlik */
   an(t = Date.now() / 1000) { const e = Math.floor(t / EPER), i = t - e * EPER, v = i < ESUR; return { e: v ? e : e + 1, k: this.tur(v ? e : e + 1), canli: v, kal: v ? ESUR - i : EPER - i }; },
-  liste(n = 6) { const a = this.an(), L = []; for (let i = 0; i < n; i++) L.push({ e: a.e + i, k: this.tur(a.e + i), t: (a.e + i) * EPER, canli: !i && a.canli }); return L; },
+  liste(n = 6) { const a = this.an(), L = []; for (let i = 0; i < n; i++) L.push({ e: a.e + i, k: this.tur(a.e + i), t: ebas(a.e + i), canli: !i && a.canli }); return L; },
   /** bugün bu türden alınan ödül sayısı: ilk üçü tam, sonrası yarım */
   pay(k) { const s = this.s, d = gunK(); if (s.gd !== d) { s.gd = d; s.gn = {}; } const n = s.gn[k] = (s.gn[k] || 0) + 1; return n <= 3 ? 1 : .5; },
   odul(k, t, xp, au, d) { const p = this.pay(k); G.addXp(Math.round(mobXp(G.S.lvl) * xp * p)); G.gold(Math.round((20 + G.S.lvl * 9) * au * p)); if (d) { G.S.dust += d; UI.toast('+' + d + ' düş tozu', 'dust'); } this.ver(Math.max(1, Math.round(t * p)), p < 1 ? 'bugünkü dördüncüden sonra yarısı' : ''); this.s.top = (this.s.top || 0) + 1; G.save(1); },
@@ -69,7 +71,7 @@ class Yaris {
 /* ---------- Yıldız Yağmuru ---------- */
 class Yildiz {
   constructor(e, canli) {
-    this.k = 'yildiz'; this.canli = canli; this.e = e; this.bi = 1 + ((e / 4 | 0) % 5 + 5) % 5; if (BIO[this.bi].lv[0] > G.S.lvl + 6) this.bi = 1 + (e % 2 + 2) % 2; const c = this.c = this.merkez(e); this.t0 = canli ? e * EPER : Date.now() / 1000; this.sure = canli ? ESUR : 120; this.al = new Set(); this.n = 0; this.r = 46; this.M = []; this.g = new THREE.Group(); G.scene.add(this.g);
+    this.k = 'yildiz'; this.canli = canli; this.e = e; this.bi = 1 + ((e / 4 | 0) % 5 + 5) % 5; if (BIO[this.bi].lv[0] > G.S.lvl + 6) this.bi = 1 + (e % 2 + 2) % 2; const c = this.c = this.merkez(e); this.t0 = canli ? ebas(e) : Date.now() / 1000; this.sure = canli ? ESUR : 120; this.al = new Set(); this.n = 0; this.r = 46; this.M = []; this.g = new THREE.Group(); G.scene.add(this.g);
     const k = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 + PI / 2, r = i % 2 ? .22 : .5; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelSize: .05, bevelThickness: .06, bevelSegments: 2 }).translate(0, 0, -.06); }); Yildiz.g ||= k(); Yildiz.m ||= [new THREE.MeshStandardMaterial({ color: '#ffd46a', emissive: '#ff9a1a', emissiveIntensity: 1.6, metalness: .6, roughness: .25 }), new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: '#4ab8ff', emissiveIntensity: 2, metalness: .5, roughness: .2 })];
     UI.tp(c.x, c.z);
   }
@@ -142,7 +144,7 @@ PAN.etkin = {
     if (t === 'kule') return Kule.sayfa(U_); if (t === 'balik') return Balik.sayfa(U_);
     if (t === 'tezgah') return kasa + `<p>Etkinliklerde kazandığın tamgalarla kostüm, aura, iz ve yoldaş alırsın. Para gerekmez.</p>${Object.keys(TAMF).map(q => `<h3>${SUST[q]} <small class="note">${TAMF[q]} tamga</small></h3><div class="kart">${SUS[q].filter(x => !x.kz).map(x => { const v = Dukkan.var_(q, x.k); return `<button data-a="tezal" data-v="${q}:${x.k}" ${v ? 'disabled' : ''}>${susIc(q, x)}<b>${x.ad}</b><small class="ozk">${Guc.kisa(SOZ[q + ':' + x.k].o, 1).replace(' …', '')}</small><small>${v ? 'Sende' : TAMF[q] + ' tamga'}</small></button>`; }).join('')}</div>`).join('')}`;
     const L = Etk.liste(6), a = Etk.an(), s = x => new Date(x * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), T = ETUR[a.k];
-    return kasa + `<div class="det etk" style="--c:${T.c}"><h4>${ic(T.ic)} ${T.ad}</h4><p>${T.s}</p><p class="note">${a.canli ? 'Şu an açık. Kalan ' + esur(a.kal) : 'Saat ' + s(a.e * EPER) + ' olunca başlar, ' + Math.ceil(a.kal / 60) + ' dakika kaldı'} · ${T.o}</p><div class="row"><button class="btn ${a.canli ? 'gold' : 'sec'}" data-a="etkat" data-v="${a.k}">${a.canli ? 'Katıl' : 'Alıştırma yap'}</button></div></div>
+    return kasa + `<div class="det etk" style="--c:${T.c}"><h4>${ic(T.ic)} ${T.ad}</h4><p>${T.s}</p><p class="note">${a.canli ? 'Şu an açık. Kalan ' + esur(a.kal) : 'Saat ' + s(ebas(a.e)) + ' olunca başlar, ' + Math.ceil(a.kal / 60) + ' dakika kaldı'} · ${T.o}</p><div class="row"><button class="btn ${a.canli ? 'gold' : 'sec'}" data-a="etkat" data-v="${a.k}">${a.canli ? 'Katıl' : 'Alıştırma yap'}</button></div></div>
 <h3>Sıradakiler</h3><div class="li">${L.slice(1).map(q => `<div>${ic(ETUR[q.k].ic)}<span><b>${ETUR[q.k].ad}</b><small>${ETUR[q.k].s}</small></span><span class="k">${s(q.t)}</span></div>`).join('')}</div>
 <h3>Beklemeden alıştır</h3><p class="note">Alıştırmanın ödülü üçte biri kadardır.</p><div class="row">${ESIRA.map(k => `<button class="btn sec" data-a="etkat" data-v="${k}">${ETUR[k].ad}</button>`).join('')}</div>
 ${Etk.s.rek ? `<h3>Yarış derecelerin</h3><div class="st">${Object.entries(Etk.s.rek).map(([k, v]) => `<div>${k[0] === 'u' ? 'Gök' : 'Yer'} yolu ${+k[1] + 1} <b>${esn(num(v, 0, 9999, 0))}</b></div>`).join('')}</div>` : ''}`;
