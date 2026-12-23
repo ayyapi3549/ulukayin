@@ -9,15 +9,15 @@ const KZO = [null, { atk: 2, kh: 5 }, { atk: 4, hp: 4, kh: 8 }, { atk: 7, hp: 7,
 const Birles = {
   /** [yer, nadirlik, eşyalar] — iyiden kötüye */
   gruplar() {
-    const S = G.S, M = new Map(), koy = it => { const k = it.s + it.ra; (M.get(k) || M.set(k, []).get(k)).push(it); }; for (const k in S.eq) if (S.eq[k]) koy(S.eq[k]); S.items.forEach(koy);
+    const S = G.S, M = new Map(), koy = it => { if (it.ul) return; const k = it.s + it.ra; (M.get(k) || M.set(k, []).get(k)).push(it); }; for (const k in S.eq) if (S.eq[k]) koy(S.eq[k]); S.items.forEach(koy);
     return [...M.values()].filter(L => L[0].ra < 5).map(L => [L[0].s, L[0].ra, L.sort((a, b) => itemPow(b) - itemPow(a))]).sort((a, b) => (b[2].length > 2) - (a[2].length > 2) || b[1] - a[1] || b[2].length - a[2].length);
   },
   /** birleşecek üçlü: en iyisi ve en zayıf ikisi; üstündeki eşya gerekmedikçe yakılmaz */
-  uclu(L) { if (L.length < 3) return null; const e = G.S.eq[L[0].s], [t, ...q] = L; q.sort((a, b) => (a === e) - (b === e) || itemPow(a) - itemPow(b)); return [t, q[0], q[1]]; },
+  uclu(L) { if (L.length < 3) return null; const e = G.S.eq[L[0].s], t = L.find(i => i.tk) || L[0], q = L.filter(i => i !== t && !i.tk); if (q.length < 2) return null; q.sort((a, b) => (a === e) - (b === e) || itemPow(a) - itemPow(b)); return [t, q[0], q[1]]; },
   bedel(U3) { const ra = U3[0].ra, lv = Math.max(...U3.map(i => i.lv)); return { au: Math.round((40 + lv * 14) * [1, 2, 6, 18, 50][ra]), dz: [0, 0, 0, 3, 10][ra] }; },
   yeter(b) { return G.S.au >= b.au && G.S.dust >= b.dz; },
   sonuc(U3) {
-    const t = U3[0], ra = t.ra + 1, r = mulberry(U3.reduce((a, i) => a * 31 + i.id, 7)), kb = Math.max(...U3.map(i => i.kb || 1)), bs = U3.find(i => i.bs), ad = t.g ? t.n : adla(bs && ra < 5 ? Ada.B.find(b => b.k === bs.bs)?.nin || pick(r, IPRE[ra]) : pick(r, IPRE[ra]), pick(r, t.s === 'silah' ? INAME.silah[G.S.cls] : INAME[t.s]));
+    const t = U3[0], ra = t.ra + 1, r = mulberry(U3.reduce((a, i) => a * 31 + i.id, 7)), kb = Math.max(...U3.map(i => i.kb || 1)), bs = U3.find(i => i.bs), ad = t.g || t.tk ? t.n : adla(bs && ra < 5 ? Ada.B.find(b => b.k === bs.bs)?.nin || pick(r, IPRE[ra]) : pick(r, IPRE[ra]), pick(r, iad(t.s, G.S.cls)));
     return Object.assign({}, t, { id: 0, ra, n: ad, lv: Math.max(...U3.map(i => i.lv)), up: Math.max(...U3.map(i => i.up)) }, kb > 1 ? { kb } : {}, bs ? { bs: bs.bs } : {});
   },
   yap(U3, sessiz) {

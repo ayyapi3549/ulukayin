@@ -29,9 +29,12 @@ const SUS = {
     { k: 'ayhan', ad: 'Ay Hanı', f: 1280, s: 'Gece göğünden kesilmiş kumaş, ay gümüşünden çark.' }
   ],
   kanat: [
-    { k: 'gokk', ad: 'Gök Kanadı', f: 680, c: ['#6ab8ff', '#ffffff', 0], s: 'Buz mavisi teleklerden örülü.' },
-    { k: 'kork', ad: 'Kor Kanat', f: 680, c: ['#ff6a1c', '#2a1210', 1], s: 'Her çırpışta kıvılcım kokar.' },
-    { k: 'zumrut', ad: 'Zümrüt Kanat', f: 480, c: ['#3adf8a', '#e8ffe0', 0], s: 'Orman Anası’nın bahar armağanı.' }
+    { k: 'turna', ad: 'Turna Kanadı', c: ['#38d0c4', '#d6fff6', 0], s: 'Göç yolunu ezbere bilen turnanın teleklerinden.' },
+    { k: 'zumrut', ad: 'Zümrüt Kanat', c: ['#3adf8a', '#e8ffe0', 0], s: 'Orman Anası’nın bahar armağanı.' },
+    { k: 'gokk', ad: 'Gök Kanadı', c: ['#6ab8ff', '#ffffff', 0], s: 'Buz mavisi teleklerden örülü.' },
+    { k: 'erlikk', ad: 'Erlik Kanadı', c: ['#ff4a3a', '#3a0c12', 1], s: 'Yeraltının efendisinden koparıldı.' },
+    { k: 'kork', ad: 'Kor Kanat', c: ['#ff6a1c', '#2a1210', 1], s: 'Her çırpışta kıvılcım kokar.' },
+    { k: 'karask', ad: 'Karaş Kanadı', c: ['#ff2a1c', '#140608', 1], s: 'Karanlıktan kopmuş, damarlarında kor akan kanat.' }
   ],
   aura: [
     { k: 'kor', ad: 'Kor Halkası', f: 380, c: ['#ff7a2a', '#ffd06a'], m: 0, s: 'Ayağının altında ateş döner.' },
@@ -51,6 +54,8 @@ const SUS = {
     { k: 'gecekedi', ad: 'Gece Parsı', f: 680, s: 'Yıldız benekli, mor gözlü pars yavrusu.', p: { ad: 'Gece Parsı', el: 'golge', ra: 2, soz: 'Karanlıkta yalnız gözleri görünür.', g: { plan: 'quad', L: .85, R: .22, leg: .36, head: .23, sn: .08, ear: 1, tail: 1, tl: 1.5, tr: .07, pat: 1, c1: '#2a2440', c2: '#171326', c3: '#a88aff', ec: '#c07aff', gl: .8, cute: 1, size: .66 } } }
   ]
 };
+/* kanat satılmaz: ilki armağandır, ötekiler boss ve etkinlik ganimetidir (ganimet.js) */
+for (const x of SUS.kanat) { x.f = 0; x.kz = 'Satılmaz. Boss ve etkinlik ganimetidir.'; }
 const SUST = { kost: 'Kostüm', kanat: 'Kanat', aura: 'Aura', iz: 'Silah izi', binek: 'Binek', pet: 'Yoldaş' };
 const susOf = (t, k) => SUS[t]?.find(x => x.k === k);
 /** İşe yarar eşyalar: içindekiler baştan bellidir, şansa bağlı kutu satılmaz */
@@ -70,7 +75,7 @@ const VIPE = [60, 300, 700, 1400, 2600, 4500, 7500, 12000, 20000];
 const VIPN = ['Yolcu', 'Tan', 'Bulut', 'Şimşek', 'Ay', 'Güneş', 'Yıldız', 'Kutup', 'Ülgen', 'Dokuzuncu Gök'];
 const VIPO = [
   ['Her gün 5 iksir', 'Adın altın rengi görünür', 'Çantada 10 göz daha'], ['Çantandan her yerde silah dövebilirsin'], ['Ay Halkası aurası'], ['Sen yokken kazancın %25 artar', 'Her gün 1 düş tozu'],
-  ['Gök Kanadı', 'Çantada 20 göz daha'], ['Her gün 2 düş tozu'], ['Karayel bineği', 'Altın İz'], ['Her gün 3 düş tozu'], ['Gök Hanı kostümü', 'Adının yanında dokuz gök mührü']
+  ['Ak Ejder yoldaşı', 'Çantada 20 göz daha'], ['Her gün 2 düş tozu'], ['Karayel bineği', 'Altın İz'], ['Her gün 3 düş tozu'], ['Gök Hanı kostümü', 'Adının yanında dokuz gök mührü']
 ];
 const vipOf = p => { let i = 0; while (i < 9 && p >= VIPE[i]) i++; return i; };
 
@@ -83,7 +88,7 @@ function yolOdul(q) {
   const A = [], B = [], K = SEZON[q][1];
   for (let i = 1; i <= YB; i++) {
     A.push(i === 10 ? ['iz', 'mor'] : i === 20 ? ['mus', 3] : i === 30 ? ['aura', 'yaprak'] : i % 5 === 0 ? ['akce', 20] : i % 3 === 0 ? ['toz', 1] : i % 2 ? ['altin', 60 + i * 30] : ['iksir', 3]);
-    B.push(i === 1 ? ['aura', 'kar'] : i === 10 ? ['pet', 'gecekedi'] : i === 20 ? ['kanat', 'zumrut'] : i === 30 ? ['kost', K] : i % 5 === 0 ? ['akce', 100] : i % 4 === 0 ? ['mus', 1] : i % 3 === 0 ? ['xp', 30] : i % 2 ? ['toz', 2] : ['altin', 200 + i * 60]);
+    B.push(i === 1 ? ['aura', 'kar'] : i === 10 ? ['pet', 'gecekedi'] : i === 20 ? ['silah', 'bahar'] : i === 30 ? ['kost', K] : i % 5 === 0 ? ['akce', 100] : i % 4 === 0 ? ['mus', 1] : i % 3 === 0 ? ['xp', 30] : i % 2 ? ['toz', 2] : ['altin', 200 + i * 60]);
   }
   return [A, B];
 }
@@ -113,6 +118,8 @@ carp(k) { const d = this.d; return 1 + ((k === 'xp' ? d.tx : d.ta) > 0 ? .5 : 0)
   ver(t, v, sus) {
     const S = G.S, d = this.d; let ad = '';
     if (t === 'akce') { d.av += v; ad = '+' + fmt(v) + ' Gök Akçe'; } else if (t === 'altin') { S.au += v; ad = '+' + fmt(v) + ' altın'; } else if (t === 'toz') { S.dust += v; ad = '+' + v + ' düş tozu'; } else if (t === 'iksir') { S.pot += v; ad = '+' + v + ' iksir'; }
+    else if (t === 'tamga') { Etk.ver(v); return '+' + v + ' tamga'; } else if (t === 'yum') { S.yum = (S.yum || 0) + v; ad = v > 1 ? '+' + v + ' yoldaş yumurtası' : 'Yoldaş yumurtası'; } else if (t === 'goz') { if (d.goz < 3) { d.goz++; ad = 'Çantana 20 göz eklendi'; } else { d.av += 60; ad = 'Çantan zaten en büyük: +60 Gök Akçe'; } } else if (t === 'tas') { Sen.ver(v); return '+' + v + ' tombala taşı'; }
+    else if (t === 'tkm') return Gan.parcaVer(v, S.lvl, 2, G.pl.pos).n; else if (t === 'slh') { const i = G.item('silah', Math.max(1, S.lvl), v); G.give(i, G.pl.pos); return i.n; }
     else if (t === 'mus') { d.mus += v; ad = '+' + v + ' örs muskası'; } else if (t === 'xp') { d.tx += v * 60; ad = v + ' dakika bilge tütsüsü'; }
     else {
       const x = susOf(t, v); if (!x) return ''; ad = x.ad; if (this.var_(t, v)) { const g = Math.round(x.f / 4); d.av += g; ad += ' zaten sende: +' + g + ' Gök Akçe'; } else { d.sah[t + ':' + v] = 1; if (t === 'pet') { const p = JSON.parse(JSON.stringify(x.p)); G.addPet(p, 1); } else if (t === 'binek') { if (!S.mts.includes(x.i)) S.mts.push(x.i); if (S.mount) S.mt = x.i; } else this.tak(t, v, 1); G.pl && G.recalc(); }
@@ -120,14 +127,14 @@ carp(k) { const d = this.d; return 1 + ((k === 'xp' ? d.tx : d.ta) > 0 ? .5 : 0)
     if (!sus) UI.toast(ad, t === 'akce' ? 'dust' : 'good'); UI.dirty = 1; return ad;
   },
   /** süsü tak ya da çıkar */
-  tak(t, k, zor) { const d = this.d; if (t === 'binek') { const x = susOf(t, k); if (!G.S.mount) { UI.toast('Bineklere Tulpar geldikten sonra binebilirsin'); return; } ACT.msec(x.i); return; } d.tak[t] = !zor && d.tak[t] === k ? null : k; G.recalc(); G.save(); },
+  tak(t, k, zor) { const d = this.d; if (t === 'binek') { const x = susOf(t, k); if (!G.S.mount) { UI.toast('Bineklere Tulpar geldikten sonra binebilirsin'); return; } ACT.msec(x.i); return; } if (!this.var_(t, k)) return; d.tak[t] = !zor && d.tak[t] === k ? null : k; G.recalc(); G.save(); },
 
   /* ---------- satın alma ---------- */
   /** planlanan ₺ fiyatlı ürün: önce onay penceresi, sonra ödeme bağdaştırıcısı */
   async nakit(u) {
     const d = this.d, ay = gunK().slice(0, 7); if (d.hc.a !== ay) d.hc = { a: ay, t: 0 }; if (d.sn && d.hc.t + u.f > d.sn) { UI.toast('Aylık sınırın ' + d.sn + ' ₺. Bu alışveriş sınırı aşıyor', 'warn'); return false; }
     const r = await Odeme.al(u); if (!r.ok) { UI.toast('Alışveriş tamamlanmadı', 'warn'); return false; }
-    d.hc.t = Math.round((d.hc.t + u.f) * 100) / 100; d.gc.unshift([Date.now(), u.ad, u.f]); d.gc.length = Math.min(d.gc.length, 12); u.ver(); this.puan(u.p); if (!d.ilk) { d.ilk = 1; setTimeout(() => { this.ver('iz', 'altin'); UI.banner('İlk alışveriş armağanı', 'Altın İz silahına işlendi'); UI.cur && UI.redraw(); }, 900); }
+    d.hc.t = Math.round((d.hc.t + u.f) * 100) / 100; d.gc.unshift([Date.now(), u.ad, u.f]); d.gc.length = Math.min(d.gc.length, 12); u.ver(); this.puan(u.p); if (!d.ilk) { d.ilk = 1; setTimeout(() => { UI.banner('İlk yükleme armağanın hazır', 'Üç parça, Armağanlar sayfasında seni bekliyor'); Arma.isikla(); UI.cur && UI.redraw(); }, 900); }
     Snd.fx('rare'); G.save(1); UI.dirty = 1; return true;
   },
   puan(n) { const o = this.vip; this.d.vp += n; const v = this.vip; if (v > o) { setTimeout(() => { UI.banner('VIP ' + v + ': ' + VIPN[v], [Guc.kisa(VOZ[v], 3), ...VIPO[v - 1]].join(' · ')); Snd.fx('win'); }, 300); G.recalc(); } },
@@ -137,7 +144,7 @@ carp(k) { const d = this.d; return 1 + ((k === 'xp' ? d.tx : d.ta) > 0 ? .5 : 0)
     const k = KESE.find(x => x.id === id); if (k) return { id, ad: fmt(k.v) + ' Gök Akçe', f: k.f, p: k.v, ver: () => this.ver('akce', k.v) };
     if (id === 'ay') return { id, ad: 'Ay Kartı', f: AYF, p: 180, ver: () => { const a = this.d.ay; a.son = Math.max(Date.now(), a.son || 0) + 30 * 864e5; this.ver('akce', 200); } };
     if (id === 'yol') return { id, ad: sezon().ad + ' altın yolu', f: YF, p: 240, ver: () => { this.yol.pr = 1; UI.toast('Altın yol açıldı', 'good'); } };
-    if (id === 'ilk') return { id, ad: 'Yola çıkış bohçası', f: ILKF, p: 60, ver: () => { this.d.bh = 1; this.ver('akce', 120, 1); this.ver('iksir', 15, 1); this.ver('toz', 6, 1); this.ver('aura', 'kor', 1); UI.toast('Bohça açıldı: 120 akçe, 15 iksir, 6 düş tozu, Kor Halkası', 'good'); } };
+    if (id === 'ilk') return { id, ad: 'Yola çıkış bohçası', f: ILKF, p: 60, ver: () => { this.d.bh = 1; this.ver('akce', 120, 1); this.ver('iksir', 15, 1); this.ver('toz', 6, 1); this.ver('xp', 60, 1); UI.toast('Bohça açıldı: 120 akçe, 15 iksir, 6 düş tozu, 60 dakika bilge tütsüsü', 'good'); } };
   },
 
   /* ---------- Ay Kartı ---------- */
@@ -149,7 +156,7 @@ carp(k) { const d = this.d; return 1 + ((k === 'xp' ? d.tx : d.ta) > 0 ? .5 : 0)
   vipVar() { const v = this.vip; if (!v) return false; if (this.d.va !== gunK()) return true; for (let i = 1; i <= v; i++) if (!this.d.vg[i]) return true; return false; },
   vipAl() {
     const v = this.vip, d = this.d; if (!v) return; if (d.va !== gunK()) { d.va = gunK(); this.ver('iksir', 5); const t = v >= 8 ? 3 : v >= 6 ? 2 : v >= 4 ? 1 : 0; t && this.ver('toz', t); this.ver('altin', 100 * v + G.S.lvl * 10 * v); }
-    for (let i = 1; i <= v; i++) if (!d.vg[i]) { d.vg[i] = 1; const o = { 3: [['aura', 'ay']], 5: [['kanat', 'gokk']], 7: [['binek', 'karayel'], ['iz', 'altin']], 8: [['silah', 'tan']], 9: [['kost', 'gok']] }[i]; o?.forEach(x => this.ver(x[0], x[1])); } G.look(); Snd.fx('rare'); G.save(1);
+    for (let i = 1; i <= v; i++) if (!d.vg[i]) { d.vg[i] = 1; const o = { 3: [['aura', 'ay']], 5: [['pet', 'akejder']], 7: [['binek', 'karayel'], ['iz', 'altin']], 8: [['silah', 'tan']], 9: [['kost', 'gok']] }[i]; o?.forEach(x => this.ver(x[0], x[1])); } G.look(); Snd.fx('rare'); G.save(1);
   },
 
   /* ---------- sezon yolu ---------- */
@@ -224,8 +231,8 @@ function susVitrin(t, k) {
 }
 const akce = n => `<span class="ak">${ic('akce')}${fmt(n)}</span>`;
 const susIc = (t, x) => t === 'silah' ? `<img alt="" src="${Icon.weapon(Silah.giy(G.weaponG(), x.k))}">` : t === 'kost' ? `<img alt="" src="${Icon.hero(Object.assign({}, G.pl.p.l, { cos: x.k }), G.pl.p.w)}">` : t === 'binek' ? `<img alt="" src="${Icon.mob(x.k)}">` : t === 'pet' ? `<img alt="" src="${Icon.pet(x.p.g)}">` : `<span class="gi" style="--c:${t === 'iz' ? x.c : x.c[0]}">${ic({ kanat: 'kanat', aura: 'aura', iz: 'iz' }[t])}</span>`;
-const odAd = ([t, v]) => t === 'akce' ? fmt(v) + ' Gök Akçe' : t === 'altin' ? fmt(v) + ' altın' : t === 'toz' ? v + ' düş tozu' : t === 'iksir' ? v + ' iksir' : t === 'mus' ? v + ' örs muskası' : t === 'xp' ? v + ' dk tütsü' : susOf(t, v)?.ad || '';
-const odIc = ([t]) => ic({ akce: 'akce', altin: 'coin', toz: 'dust', iksir: 'pot', mus: 'anvil2', xp: 'cup', kost: 'man', kanat: 'kanat', aura: 'aura', iz: 'iz', pet: 'paw', binek: 'horse', silah: 'kilic' }[t]);
+const odAd = ([t, v]) => t === 'tamga' ? v + ' tamga' : t === 'yum' ? (v > 1 ? v + ' yoldaş yumurtası' : 'Yoldaş yumurtası') : t === 'goz' ? 'Çantada 20 göz daha' : t === 'tas' ? v + ' tombala taşı' : t === 'tkm' ? Gan.T_()[v].ad + ' takımından bir parça' : t === 'slh' ? RAR[v].ad + ' ' + iad('silah', G.S.cls)[Math.min(v, iad('silah', G.S.cls).length - 1)] : t === 'akce' ? fmt(v) + ' Gök Akçe' : t === 'altin' ? fmt(v) + ' altın' : t === 'toz' ? v + ' düş tozu' : t === 'iksir' ? v + ' iksir' : t === 'mus' ? v + ' örs muskası' : t === 'xp' ? v + ' dk tütsü' : susOf(t, v)?.ad || '';
+const odIc = ([t]) => ic({ tamga: 'boss', yum: 'paw', goz: 'bag', tas: 'dust', tkm: 'shield', slh: 'kilic', akce: 'akce', altin: 'coin', toz: 'dust', iksir: 'pot', mus: 'anvil2', xp: 'cup', kost: 'man', kanat: 'kanat', aura: 'aura', iz: 'iz', pet: 'paw', binek: 'horse', silah: 'kilic' }[t]);
 const DENE = '<p class="dene"><b>Deneme mağazası.</b> Para alınmaz, kart istenmez. ₺ fiyatları yalnız plandır.</p>';
 
 /** ₺ fiyatlı ürünün onay kartı */
@@ -240,7 +247,7 @@ PAN.dukkan = {
     if (s.on) return ust + onayKart(D.urun(s.on));
     if (T === 'sus') {
       const t = s.t || 'kost', L = SUS[t].filter(q => !q.kz), k = s.k && susOf(t, s.k) ? s.k : L[0].k, x = susOf(t, k), v = D.var_(t, k) || (t === 'binek' && G.S.mts.includes(x.i)), ta = t === 'binek' ? G.S.mount && G.S.mt === x.i : t === 'pet' ? 0 : d.tak[t] === k; s.t = t; s.k = k;
-      return ust + `<div class="sug tur">${Object.keys(SUST).map(q => `<button data-a="dtur" data-v="${q}" aria-pressed="${q === t}">${SUST[q]}</button>`).join('')}</div><div class="kart">${L.map(q => `<button data-a="dsec" data-v="${q.k}" class="${q.k === k ? 'sel' : ''}">${susIc(t, q)}<b>${q.ad}</b><small class="ozk">${Guc.kisa(SOZ[t + ':' + q.k].o, 1).replace(' …', '')}</small>${D.var_(t, q.k) || (t === 'binek' && G.S.mts.includes(q.i)) ? '<small>Sende</small>' : akce(q.f)}</button>`).join('')}</div><div class="det"><h4>${x.ad}</h4><p>${x.s}</p>${Guc.kart(t, k)}${t === 'pet' ? `<p class="yet"><b>${PSK[x.p.el]}</b> Yoldaş becerisi. Ayrıca ${'ates simsek golge'.includes(x.p.el) ? 'saldırını' : 'canını'} %6 artırır, seviyesiyle büyür.</p>` : ''}${ta || (t === 'pet' && Guc.petK(G.S.pets[G.S.pet]) === k) ? '<p class="gf">Şu an üstünde, katkısı işliyor.</p>' : t === 'pet' ? '' : (([a, b]) => `<p class="gf">Kuşanınca SG <b>${Sg.yaz(a)}</b> → <b class="up">${Sg.yaz(b)}</b></p>`)(Guc.fark(t, k))}<div class="row">${v ? t === 'pet' ? '<span class="note">Yoldaşların arasında.</span>' : `<button class="btn ${ta ? 'sec' : ''}" data-a="dtak">${ta ? t === 'binek' ? 'Bineğin bu' : 'Çıkar' : t === 'binek' ? 'Bineğim olsun' : 'Kuşan'}</button>` : d.av < x.f ? `<button class="btn sec eks" data-a="dal">${fmt(x.f)} Gök Akçe</button><button class="btn" data-a="dsek" data-v="akce">Akçe al</button><span class="cost">${fmt(x.f - d.av)} akçen eksik</span>` : `<button class="btn gold" data-a="dal">Al: ${fmt(x.f)} Gök Akçe</button>`}</div></div><p class="note">Katkı, takılı olduğu sürece işler. Sahip olduğun her süs, takmasan da saldırına ve canına %0,5 ekler: şu an ${Guc.kol()} süs.${t === 'pet' ? ' Yoldaşlar destansı düzeydedir; efsanevi ve göksel olanlar yalnız düşten doğar.' : ''}</p>`;
+      return ust + `<div class="sug tur">${Object.keys(SUST).filter(q => SUS[q].some(x => !x.kz)).map(q => `<button data-a="dtur" data-v="${q}" aria-pressed="${q === t}">${SUST[q]}</button>`).join('')}</div><div class="kart">${L.map(q => `<button data-a="dsec" data-v="${q.k}" class="${q.k === k ? 'sel' : ''}">${susIc(t, q)}<b>${q.ad}</b><small class="ozk">${Guc.kisa(SOZ[t + ':' + q.k].o, 1).replace(' …', '')}</small>${D.var_(t, q.k) || (t === 'binek' && G.S.mts.includes(q.i)) ? '<small>Sende</small>' : akce(q.f)}</button>`).join('')}</div><div class="det"><h4>${x.ad}</h4><p>${x.s}</p>${Guc.kart(t, k)}${t === 'pet' ? `<p class="yet"><b>${PSK[x.p.el]}</b> Yoldaş becerisi. Ayrıca ${'ates simsek golge'.includes(x.p.el) ? 'saldırını' : 'canını'} %6 artırır, seviyesiyle büyür.</p>` : ''}${ta || (t === 'pet' && Guc.petK(G.S.pets[G.S.pet]) === k) ? '<p class="gf">Şu an üstünde, katkısı işliyor.</p>' : t === 'pet' ? '' : (([a, b]) => `<p class="gf">Kuşanınca SG <b>${Sg.yaz(a)}</b> → <b class="up">${Sg.yaz(b)}</b></p>`)(Guc.fark(t, k))}<div class="row">${v ? t === 'pet' ? '<span class="note">Yoldaşların arasında.</span>' : `<button class="btn ${ta ? 'sec' : ''}" data-a="dtak">${ta ? t === 'binek' ? 'Bineğin bu' : 'Çıkar' : t === 'binek' ? 'Bineğim olsun' : 'Kuşan'}</button>` : d.av < x.f ? `<button class="btn sec eks" data-a="dal">${fmt(x.f)} Gök Akçe</button><button class="btn" data-a="dsek" data-v="akce">Akçe al</button><span class="cost">${fmt(x.f - d.av)} akçen eksik</span>` : `<button class="btn gold" data-a="dal">Al: ${fmt(x.f)} Gök Akçe</button>`}</div></div><p class="note">Katkı, takılı olduğu sürece işler. Sahip olduğun her süs, takmasan da saldırına ve canına %0,5 ekler: şu an ${Guc.kol()} süs.${t === 'pet' ? ' Yoldaşlar destansı düzeydedir; efsanevi ve göksel olanlar yalnız düşten doğar.' : ''}</p>`;
     }
     if (T === 'esya') {
       const h = d.hf.h === haftaK(); return ust + `<div class="li">${ESYA.map(e => { const dolu = e.k === 'canta' && d.goz >= 3, sl = s.e === e.k; return `<div class="sec ${sl ? 'sel' : ''}" data-a="desec" data-v="${e.k}" role="button" tabindex="0" aria-pressed="${sl}">${ic(e.ic)}<span><b>${e.ad}</b><small>${e.s}${e.k === 'canta' ? ' Şu an ' + D.bag() + ' göz.' : e.k === 'mus' && d.mus ? ' Sende ' + d.mus + ' tane.' : e.k === 'xp' && d.tx > 0 ? ' Kalan ' + Math.ceil(d.tx / 60) + ' dk.' : e.k === 'altin' && d.ta > 0 ? ' Kalan ' + Math.ceil(d.ta / 60) + ' dk.' : ''}</small></span><span class="k"><button class="btn ${d.av < e.f || dolu ? 'sec' : ''}" data-a="desya" data-v="${e.k}" ${dolu ? 'disabled' : ''}>${dolu ? 'Tamam' : akce(e.f)}</button></span></div>${sl && !dolu ? `<div class="adt">${(e.k === 'canta' ? [1] : [1, 5, 10]).map(n => `<button class="btn ${d.av < e.f * n ? 'sec eks' : 'gold'}" data-a="desya" data-v="${e.k}:${n}"><b>${n} kez al</b>${akce(e.f * n)}</button>`).join('')}${d.av < e.f ? `<button class="btn" data-a="dsek" data-v="akce">Akçe al</button>` : ''}</div>` : ''}`; }).join('')}</div>
@@ -251,7 +258,7 @@ PAN.dukkan = {
       return ust + `<div class="vipb"><b>VIP ${v}</b><span><span class="bar xp"><u style="transform:scaleX(${v === 9 ? 1 : clamp((d.vp - o) / (n - o), 0, 1).toFixed(3)})"></u></span><small class="note">${v === 9 ? 'Son göğe ulaştın' : fmt(d.vp) + ' / ' + fmt(n) + ' puan · sıradaki ' + VIPN[v + 1]}</small></span></div>${v ? `<div class="row" style="margin-bottom:12px"><button class="btn gold" data-a="vipal" ${D.vipVar() ? '' : 'disabled'}>${D.vipVar() ? 'Armağanlarını al' : 'Bugünkü armağan alındı'}</button></div>` : '<p class="note">Aldığın her Gök Akçe kadar puan kazanırsın. Puanın hiç silinmez.</p>'}<div class="goks">${VIPO.map((_, i) => `<button data-a="vsec" data-v="${i + 1}" class="${i < v ? 'var' : ''} ${s_ === i + 1 ? 'sel' : ''}" aria-label="VIP ${i + 1}">${i + 1}</button>`).join('')}</div><div class="det"><h4>VIP ${s_}: ${VIPN[s_]}</h4>${Guc.sat(VOZ[s_], s_ !== v && VOZ[v])}<ul>${VIPO[s_ - 1].map(q => `<li>${q}</li>`).join('')}</ul><p class="note">${fmt(VIPE[s_ - 1])} puanda açılır. Armağanların hepsi sende kalır; yüzdeler basamak basamak büyür.${v && s_ !== v ? ' Soluk yazılan, şimdiki katkın.' : ''}</p></div>`;
     }
     if (T === 'ay') {
-      const g = D.ayGun(); return ust + `<div class="aykart"><span class="ay"></span><div><h3>Ay Kartı</h3><p>Hemen <b>200 Gök Akçe</b>, sonra 30 gün boyunca her gün <b>40 Gök Akçe, 1 düş tozu, 5 iksir</b>.</p><p class="note">Toplam 1.400 Gök Akçe. Kendiliğinden yenilenmez.</p><div class="row">${g ? `<button class="btn gold" data-a="ayal" ${D.ayVar() ? '' : 'disabled'}>${D.ayVar() ? 'Bugünkünü al' : 'Yarın yine gel'}</button><button class="btn sec" data-a="ode" data-v="ay">30 gün uzat</button><span class="cost">${g} gün kaldı</span>` : `<button class="btn gold" data-a="ode" data-v="ay">${tl(AYF)}</button>`}</div></div></div>${d.bh ? '' : `<div class="det"><h4>Yola çıkış bohçası</h4><p>120 Gök Akçe, 15 iksir, 6 düş tozu ve Kor Halkası. Bir kez alınır.</p><button class="btn" data-a="ode" data-v="ilk">${tl(ILKF)}</button></div>`}${DENE}`;
+      const g = D.ayGun(); return ust + `<div class="aykart"><span class="ay"></span><div><h3>Ay Kartı</h3><p>Hemen <b>200 Gök Akçe</b>, sonra 30 gün boyunca her gün <b>40 Gök Akçe, 1 düş tozu, 5 iksir</b>.</p><p class="note">Toplam 1.400 Gök Akçe. Kendiliğinden yenilenmez.</p><div class="row">${g ? `<button class="btn gold" data-a="ayal" ${D.ayVar() ? '' : 'disabled'}>${D.ayVar() ? 'Bugünkünü al' : 'Yarın yine gel'}</button><button class="btn sec" data-a="ode" data-v="ay">30 gün uzat</button><span class="cost">${g} gün kaldı</span>` : `<button class="btn gold" data-a="ode" data-v="ay">${tl(AYF)}</button>`}</div></div></div>${d.bh ? '' : `<div class="det"><h4>Yola çıkış bohçası</h4><p>120 Gök Akçe, 15 iksir, 6 düş tozu ve 60 dakika bilge tütsüsü. Bir kez alınır, süresi yok.</p><button class="btn" data-a="ode" data-v="ilk">${tl(ILKF)}</button></div>`}${DENE}`;
     }
     const h = d.hc.a === gunK().slice(0, 7) ? d.hc.t : 0;
     return ust + DENE + `<div class="kart kes">${KESE.map((k, i) => `<button data-a="ode" data-v="${k.id}"><span class="yig" data-n="${i}">${ic('akce').repeat(Math.min(5, i + 1))}</span><b>${fmt(k.v)}</b>${k.ek ? `<small>${k.ek} tanesi armağan</small>` : `<small>${k.ad}</small>`}<span class="tl">${tl(k.f)}</span></button>`).join('')}</div><h3>Aylık harcama sınırın</h3><div class="row"><span class="seg">${[0, 250, 500, 1000].map(n => `<button data-a="dsinir" data-v="${n}" aria-pressed="${(d.sn || 0) === n}">${n ? n + ' ₺' : 'Yok'}</button>`).join('')}</span><span class="note">Bu ay denenen: ${tl(h)}</span></div>${d.gc.length ? `<h3>Deneme alışverişlerin</h3><div class="li">${d.gc.map(q => `<div><span>${esc(q[1])}<small>${new Date(q[0]).toLocaleDateString('tr-TR')}</small></span><span class="k">${tl(q[2])}</span></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn sec" data-a="dsifir">${s.z ? 'Emin misin? Akçe, VIP ve süsler silinir' : 'Denemeyi sıfırla'}</button></div>` : ''}`;
@@ -260,7 +267,7 @@ PAN.dukkan = {
     if (U_.tab !== 'sus' || U_.st.on) return ''; const t = U_.st.t || 'kost', k = U_.st.k && susOf(t, U_.st.k) ? U_.st.k : SUS[t][0].k, x = susOf(t, k), v = Dukkan.var_(t, k) || (t === 'binek' && G.S.mts.includes(x.i)), ta = t === 'binek' ? G.S.mount && G.S.mt === x.i : Dukkan.d.tak[t] === k;
     return `<div class="alt"><small>${Guc.kisa(SOZ[t + ':' + k].o, 3)}</small>${v ? t === 'pet' ? '<span class="gf">Sende</span>' : ta ? '<span class="gf">Üstünde</span>' : `<button class="btn" data-a="dtak">${t === 'binek' ? 'Bineğim olsun' : 'Kuşan'}</button>` : Dukkan.d.av < x.f ? `<button class="btn sec eks" data-a="dsek" data-v="akce">${fmt(x.f)} · ${fmt(x.f - Dukkan.d.av)} akçe eksik</button>` : `<button class="btn gold" data-a="dal">Al: ${fmt(x.f)} Gök Akçe</button>`}</div>`;
   },
-  stage(U_) { const T = U_.tab, s = U_.st; if (T === 'sus') return susVitrin(s.t || 'kost', s.k && susOf(s.t, s.k) ? s.k : SUS[s.t || 'kost'][0].k); if (T === 'vip') { const v = s.v ?? Math.min(9, Dukkan.vip + 1); return v >= 8 ? susVitrin('kost', 'gok') : v >= 6 ? susVitrin('binek', 'karayel') : v >= 4 ? susVitrin('kanat', 'gokk') : susVitrin('aura', 'ay'); } if (T === 'ay') return susVitrin('aura', 'kor'); return heroStage(); }
+  stage(U_) { const T = U_.tab, s = U_.st; if (T === 'sus') return susVitrin(s.t || 'kost', s.k && susOf(s.t, s.k) ? s.k : SUS[s.t || 'kost'][0].k); if (T === 'vip') { const v = s.v ?? Math.min(9, Dukkan.vip + 1); return v >= 8 ? susVitrin('kost', 'gok') : v >= 6 ? susVitrin('binek', 'karayel') : v >= 4 ? susVitrin('pet', 'akejder') : susVitrin('aura', 'ay'); } if (T === 'ay') return susVitrin('aura', 'kor'); return heroStage(); }
 };
 
 PAN.yol = {
@@ -271,7 +278,7 @@ PAN.yol = {
     if (U_.tab === 'gun') {
       const g = D.gun, hep = g.a.every(Boolean); return bas + `<div class="li gun">${g.i.map((q, i) => { const T = GIS[q], o = g.p[i] >= g.n[i]; return `<div>${ic(T.ic)}<span><b>${g.n[i]} ${T.ad}</b><span class="bar xp"><u style="transform:scaleX(${(g.p[i] / g.n[i]).toFixed(3)})"></u></span><small>${g.p[i]} / ${g.n[i]} · 70 iz, altın, deneyim</small></span><span class="k"><button class="btn ${o && !g.a[i] ? 'gold' : 'sec'}" data-a="gunal" data-v="${i}" ${o && !g.a[i] ? '' : 'disabled'}>${g.a[i] ? 'Alındı' : 'Al'}</button></span></div>`; }).join('')}<div class="me">${ic('gift')}<span><b>Beşini de bitir</b><small>150 iz, 15 Gök Akçe, 1 düş tozu</small></span><span class="k"><button class="btn ${hep && !g.son ? 'gold' : 'sec'}" data-a="gunal" data-v="son" ${hep && !g.son ? '' : 'disabled'}>${g.son ? 'Alındı' : 'Al'}</button></span></div></div><p class="note" style="margin-top:12px">İşler her gece yenilenir. Göktaşı, seçkin düşman ve dünya bossu da sezon izi verir.</p>`;
     }
-    const [A, B] = yolOdul(z.q), hu = (r, i, on, al) => `<span class="od ${al ? 'al' : ''} ${on ? 'on' : ''} ${'kost kanat aura iz pet binek'.includes(r[0]) ? 'oz' : ''}">${odIc(r)}<i>${odAd(r)}${SOZ[r[0] + ':' + r[1]] ? `<small>${Guc.kisa(SOZ[r[0] + ':' + r[1]].o, 1).replace(' …', '')}</small>` : ''}</i></span>`;
+    const [A, B] = yolOdul(z.q), hu = (r, i, on, al) => `<span class="od ${al ? 'al' : ''} ${on ? 'on' : ''} ${'kost kanat aura iz pet binek silah'.includes(r[0]) ? 'oz' : ''}">${odIc(r)}<i>${odAd(r)}${SOZ[r[0] + ':' + r[1]] ? `<small>${Guc.kisa(SOZ[r[0] + ':' + r[1]].o, 1).replace(' …', '')}</small>` : ''}</i></span>`;
     return bas + `<div class="row" style="margin:4px 0 12px"><button class="btn gold" data-a="yolal" ${D.yolVar() ? '' : 'disabled'}>Hepsini topla</button>${y.pr ? '<span class="cost">Altın yol açık</span>' : `<button class="btn" data-a="ode" data-v="yol">Altın yolu aç: ${tl(YF)}</button>`}</div>${y.pr ? '' : DENE}<div class="yolc"><div class="bs"><span></span><b>Bedava yol</b><b class="gl">Altın yol</b></div>${A.map((a, i) => { const n = i + 1, on = n <= b; return `<div class="${on ? 'on' : ''}"><span>${n}</span>${hu(a, n, on && !y.a[n], y.a[n])}${hu(B[i], n, on && y.pr && !y.b[n], y.b[n])}</div>`; }).join('')}</div>`;
   }
 };
@@ -288,7 +295,7 @@ Object.assign(ACT, {
   ode(v, U_) { U_.st.on = v; UI.redraw(); $('.pb').scrollTop = 0; $('.onay .btn')?.focus({ preventScroll: true }); }, odevaz(v, U_) { U_.st.on = 0; UI.redraw(); },
   async odetamam(v, U_) { if (U_.st.bk) return; U_.st.bk = 1; try { await Dukkan.nakit(Dukkan.urun(U_.st.on)); } catch (e) { console.warn('dükkân', e?.message); UI.toast('Bu kez olmadı, bir daha dene', 'warn'); } finally { U_.st.bk = 0; U_.st.on = 0; if (UI.U_ === U_) UI.redraw(1); } },
   dsinir(v) { Dukkan.d.sn = +v || 0; G.save(); UI.redraw(); },
-  dsifir(v, U_) { if (!U_.st.z) { U_.st.z = 1; UI.redraw(); return; } const S = G.S, y = Dukkan.yol, g = Dukkan.gun; S.dk = { yol: { s: y.s, xp: y.xp, pr: 0, a: y.a, b: {} }, gun: g }; S.mts = S.mts.filter(i => i < 3); if (S.mt > 2) S.mt = 0; if (G.pl.ride) G.pl.setRide(0); U_.st.z = 0; Dukkan.d; G.recalc(); G.save(1); UI.toast('Deneme alışverişleri silindi'); UI.redraw(1); },
+  dsifir(v, U_) { if (!U_.st.z) { U_.st.z = 1; UI.redraw(); return; } const S = G.S, y = Dukkan.yol, g = Dukkan.gun; S.dk = { yol: { s: y.s, xp: y.xp, pr: 0, a: y.a, b: {} }, gun: g, sah: Object.fromEntries(Object.entries(Dukkan.d.sah).filter(([q]) => susOf(...q.split(':'))?.kz)) }; S.mts = S.mts.filter(i => i < 3); if (S.mt > 2) S.mt = 0; if (G.pl.ride) G.pl.setRide(0); U_.st.z = 0; Dukkan.d; G.recalc(); G.save(1); UI.toast('Deneme alışverişleri silindi'); UI.redraw(1); },
   dukkana(v) { const [t, k] = v.split(':'); UI.open('dukkan'); UI.U_.st.t = t; UI.U_.st.k = k || null; UI.redraw(1); }, ors2() { UI.open('demirci'); },
   basl(v) { G.S.hm = +v; G.look(); UI.dirty = 1; UI.redraw(1); G.save(); }
 });

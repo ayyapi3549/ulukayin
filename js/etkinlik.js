@@ -31,19 +31,19 @@ const Etk = {
   odul(k, t, xp, au, d) { const p = this.pay(k); G.addXp(Math.round(mobXp(G.S.lvl) * xp * p)); G.gold(Math.round((20 + G.S.lvl * 9) * au * p)); if (d) { G.S.dust += d; UI.toast('+' + d + ' düş tozu', 'dust'); } this.ver(Math.max(1, Math.round(t * p)), p < 1 ? 'bugünkü dördüncüden sonra yarısı' : ''); this.s.top = (this.s.top || 0) + 1; G.save(1); },
   katil(k, e) {
     const p = G.pl; if (!p.alive) return; if (Kule.on || Zindan.on) { UI.toast(Zindan.on ? 'Önce zindandan çık' : 'Önce kuleden in'); return; } if (G.combat > 2.5) { UI.toast('Savaşırken katılamazsın'); return; } if (this.on) this.birak(); UI.close(); UI.auto(0); G.way = null; const a = this.an(); e = e ?? (a.canli && a.k === k ? a.e : a.e - ESIRA.length);
-    const O = { yaris: Yaris, yildiz: Yildiz, ocak: Ocak, geyik: Geyik, kervan: Kervan }[k]; this.on = new O(e, a.canli && a.k === k && a.e === e); this.kut(1); Snd.fx('quest');
+    const O = { yaris: Yaris, yildiz: Yildiz, ocak: Ocak, geyik: Geyik, kervan: Kervan, sandik: Sandik }[k]; this.on = new O(e, a.canli && a.k === k && a.e === e); this.kut(1); Snd.fx('quest');
   },
   birak(m) { const o = this.on; if (!o) return; this.on = null; o.bitir?.(); this.kut(0); if (m) UI.toast(m); },
   /** ekrandaki etkinlik kutusu */
   kut(v) { const b = $('#ek'); b.hidden = !v; if (!v) this.kt = ''; },
   yaz(a, b, k) { const t = a + '|' + b; if (this.kt !== t) { this.kt = t; $('#ek b').textContent = a; $('#ek span span').textContent = b; } $('#ek u').style.transform = `scaleX(${clamp(k ?? 1, 0, 1).toFixed(3)})`; },
   adim(dt) {
-    const o = this.on; if (o) { if (!G.pl.alive && o.k !== 'ocak' && o.k !== 'kervan') { this.birak(ETUR[o.k].ad + ' yarım kaldı'); } else if (o.adim(dt) === false) this.birak(); }
+    const o = this.on; if (o) { if (!G.pl.alive && o.k !== 'ocak' && o.k !== 'kervan') { if (o.n > 0 && (o.k === 'yildiz' || o.k === 'geyik' || o.k === 'sandik')) o.son(0); this.birak(ETUR[o.k].ad + ' yarım kaldı' + (o.n > 0 ? ', topladığın sayıldı' : '')); } else if (o.adim(dt) === false) this.birak(); }
     this.t = (this.t || 0) - dt; if (this.t > 0) return; this.t = .5; const a = this.an(), T = ETUR[a.k], b = $('#etk'), g = !this.on && !Kule.on && !Arena.on && !Zindan.on && !Balik.on && (a.canli || a.kal < 90) && G.S.q > 2; b.hidden = !g; if (g) { const s = esur(a.kal) + (a.canli ? '' : ' sonra'); if (b._s !== a.k + s) { b._s = a.k + s; b.lastElementChild.innerHTML = '<b>' + T.ad + ' </b>' + s; } b.classList.toggle('live', a.canli); if (b._k !== a.k) { b._k = a.k; b.firstElementChild.innerHTML = ic(T.ic); } }
     if (a.canli && this.du !== a.e && a.kal > 60) { this.du = a.e; if (G.S.q > 2 && !this.on && !Kule.on && !Arena.on && !Zindan.on && !UI.busy()) { UI.banner(T.ad, T.s + ' Üstteki düğmeye dokun, katıl.'); Snd.fx('quest'); } }
-    const gd = this.s.gir, d = gunK(); if ((!gd || gd.d !== d) && !this.gs && G.S.q > 1 && !UI.busy() && !Cine.on && !KULE.on && !ZIN.on && !(G.combat > 0) && G.now > 6) { this.gs = 1; UI.open('etkin'); $('#panel .tabs [data-t="giris"]')?.click(); }
+    const gd = this.s.gir, d = gunK(); if ((!gd || gd.d !== d) && !this.gs && G.S.q > 1 && !UI.busy() && !Cine.on && !KULE.on && !ZIN.on && !(G.combat > 0) && G.now > 6) { this.gs = 1; UI.open('hediye', 'giris'); }
   },
-  isik() { const g = this.s.gir; return (!g || g.d !== gunK()) || Kule.gunVar(); }
+  isik() { const g = this.s.gir; return Kule.gunVar() || (this.an().canli && this.an().k === 'sandik' && !Sen.gece()); }
 };
 
 /* ---------- Gök Yarışı ---------- */
@@ -69,18 +69,20 @@ class Yaris {
 /* ---------- Yıldız Yağmuru ---------- */
 class Yildiz {
   constructor(e, canli) {
-    this.k = 'yildiz'; this.canli = canli; this.e = e; this.bi = 1 + ((e / 4 | 0) % 5 + 5) % 5; if (BIO[this.bi].lv[0] > G.S.lvl + 6) this.bi = 1 + (e % 2 + 2) % 2; const c = this.c = acikYer(e, this.bi, 150, 210, 8); this.t0 = canli ? e * EPER : Date.now() / 1000; this.sure = canli ? ESUR : 120; this.al = new Set(); this.n = 0; this.r = 46; this.M = []; this.g = new THREE.Group(); G.scene.add(this.g);
+    this.k = 'yildiz'; this.canli = canli; this.e = e; this.bi = 1 + ((e / 4 | 0) % 5 + 5) % 5; if (BIO[this.bi].lv[0] > G.S.lvl + 6) this.bi = 1 + (e % 2 + 2) % 2; const c = this.c = this.merkez(e); this.t0 = canli ? e * EPER : Date.now() / 1000; this.sure = canli ? ESUR : 120; this.al = new Set(); this.n = 0; this.r = 46; this.M = []; this.g = new THREE.Group(); G.scene.add(this.g);
     const k = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 + PI / 2, r = i % 2 ? .22 : .5; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelSize: .05, bevelThickness: .06, bevelSegments: 2 }).translate(0, 0, -.06); }); Yildiz.g ||= k(); Yildiz.m ||= [new THREE.MeshStandardMaterial({ color: '#ffd46a', emissive: '#ff9a1a', emissiveIntensity: 1.6, metalness: .6, roughness: .25 }), new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: '#4ab8ff', emissiveIntensity: 2, metalness: .5, roughness: .2 })];
     UI.tp(c.x, c.z);
   }
+  merkez(e) { return acikYer(e, this.bi, 150, 210, 8); }
+  cisim(b) { return new THREE.Mesh(Yildiz.g, Yildiz.m[b ? 1 : 0]); }
   yer(i) { const a = hash2(this.e * 3 + 1, i * 1.7) * TAU, r = Math.sqrt(hash2(i * 2.3, this.e + 9)) * this.r, x = this.c.x + Math.cos(a) * r, z = this.c.z + Math.sin(a) * r; return V3(x, Math.max(walkH(x, z), COL.sert(x, z), -1) + 1.1, z); }
   adim(dt) {
     const t = Date.now() / 1000 - this.t0, P = G.pl.pos, AR = 1.7, OM = 17; if (t > this.sure) return this.son(); const i1 = Math.floor(t / AR), i0 = Math.max(0, i1 - Math.ceil(OM / AR));
-    for (let i = i0; i <= i1; i++) if (!this.al.has(i) && !this.M.some(m => m.i === i)) { const y = t - i * AR, p = this.yer(i), b = i % 12 === 7, m = new THREE.Mesh(Yildiz.g, Yildiz.m[b ? 1 : 0]); m.scale.setScalar(b ? 1.7 : 1.05); const o = { i, m, p, b, y }; m.position.set(p.x + 14, p.y + 46, p.z - 9); this.g.add(m); this.M.push(o); }
+    for (let i = i0; i <= i1; i++) if (!this.al.has(i) && !this.M.some(m => m.i === i)) { const y = t - i * AR, p = this.yer(i), b = i % 12 === 7, m = this.cisim(b); m.scale.setScalar(b ? 1.7 : 1.05); const o = { i, m, p, b, y }; m.position.set(p.x + 14, p.y + 46, p.z - 9); this.g.add(m); this.M.push(o); }
     for (let j = this.M.length - 1; j >= 0; j--) { const o = this.M[j]; o.y += dt; const q = clamp(o.y / .9, 0, 1), w = 1 - q * q; o.m.position.set(o.p.x + 14 * w, o.p.y + 46 * w + (q >= 1 ? Math.sin(G.now * 3 + o.i) * .14 : 0), o.p.z - 9 * w); o.m.rotation.y += dt * 2.6; if (q < 1) Fx.p(o.m.position.x, o.m.position.y, o.m.position.z, 0, 0, 0, .5, .5, _cA.set(o.b ? '#8fd8ff' : '#ffd46a'), {}); else if (!o.d) { o.d = 1; Fx.ring(o.p, 2.4, o.b ? '#8fd8ff' : '#ffd46a', .5, -.9); }
-      const s = OM - o.y; o.m.visible = s > 3 || Math.sin(s * 16) > -.3; if (q >= 1 && dist2(P.x, P.z, o.p.x, o.p.z) < (G.pl.ride ? 2.6 : 2) && Math.abs(P.y - o.p.y) < 3.4) { this.al.add(o.i); this.n += o.b ? 5 : 1; Fx.burst(o.p, 18, o.b ? '#8fd8ff' : '#ffd46a', { v: 5, s: .35 }); Fx.float(V3(P.x, P.y + 2.2, P.z), o.b ? '+5 yıldız' : '+1 yıldız', '#ffe07a', .9); Snd.fx('coin', .9); if (o.b) { G.S.dust++; Snd.fx('rare', .5); } o.y = 99; }
+      const s = OM - o.y; o.m.visible = s > 3 || Math.sin(s * 16) > -.3; if (q >= 1 && dist2(P.x, P.z, o.p.x, o.p.z) < (G.pl.ride ? 2.6 : 2) && Math.abs(P.y - o.p.y) < 3.4) { this.al.add(o.i); this.n += o.b ? 5 : 1; Fx.burst(o.p, 18, o.b ? '#8fd8ff' : '#ffd46a', { v: 5, s: .35 }); Fx.float(V3(P.x, P.y + 2.2, P.z), (o.b ? '+5 ' : '+1 ') + (this.bir || 'yıldız'), '#ffe07a', .9); Snd.fx('coin', .9); if (o.b) { G.S.dust++; Snd.fx('rare', .5); } o.y = 99; }
       if (o.y > OM) { o.m.removeFromParent(); this.M.splice(j, 1); } }
-    if (dist2(P.x, P.z, this.c.x, this.c.z) > 140 && t > 6 && !Rn.black_ && (this.uz = (this.uz || 0) + dt) > 4) { UI.toast('Yağmurdan uzaklaştın'); return this.son(); } Etk.yaz(this.n + ' yıldız', 'Kalan ' + esur(this.sure - t), 1 - t / this.sure);
+    if (dist2(P.x, P.z, this.c.x, this.c.z) > 140 && t > 6 && !Rn.black_ && (this.uz = (this.uz || 0) + dt) > 4) { UI.toast(this.bir ? 'Meydandan uzaklaştın' : 'Yağmurdan uzaklaştın'); return this.son(); } Etk.yaz(this.n + ' ' + (this.bir || 'yıldız'), 'Kalan ' + esur(this.sure - t), 1 - t / this.sure);
   }
   hedef() { const P = G.pl.pos; let b = null, d = 1e9; for (const o of this.M) if (o.y > .9) { const q = dist2(P.x, P.z, o.p.x, o.p.z); if (q < d) { d = q; b = o.p; } } return b || null; }
   son() { const n = this.n; if (n) { UI.banner(n + ' yıldız topladın', 'Gök bir dahaki yağmura dek sustu'); Snd.fx('win'); Etk.odul('yildiz', Math.min(this.canli ? 40 : 14, Math.ceil(n * (this.canli ? .7 : .4))), Math.min(18, n * .35), Math.min(6, n * .12), n >= 40 && this.canli ? 1 : 0); } return false; }
@@ -134,12 +136,11 @@ Etk.girAl = function () { const s = this.s, d = gunK(), g = s.gir || (s.gir = { 
 
 /* ---------- sayfa ---------- */
 PAN.etkin = {
-  ad: 'Etkinlik', tabs: [['takvim', 'Etkinlikler'], ['kule', 'Gök Kulesi'], ['balik', 'Balık'], ['giris', 'Giriş'], ['tezgah', 'Tamga tezgâhı']],
+  ad: 'Etkinlik', tabs: [['takvim', 'Etkinlikler'], ['kule', 'Gök Kulesi'], ['balik', 'Balık'], ['tezgah', 'Tamga tezgâhı']],
   body(U_) {
     const t = U_.tab, S = G.S, kasa = `<div class="kasa"><span class="tam">${ic('boss')}${Sg.yaz(Etk.tamga)} tamga</span></div>`;
     if (t === 'kule') return Kule.sayfa(U_); if (t === 'balik') return Balik.sayfa(U_);
-    if (t === 'giris') { const g = Etk.s.gir || { n: 0 }, al = g.d === gunK(), i = al ? (g.n - 1) % 7 : g.n % 7; return `<h3>Her gün bir armağan</h3><p class="note">Gün atlasan da sıran bozulmaz. Yedinci gün en büyüğü gelir.</p><div class="gir">${GIR.map((L, k) => `<div class="${k < i || (k === i && al) ? 'al' : ''} ${k === i && !al ? 'on' : ''} ${k === 6 ? 'buy' : ''}"><b>${k + 1}. gün</b>${L.map(o => `<span>${o[0] === 'tamga' ? ic('boss') : odIc(o)}<i>${girAd(o[0] === 'altin' ? ['altin', o[1] + S.lvl * 25] : o)}</i></span>`).join('')}</div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn gold" data-a="gir" ${al ? 'disabled' : ''}>${al ? 'Yarın yine gel' : 'Bugünkünü al'}</button></div>`; }
-    if (t === 'tezgah') return kasa + `<p>Etkinliklerde kazandığın tamgalarla kostüm, kanat, aura, iz ve yoldaş alırsın. Para gerekmez.</p>${Object.keys(TAMF).map(q => `<h3>${SUST[q]} <small class="note">${TAMF[q]} tamga</small></h3><div class="kart">${SUS[q].filter(x => !x.kz).map(x => { const v = Dukkan.var_(q, x.k); return `<button data-a="tezal" data-v="${q}:${x.k}" ${v ? 'disabled' : ''}>${susIc(q, x)}<b>${x.ad}</b><small class="ozk">${Guc.kisa(SOZ[q + ':' + x.k].o, 1).replace(' …', '')}</small><small>${v ? 'Sende' : TAMF[q] + ' tamga'}</small></button>`; }).join('')}</div>`).join('')}`;
+    if (t === 'tezgah') return kasa + `<p>Etkinliklerde kazandığın tamgalarla kostüm, aura, iz ve yoldaş alırsın. Para gerekmez.</p>${Object.keys(TAMF).map(q => `<h3>${SUST[q]} <small class="note">${TAMF[q]} tamga</small></h3><div class="kart">${SUS[q].filter(x => !x.kz).map(x => { const v = Dukkan.var_(q, x.k); return `<button data-a="tezal" data-v="${q}:${x.k}" ${v ? 'disabled' : ''}>${susIc(q, x)}<b>${x.ad}</b><small class="ozk">${Guc.kisa(SOZ[q + ':' + x.k].o, 1).replace(' …', '')}</small><small>${v ? 'Sende' : TAMF[q] + ' tamga'}</small></button>`; }).join('')}</div>`).join('')}`;
     const L = Etk.liste(6), a = Etk.an(), s = x => new Date(x * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), T = ETUR[a.k];
     return kasa + `<div class="det etk" style="--c:${T.c}"><h4>${ic(T.ic)} ${T.ad}</h4><p>${T.s}</p><p class="note">${a.canli ? 'Şu an açık. Kalan ' + esur(a.kal) : 'Saat ' + s(a.e * EPER) + ' olunca başlar, ' + Math.ceil(a.kal / 60) + ' dakika kaldı'} · ${T.o}</p><div class="row"><button class="btn ${a.canli ? 'gold' : 'sec'}" data-a="etkat" data-v="${a.k}">${a.canli ? 'Katıl' : 'Alıştırma yap'}</button></div></div>
 <h3>Sıradakiler</h3><div class="li">${L.slice(1).map(q => `<div>${ic(ETUR[q.k].ic)}<span><b>${ETUR[q.k].ad}</b><small>${ETUR[q.k].s}</small></span><span class="k">${s(q.t)}</span></div>`).join('')}</div>

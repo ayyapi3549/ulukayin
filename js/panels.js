@@ -6,7 +6,7 @@ const fark = n => n > .5 ? `<span class="up">+${n.toLocaleString('tr-TR', { maxi
 const wear = p => Math.round(p * 10);
 const rarTag = r => `<span class="tag" style="--c:${RAR[r].c}">${RAR[r].ad}</span>`;
 const itBtn = (it, a, k, cls = '') => it
-  ? `<button class="it r${it.ra} ${cls}" data-a="${a}" data-v="${k}" style="--rc:${RAR[it.ra].c}" aria-label="${esc(it.n)}, ${RAR[it.ra].ad}"><img alt="" src="${Icon.item(it, G.S.cls)}">${it.up ? `<b>+${it.up}</b>` : ''}${k !== it.s && (!G.S.eq[it.s] || itemPow(it) > itemPow(G.S.eq[it.s])) ? '<i></i>' : ''}</button>`
+  ? `<button class="it r${it.ra} ${cls}" data-a="${a}" data-v="${k}" style="--rc:${RAR[it.ra].c}" aria-label="${esc(it.n)}, ${RAR[it.ra].ad}"><img alt="" src="${Icon.item(it, G.S.cls)}">${it.ul ? '<em>Ulu</em>' : it.tk ? '<em class="tk">Takım</em>' : ''}${it.up ? `<b>+${it.up}</b>` : ''}${k !== it.s && (!G.S.eq[it.s] || itemPow(it) > itemPow(G.S.eq[it.s])) ? '<i></i>' : ''}</button>`
   : `<span class="it ${cls}"><span>${SLOT[k] || ''}</span></span>`;
 
 const PAN = {
@@ -15,9 +15,9 @@ const PAN = {
     ad: 'Çanta', st: 1,
     body(U_) {
       const S = G.S, s = U_.st, L = [...S.items].sort((a, b) => itemPow(b) - itemPow(a)), sel = L.find(i => i.id === s.id) || Object.values(S.eq).find(i => i && i.id === s.id), on = sel && S.eq[sel.s] === sel, cur = sel && S.eq[sel.s];
-      const weak = L.filter(i => i.ra < 3 && S.eq[i.s] && itemPow(i) <= itemPow(S.eq[i.s]));
+      const weak = L.filter(i => i.ra < 3 && !i.tk && !i.ul && S.eq[i.s] && itemPow(i) <= itemPow(S.eq[i.s]));
       return `<h3>Üstündekiler</h3><div class="eq">${Object.keys(SLOT).map(k => itBtn(S.eq[k], 'sec', S.eq[k] ? S.eq[k].id : k, sel && S.eq[k] === sel ? 'sel' : '').replace(/<i><\/i>/, '')).join('')}</div>`
-        + (sel ? `<div class="det"><h4 style="color:${RAR[sel.ra].c}">${esc(sel.n)}${sel.up ? ' +' + sel.up : ''}</h4><p class="note">${RAR[sel.ra].ad} ${SLOT[sel.s].toLocaleLowerCase('tr')}, ${sel.lv}. seviye</p><div class="st"><div>Eşya gücü <b>${fmt(wear(itemPow(sel)))}</b></div>${on ? '' : `<div>Kuşanınca SG <b>${fark(Sg.dene(sel) - G.power())}</b></div>`}${Gelis.soy(sel) >= 0 ? `<div>Soyu <b style="color:${Gelis.soy(sel) === 4 ? '#ffd46a' : SOYL[Gelis.soy(sel)].c}">${Gelis.soy(sel) === 4 ? 'Her soya uyar' : SOYL[Gelis.soy(sel)].ad}</b></div>` : ''}${sel.eg ? `<div><b>${esc(Dream.EGS[sel.eg])}</b></div>` : ''}</div>${sel.soz ? `<p class="note" style="margin-top:8px">“${esc(sel.soz)}”</p>` : ''}<div class="row">${on ? `${Dukkan.vip >= 2 ? '<button class="btn" data-a="ors2">Döv</button>' : '<button class="btn" data-a="git" data-v="temir">Demirciye götür</button>'}` : `<button class="btn" data-a="kusan" data-v="${sel.id}">Kuşan</button><button class="btn sec" data-a="erit" data-v="${sel.id}">Erit: ${Math.round(4 + itemPow(sel) * .9)} altın${sel.ra > 1 ? ', ' + (sel.ra - 1) + ' düş tozu' : ''}</button>`}</div></div>` : '')
+        + (sel ? `<div class="det"><h4 style="color:${RAR[sel.ra].c}">${esc(sel.n)}${sel.up ? ' +' + sel.up : ''}</h4><p class="note">${RAR[sel.ra].ad} ${SLOT[sel.s].toLocaleLowerCase('tr')}, ${sel.lv}. seviye</p><div class="st"><div>Eşya gücü <b>${fmt(wear(itemPow(sel)))}</b></div>${on ? '' : `<div>Kuşanınca SG <b>${fark(Sg.dene(sel) - G.power())}</b></div>`}${Gelis.soy(sel) >= 0 ? `<div>Soyu <b style="color:${Gelis.soy(sel) === 4 ? '#ffd46a' : SOYL[Gelis.soy(sel)].c}">${Gelis.soy(sel) === 4 ? 'Her soya uyar' : SOYL[Gelis.soy(sel)].ad}</b></div>` : ''}${sel.eg ? `<div><b>${esc(Dream.EGS[sel.eg])}</b></div>` : ''}</div>${sel.soz ? `<p class="note" style="margin-top:8px">“${esc(sel.soz)}”</p>` : ''}${Gan.det(sel)}<div class="row">${on ? `${Dukkan.vip >= 2 ? '<button class="btn" data-a="ors2">Döv</button>' : '<button class="btn" data-a="git" data-v="temir">Demirciye götür</button>'}` : `<button class="btn" data-a="kusan" data-v="${sel.id}">Kuşan</button>${sel.ul ? '' : `<button class="btn sec" data-a="erit" data-v="${sel.id}">Erit: ${Math.round(4 + itemPow(sel) * .9)} altın${sel.ra > 1 ? ', ' + (sel.ra - 1) + ' düş tozu' : ''}</button>`}`}${Gan.yukDug(sel)}${Akt.dug(sel)}</div></div>` : '')
         + (Rehber.acik('gelis') ? '<div class="row" style="margin-top:12px"><button class="btn sec" data-a="geliste" data-v="tas">Taşlar</button><button class="btn sec" data-a="geliste" data-v="soy">Soylar</button></div>' : '')
         + (Birles.gruplar().some(g => g[2].length > 2) ? '<div class="row" style="margin-top:12px"><button class="btn gold" data-a="birac">Birleştir</button><span class="note">Üç eşyan bir üst nadirliğe hazır.</span></div>' : '')
         + `<h3>Çantandakiler <small class="note">${L.length} / ${Dukkan.bag()}</small></h3>`
@@ -58,8 +58,7 @@ const PAN = {
 ${Guc.dokum()}
 <div class="row"><button class="btn ${Bec.bos() ? 'gold' : 'sec'}" data-a="becac">${Bec.bos() ? Bec.bos() + ' beceri puanını dağıt' : 'Becerileri geliştir'}</button></div><h3>Becerilerin</h3><div class="li">${C.sk.map((k, i) => `<div>${ic(k.ic)}<span><b>${k.ad}</b><small>${k.d}</small></span><span class="k">${S.lvl < [1, 2, 4, 6][i] ? [1, 2, 4, 6][i] + '. seviyede' : k.cd.toString().replace('.', ',') + ' sn'}</span></div>`).join('')}</div>
 <h3>Boya ve saç</h3><div class="look"><div>${DYE.map((c, i) => `<button class="sw" style="--c:${c}" data-a="boya" data-v="${i}" aria-label="Kumaş boyası ${i + 1}" aria-pressed="${S.dye === i}"></button>`).join('')}</div><div>${HAIR.map((c, i) => `<button class="sw" style="--c:${c}" data-a="sac" data-v="${i}" aria-label="Saç rengi ${i + 1}" aria-pressed="${S.hair === i}"></button>`).join('')}</div></div>
-${S.wing ? `<h3>Kanat</h3><div class="row">${['Güneş', 'Turna', 'Erlik'].map((n, i) => `<button class="btn ${S.wst !== 9 && S.wst % 3 === i ? '' : 'sec'}" data-a="kanat" data-v="${i}">${n}</button>`).join('')}<button class="btn ${S.wst === 9 ? '' : 'sec'}" data-a="kanat" data-v="9">Gizle</button></div>` : ''}
-<h3>Süsler</h3><div class="row"><button class="btn sec" data-a="basl" data-v="${S.hm === 0 ? 1 : 0}">${S.hm === 0 ? 'Başlığı göster' : 'Başlığı gizle'}</button><button class="btn" data-a="dolaba">Dolabı aç</button></div>
+<h3>Süsler</h3><div class="row"><button class="btn sec" data-a="basl" data-v="${S.hm === 0 ? 1 : 0}">${S.hm === 0 ? 'Başlığı göster' : 'Başlığı gizle'}</button><button class="btn sec" data-a="dolaba" data-v="kanat">Kanatların</button><button class="btn" data-a="dolaba">Dolabı aç</button></div>
 <h3>Davran</h3><div class="row">${DAVR.map(e => `<button class="btn sec" data-a="davran" data-v="${e[0]}">${e[1]}</button>`).join('')}</div>
 <h3>Yolculuğun</h3><div class="st"><div>Av <b>${fmt(S.stat.kill)}</b></div><div>Göktaşı <b>${S.stat.stone}</b></div><div>Dünya bossu <b>${S.stat.boss}</b></div><div>Başarılı dövme <b>${S.stat.up}</b></div></div>`;
     },
@@ -194,7 +193,7 @@ const ACT = {
   sec(v, U_) { if (SLOT[v]) return; U_.st.id = +v; UI.redraw(); },
   kusan(v, U_) { const it = byId(v); if (!it) return; const d = G.equip(it); UI.toast('Kuşandın: ' + (d >= 0 ? '+' : '−') + Sg.yaz(Math.abs(d)) + ' SG', d >= 0 ? 'good' : ''); UI.redraw(1); G.save(); },
   erit(v, U_) { const it = byId(v); if (!it) return; const r = G.melt([it]); Snd.fx('coin'); UI.toast('+' + r.au + ' altın' + (r.d ? ', +' + r.d + ' düş tozu' : ''), 'dust'); U_.st.id = 0; UI.redraw(); G.save(); },
-  topluerit() { const S = G.S, L = S.items.filter(i => i.ra < 3 && S.eq[i.s] && itemPow(i) <= itemPow(S.eq[i.s])), r = G.melt(L); Snd.fx('coin'); UI.toast(L.length + ' eşya eridi: +' + fmt(r.au) + ' altın' + (r.d ? ', +' + r.d + ' düş tozu' : ''), 'dust'); UI.redraw(); G.save(); },
+  topluerit() { const S = G.S, L = S.items.filter(i => i.ra < 3 && !i.tk && !i.ul && S.eq[i.s] && itemPow(i) <= itemPow(S.eq[i.s])), r = G.melt(L); Snd.fx('coin'); UI.toast(L.length + ' eşya eridi: +' + fmt(r.au) + ' altın' + (r.d ? ', +' + r.d + ' düş tozu' : ''), 'dust'); UI.redraw(); G.save(); },
   git(v) { const n = NPC[v]; UI.close(); UI.auto(0); G.way = { x: n.x, z: n.z, npc: v }; UI.toast(n.ad + ' yanına gidiyorsun', 'good'); },
   ycat() { if (!(G.S.yum > 0)) return; UI.close(); G.egg(1, 1); },
   pbak(v, U_) { U_.st.p = +v; U_.st.sil = -1; UI.redraw(1); }, mbak(v, U_) { U_.st.m = +v; UI.redraw(1); },
@@ -234,8 +233,8 @@ async function aiRun(U_, ask, local) {
 /* ---------- açma, kapama, yeniden çizme ---------- */
 Object.assign(UI, {
   cur: null,
-  open(n) {
-    const D = PAN[n]; if (!D || !G.pl) return; if (this.U_) this.U_.dead = 1; this.dlgClose(); this.menu(0); this.chatOpen(0); Input.k.clear(); this.cur = n; document.body.classList.add('pan'); const U_ = this.U_ = { n, st: {}, tab: D.tabs?.[0][0] }, P = $('#panel'); P.hidden = false; $('.pw', P).classList.toggle('nos', !D.st); $('h2', P).textContent = D.ad;
+  open(n, sek) {
+    const D = PAN[n]; if (!D || !G.pl) return; if (this.U_) this.U_.dead = 1; this.dlgClose(); this.menu(0); this.chatOpen(0); Input.k.clear(); this.cur = n; document.body.classList.add('pan'); const U_ = this.U_ = { n, st: {}, tab: (sek && D.tabs?.some(t => t[0] === sek) ? sek : D.tabs?.[0][0]) }, P = $('#panel'); P.hidden = false; $('.pw', P).classList.toggle('nos', !D.st); $('h2', P).textContent = D.ad;
     const T = $('.tabs', P); T.innerHTML = (D.tabs || []).map(t => `<button data-t="${t[0]}" aria-pressed="${t[0] === U_.tab}">${t[1]}</button>`).join(''); T.onclick = e => { const b = e.target.closest('button'); if (!b) return; U_.tab = b.dataset.t; $$('button', T).forEach(x => x.setAttribute('aria-pressed', x === b)); this.redraw(1); };
     const B = $('.pb', P); B.scrollTop = 0; B.onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (b.closest('form')) e.preventDefault(); ACT[b.dataset.a]?.(b.dataset.v, this.U_); } }; Snd.fx('open', .7); this.redraw(1); if (!Input.touch) $('.xb', P).focus({ preventScroll: true });
   },

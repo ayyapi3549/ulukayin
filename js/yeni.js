@@ -1,8 +1,19 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '1.5';
+const SURUM = '1.6';
 const YENI = [
+  ['1.6 ile gelenler', [
+    ['gift', 'Armağanlar', 'Hoş geldin bohçası, seviye sandıkları ve armağan kodu tek sayfada. Hepsini tek dokunuşla topla.', 'armaga', ''],
+    ['etkin', 'Nardugan tombalası', 'Avlandıkça taş düşer, kartın dolar. Her akşam 21.00’de meydana armağan yağar.', 'armaga', 'nar'],
+    ['man', 'Sınıfına özel eşyalar', 'Her sınıfın iki takımı ve iki ulu eşyası var. Dört parça bir becerini değiştirir.', 'gucac', 'kisi'],
+    ['kanat', 'Kanatlar', 'İlk kanat armağan. Ötekiler boss ve etkinlikten düşer, telek çubuğu dolunca kesin gelir.', 'dolaba', 'kanat'],
+    ['paw', 'Yoldaş yeteneği', 'Yoldaşının büyük yeteneğini artık sen kullanıyorsun. 20. seviyede ikinci yer açılır.', 'gucac', 'yoldas'],
+    ['guclen', 'Bugün', 'Ne yapacağını tek sayfada gör. 90 puan yeter, kaçan gün bir şey yakmaz.', 'gucac', 'guclen'],
+    ['anvil2', 'Dövmeyi aktar', 'Yeni eşya bulunca eskisinin dövmesi ona geçer. Parasız ve kesin.', 'gucac', 'canta'],
+    ['dolap', 'Kadın kahramanlar', 'Dört sınıfın kadın kahramanı yeni zırhlarına kavuştu.', 'gucac', 'dolap'],
+    ['gear', 'Rahatlık', 'Menü beş başlıkta toplandı. Ayarlar’a yazı boyu, sohbete hazır sözler geldi.', 'gucac', 'ayar']
+  ]],
   ['1.5 ile gelenler', [
     ['man', 'Hasar ve can', 'Sayılar artık savaş gücünle birlikte büyüyor. Vuruşların on binlere, yüz binlere çıkar.', 'gucac', 'kisi'],
     ['guclen', 'Daha çok deneyim', 'Yaratıklar, görevler ve bosslar daha çok deneyim veriyor. 60. seviyeden sonra Kut basamakları açılır.', 'gucac', 'guclen'],

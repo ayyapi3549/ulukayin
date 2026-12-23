@@ -16,6 +16,8 @@ if (APK) {
   if ('serviceWorker' in navigator && window.isSecureContext) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })); navigator.storage?.persist?.().catch?.(() => { });
   /* iPhone döndürülünce ölçüyü geç bildirir; birkaç kez yeniden bakılır */
   const olc = () => { for (const t of [60, 350, 900]) setTimeout(() => dispatchEvent(new Event('olcu')), t); }; addEventListener('orientationchange', olc); addEventListener('olcu', () => { try { Main.resize?.(); } catch (e) { /* oyun henüz açılmadı */ } }); olc();
+  /* oyun sürerken ekran sönmesin; sekme arkaya geçince telefon kendisi bırakır */
+  const uyan = { k: null, async iste() { if (this.k || document.hidden || !G.started || !navigator.wakeLock) return; try { const k = this.k = await navigator.wakeLock.request('screen'); k.addEventListener('release', () => { if (this.k === k) this.k = null; }); } catch (e) { this.k = null; } } }; document.addEventListener('visibilitychange', () => uyan.iste()); document.addEventListener('pointerup', () => uyan.iste(), { passive: true });
   /* iki parmakla büyütme ve uzun basınca çıkan menü oyunu bozmasın */
   for (const o of ['gesturestart', 'gesturechange', 'contextmenu']) document.addEventListener(o, e => e.preventDefault(), { passive: false });
 }

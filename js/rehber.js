@@ -2,7 +2,7 @@
 /* ==================== GÜÇLEN: sırada ne var? ==================== */
 /* Menüdeki sayfalar seviyeyle birer birer açılır, böylece yeni gelen hepsini birden görmez.
    Güçlen sayfası o an yapılabilecek işleri, getireceği SG'ye göre sıralar. */
-const RHA = { guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, gelis: 7, zindan: 8 };
+const RHA = { hediye: 1, guclen: 2, unvan: 2, kitap: 2, etkin: 3, birles: 3, yol: 3, sira: 4, dilek: 4, ada: 5, oba: 5, arena: 6, gelis: 7, zindan: 8 };
 const Rehber = {
   t: 1, y: new Set(),
   acik: k => (G.S?.lvl || 1) >= (RHA[k] || 1),
@@ -49,7 +49,7 @@ const Rehber = {
   isik() { const S = G.S; return this.acik('guclen') && (this.iyiler().length > 0 || !!this.unvan() || Kitap.yeni > 3); }
 };
 PAN.guclen = {
-  ad: 'Güçlen', st: 1,
+  ad: 'Bugün', st: 1, tabs: [['bugun', 'Bugün'], ['guc', 'Güçlen']],
   body() {
     const S = G.S, sg = G.power(), [A, B] = Rehber.liste(), no = Sg.esik.find(e => e > sg), al = Sg.esik.filter(e => e <= sg).pop() || 0, o = Sg.seviye(S.lvl), k = sg / o, E = Object.keys(SLOT).map(s => [s, S.eq[s], S.eq[s] ? itemPow(S.eq[s]) : 0]), m = Math.max(1, ...E.map(e => e[2])), z = E.slice().sort((a, b) => a[2] - b[2])[0];
     const kart = (x) => `<div class="gu ${x.z ? 'z' : ''}"><span class="kic">${ic(x.ic)}</span><span><b>${esc(x.ad)}</b><small>${esc(x.s)}</small></span>${x.g > 0 ? `<em class="up">+${Sg.kisa(x.g)}</em>` : '<em></em>'}<button class="btn ${x.g > 0 && !x.z ? 'gold' : 'sec'}" data-a="${x.a}" ${x.v !== undefined ? `data-v="${x.v}"` : ''}>${x.b}</button></div>`;
