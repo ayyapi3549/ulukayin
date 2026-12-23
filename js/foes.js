@@ -24,7 +24,7 @@ class Mob {
     COL.resolve(P, this.r * .7); if (!N) for (const o of G.mobs) if (o !== this && o.alive) { const dx = P.x - o.pos.x, dz = P.z - o.pos.z, q = Math.hypot(dx, dz), m = (this.r + o.r) * .85; if (q < m && q > .01) { P.x += dx / q * (m - q) * .3; P.z += dz / q * (m - q) * .3; } }
     this.mv = this.lun && this.lun.w <= 0 ? 2.2 : sp / 4.5; b.root.position.copy(P); { const q = KND[this.k]?.plan === 'quad', t = this.tl || 0; b.root.rotation.set(q ? -t * .35 : -t * 1.25, this.ry, q ? t * 1.35 * (this.sp_ || 1) : 0, 'YXZ'); if (t > .01) b.root.position.y += t * this.r * .5; } if (M.sp && this.dv < 40 && rnd() < dt * 9) Fx.p(P.x + (rnd() - .5) * this.r * 2, P.y + this.h * .5, P.z + (rnd() - .5) * this.r * 2, 0, 1.2, 0, .8, .3, _cA.set(M.sp), {}); this.dv = Rn.cam.position.distanceTo(P); b.setLod(lodSec(this.dv, this.h)); b.root.visible = this.dv < 130; if (b.root.visible) { const ad = this.dv < 26 ? 1 : this.dv < 60 ? 2 : 4; if ((this.fk = ((this.fk || 0) + 1) % ad) === 0) b.update(dt * ad, { mv: this.mv }); } return true;
   }
-  gone() { this.b.dispose(); if (this.slot) this.slot.m = null; }
+  gone() { this.alive = false; this.b.dispose(); if (this.slot) this.slot.m = null; }
   /** havada savrulma, yere düşme, doğrulma */
   ucus(dt) {
     const P = this.pos; if (this.kv.lengthSq() > .01) { P.x += this.kv.x * dt; P.z += this.kv.z * dt; this.kv.multiplyScalar(Math.exp(-(this.air ? 1.6 : 7) * dt)); } this.gy = damp(this.gy ?? P.y, walkH(P.x, P.z), 16, dt);
@@ -52,7 +52,7 @@ class Stone {
     const f = this.fr = this.frac(), u = this.mat.userData.uni; u.uFlash.value = Math.max(0, u.uFlash.value - dt * 4); u.uGlow.value = 1 + (1 - f) * 1.6 + Math.sin(this.t * 3) * .3; this.mesh.position.x = u.uFlash.value > .2 ? (rnd() - .5) * .08 : 0; this.rn.forEach((m, i) => m.material.opacity = .5 + .5 * Math.sin(this.t * 2 + i * 2)); if (rnd() < dt * 12) Fx.p(this.pos.x + (rnd() - .5) * 2, this.pos.y + rnd() * 3, this.pos.z + (rnd() - .5) * 2, 0, 1.5, 0, 1, .4, _cA.set('#ff6a2a'), {}); this.beam.visible = this.pos.distanceTo(G.pl.pos) > 18;
     if (this.touched && this.wave > 0 && f < this.wave * .25) { this.wave--; G.wave(this); } if (f <= 0 && this.alive) { this.alive = false; Fx.boom(this.pos, 8, '#ffb04a'); Fx.shakeAt(this.pos, 1.1); Snd.fx('boom', clamp(1.2 - this.pos.distanceTo(G.pl.pos) / 70, 0, 1)); G.stoneDown(this); return false; } return true;
   }
-  dispose() { this.g.removeFromParent(); this.mat.dispose(); this.beam.material.dispose(); }
+  dispose() { this.alive = false; this.g.removeFromParent(); this.mat.dispose(); this.beam.material.dispose(); }
 }
 
 /* ---------- DÜNYA BOSSU ---------- */

@@ -91,7 +91,7 @@ const Ada = {
     }
     if (this.fl && Rn.qi) for (let i = 0; i < this.fl.length; i++) this.fl[i].rotation.z = Math.sin(G.now * 1.3 + i) * .03;
   },
-  bosalt() { for (let i = 0; i < 8; i++) if (this.L[i]) { if (this.L[i].mineF) this.kir = 1; this.L[i].b.dispose(); this.L[i] = null; } },
+  bosalt() { for (let i = 0; i < 8; i++) if (this.L[i]) { if (this.L[i].mineF) this.kir = 1; this.L[i].alive = false; this.L[i].b.dispose(); this.L[i] = null; } },
   /** ağa giden pay: [boss, çağ, oran] */
   bildir() { if (!this.kir || this.kt > 0) return null; this.kir = 0; this.kt = .3; const a = []; for (let i = 0; i < 8; i++) { const b = this.L[i]; if (b && b.mineF > 0) a.push([i, b.ep, +b.mineF.toFixed(4)]); else if (this.sonP?.[i] && this.sonP[i][1] === this.ep(i)) a.push(this.sonP[i]); } return a.slice(-6); },
   /** oyuncuya en yakın, dövüşülen boss */

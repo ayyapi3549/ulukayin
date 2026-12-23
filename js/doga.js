@@ -29,7 +29,7 @@ const Doga = {
   },
   /** ağaç şablonu: yakın ve uzak ayrıntı */
   tree(g, y, hq, o) { const S = o.s || 1, tx = o.tx, tr = (n) => this.geo(n, { c: o.bc, c2: o.bc2, tx, s: S }), n = o.n || [300, 110]; return { t: tr(hq ? g : g + '_u'), t1: tr(g + '_u'), l: this.leaf(y, hq ? n[0] : n[1] * 1.3 | 0, o), l1: this.leaf(y, n[1], o), cr: o.cr || .4 }; },
-  pine(g, y, hq, o) { const S = o.s || 1, tr = n => this.geo(n, { c: o.bc, tx: o.tx, s: S }), lf = f => this.geo(y, { c: o.lo, c2: o.hi, s: S, frac: f }); return { t: tr(hq ? g : g + '_u'), t1: tr(g + '_u'), l: lf(hq ? 1 : .7), l1: lf(.55), cr: .45, sn: 1 }; }
+  pine(g, y, hq, o) { const S = o.s || 1, tr = n => this.geo(n, { c: o.bc, tx: o.tx, s: S, fn: (P, C, N) => { let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, P[i * 3 + 1]); /* gövde taç içinde incelir ve karla ağarır */ const bn = 14, O = new Float32Array(bn * 3), hb = i => clamp(P[i * 3 + 1] / m * bn | 0, 0, bn - 1); for (let i = 0; i < N; i++) { const b = hb(i) * 3; O[b] += P[i * 3]; O[b + 1] += P[i * 3 + 2]; O[b + 2]++; } for (let i = 0; i < N; i++) { const y = P[i * 3 + 1] / m, t = sstep(.12, .32, y), b = hb(i) * 3, x = O[b] / O[b + 2], z = O[b + 1] / O[b + 2], q = 1 - .62 * t, k = t * .8; P[i * 3] = x + (P[i * 3] - x) * q; P[i * 3 + 2] = z + (P[i * 3 + 2] - z) * q; C[i * 3] = lerp(C[i * 3], 1.0, k); C[i * 3 + 1] = lerp(C[i * 3 + 1], 1.35, k); C[i * 3 + 2] = lerp(C[i * 3 + 2], 1.9, k); } } }), l = this.geo(y, { c: o.lo, c2: o.hi, s: S }); return { t: tr(hq ? g : g + '_u'), t1: tr(g + '_u'), l, l1: l, cr: .45, sn: 1 }; }
 };
 /** kaya: boyalı doku + üç yüzlü ince kabartma; kind 0 yosunlu, 1 karlı, 2 korlu, 3 çöl */
 function kayaMat(kind) {
