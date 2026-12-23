@@ -28,7 +28,7 @@ const Arma = {
   topla() {
     let n = 0; const b = UI.banner; UI.banner = () => { }; try {
       n += this.hosAl(); for (const [l] of this.svVar()) n += this.svAl(l); if (this.girVar()) { Etk.girAl(); n++; } n += this.ilkAl(); if (Kule.gunVar()) { Kule.gunAl(); n++; } if (Tug.al()) n++; for (const i of Oba.hazir()) { Oba.al(i); n++; }
-      const D = Dukkan; if (D.ayVar()) { D.ayAl(); n++; } if (D.vipVar()) { D.vipAl(); n++; } { const g = D.gun; g.p.forEach((p, i) => { if (p >= g.n[i] && !g.a[i]) { D.gunAl(i); n++; } }); if (!g.son && g.a.every(Boolean)) { D.gunAl('son'); n++; } } if (D.yolVar()) { D.yolAl(); n++; } n += Bugun.topla(); if (Sen.acik()) n += Sen.al();
+      const D = Dukkan; if (D.ayVar()) { D.ayAl(); n++; } if (D.vipVar()) { D.vipAl(); n++; } { const g = D.gun; g.p.forEach((p, i) => { if (p >= g.n[i] && !g.a[i]) { D.gunAl(i); n++; } }); if (D.gunSon(g)) { D.gunAl('son'); n++; } } { const h = D.hft; h.i.forEach((_, i) => { n += D.hftAl(i); }); n += D.hftAl('son'); } n += Avs.al(1); if (D.yolVar()) { D.yolAl(); n++; } n += Bugun.topla(); if (Sen.acik()) n += Sen.al();
     } finally { UI.banner = b; } return n;
   }
 };

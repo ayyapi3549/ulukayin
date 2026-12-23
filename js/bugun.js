@@ -10,7 +10,7 @@ const Bugun = {
     const S = G.S, d = this.d, g = Dukkan.gun, a = Etk.an(), T = ETUR[a.k], R = Rehber, is = g.p.filter((p, i) => p >= g.n[i]).length, e = Etk.s.gd === gunK() ? Object.values(Etk.s.gn || {}).reduce((x, y) => x + y, 0) : 0, L = [];
     L.push({ ic: 'gift', ad: 'Günlük armağanını al', s: 'Yedi günde bir en büyüğü gelir', p: 10, v: !Arma.girVar(), b: 'Al', a: 'armaga', x: 'giris' });
     if (R.acik('etkin')) L.push({ ic: T.ic, ad: 'Bir etkinliğe katıl', s: T.ad + (a.canli ? ' sürüyor, ' + esur(a.kal) + ' kaldı' : ' ' + esur(a.kal) + ' sonra başlıyor'), p: 15, v: e > 0, b: 'Bak', a: 'gucac', x: 'etkin', ac: a.canli });
-    if (R.acik('zindan')) L.push({ ic: 'zindan', ad: 'Zindandan sandık çıkar', s: 'Bugün ' + Zindan.kalan() + ' sandık hakkın var', p: 15, v: Zindan.d.n > 0, b: 'Zindana', a: 'gucac', x: 'zindan' });
+    if (R.acik('zindan')) L.push({ ic: 'zindan', ad: 'Zindandan sandık çıkar', s: Zindan.kalan() + ' sandık hakkın var', p: 15, v: Zindan.d.n > 0, b: 'Zindana', a: 'gucac', x: 'zindan' });
     if (R.acik('ada')) L.push({ ic: 'ada', ad: 'Bir boss yen', s: 'Kızıl Ada’dan ya da dünyadan', p: 15, v: d.boss > 0, b: 'Adaya', a: 'gucac', x: 'ada' });
     if (R.acik('arena')) L.push({ ic: 'arena', ad: 'Er Meydanı’nda dövüş', s: Arena.kalan() + ' hakkın var, yenilsen de sayılır', p: 10, v: Arena.d.n > 0, b: 'Meydana', a: 'gucac', x: 'arena' });
     L.push({ ic: 'yol', ad: 'Günlük işlerden üçünü bitir', s: Math.min(3, is) + ' / 3 · avlanırken kendiliğinden ilerler', p: 30, k: Math.min(3, is) / 3, v: is > 2, b: 'İşler', a: 'gucac', x: 'yol' });
@@ -24,9 +24,9 @@ const Bugun = {
   topla() { let n = 0; for (const [k, L] of this.bek()) { this.d.al[k] = 1; Arma.ver(L, 'Günün ' + k + ' puan sandığı'); n++; } return n; },
   isik() { return this.bek().length > 0; },
   sayfa() {
-    const L = this.liste(), p = this.puan(L), w = L.filter(q => !q.v), v = L.filter(q => q.v), hz = Arma.isik() || this.isik() || Kule.gunVar() || Dukkan.isik('dukkan') || Dukkan.isik('yol');
+    const L = this.liste(), p = this.puan(L), w = L.filter(q => !q.v), v = L.filter(q => q.v), hz = Arma.isik() || Avs.dolu() || this.isik() || Kule.gunVar() || Dukkan.isik('dukkan') || Dukkan.isik('yol');
     const kart = q => `<div class="gu ${q.v ? 'bit' : ''} ${q.ac ? 'acl' : ''}"><span class="kic">${ic(q.ic)}</span><span><b>${esc(q.ad)}</b><small>${q.v ? 'Tamam' : esc(q.s)}</small></span><em>${q.p}</em>${q.v ? '<i class="tik" aria-label="Bitti">✓</i>' : `<button class="btn sec" data-a="${q.a}" ${q.x ? `data-v="${q.x}"` : ''}>${q.b}</button>`}</div>`;
-    return `${hz ? '<div class="row" style="margin-bottom:12px"><button class="btn gold" data-a="pktop">Hepsini topla</button></div>' : ''}<div class="bgc"><b>${p}</b><span><span class="bar xp"><u style="transform:scaleX(${p / 100})"></u></span><small>Hepsi gerekmez, 90 puan yeter</small></span></div>
+    return `${hz ? '<div class="row" style="margin-bottom:12px"><button class="btn gold" data-a="pktop">Hepsini topla</button></div>' : ''}${Avs.kart()}<div class="bgc"><b>${p}</b><span><span class="bar xp"><u style="transform:scaleX(${p / 100})"></u></span><small>Hepsi gerekmez, 90 puan yeter</small></span></div>
 <div class="gir uc">${BUGS.map(([n, O]) => `<div class="${this.d.al[n] ? 'al' : p >= n ? 'on' : ''}"><b>${n} puan</b>${armK(O)}</div>`).join('')}</div>
 <h3>${w.length ? 'Sıradaki işler' : 'Bugünlük her şey tamam'}</h3><div class="gul bug">${w.map(kart).join('')}</div>${v.length ? `<h3>Bitenler</h3><div class="gul bug">${v.map(kart).join('')}</div>` : ''}`;
   }

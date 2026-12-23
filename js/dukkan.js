@@ -64,7 +64,7 @@ const ESYA = [
   { k: 'toz', ic: 'dust', ad: '5 düş tozu', s: 'Umay’dan yeni yoldaş, Kader Örsü’nden sana özel silah.', f: 90 },
   { k: 'xp', ic: 'cup', ad: 'Bilge tütsüsü', s: 'Oyunda geçen 60 dakika boyunca %50 fazla deneyim.', f: 80 },
   { k: 'altin', ic: 'coin', ad: 'Bereket muskası', s: 'Oyunda geçen 60 dakika boyunca %50 fazla altın.', f: 60 },
-  { k: 'mus', ic: 'anvil2', ad: '3 örs muskası', s: 'Demir küsünce basamak düşmez, muska yanar.', f: 120 },
+  { k: 'mus', ic: 'anvil2', ad: '3 örs muskası', s: 'Tutmayan vuruşta örs çubuğu iki göz birden dolar, muska yanar.', f: 120 },
   { k: 'canta', ic: 'bag', ad: 'Çantaya 20 göz', s: 'En çok üç kez alınır.', f: 120, n: 3 }
 ];
 /** Destansı eşya: yeri sen seçersin, haftada bir */
@@ -100,6 +100,21 @@ const GIS = [
 ];
 const gunK = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const haftaK = () => Math.floor((Date.now() / 864e5 + 3) / 7);
+/* Biriken haklar: kullanılmayan günlük hak yanmaz, tavana dek sonraki güne geçer. d.g son gün, d.n o gün kullanılan, d.bk biriken */
+const gunFark = (a, b) => { const t = s => Date.parse(String(s) + 'T00:00:00Z'), n = Math.round((t(b) - t(a)) / 864e5); return Number.isFinite(n) ? n : null; };
+const Birik = {
+  don(d, gun, tav) {
+    const k = gunK(); d.n = Math.max(0, d.n | 0); d.bk = clamp(d.bk | 0, 0, tav - gun); if (d.g === k) return 0; const f = d.g ? gunFark(d.g, k) : null; d.g = k; if (f !== null && f < 0) return 0; /* saat geri alınmış: yeni hak doğmaz */
+    d.bk = f === null ? 0 : clamp(Math.max(0, gun + d.bk - d.n) + gun * (Math.min(f, 60) - 1), 0, tav - gun); d.n = 0; return 1;
+  },
+  kalan: (d, gun) => Math.max(0, gun + (d.bk | 0) - d.n), birikmis(d, gun) { return Math.max(0, this.kalan(d, gun) - gun); }
+};
+/* ---------- haftalık işler: sekizinden altısı yeter. ac: açıldığı seviye ---------- */
+const HIS = [
+  { k: 'kill', ic: 'paw', ad: 'yaratık avla', n: [200, 400, 600], ac: 1 }, { k: 'zindan', ic: 'zindan', ad: 'zindan bitir', n: [5, 6, 8], ac: 8 }, { k: 'ada', ic: 'ada', ad: 'ada bossu yen', n: [4, 6, 8], ac: 5 }, { k: 'arena', ic: 'arena', ad: 'Er Meydanı zaferi', n: [4, 6, 8], ac: 6 }, { k: 'kat', ic: 'etkin', ad: 'kule katı çık', n: [2, 2, 3], ac: 3 }, { k: 'etkin', ic: 'gunes', ad: 'etkinlik bitir', n: [3, 4, 5], ac: 3 },
+  { k: 'stone', ic: 'meteor', ad: 'göktaşı parçala', n: [10, 15, 20], ac: 1 }, { k: 'orsla', ic: 'anvil2', ad: 'kez örse vur', n: [8, 12, 15], ac: 1 }, { k: 'av', ic: 'rib', ad: 'av ilanı bitir', n: [4, 6, 8], ac: 1 }, { k: 'elite', ic: 'boss', ad: 'seçkin düşman yen', n: [4, 8, 10], ac: 1 }, { k: 'kilpayi', ic: 'roll', ad: 'saldırıyı kıl payı savuştur', n: [15, 20, 30], ac: 1 }, { k: 'beceri', ic: 'bolt', ad: 'beceri kullan', n: [150, 250, 350], ac: 1 }, { k: 'erit', ic: 'coin', ad: 'eşya erit', n: [25, 40, 50], ac: 1 }
+];
+const GYE = 3, HYE = 6, HODL = [['akce', 50], ['toz', 5], ['mus', 2], ['tkm', 'b']];
 const tl = f => f.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
 
 const Dukkan = {
@@ -170,13 +185,23 @@ carp(k) { const d = this.d; return 1 + ((k === 'xp' ? d.tx : d.ta) > 0 ? .5 : 0)
   get gun() {
     const d = this.d, k = gunK(); if (d.gun.d !== k) { const r = mulberry(hashStr(k + (G.S.kim || ''))), z = G.S.lvl < 8 ? 0 : G.S.lvl < 25 ? 1 : 2, L = GIS.map((g, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]), I = [0, ...L.filter(i => i)].slice(0, 5); d.gun = { d: k, i: I, n: I.map(i => GIS[i].n[z]), p: I.map(() => 0), a: I.map(() => 0), son: 0 }; } return d.gun;
   },
-  gunVar() { const g = this.gun; return g.p.some((p, i) => p >= g.n[i] && !g.a[i]) || (!g.son && g.a.every(Boolean)); },
-  gunAl(i) { const g = this.gun; if (i === 'son') { if (g.son || !g.a.every(Boolean)) return; g.son = 1; this.ver('akce', 15); this.yolXp(150); this.ver('toz', 1); } else { i = +i; if (g.a[i] || g.p[i] < g.n[i]) return; g.a[i] = 1; this.yolXp(70); G.gold(40 + G.S.lvl * 14); G.addXp(mobXp(G.S.lvl) * 5); } Snd.fx('quest'); G.save(1); },
+  gunSon(g = this.gun) { return !g.son && g.a.filter(Boolean).length >= GYE; },
+  gunVar() { const g = this.gun; return g.p.some((p, i) => p >= g.n[i] && !g.a[i]) || this.gunSon(g); },
+  /** günde bir iş, bitmemişse başkasıyla değiştirilir */
+  gunDeg(i) { const g = this.gun; i = +i; if (g.dg || !(i in g.i) || g.p[i] >= g.n[i]) return; const L = GIS.map((_, j) => j).filter(j => !g.i.includes(j)); if (!L.length) return; const j = pick(rnd, L), z = G.S.lvl < 8 ? 0 : G.S.lvl < 25 ? 1 : 2; g.dg = 1; g.i[i] = j; g.n[i] = GIS[j].n[z]; g.p[i] = 0; Snd.fx('quest', .6); UI.toast('Yeni işin: ' + g.n[i] + ' ' + GIS[j].ad, 'good'); G.save(1); },
+  get hft() {
+    const d = this.d, h = haftaK(); if (d.hft?.h !== h) { const l = G.S.lvl, z = l < 12 ? 0 : l < 30 ? 1 : 2, r = mulberry(hashStr(h + 'h' + (G.S.kim || ''))), A = HIS.map((q, i) => [i > 5, r(), i]).filter(q => l >= HIS[q[2]].ac).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 8).map(q => q[2]); d.hft = { h, i: A.map(i => HIS[i].k), n: A.map(i => HIS[i].n[z]), p: A.map(() => 0), a: A.map(() => 0), son: 0 }; } return d.hft;
+  },
+  hftSon(g = this.hft) { return !g.son && g.a.filter(Boolean).length >= HYE; },
+  hftSay() { const g = this.hft; return g.p.filter((p, i) => p >= g.n[i] && !g.a[i]).length + (this.hftSon(g) ? 1 : 0); },
+  hftAl(i) { const g = this.hft, l = G.S.lvl; if (i === 'son') { if (!this.hftSon(g)) return 0; g.son = 1; const A = HODL.map(([t, v]) => this.ver(t, v, 1)); UI.banner('Haftanın büyük ödülü', A.join(' · ')); } else { i = +i; if (!(i in g.i) || g.a[i] || g.p[i] < g.n[i]) return 0; g.a[i] = 1; this.yolXp(120); G.gold(120 + l * 40); G.addXp(mobXp(l) * 12); } Snd.fx(i === 'son' ? 'rare' : 'quest'); G.save(1); return 1; },
+  hftOlay(k, v = 1) { if (!G.S || !this.d) return; const g = this.hft, j = g.i.indexOf(k); if (j < 0 || g.p[j] >= g.n[j]) return; g.p[j] = Math.min(g.n[j], g.p[j] + v); if (g.p[j] >= g.n[j]) { UI.toast('Haftalık iş bitti: ' + g.n[j] + ' ' + HIS.find(q => q.k === k).ad, 'good'); UI.dirty = 1; } },
+  gunAl(i) { const g = this.gun; if (i === 'son') { if (!this.gunSon(g)) return; g.son = 1; this.ver('akce', 15); this.yolXp(150); this.ver('toz', 1); } else { i = +i; if (g.a[i] || g.p[i] < g.n[i]) return; g.a[i] = 1; this.yolXp(70); G.gold(40 + G.S.lvl * 14); G.addXp(mobXp(G.S.lvl) * 5); } Snd.fx('quest'); G.save(1); },
   olay(k, v = 1) {
-    if (!G.S || !this.d) return; const g = this.gun; g.i.forEach((q, j) => { const T = GIS[q]; if (T.k !== k || g.p[j] >= g.n[j]) return; g.p[j] = Math.min(g.n[j], T.mx ? Math.max(g.p[j], v) : g.p[j] + v); if (g.p[j] >= g.n[j]) { UI.toast('Günlük iş bitti: ' + g.n[j] + ' ' + T.ad, 'good'); Snd.fx('quest', .6); } }); const x = { elite: 12, stone: 8, boss: 40 }[k]; if (x) this.yolXp(x);
+    if (!G.S || !this.d) return; if ('orsla erit av beceri kilpayi'.includes(k)) this.hftOlay(k, v); const g = this.gun; g.i.forEach((q, j) => { const T = GIS[q]; if (T.k !== k || g.p[j] >= g.n[j]) return; g.p[j] = Math.min(g.n[j], T.mx ? Math.max(g.p[j], v) : g.p[j] + v); if (g.p[j] >= g.n[j]) { UI.toast('Günlük iş bitti: ' + g.n[j] + ' ' + T.ad, 'good'); Snd.fx('quest', .6); } }); const x = { elite: 12, stone: 8, boss: 40 }[k]; if (x) this.yolXp(x);
   },
   /** alınmamış bir şey var mı: menüde ışık yanar */
-  isik(k) { if (!this.d) return false; return k === 'dukkan' ? this.vipVar() || this.ayVar() : k === 'yol' ? this.gunVar() || this.yolVar() : false; },
+  isik(k) { if (!this.d) return false; return k === 'dukkan' ? this.vipVar() || this.ayVar() : k === 'yol' ? this.gunVar() || this.hftSay() > 0 || this.yolVar() : false; },
   /** oyunda geçen süre: tütsüler yalnız oynarken yanar */
   adim(dt) { const d = this.d; if (!d) return; if (d.tx > 0 && (d.tx -= dt) <= 0) { d.tx = 0; UI.toast('Bilge tütsüsü söndü'); } if (d.ta > 0 && (d.ta -= dt) <= 0) { d.ta = 0; UI.toast('Bereket muskası söndü'); } },
   /** görünüşe eklenecek süsler */
@@ -276,12 +301,15 @@ PAN.dukkan = {
 };
 
 PAN.yol = {
-  ad: 'Sezon', tabs: [['gun', 'Günlük işler'], ['yol', 'Sezon yolu']],
+  ad: 'Sezon', tabs: [['gun', 'Günlük'], ['hafta', 'Haftalık'], ['yol', 'Sezon yolu']],
   body(U_) {
     const D = Dukkan, z = sezon(), y = D.yol, b = D.bas(), kal = Math.max(0, Math.ceil((z.son - Date.now()) / 864e5)); if (U_.st.on) return onayKart(D.urun(U_.st.on));
     const bas = `<div class="vipb"><b>${b}</b><span><strong>${z.ad}</strong><span class="bar xp"><u style="transform:scaleX(${b >= YB ? 1 : ((y.xp % YX) / YX).toFixed(3)})"></u></span><small class="note">${b >= YB ? 'Son basamaktasın' : y.xp % YX + ' / ' + YX + ' iz'} · ${kal} gün kaldı</small></span></div>`;
     if (U_.tab === 'gun') {
-      const g = D.gun, hep = g.a.every(Boolean); return bas + `<div class="li gun">${g.i.map((q, i) => { const T = GIS[q], o = g.p[i] >= g.n[i]; return `<div>${ic(T.ic)}<span><b>${g.n[i]} ${T.ad}</b><span class="bar xp"><u style="transform:scaleX(${(g.p[i] / g.n[i]).toFixed(3)})"></u></span><small>${g.p[i]} / ${g.n[i]} · 70 iz, altın, deneyim</small></span><span class="k"><button class="btn ${o && !g.a[i] ? 'gold' : 'sec'}" data-a="gunal" data-v="${i}" ${o && !g.a[i] ? '' : 'disabled'}>${g.a[i] ? 'Alındı' : 'Al'}</button></span></div>`; }).join('')}<div class="me">${ic('gift')}<span><b>Beşini de bitir</b><small>150 iz, 15 Gök Akçe, 1 düş tozu</small></span><span class="k"><button class="btn ${hep && !g.son ? 'gold' : 'sec'}" data-a="gunal" data-v="son" ${hep && !g.son ? '' : 'disabled'}>${g.son ? 'Alındı' : 'Al'}</button></span></div></div><p class="note" style="margin-top:12px">İşler her gece yenilenir. Göktaşı, seçkin düşman ve dünya bossu da sezon izi verir.</p>`;
+      const g = D.gun, hep = D.gunSon(g), bt = g.a.filter(Boolean).length; return bas + `<div class="li gun">${g.i.map((q, i) => { const T = GIS[q], o = g.p[i] >= g.n[i]; return `<div>${ic(T.ic)}<span><b>${g.n[i]} ${T.ad}</b><span class="bar xp"><u style="transform:scaleX(${(g.p[i] / g.n[i]).toFixed(3)})"></u></span><small>${g.p[i]} / ${g.n[i]} · 70 iz, altın, deneyim</small></span><span class="k">${!g.dg && !o ? `<button class="btn sec dgs" data-a="gundeg" data-v="${i}" aria-label="Bu işi değiştir">${ic('degis')}</button>` : ''}<button class="btn ${o && !g.a[i] ? 'gold' : 'sec'}" data-a="gunal" data-v="${i}" ${o && !g.a[i] ? '' : 'disabled'}>${g.a[i] ? 'Alındı' : 'Al'}</button></span></div>`; }).join('')}<div class="me">${ic('gift')}<span><b>Üçünü bitir, büyük ödülü al</b><small>${Math.min(GYE, bt)} / ${GYE} · 150 iz, 15 Gök Akçe, 1 düş tozu</small></span><span class="k"><button class="btn ${hep ? 'gold' : 'sec'}" data-a="gunal" data-v="son" ${hep ? '' : 'disabled'}>${g.son ? 'Alındı' : 'Al'}</button></span></div></div><p class="note" style="margin-top:12px">Beş işten üçü yeter. ${g.dg ? 'Bugünkü değiştirme hakkını kullandın.' : 'Hoşuna gitmeyen bir işi günde bir kez değiştirebilirsin.'} İşler her gece yenilenir.</p>`;
+    }
+    if (U_.tab === 'hafta') {
+      const g = D.hft, hep = D.hftSon(g), bt = g.a.filter(Boolean).length, kg = Math.max(1, Math.ceil(((haftaK() + 1) * 7 - 3) - Date.now() / 864e5)); return bas + `<div class="det hfb"><h4>Haftanın büyük ödülü</h4><p class="note">${g.son ? 'Bu haftakini aldın.' : `Sekiz işten altısı yeter. ${Math.min(bt, HYE)} / ${HYE} bitti.`} ${kg} gün sonra yenilenir.</p><span class="bar xp"><u style="transform:scaleX(${Math.min(1, bt / HYE).toFixed(3)})"></u></span><div class="arm">${HODL.map(o => `<span>${odIc(o)}<i>${odAd(o)}</i></span>`).join('')}</div><div class="row"><button class="btn ${hep ? 'gold' : 'sec'}" data-a="hftal" data-v="son" ${hep ? '' : 'disabled'}>${g.son ? 'Alındı' : hep ? 'Büyük ödülü al' : HYE - bt + ' iş kaldı'}</button></div></div><div class="li gun">${g.i.map((k, i) => { const T = HIS.find(q => q.k === k), o = g.p[i] >= g.n[i]; return `<div>${ic(T.ic)}<span><b>${g.n[i]} ${T.ad}</b><span class="bar xp"><u style="transform:scaleX(${(g.p[i] / g.n[i]).toFixed(3)})"></u></span><small>${g.p[i]} / ${g.n[i]} · 120 iz, altın, deneyim</small></span><span class="k"><button class="btn ${o && !g.a[i] ? 'gold' : 'sec'}" data-a="hftal" data-v="${i}" ${o && !g.a[i] ? '' : 'disabled'}>${g.a[i] ? 'Alındı' : 'Al'}</button></span></div>`; }).join('')}</div>`;
     }
     const [A, B] = yolOdul(z.q), hu = (r, i, on, al) => `<span class="od ${al ? 'al' : ''} ${on ? 'on' : ''} ${'kost kanat aura iz pet binek silah'.includes(r[0]) ? 'oz' : ''}">${odIc(r)}<i>${odAd(r)}${SOZ[r[0] + ':' + r[1]] ? `<small>${Guc.kisa(SOZ[r[0] + ':' + r[1]].o, 1).replace(' …', '')}</small>` : ''}</i></span>`;
     return bas + `<div class="row" style="margin:4px 0 12px"><button class="btn gold" data-a="yolal" ${D.yolVar() ? '' : 'disabled'}>Hepsini topla</button>${y.pr ? '<span class="cost">Altın yol açık</span>' : `<button class="btn" data-a="ode" data-v="yol">Altın yolu aç: ${tl(YF)}</button>`}</div>${y.pr ? '' : DENE}<div class="yolc"><div class="ybs"><span></span><b>Bedava yol</b><b class="gl">Altın yol</b></div>${A.map((a, i) => { const n = i + 1, on = n <= b; return `<div class="${on ? 'on' : ''}"><span>${n}</span>${hu(a, n, on && !y.a[n], y.a[n])}${hu(B[i], n, on && y.pr && !y.b[n], y.b[n])}</div>`; }).join('')}</div>`;
@@ -296,7 +324,7 @@ Object.assign(ACT, {
   desec(v, U_) { U_.st.e = U_.st.e === v ? null : v; UI.redraw(); },
   desya(w) { const [v, q] = w.split(':'), n = clamp(+q || 1, 1, 10), e = ESYA.find(x => x.k === v), d = Dukkan.d; if (!e || (v === 'canta' && d.goz >= 3) || !Dukkan.harca(e.f * n)) return; if (v === 'iksir') Dukkan.ver('iksir', 20 * n); else if (v === 'toz') Dukkan.ver('toz', 5 * n); else if (v === 'xp') { d.tx += 3600 * n; UI.toast('Bilge tütsüsü yandı: ' + n * 60 + ' dakika', 'good'); } else if (v === 'altin') { d.ta += 3600 * n; UI.toast('Bereket muskası takıldı: ' + n * 60 + ' dakika', 'good'); } else if (v === 'mus') Dukkan.ver('mus', 3 * n); else { d.goz++; UI.toast('Çantan ' + Dukkan.bag() + ' göz oldu', 'good'); } G.save(1); UI.redraw(); },
   ddest(v) { const d = Dukkan.d; if (!SLOT[v] || d.hf.h === haftaK() || !Dukkan.harca(DEST)) return; d.hf.h = haftaK(); G.give(G.item(v, G.S.lvl, 2)); Snd.fx('rare'); G.save(1); UI.redraw(); },
-  vipal(v, U_) { Dukkan.vipAl(); UI.redraw(1); }, ayal() { Dukkan.ayAl(); UI.redraw(); }, gunal(v) { Dukkan.gunAl(v); UI.redraw(); }, yolal() { Dukkan.yolAl(0); UI.redraw(); },
+  vipal(v, U_) { Dukkan.vipAl(); UI.redraw(1); }, ayal() { Dukkan.ayAl(); UI.redraw(); }, gunal(v) { Dukkan.gunAl(v); UI.redraw(); }, gundeg(v) { Dukkan.gunDeg(v); UI.redraw(); }, hftal(v) { Dukkan.hftAl(v); UI.redraw(); }, yolal() { Dukkan.yolAl(0); UI.redraw(); },
   ode(v, U_) { U_.st.on = v; UI.redraw(); $('.pb').scrollTop = 0; $('.onay .btn')?.focus({ preventScroll: true }); }, odevaz(v, U_) { U_.st.on = 0; UI.redraw(); },
   async odetamam(v, U_) { if (U_.st.bk) return; U_.st.bk = 1; try { await Dukkan.nakit(Dukkan.urun(U_.st.on)); } catch (e) { console.warn('dükkân', e?.message); UI.toast('Bu kez olmadı, bir daha dene', 'warn'); } finally { U_.st.bk = 0; U_.st.on = 0; if (UI.U_ === U_) UI.redraw(1); } },
   dsinir(v) { Dukkan.d.sn = +v || 0; G.save(); UI.redraw(); },

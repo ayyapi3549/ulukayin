@@ -127,6 +127,8 @@ const xpNeed = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .07 + Ma
 const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .12), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .6), mobXp = lv => (9 + 5.6 * lv + .42 * lv * lv) * (1 + clamp((lv - 4) / 14, 0, 1) * .95);
 const baseAtk = lv => 11 + 3.7 * lv + .1 * lv * lv, baseHp = lv => 120 + 27 * lv + .9 * lv * lv, baseDef = lv => 3 + 1.4 * lv;
 const upRate = u => [1, 1, 1, .9, .8, .7, .6, .48, .36][u] ?? .3, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((25 + it.lv * 9) * (1 + it.up * .9) * (1 + it.ra * .5));
+/* Örs çubuğu: tutmayan her vuruş bir göz doldurur, dolu çubukta sıradaki vuruş kesin tutar. CUB: o basamakta en çok kaç vuruş gerekir */
+const CUB = [1, 1, 1, 2, 3, 3, 4, 5, 7], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : upRate(it.up), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
 /* nadirliğin güce katkısı: kızıl eşya ancak üç gökselin birleşmesinden doğar */
 const RAG = [1, 1.28, 1.56, 1.84, 2.12, 2.8];
 const itemPow = it => (5 + it.lv * 2.3) * RAG[clamp(it.ra | 0, 0, 5)] * (1 + it.up * .13) * (it.kb || 1);

@@ -56,8 +56,8 @@ const Menu = {
     canta: () => Rehber.iyiler().length, kisi: () => Bec.bos(), yoldas: () => (G.S.yum | 0) + (Yilki.isik() ? 1 : 0), unvan: () => Unvan.isik() ? 1 : 0,
     etkin: () => Kule.gunVar() ? 1 : 0, gelis: () => Gelis.isik() ? (Gelis.yilYeter('binek') ? 1 : 0) + (Gelis.yilYeter('kanat') ? 1 : 0) + (Gelis.bosTas() ? 1 : 0) : 0, birles: () => Birles.gruplar().filter(g => { const u = g[1] > 1 && Birles.uclu(g[2]); return u && Birles.yeter(Birles.bedel(u)); }).length, kitap: () => Kitap.bekleyen().length,
     dost: () => [...G.others.values()].filter(o => Dost.keseVar(o)).length, oba: () => Oba.hazir().length + (Tug.isik() ? 1 : 0),
-    bugun: () => Bugun.bek().length, hediye: () => (Arma.hosVar() ? 1 : 0) + (Arma.girVar() ? 1 : 0) + Arma.svVar().length + (Arma.ilkDur() === 1 ? 1 : 0) + (Sen.isik() ? 1 : 0),
-    yol: () => { const D = Dukkan, g = D.gun, y = D.yol, b = D.bas(); let n = g.p.filter((p, i) => p >= g.n[i] && !g.a[i]).length + (!g.son && g.a.every(Boolean) ? 1 : 0); for (let i = 1; i <= b; i++) n += (y.a[i] ? 0 : 1) + (y.pr && !y.b[i] ? 1 : 0); return n; }, dukkan: () => (Dukkan.vipVar() ? 1 : 0) + (Dukkan.ayVar() ? 1 : 0)
+    bugun: () => Bugun.bek().length + (Avs.dolu() ? 1 : 0), hediye: () => (Arma.hosVar() ? 1 : 0) + (Arma.girVar() ? 1 : 0) + Arma.svVar().length + (Arma.ilkDur() === 1 ? 1 : 0) + (Sen.isik() ? 1 : 0),
+    yol: () => { const D = Dukkan, g = D.gun, y = D.yol, b = D.bas(); let n = g.p.filter((p, i) => p >= g.n[i] && !g.a[i]).length + (D.gunSon(g) ? 1 : 0) + D.hftSay(); for (let i = 1; i <= b; i++) n += (y.a[i] ? 0 : 1) + (y.pr && !y.b[i] ? 1 : 0); return n; }, dukkan: () => (Dukkan.vipVar() ? 1 : 0) + (Dukkan.ayVar() ? 1 : 0)
   },
   isik() {
     const N = this.n = {}; let hep = 0; for (const b of BOL) { let t = 0; for (const k of [...b.s, ...(b.i || [])]) { const f = this.sayi[k]; if (!f || !Rehber.acik(k)) continue; let v = 0; try { v = f() | 0; } catch (e) { v = 0; } N[k] = v; t += v; } N['b:' + b.k] = t; hep += t; } N.hep = hep; for (const x of $$('#menu button')) x.classList.toggle('kil', !this.ilk(BOL.find(z => z.k === x.dataset.b))); this.yaz();

@@ -2,7 +2,7 @@
 /* ==================== ER MEYDANI: gölge dövüşleri ve düello ==================== */
 /* Gölge dövüşü: rakip, gerçek bir oyuncunun ya da bir gezginin kılığındaki yapay zekâdır; sayfada açıkça yazar.
    Düello: aynı dünyadaki iki oyuncu karşı karşıya. Can ve vuruş ikisinde de eşitlenir, hüner kazanır. */
-const ARK = [[0, 'Er', '#d9d2c4'], [1100, 'Alp', '#4fc3b8'], [1250, 'Bahadır', '#6ab8ff'], [1450, 'Yabgu', '#d28bff'], [1700, 'Han', '#ffb23e'], [2000, 'Kağan', '#ff5a3a']], ARG = 5, ARSN = 100, ARCAN = 100;
+const ARK = [[0, 'Er', '#d9d2c4'], [1100, 'Alp', '#4fc3b8'], [1250, 'Bahadır', '#6ab8ff'], [1450, 'Yabgu', '#d28bff'], [1700, 'Han', '#ffb23e'], [2000, 'Kağan', '#ff5a3a']], ARG = 5, ART = 15, ARSN = 100, ARCAN = 100;
 const arKat = p => { let i = 0; while (i < ARK.length - 1 && p >= ARK[i + 1][0]) i++; return i; };
 
 /* ---------- yapay rakip ---------- */
@@ -50,8 +50,8 @@ class DuelloEs {
 
 const Arena = {
   on: 0, hz: 0, r: null, tur: '',
-  get d() { const S = G.S, d = S.arn && typeof S.arn === 'object' ? S.arn : (S.arn = {}); if (!Number.isFinite(d.p)) d.p = 1000; if (d.g !== gunK()) { d.g = gunK(); d.n = 0; d.tz = (d.tz | 0) + 1; } for (const k of ['w', 'l', 'en', 'dw', 'ser']) d[k] = d[k] | 0; return d; },
-  kalan() { return Math.max(0, ARG - this.d.n); },
+  get d() { const S = G.S, d = S.arn && typeof S.arn === 'object' ? S.arn : (S.arn = {}); if (!Number.isFinite(d.p)) d.p = 1000; if (Birik.don(d, ARG, ART)) d.tz = (d.tz | 0) + 1; for (const k of ['w', 'l', 'en', 'dw', 'ser']) d[k] = d[k] | 0; return d; },
+  kalan() { return Birik.kalan(this.d, ARG); },
   /** üç rakip: kolay, denk, zor. Adlar sıralamadaki gerçek oyunculardan, yetmezse gezginlerden */
   rakipler() {
     const d = this.d, S = G.S, k = d.g + ':' + d.tz + ':' + d.n + ':' + S.lvl; if (this.rk?.k === k) return this.rk.L; const r = mulberry(hashStr(S.kim + k)), H = Net.lbd.filter(q => q.id !== Net.uid && typeof q.n === 'string' && str(q.n, 16).trim() && str(q.n, 16) !== S.name).map(q => ({ n: str(q.n, 16), c: CLS[q.c] ? q.c : pick(r, Object.keys(CLS)), l: num(q.l, 1, 99, S.lvl) | 0, g: 1 })), T = arKat(d.p);
@@ -63,7 +63,7 @@ const Arena = {
     const p = G.pl, P = p.pos; Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; Kule.kur(); this.tur = tur; this.ev = { x: P.x, y: P.y, z: P.z }; if (Math.hypot(P.x, P.z) > W.R - 10 && !ADA.on) this.ev = { x: 6, z: 58 }; this.on = 1; this.hz = 1; this.son = 0; Rn.black_ = 1; Snd.fx('quest'); UI.bsil(); $('#toasts').replaceChildren();
     setTimeout(() => { if (!this.on) return; KULE.on = 1; Kule.hm.color.set('#ffb03a').multiplyScalar(1.8); G.scene.add(Kule.g); if (p.ride) p.setRide(0); p.setWolf(0); p.wfT = 0; const s = tur === 'duello' && this.taraf ? -1 : 1; P.set(KULE.x, KULE.y, KULE.z + 7 * s); p.vel.set(0, 0, 0); p.vy = 0; p.gr = 1; p.air = 0; p.ry = s > 0 ? PI : 0; p.eng = false; p.hp = p.max; p.mp = p.mpm; for (let i = 0; i < 4; i++) p.cds[i] = 0; if (p.pet) p.pet.pos.copy(P); this.r = kur(); p.target = this.r; G.cam.snap = 1; G.cam.yaw = p.ry; Rn.black_ = 0; Etk.kut(1); this.bek = tur === 'duello' ? 4.2 : 3.4; this.sure = ARSN; UI.banner(this.r.name, tur === 'duello' ? 'Düello. Can ve vuruş eşitlendi' : (tur === 'tug' ? TUGL[Tug.saldiri].ad : 'Er Meydanı') + ' · ' + this.rak.p.lv + '. seviye ' + CLS[this.rak.p.c].ad, 'boss'); }, 420);
   },
-  basla(i) { if (!this.uygun()) return; const L = this.rakipler(), R = L[i]; if (!R) return; if (!this.kalan()) { UI.toast('Bugünkü dövüşlerin bitti. Yarın yine gel'); return; } this.rak = R; this.gir('golge', () => { const r = new Rakip(R.p, R.guc, G.scene); r.pos.set(KULE.x, KULE.y, KULE.z - 7); r.ry = 0; return r; }); },
+  basla(i) { if (!this.uygun()) return; const L = this.rakipler(), R = L[i]; if (!R) return; if (!this.kalan()) { UI.toast('Dövüş hakkın bitti. Yarın ' + ARG + ' yenisi gelir'); return; } this.rak = R; this.gir('golge', () => { const r = new Rakip(R.p, R.guc, G.scene); r.pos.set(KULE.x, KULE.y, KULE.z - 7); r.ry = 0; return r; }); },
   adim(dt) {
     if (!this.on || !KULE.on || !this.r) return; const p = G.pl, P = p.pos, K = KULE, d = dist2(P.x, P.z, K.x, K.z); for (const s of Kule.bu) s.quaternion.copy(Rn.cam.quaternion); Kule.ha.forEach((h, i) => h.rotation.set(PI / 2 + Math.sin(G.now * .3 + i * 2) * .12, Math.cos(G.now * .24 + i) * .12, 0)); if (d > K.r - .6 && d < K.r + 40) { const q = (K.r - .6) / d; P.x = K.x + (P.x - K.x) * q; P.z = K.z + (P.z - K.z) * q; } if (p.fly || p.ride) p.setRide(0); this.r.update(dt); G.combat = this.son ? 0 : 1;
     if (this.tur === 'duello' && !this.son && (!G.others.has(this.r.o.net.id))) { this.bitti(1, 'Rakibin ayrıldı'); return; }
@@ -106,10 +106,10 @@ PAN.arena = {
   body(U_) {
     const d = Arena.d, L = Arena.rakipler(), i = this.sec(U_), k = arKat(d.p), n = Arena.kalan(), N = ARK[k + 1], S = G.S, sg = G.power(), O = [...G.others.values()]; if (d.gr !== d.g) { d.gr = d.g; UI.dirty = 1; }
     return `<div class="unust ark" style="--c:${ARK[k][2]}"><span><b>${ARK[k][1]}</b><small>${N ? N[1] + ' için ' + (N[0] - d.p) + ' puan' : 'En üst basamaktasın'} · ${d.w} zafer, ${d.l} yenilgi</small></span><span class="unsay"><b>${d.p}</b><small>meydan puanı</small></span></div>${N ? `<span class="bar xp" style="height:9px"><u style="transform:scaleX(${clamp((d.p - ARK[k][0]) / (N[0] - ARK[k][0]), 0, 1).toFixed(3)})"></u></span>` : ''}
-<h3>Bugünkü rakiplerin <small class="note">${n} dövüş hakkın kaldı</small></h3>
+<h3>Rakiplerin <small class="note">${n} dövüş hakkın var${Birik.birikmis(d, ARG) ? ', ' + Birik.birikmis(d, ARG) + ' tanesi birikmiş' : ''}</small></h3>
 <div class="arl">${L.map((r, j) => `<button data-a="arsec" data-v="${j}" class="${j === i ? 'sel' : ''}" aria-pressed="${j === i}"><img alt="" src="${Icon.hero(r.p.l, r.p.w)}"><span><b>${esc(r.ad)}</b><small>${r.p.lv}. seviye ${CLS[r.p.c].ad} · ${r.g ? 'gölgesi' : 'gezgin'}</small><small>SG <b class="${r.sg > sg * 1.05 ? 'dn' : 'up'}">${Sg.kisa(r.sg)}</b></small></span><span class="ap"><b>+${r.a}</b><small>${['Kolay', 'Denk', 'Zor'][r.kz]}</small></span></button>`).join('')}</div>
 <div class="row" style="margin-top:10px"><button class="btn gold" data-a="argir" data-v="${i}" ${n ? '' : 'disabled'}>${n ? 'Meydana çık' : 'Yarın yine gel'}</button><span class="cost">${4 + k + L[i].kz * 2} tamga, altın${L[i].kz === 2 ? ', 1 düş tozu' : ''}</span></div>
-<p class="note">Rakipleri yapay zekâ oynatır. “Gölgesi” yazanlar sıralamadaki gerçek oyuncuların adını ve sınıfını taşır.</p>
+<p class="note">Her gün ${ARG} hak gelir, kullanmadığın birikir, en çok ${ART} olur. Rakipleri yapay zekâ oynatır. “Gölgesi” yazanlar sıralamadaki gerçek oyuncuların adını ve sınıfını taşır.</p>
 <h3>Dostunla düello</h3>${O.length ? `<div class="li">${O.map(o => `<div><img alt="" src="${Icon.hero(o.p.l, o.p.w)}"><span><b>${esc(o.name)}</b><small>${o.lv}. seviye ${CLS[o.p.c].ad}</small></span><button class="btn" data-a="duello" data-v="${esc(o.net.id)}">Çağır</button></div>`).join('')}</div>` : '<p>Aynı dünyada bir dostun olunca burada görünür. Düelloda can ve vuruş eşitlenir, seviye fark etmez.</p>'}${d.dw ? `<p class="note">${d.dw} düello kazandın.</p>` : ''}
 <h3>Basamaklar</h3><div class="kzs">${ARK.map((a, j) => `<div class="${j <= k ? 'ar' : ''}" style="--c:${a[2]}"><b>${a[1]}</b><small>${j ? a[0].toLocaleString('tr-TR') + ' puan' : 'Başlangıç'} · zafer başına +${j} tamga</small></div>`).join('')}</div>`;
   },

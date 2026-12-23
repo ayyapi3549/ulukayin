@@ -73,7 +73,7 @@ UNV.push({ k: 'yavru2', g: 'gelisim', r: 2, ad: 'Çifte Yoldaş', s: 'Yoldaş ye
 const Akt = {
   /** çantadaki eşya için: üstündekinin dövmesi daha yüksekse */
   olur(it) { const e = G.S.eq[it.s]; return e && e !== it && (e.up || 0) > (it.up || 0) ? e : null; },
-  yap(it) { const e = this.olur(it); if (!e) return 0; const u = it.up || 0; it.up = e.up; e.up = u; G.equip(it, 1); G.recalc(); G.save(1); return 1; },
+  yap(it) { const e = this.olur(it); if (!e) return 0; const u = it.up || 0, c = it.cb | 0; it.up = e.up; it.cb = e.cb | 0; e.up = u; e.cb = c; G.equip(it, 1); G.recalc(); G.save(1); return 1; },
   dug(it) { const e = this.olur(it); if (!e) return ''; return `<button class="btn gold" data-a="aktar" data-v="${it.id}">+${e.up} dövmesini aktar ve kuşan</button><span class="cost">parasız, kesin olur</span>`; },
   /** aktarınca en çok kazandıran eşya */
   oner() { let b = null; for (const it of G.S.items) { const e = this.olur(it); if (!e || Rehber.iyiler().includes(it)) continue; const g = Rehber.dene(S => { const u = it.up || 0, w = e.up; it.up = w; e.up = u; S.eq[it.s] = it; return () => { it.up = u; e.up = w; S.eq[it.s] = e; }; }); if (g > 0 && (!b || g > b.g)) b = { it, e, g }; } return b; }

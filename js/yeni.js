@@ -1,8 +1,16 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '1.7';
+const SURUM = '1.8';
 const YENI = [
+  ['1.8 ile gelenler', [
+    ['sandik', 'Avcı Sandığı', 'Sen yokken de dolar. İçinde deneyim, altın, eşya ve taş birikir, tek dokunuşla topla.', 'gucac', 'bugun'],
+    ['anvil2', 'Örs çubuğu', 'Tutmayan vuruş çubuğu doldurur, dolunca kesin tutar. Basamak artık hiç düşmez.', 'git', 'temir'],
+    ['zindan', 'Biriken haklar', 'Giremediğin günün zindan ve meydan hakkı yanmaz. 9 zindan, 15 dövüş birikir.', 'gucac', 'zindan'],
+    ['yol', 'Haftalık işler', 'Sekiz işten altısı yeter. Günlük işlerde de artık üçü yetiyor, birini değiştirebilirsin.', 'isler', 'hafta', 'yol'],
+    ['gelis', 'Sınıfına göre taş', 'Taşların tek dokunuşla sınıfına uygun dizilir.', 'gucac', 'gelis'],
+    ['kar', 'Serin mod', 'Oto sürerken ekran kararır, telefon az ısınır. Hasar sayısını ve başkalarının kanadını da kapatabilirsin.', 'gucac', 'ayar']
+  ]],
   ['1.7 ile gelenler', [
     ['man', 'Yeni menü', 'Beş bölüm hep elinin altında, her birinin rengi ayrı. Menüyü kapatmadan sayfa değiştir.', 'gucac', 'ev'],
     ['dolap', 'Dolap', 'Kostüm, kanat, silah ve binekler gerçek resmiyle. Dokun, üstünde gör.', 'gucac', 'dolap'],
