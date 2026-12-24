@@ -1,8 +1,11 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.8';
+const SURUM = '2.8.1';
 const YENI = [
+  ['2.8.1 ile gelenler', [
+    ['horse', 'Hayvanların yürüyüşü düzeldi', 'Binekler ve bütün hayvanlar ön bacaklarını artık dümdüz ve sağlam basıyor, ayakları yere tam oturuyor. Mamut da ağır ağır, fil gibi yürüyor.', 'gucac', 'dolap']
+  ]],
   ['2.8 ile gelenler', [
     ['aura', 'Kanatlı yardımcılar', 'On küçük peri ve melek omzunda uçar. Biri iksirini içirir, biri kalkan açar, biri seninle vurur. Son dördü VIP’e özel.', 'gucac', 'yardim'],
     ['foto', 'Fotoğraf modu', 'Kahramanına iyice yaklaş, pozunu, saati ve güzel bir manzarayı seç, resmini çek ve paylaş.', 'gucac', 'foto'],
