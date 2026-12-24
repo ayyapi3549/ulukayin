@@ -48,11 +48,12 @@ const SUS = {
     { k: 'mor', ad: 'Gece İzi', f: 240, c: '#b07aff', s: 'Karanlığı mora boyar.' }
   ],
   binek: [
-    { k: 'karayel', i: 3, ad: 'Karayel', f: 1680, s: 'Gece yarısı doğmuş kanatlı at. Tüylerinin ucu kor kor yanar.' }, { k: 'altinsigin', i: 4, ad: 'Altın Sığın', f: 1680, s: 'Tüyü tan altını, boynuzunda ay taşıyan geyik.' }
+    { k: 'karayel', i: 3, ad: 'Karayel', f: 1680, s: 'Gece yarısı doğmuş kanatlı at. Tüylerinin ucu kor kor yanar.' }, { k: 'altinsigin', i: 4, ad: 'Altın Sığın', f: 1680, s: 'Tüyü tan altını, boynuzunda ay taşıyan geyik.' },
+    { k: 'gokejder', i: 5, ad: 'Gök Ejderi', f: 2480, s: 'Altın yeleli, mavi pullu ejder. Kanatsız uçar, bulutların arasında yüzer.' }, { k: 'konrul', i: 7, ad: 'Konrul', f: 2280, s: 'Aslan gövdeli, kartal başlı altın kuş. Kanadını açınca güneşi örter.' }
   ],
   pet: [
-    { k: 'akejder', ad: 'Ak Ejder', f: 880, s: 'Turkuaz boynuzlu, altın yeleli ak ejder yavrusu.', p: { ad: 'Ak Ejder', el: 'buz', ra: 2, soz: 'Göğün en üst katından düşen ilk kar.', g: { plan: 'quad', dragon: 1, L: .8, R: .24, leg: .34, head: .24, sn: .14, horn: 2, hs: .8, mane: 1, mc: '#ffd23a', wing: 2, ws: 1, wc: '#8fd8ff', wc2: '#ffffff', tail: 2, c1: '#f4f8ff', c2: '#a8d0ec', c3: '#ffffff', ec: '#38d8f0', gl: .7, cute: 1, size: .68 } } },
-    { k: 'gecekedi', ad: 'Gece Parsı', f: 680, s: 'Yıldız benekli, mor gözlü pars yavrusu.', p: { ad: 'Gece Parsı', el: 'golge', ra: 2, soz: 'Karanlıkta yalnız gözleri görünür.', g: { plan: 'quad', L: .85, R: .22, leg: .36, head: .23, sn: .08, ear: 1, tail: 1, tl: 1.5, tr: .07, pat: 1, c1: '#2a2440', c2: '#171326', c3: '#a88aff', ec: '#c07aff', gl: .8, cute: 1, size: .66 } } }
+    { k: 'akejder', ad: 'Ak Ejder', f: 880, s: 'Turkuaz boynuzlu, altın yeleli, altın kuşamlı ak ejder.', p: { ad: 'Ak Ejder', el: 'buz', ra: 2, soz: 'Göğün en üst katından düşen ilk kar.', g: { plan: 'quad', dragon: 1, L: .8, R: .24, leg: .34, head: .24, sn: .14, horn: 2, hs: .8, mane: 1, mc: '#ffd23a', wing: 2, ws: 1, wc: '#8fd8ff', wc2: '#ffffff', tail: 2, c1: '#f4f8ff', c2: '#a8d0ec', c3: '#ffffff', ec: '#38d8f0', gl: .7, cute: 1, size: .68 } } },
+    { k: 'gecekedi', ad: 'Gece Parsı', f: 680, s: 'Tüyünde yıldızlar parlayan, mor gözlü, altın gerdanlıklı pars.', p: { ad: 'Gece Parsı', el: 'golge', ra: 2, soz: 'Karanlıkta yalnız gözleri görünür.', g: { plan: 'quad', L: .85, R: .22, leg: .36, head: .23, sn: .08, ear: 1, tail: 1, tl: 1.5, tr: .07, pat: 1, c1: '#2a2440', c2: '#171326', c3: '#a88aff', ec: '#c07aff', gl: .8, cute: 1, size: .66 } } }
   ]
 };
 /* kanat satılmaz: ilki armağandır, ötekiler boss ve etkinlik ganimetidir (ganimet.js) */
@@ -76,7 +77,7 @@ const VIPE = [60, 300, 700, 1400, 2600, 4500, 7500, 12000, 20000];
 const VIPN = ['Yolcu', 'Tan', 'Bulut', 'Şimşek', 'Ay', 'Güneş', 'Yıldız', 'Kutup', 'Ülgen', 'Dokuzuncu Gök'];
 const VIPO = [
   ['Her gün 5 iksir', 'Adın altın rengi görünür', 'Çantada 10 göz daha'], ['Çantandan her yerde silah dövebilirsin'], ['Ay Halkası aurası'], ['Sen yokken kazancın %25 artar', 'Her gün 1 düş tozu'],
-  ['Ak Ejder yoldaşı', 'Çantada 20 göz daha'], ['Her gün 2 düş tozu'], ['Karayel bineği', 'Altın İz'], ['Her gün 3 düş tozu'], ['Gök Hanı kostümü', 'Adının yanında dokuz gök mührü']
+  ['Ak Ejder yoldaşı', 'Çantada 20 göz daha'], ['Mor Yıldız kanadı', 'Her gün 2 düş tozu'], ['Karayel bineği', 'Altın İz'], ['Her gün 3 düş tozu'], ['Gök Hanı kostümü', 'Adının yanında dokuz gök mührü']
 ];
 const vipOf = p => { let i = 0; while (i < 9 && p >= VIPE[i]) i++; return i; };
 
@@ -122,7 +123,7 @@ const Dukkan = {
   /** kayıttaki dükkân alanı; eksik alanlar tamamlanır */
   get d() {
     const S = G.S; if (!S) return null; let d = S.dk; if (!d || typeof d !== 'object') d = S.dk = {};
-    if (!d.v) { d.v = 1; d.av = num(d.av, 0, 1e7, 0); d.vp = num(d.vp, 0, 1e7, 0); for (const k of ['sah', 'tak', 'ay', 'yol', 'gun', 'vg', 'hc', 'hf']) if (!d[k] || typeof d[k] !== 'object') d[k] = {}; d.gc = Array.isArray(d.gc) ? d.gc : []; d.tx = num(d.tx, 0, 1e6, 0); d.ta = num(d.ta, 0, 1e6, 0); d.mus = num(d.mus, 0, 9999, 0); d.goz = num(d.goz, 0, 3, 0); if (d.vg[8] && !d.sah['silah:tan']) delete d.vg[8]; }
+    if (!d.v) { d.v = 1; d.av = num(d.av, 0, 1e7, 0); d.vp = num(d.vp, 0, 1e7, 0); for (const k of ['sah', 'tak', 'ay', 'yol', 'gun', 'vg', 'hc', 'hf']) if (!d[k] || typeof d[k] !== 'object') d[k] = {}; d.gc = Array.isArray(d.gc) ? d.gc : []; d.tx = num(d.tx, 0, 1e6, 0); d.ta = num(d.ta, 0, 1e6, 0); d.mus = num(d.mus, 0, 9999, 0); d.goz = num(d.goz, 0, 3, 0); if (d.vg[8] && !d.sah['silah:tan']) delete d.vg[8]; } if (d.vg[6] && !d.sah['kanat:vip']) delete d.vg[6];
     return d;
   },
   get vip() { return vipOf(this.d?.vp || 0); },
@@ -172,7 +173,7 @@ carp(k) { const d = this.d; return 1 + ((k === 'xp' ? d.tx : d.ta) > 0 ? .5 : 0)
   vipVar() { const v = this.vip; if (!v) return false; if (this.d.va !== gunK()) return true; for (let i = 1; i <= v; i++) if (!this.d.vg[i]) return true; return false; },
   vipAl() {
     const v = this.vip, d = this.d; if (!v) return; if (d.va !== gunK()) { d.va = gunK(); this.ver('iksir', 5); const t = v >= 8 ? 3 : v >= 6 ? 2 : v >= 4 ? 1 : 0; t && this.ver('toz', t); this.ver('altin', 100 * v + G.S.lvl * 10 * v); }
-    for (let i = 1; i <= v; i++) if (!d.vg[i]) { d.vg[i] = 1; const o = { 3: [['aura', 'ay']], 5: [['pet', 'akejder']], 7: [['binek', 'karayel'], ['iz', 'altin']], 8: [['silah', 'tan']], 9: [['kost', 'gok']] }[i]; o?.forEach(x => this.ver(x[0], x[1])); } G.look(); Snd.fx('rare'); G.save(1);
+    for (let i = 1; i <= v; i++) if (!d.vg[i]) { d.vg[i] = 1; const o = { 3: [['aura', 'ay']], 5: [['pet', 'akejder']], 6: [['kanat', 'vip']], 7: [['binek', 'karayel'], ['iz', 'altin']], 8: [['silah', 'tan']], 9: [['kost', 'gok']] }[i]; o?.forEach(x => this.ver(x[0], x[1])); } G.look(); Snd.fx('rare'); G.save(1);
   },
 
   /* ---------- sezon yolu ---------- */
@@ -252,13 +253,13 @@ Hero.prototype.susle = function (dt) {
 function susVitrin(t, k) {
   const S = G.S, x = susOf(t, k), C = { kost: '#e8b64e', kanat: x.c?.[0], aura: x.c?.[0], iz: x.c }[t] || '#e8b64e';
   if (t === 'silah') return [Stage.weapon(Silah.giy(G.weaponG(), k)), { h: 2.1, w: 1.5, c: x.c[0], yaw: 1.2 }, x.ad, x.ad];
-  if (t === 'binek') { const o = Stage.mount(MOUNTS[x.i].k); return [o, { h: 3.1, w: 3.4, c: x.i === 3 ? '#ff7a3a' : '#ffc860', yaw: .7 }, x.ad, x.ad]; } if (t === 'pet') return [Stage.pet(x.p.g), { h: 1.35, w: 1.3, c: EL[x.p.el].c, yaw: .4 }, x.ad, x.ad];
+  if (t === 'binek') { const o = Stage.mount(bnkK(MOUNTS[x.i].k)); return [o, { h: 3.1, w: 3.4, c: MOUNTS[x.i].c, yaw: .7 }, x.ad, x.ad]; } if (t === 'pet') return [Stage.pet(x.p.g), { h: 1.35, w: 1.3, c: EL[x.p.el].c, yaw: .4 }, x.ad, x.ad];
   const p = JSON.parse(JSON.stringify(G.pl.p)); if (t === 'kost') { p.l.cos = k; p.wn = null; } if (t === 'kanat') p.wn = x.c; if (t === 'aura') p.au = k; if (t === 'iz') p.iz = k; return [Stage.hero(p, t === 'iz'), { h: t === 'kanat' ? 2.6 : 2.4, w: t === 'kanat' ? 2.6 : 1.8, c: C, yaw: t === 'kanat' ? PI + .5 : .35 }, x.ad, x.ad];
 }
 const akce = n => `<span class="ak">${ic('akce')}${fmt(n)}</span>`;
 const susIc = (t, x) => t === 'iz' ? izRes(x.c) : susRes(t, x) ? `<img alt="" class="r${t[0]}" src="${susRes(t, x)}">` : t === 'silah' ? `<img alt="" src="${Icon.weapon(Silah.giy(G.weaponG(), x.k))}">` : t === 'kost' ? `<img alt="" src="${Icon.hero(Object.assign({}, G.pl.p.l, { cos: x.k }), G.pl.p.w)}">` : t === 'binek' ? `<img alt="" src="${Icon.mob(x.k)}">` : t === 'pet' ? `<img alt="" src="${Icon.pet(x.p.g)}">` : `<span class="gi" style="--c:${t === 'iz' ? x.c : x.c[0]}">${ic({ kanat: 'kanat', aura: 'aura', iz: 'iz' }[t])}</span>`;
 const odAd = ([t, v]) => HYT.has(t) ? Hed.ad([t, v]) : t === 'tamga' ? v + ' tamga' : t === 'yum' ? (v > 1 ? v + ' yoldaş yumurtası' : 'Yoldaş yumurtası') : t === 'goz' ? 'Çantada 20 göz daha' : t === 'tas' ? v + ' tombala taşı' : t === 'tkm' ? Gan.T_()[v].ad + ' takımından bir parça' : t === 'slh' ? RAR[v].ad + ' ' + iad('silah', G.S.cls)[Math.min(v, iad('silah', G.S.cls).length - 1)] : t === 'akce' ? fmt(v) + ' Gök Akçe' : t === 'altin' ? fmt(v) + ' altın' : t === 'toz' ? v + ' düş tozu' : t === 'iksir' ? v + ' iksir' : t === 'mus' ? v + ' örs muskası' : t === 'xp' ? v + ' dk tütsü' : susOf(t, v)?.ad || '';
-const odIc = ([t]) => ic({ tamga: 'boss', yum: 'paw', goz: 'bag', tas: 'dust', tkm: 'shield', slh: 'kilic', akce: 'akce', altin: 'coin', toz: 'dust', iksir: 'pot', mus: 'anvil2', xp: 'cup', kost: 'man', kanat: 'kanat', aura: 'aura', iz: 'iz', pet: 'paw', binek: 'horse', silah: 'kilic' }[t]);
+const odIc = ([t]) => SMO[t] ? smR(SMO[t]) : ic({ tamga: 'boss', yum: 'paw', goz: 'bag', tas: 'dust', tkm: 'shield', slh: 'kilic', akce: 'akce', altin: 'coin', toz: 'dust', iksir: 'pot', mus: 'anvil2', xp: 'cup', kost: 'man', kanat: 'kanat', aura: 'aura', iz: 'iz', pet: 'paw', binek: 'horse', silah: 'kilic' }[t]);
 const DENE = '<p class="dene"><b>Deneme mağazası.</b> Para alınmaz, kart istenmez. ₺ fiyatları yalnız plandır.</p>';
 
 /** ₺ fiyatlı ürünün onay kartı */

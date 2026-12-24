@@ -23,9 +23,9 @@ const Derle = {
   tur(m, sc) { const q = m.material; return (sc === Rn.scene ? 'a' : 's') + q.type + (q.customProgramCacheKey?.() || '') + '|' + q.side + (q.transparent ? 't' : '') + (q.map ? 'm' : '') + (m.isSkinnedMesh ? 'i' : '') + (m.isInstancedMesh ? 'o' : ''); },
   /** bu ağın malzemesi hazır değilse hazır olana dek çizdirme */
   ekle(m) { m.layers.mask = 0; this.L.push({ m, n: 0, e: 0 }); return m; },
-  ac(q) { q.m.layers.mask = 1; },
+  ac(q) { q.m.layers.mask = 1; q.m.onac?.(); },
   /** simge gibi hemen çizilecekler sıradan çıkar */
-  birak(o) { o.traverse(m => { if (m.isMesh && m.layers.mask === 0) m.layers.mask = 1; }); },
+  birak(o) { const L = []; o.traverse(m => { if (m.isMesh && m.layers.mask === 0) { m.layers.mask = 1; if (m.onac) L.push(m); } }); L.forEach(m => m.onac()); },
   /** her karede, çizim hedefi bağlandıktan sonra: kapıda bekleyenlere bak */
   adim(sc, cam) {
     if (!this.L.length) return; const r = Rn.r; let k = 0;
@@ -44,7 +44,7 @@ const Derle = {
   ornek() {
     const g = new THREE.BufferGeometry(), F = (k, n, T = Float32Array) => g.setAttribute(k, new THREE.BufferAttribute(new T(3 * n), n)); F('position', 3); F('normal', 3); F('uv', 2); F('kd', 1); F('skinIndex', 4, Uint8Array); F('skinWeight', 4); const G = new THREE.Group(), tx = Rn.white, gor = new Set(), t = ad => ({ n: ad, tx, s: 1, nr: tx, h: {} });
     const ek = (q, dep = 1) => { const m = new THREE.SkinnedMesh(g, q), a = this.tur(m, Rn.scene); if (gor.has(a)) { q.dispose(); return; } gor.add(a); const b = new THREE.Bone(); m.add(b); m.bind(new THREE.Skeleton([b]), new THREE.Matrix4()); m.frustumCulled = false; G.add(m); };
-    ek(humanMat(t('kt_x'), newU())); ek(humanMat(t('alp_m'), newU())); for (const k in KND) { const K = KND[k]; ek(charMat(tx, 1, { pal: K.pal, mt: K.mt, tr: K.tr, bmp: K.bmp, kor: K.kor, don: K.don, side: 1 })); } ek(charMat(tx, 1, { mt: 1, tr: 1, bmp: .05, side: 1 })); ek(ghostMat(1));
+    ek(humanMat(t('kt_x'), newU())); ek(yuzMat({ texture: tx })); ek(Sac.mat()); for (const k in KND) { const K = KND[k]; ek(charMat(tx, 1, { pal: K.pal, mt: K.mt, tr: K.tr, bmp: K.bmp, kor: K.kor, don: K.don, side: 1 })); } ek(charMat(tx, 1, { mt: 1, tr: 1, bmp: .05, side: 1 })); ek(ghostMat(1));
     const d = [THREE.BackSide, THREE.DoubleSide].map(s => { const m = depthMat(1 + s * 1e-3); m.side = s; return m; }); for (const q of d) ek(q); const w = new THREE.Mesh(g, charMat(tx, 1, { mt: 1, tr: 1, bmp: .06 })); G.add(w); for (const q of d) G.add(new THREE.Mesh(g, q)); return G;
   },
   /** açılışta: dünyadaki ve örneklerdeki her şeyin derlemesini aynı anda başlat, bitmesini bekle */

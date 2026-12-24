@@ -22,10 +22,7 @@ const YILN = 50, YIL = {
 };
 const yv1 = n => Math.round(n * 10) / 10;
 /** taşın çizimi: basamak arttıkça yüz sayısı artar, 5’ten sonra ışır */
-const tasSvg = (k, l) => {
-  const c = TASL[k].c, n = l < 3 ? 6 : l < 6 ? 8 : 10, P = (r, o = 0) => Array.from({ length: n }, (_, i) => { const a = (i + o) / n * TAU - PI / 2; return (20 + Math.cos(a) * r).toFixed(1) + ',' + (20 + Math.sin(a) * r).toFixed(1); }), D = P(16), I = P(8.5, .5), F = D.map((p, i) => `<path d="M${p}L${D[(i + 1) % n]}L${I[i]}z" fill="${i / n < .5 ? c[1] : c[0]}" opacity="${(.55 + .45 * Math.abs(Math.cos(i * 2.1 + .4))).toFixed(2)}"/><path d="M${p}L${I[i]}L${I[(i + n - 1) % n]}z" fill="${c[0]}" opacity="${(.45 + .4 * Math.abs(Math.sin(i * 1.7 + 1))).toFixed(2)}"/>`).join('');
-  return `<svg class="tsv ${l > 5 ? 'ul' : ''}" style="--c:${c[0]}" viewBox="0 0 40 40" aria-hidden="true"><polygon points="${D.join(' ')}" fill="${c[1]}"/>${F}<polygon points="${I.join(' ')}" fill="${c[0]}"/><polygon points="${P(8.5, .5).slice(-Math.ceil(n / 3)).join(' ')} 20,20" fill="#fff" opacity=".5"/><polygon points="${D.join(' ')}" fill="none" stroke="#ffe6b0" stroke-width="1.3" stroke-opacity=".75"/></svg>`;
-};
+const tasSvg = (k, l) => smR(SMT[k], 'tsv' + (l > 5 ? ' ul' : ''), `--c:${TASL[k].c[0]};filter:brightness(${(.74 + l * .045).toFixed(2)}) saturate(${(.7 + l * .05).toFixed(2)})${l > 5 ? ` drop-shadow(0 0 5px ${TASL[k].c[0]})` : ''}`);
 
 const Gelis = {
   /** kayıt; dışarıdan gelen bozuk kayda da dayanır */
@@ -162,11 +159,11 @@ ${it && so === 4 ? '<p class="note">Düşten doğan silahın her soya uyar.</p>'
 ${v ? '' : `<p class="note">${k === 'binek' ? 'Önce bir binek kazan. Tulpar, göktaşı görevinin sonunda gelir.' : 'Önce bir kanat kazan. İlki “Göğe binmek” görevinin armağanı, ötekiler boss ve etkinlik ganimeti.'}</p>`}
 ${n >= YILN ? '<div class="det"><h4>En ulu biçim</h4><p>Bütün yıldızlar yandı.</p></div>' : `<div class="det"><div class="row" style="margin:0"><button class="btn gold" data-a="glbes" data-v="${k}" ${ok ? '' : 'disabled'}>${k === 'binek' ? 'Besle' : 'Tüy ekle'}</button><button class="btn sec" data-a="glbec" data-v="${k}" ${ok ? '' : 'disabled'}>Basamağa kadar</button><span class="cost">${bd.m} ${Y.mad}, ${fmt(bd.au)} altın${f > 0 ? ` · SG <b class="up">+${Sg.kisa(f)}</b>` : ''}</span></div><p class="note" style="margin-top:8px">Her seferinde tutar. ${10 - y} yıldız sonra ${b + 1}. basamak: <b>${Y.bs[b + 1]}</b>.</p></div>`}
 <h3>Verdiği güç</h3>${T || T2 ? Guc.sat(T2 || T, T && T2 ? T : null) : ''}<p class="note">Yıldızlar bütün ${k === 'binek' ? 'bineklerin' : 'kanatların'} için geçerlidir. Yenisini taksan da kaybolmaz.</p>
-<h3>Basamaklar</h3><div class="kzs">${Y.bs.slice(1).map((a, i) => `<div class="${b > i ? 'var' : ''}"><b>${a}</b><small>${(i + 1) * 10} yıldız: ${k === 'binek' ? ['nallarından ışık saçılır', 'yelesinden kor dökülür', 'bastığı yerde halka açılır', 'ardında yıldız tozu kalır', 'göğün bütün ışığını taşır'][i] : ['tüylerinden ışık süzülür', 'kanatların büyür', 'damarları tutuşur', 'açılınca göğü örter', 'en geniş, en parlak biçim'][i]}</small></div>`).join('')}</div>
+<h3>Basamaklar</h3><div class="kzs">${Y.bs.slice(1).map((a, i) => `<div class="${b > i ? 'var' : ''}"><b>${a}</b><small>${(i + 1) * 10} yıldız: ${k === 'binek' ? ['nallarından ışık saçılır', 'zırhını kuşanır, yelesinden kor dökülür', 'bastığı yerde halka açılır', 'ardında yıldız tozu kalır', 'göğün bütün ışığını taşır'][i] : ['tüylerinden ışık süzülür', 'kanatların büyür', 'damarları tutuşur', 'açılınca göğü örter', 'en geniş, en parlak biçim'][i]}</small></div>`).join('')}</div>
 <h3>${Y.mad[0].toLocaleUpperCase('tr') + Y.mad.slice(1)} nereden gelir?</h3><p>${ned}</p>`;
   },
   stage(U_) {
-    const S = G.S, t = U_.tab; if (t === 'binek') { const i = S.mt || 0, m = MOUNTS[i]; return [Stage.mount(m.k), { h: 3.1, w: 3.4, c: YILR[Gelis.basamak('binek')] || '#8fd4ff', yaw: .7 }, m.ad, m.ad]; }
+    const S = G.S, t = U_.tab; if (t === 'binek') { const i = S.mt || 0, m = MOUNTS[i]; return [Stage.mount(bnkK(m.k)), { h: 3.1, w: 3.4, c: YILR[Gelis.basamak('binek')] || '#8fd4ff', yaw: .7 }, m.ad, m.ad]; }
     if (t === 'kanat') { const p = JSON.parse(JSON.stringify(G.pl.p)); if (!p.wn) p.wn = ['#ffb23e', '#fff6e6', 0]; p.wn[3] = Gelis.basamak('kanat'); return [Stage.hero(p), { h: 2.7, w: 2.8, c: p.wn[0], yaw: PI + .5 }, YIL.kanat.bs[Gelis.basamak('kanat')], 'kanat']; }
     const b = Gelis.soyum(); return [Stage.hero(G.pl.p), { h: 2.4, w: 1.8, c: t === 'soy' && b && b.n > 1 ? SOYL[b.i].c : CCOL[S.cls], yaw: .35 }, S.name, 'güç'];
   }

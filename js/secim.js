@@ -23,7 +23,7 @@ const Secim = {
     const a = Title.S, L = this.raf(a); try { localStorage.setItem('ulukayin2.onceki', JSON.stringify(a)); } catch (e) { /* yedek için yer yok */ }
     if (L.length) { const q = L[0]; this.yerine(q, a); q.seen = Date.now(); localStorage.setItem(Net.yer, JSON.stringify(q)); this.yaz(L.slice(1)); Title.o_ = null; Title.open(q); } else { Title.o_ = null; Title.rp = [].concat(a.rp || [], a.kim).slice(-8); try { localStorage.removeItem(Net.yer); } catch (e) { } Title.open(null); } UI.toast(a.name + ' silindi');
   },
-  yuz(S) { const g = Title.gor(S); return g ? Icon.hero(g.l, g.w) : Icon.hero({ cls: S.cls, body: S.body, dye: S.dye, skin: S.skin, hair: S.hair, tier: 2 }); },
+  yuz(S) { const g = Title.gor(S); return g ? Icon.hero(g.l, g.w) : Icon.hero({ cls: S.cls, body: S.body, dye: S.dye, skin: S.skin, hair: S.hair, yz: Cehre.kod(S), tier: 2 }); },
   kart(S) {
     const L = this.raf(S), n = L.length + 1; let h = `<div class="card make back"><div class="cont"><img alt="" src="${this.yuz(S)}"><div><b>${esc(S.name)}</b>${titleOf(S.lvl)}<span class="svy">${S.sv || sev(S.lvl)}. seviye ${CLS[S.cls].ad}</span></div></div>`;
     if (!Net.gm) h += `<div class="kahl" role="group" aria-label="Kahramanların">${[S, ...L].map((q, i) => `<button data-k="${i ? esc(q.kim) : ''}" aria-pressed="${!i}"><img alt="" src="${this.yuz(q)}"><b>${esc(q.name)}</b><small>${q.sv || sev(q.lvl)}</small></button>`).join('')}${n < this.EN ? `<button class="yeni" data-k="+"><i>${ic('arti')}</i><b>Yeni</b><small>kahraman</small></button>` : ''}</div>`;

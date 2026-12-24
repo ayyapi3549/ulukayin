@@ -1,5 +1,7 @@
 'use strict';
 /* ==================== OYUN VERİLERİ ==================== */
+/** sınıfın ikinci silahı */
+const IKT = { alp: 'mizrak', yayci: 'arbalet', kam: 'davul', boru: 'balta' };
 const CLS = {
   alp: { ad: 'Alp', soz: 'Kılıçla konuşan bozkır eri', hp: 1.25, atk: 1, def: 1.25, spd: 1, rng: 2.9, kit: 1.36, cd: .56, stat: 'Dayanıklı · Yakın', dye: 0, sk: [
     { ad: 'Yarma', ic: 'dash', cd: 5, mp: 14, k: 2.9, r: 3.2, d: 'Hedefe atılıp önündeki herkesi biçer.' }, { ad: 'Kasırga', ic: 'spin', cd: 8, mp: 22, k: 4.1, r: 5, d: 'Dönen kılıç çevresindekileri doğrar.' },
@@ -36,36 +38,47 @@ const adla = (on, ad) => on + ' ' + (/’n?[iıuü]n$/.test(on) ? IYE[ad] || ad 
 const MOB = {
   kurt: { ad: 'Kır Kurdu', lv: 1, bi: 1, hp: 1, atk: 1, spd: 4.6, xp: 1, r: 0.30 },
   domuz: { ad: 'Yaban Domuzu', lv: 3, bi: 1, hp: 1.35, atk: 1.05, spd: 4, xp: 1.2, r: 0.45 },
+  sirtlan: { ad: 'Gece Sırtlanı', lv: 4, bi: 1, hp: 1.2, atk: 1.15, spd: 4.9, xp: 1.25, r: 0.32 },
   haydut: { ad: 'Taş Çakal', lv: 5, bi: 1, hp: 1.15, atk: 1.2, spd: 5, xp: 1.3, r: 0.26 },
+  boga: { ad: 'Bozkır Boğası', lv: 6, bi: 1, hp: 2, atk: 1.2, spd: 4.2, xp: 1.8, r: 0.62, ez: { r: 2.7, w: .95 } },
   cin: { ad: 'Orman Cini', lv: 7, bi: 2, hp: .95, atk: 1.15, spd: 4.8, xp: 1.1, r: 0.26, uz: { r: 7.5, c: '#9be24a', s: .15, sp: 15 } },
   kutuk: { ad: 'Kütükayak', lv: 9, bi: 2, hp: 1.7, atk: 1.1, spd: 3, xp: 1.6, r: 0.66, ez: { r: 2.8, w: .95 } },
+  vasak: { ad: 'Alaca Vaşak', lv: 10, bi: 2, hp: 1.05, atk: 1.35, spd: 6, xp: 1.35, r: 0.28 },
+  orumcek: { ad: 'Ağ Ana', lv: 11, bi: 2, hp: 1.15, atk: 1.25, spd: 4.4, xp: 1.4, r: 0.52, uz: { r: 7.5, c: '#eef4ff', s: .17, sp: 15 } },
   sigin: { ad: 'Kızıl Sığın', lv: 12, bi: 2, hp: 1.4, atk: 1.35, spd: 5.4, xp: 1.5, r: 0.40 },
   engerek: { ad: 'Kum Engereği', lv: 14, bi: 3, hp: 1.05, atk: 1.35, spd: 4.4, xp: 1.2, r: 0.19, uz: { r: 7, c: '#a8d83a', s: .14, sp: 16 } },
   yelkusu: { ad: 'Yelkuşu', lv: 16, bi: 3, hp: 1.1, atk: 1.4, spd: 5.6, xp: 1.4, r: 0.33 },
+  keler: { ad: 'Kum Keleri', lv: 17, bi: 3, hp: 1.3, atk: 1.35, spd: 4.6, xp: 1.45, r: 0.42 },
+  akrep: { ad: 'Taş Akrep', lv: 18, bi: 3, hp: 1.55, atk: 1.45, spd: 4, xp: 1.65, r: 0.62 },
   tasbebek: { ad: 'Taşbebek', lv: 19, bi: 3, hp: 2, atk: 1.25, spd: 2.8, xp: 1.8, r: 0.86, ez: { r: 3.1, w: 1 } },
   karakon: { ad: 'Karakoncolos', lv: 23, bi: 4, hp: 1.45, atk: 1.4, spd: 4.7, xp: 1.4, r: 0.62 },
   buzcuk: { ad: 'Buzcuk', lv: 24, bi: 4, hp: .85, atk: 1.3, spd: 4.4, xp: 1.05, r: 0.30, sp: '#cfeeff', sr: 3, ss: .2, uz: { r: 8.5, c: '#8fdcff', s: .15, sp: 17 } },
   buzkurdu: { ad: 'Buz Kurdu', lv: 26, bi: 4, hp: 1.25, atk: 1.55, spd: 6, xp: 1.4, r: 0.38 },
+  karparsi: { ad: 'Kar Parsı', lv: 27, bi: 4, hp: 1.15, atk: 1.7, spd: 6.4, xp: 1.5, r: 0.30 },
   buzkaya: { ad: 'Buz Kaya', lv: 28, bi: 4, hp: 2.3, atk: 1.55, spd: 2.7, xp: 2, r: 0.85, sp: '#cfeeff', sr: 3, ss: .25, ez: { r: 3.4, w: 1.05, c: '#8fdcff' } },
   ayi: { ad: 'Ak Ayı', lv: 29, bi: 4, hp: 2.2, atk: 1.5, spd: 4.2, xp: 2, r: 0.70 },
+  mamut: { ad: 'Yavru Mamut', lv: 30, bi: 4, hp: 2.5, atk: 1.55, spd: 3.4, xp: 2.2, r: 0.95, ez: { r: 3.4, w: 1.05, c: '#cfe8ff' } },
   kormos: { ad: 'Körmös', lv: 32, bi: 5, hp: 1.4, atk: 1.65, spd: 5, xp: 1.5, r: 0.47, sp: '#ff5a1c' },
   kivilcim: { ad: 'Kıvılcım', lv: 33, bi: 5, hp: .8, atk: 1.4, spd: 5.6, xp: 1.1, r: 0.34, sp: '#ffa03a', sr: 16, ss: .34, uz: { r: 9, c: '#ffae3a', s: .15, sp: 18 } },
+  korteke: { ad: 'Kor Teke', lv: 35, bi: 5, hp: 1.35, atk: 1.75, spd: 5.8, xp: 1.6, r: 0.40, sp: '#ff7a24', sr: 5, ss: .26 },
   tazi: { ad: 'Alev Tazısı', lv: 36, bi: 5, hp: 1.3, atk: 1.85, spd: 6.6, xp: 1.6, r: 0.33, sp: '#ff8a2a' },
   komur: { ad: 'Kömür Golemi', lv: 38, bi: 5, hp: 2.3, atk: 1.75, spd: 2.8, xp: 2.1, r: 0.78, sp: '#ff7a24', sr: 9, ss: .26, ez: { r: 3.3, w: 1.05, c: '#ff5a1c' } },
   alev: { ad: 'Alev Ruhu', lv: 40, bi: 5, hp: 1.35, atk: 1.7, spd: 4.4, xp: 1.6, r: 0.42, sp: '#ff8a26', sr: 26, ss: .5, uz: { r: 10, c: '#ff7a1c', s: .26, sp: 13, y: 2.2, b: 2.2 } },
-  evren: { ad: 'Kara Evren', lv: 41, bi: 5, hp: 2.3, atk: 1.9, spd: 4.6, xp: 2.4, r: 0.33, sp: '#ff5a1c' }
+  evren: { ad: 'Kara Evren', lv: 41, bi: 5, hp: 2.3, atk: 1.9, spd: 4.6, xp: 2.4, r: 0.33, sp: '#ff5a1c' },
+  demirer: { ad: 'Yeraltı Eri', lv: 43, bi: 5, hp: 1.9, atk: 1.95, spd: 4.8, xp: 2.1, r: 0.46, sp: '#ff5a1c', sr: 4, ss: .24 }
 };
-const MOBS_BY = [[], ['kurt', 'domuz', 'haydut'], ['cin', 'kutuk', 'sigin'], ['engerek', 'yelkusu', 'tasbebek'], ['karakon', 'buzcuk', 'buzkurdu', 'buzkaya', 'ayi'], ['kormos', 'kivilcim', 'tazi', 'komur', 'alev', 'evren']];
+const MOBS_BY = [[], ['kurt', 'domuz', 'sirtlan', 'haydut', 'boga'], ['cin', 'kutuk', 'vasak', 'orumcek', 'sigin'], ['engerek', 'yelkusu', 'keler', 'akrep', 'tasbebek'], ['karakon', 'buzcuk', 'buzkurdu', 'karparsi', 'buzkaya', 'ayi', 'mamut'], ['kormos', 'kivilcim', 'korteke', 'tazi', 'komur', 'alev', 'evren', 'demirer']];
 /** sürüye karışan ikinci tür: yakından vuranların arkasında uzaktan vuran durur */
-const MOBES = { kutuk: 'cin', ayi: 'buzcuk', buzkaya: 'buzcuk', komur: 'kivilcim', tazi: 'kivilcim', evren: 'alev' };
+const MOBES = { kutuk: 'cin', ayi: 'buzcuk', buzkaya: 'buzcuk', komur: 'kivilcim', tazi: 'kivilcim', evren: 'alev', mamut: 'buzcuk', demirer: 'alev' };
 const BOSS = {
   tepegoz: { ad: 'Tepegöz', un: 'Bozkırın Tek Gözlü Belası', bi: 1, sc: 4.2 },
   sahmeran: { ad: 'Şahmeran', un: 'Yılanların Şahı', bi: 3, sc: 4 },
-  erlik: { ad: 'Erlik Han', un: 'Yeraltının Efendisi', bi: 5, sc: 4.6 }
+  erlik: { ad: 'Erlik Han', un: 'Yeraltının Efendisi', bi: 5, sc: 4.6 },
+  kizilbey: { ad: 'Kızıl Tepe Beyi', un: 'Dört Boynuzlu Savaş Beyi', bi: 2, sc: 4.1, c: '#ff5a3a', sira: ['vur', 'atil', 'dalga', 'vur', 'yavru'] }
 };
-const BOSS_ORDER = ['tepegoz', 'sahmeran', 'erlik'];
+const BOSS_ORDER = ['tepegoz', 'kizilbey', 'sahmeran', 'erlik'];
 /* bölge ustaları: görevlerde çıkan iri canavarlar */
-const ELITE = { bozata: { ad: 'Boz Ata', of: 'kurt', sc: 2.1, lv: 6 }, alkarisi: { ad: 'Orman Anası', of: 'kutuk', sc: 1.9, lv: 13 }, kulkedisi: { ad: 'Yedi Başlı Yel', of: 'yelkusu', sc: 2.6, lv: 21 }, ayazbey: { ad: 'Ayaz Beyi', of: 'karakon', sc: 2.1, lv: 30 } };
+const ELITE = { bozata: { ad: 'Boz Ata', of: 'kurt', m: 'bozata', sc: 2.15, lv: 6 }, alkarisi: { ad: 'Orman Anası', of: 'kutuk', m: 'ormanana', sc: 2, lv: 13 }, kulkedisi: { ad: 'Yedi Başlı Yel', of: 'yelkusu', m: 'yediyel', sc: 2.05, lv: 21 }, ayazbey: { ad: 'Ayaz Beyi', of: 'karakon', m: 'ayazbeyi', sc: 2, lv: 30 } };
 
 /* ---------- petler ---------- */
 const EL = { ates: { ad: 'Ateş', c: '#ff6a2a' }, su: { ad: 'Su', c: '#3aa8f0' }, yel: { ad: 'Yel', c: '#a8f0d8' }, toprak: { ad: 'Toprak', c: '#c89a4a' }, isik: { ad: 'Işık', c: '#ffe07a' }, golge: { ad: 'Gölge', c: '#a86af0' }, buz: { ad: 'Buz', c: '#9ae4ff' }, simsek: { ad: 'Şimşek', c: '#f0e03a' } };

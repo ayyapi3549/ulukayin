@@ -97,7 +97,7 @@ const Destan = {
   bol(q) { let b = 0; for (let i = 0; i < BOLUM.length; i++) if (BOLUM[i].q <= q) b = i; return b; },
   get y() { const a = G.S.ar; return a && YAN.find(q => q.id === a.k); },
   yuz(k) {
-    if (k === 'sen') return { ad: G.S.name, img: Icon.hero(G.pl.p.l, G.pl.p.w) }; const n = NPC[k]; if (n) return { ad: n.ad, rol: n.rol, img: Icon.hero(n.o) }; const E = ELITE[k]; if (E) return { ad: E.ad, rol: 'Ulu koruyucu', img: Icon.mob(E.of) }; if (k === 'kapl') return { ad: 'Dünyayı Taşıyan', img: '' }; const M = MOB[k] || BOSS[k]; return { ad: M?.ad || '', img: M ? Icon.mob(k) : '' };
+    if (k === 'sen') return { ad: G.S.name, img: Icon.hero(G.pl.p.l, G.pl.p.w) }; const n = NPC[k]; if (n) return { ad: n.ad, rol: n.rol, img: Icon.hero(n.o) }; const E = ELITE[k]; if (E) return { ad: E.ad, rol: 'Ulu koruyucu', img: Icon.mob(E.m || E.of) }; if (k === 'kapl') return { ad: 'Dünyayı Taşıyan', img: '' }; const M = MOB[k] || BOSS[k]; return { ad: M?.ad || '', img: M ? Icon.mob(k) : '' };
   },
 
   /* ---------- konuşma ---------- */

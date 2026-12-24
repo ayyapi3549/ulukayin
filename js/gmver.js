@@ -50,7 +50,7 @@ const Hed = {
     if (t === 'gem') { const g = this.gem(v); return g ? (g.n > 1 ? g.n + ' × ' : '') + g.l + '. basamak ' + TASL[g.k].ad : ''; } if (t === 'yem') return fmt(v) + ' ' + YIL.binek.mad; if (t === 'tuy') return fmt(v) + ' ' + YIL.kanat.mad; return '';
   },
   im([t, v], sv) {
-    const r = (s, x = '') => `<img alt="" ${x} src="${s}">`; if (HRS[t]) return r(HRS[t]); if (t === 'esy') { const it = this.esya(v, 0, sv); return it ? r(Icon.item(it, G.S.cls)) : ''; } if (t === 'yav') { const p = this.yav(v); return p ? r(Icon.pet(p.g)) : ''; } if (t === 'bnk') return MOUNTS[v] ? r(Icon.mob(MOUNTS[v].k)) : ''; if (t === 'at') return r(Icon.mob('y' + parseInt(v)));
+    const r = (s, x = '') => `<img alt="" ${x} src="${s}">`; if (HRS[t]) return hrsR(t); if (t === 'esy') { const it = this.esya(v, 0, sv); return it ? r(Icon.item(it, G.S.cls)) : ''; } if (t === 'yav') { const p = this.yav(v); return p ? r(Icon.pet(p.g)) : ''; } if (t === 'bnk') return MOUNTS[v] ? r(Icon.mob(MOUNTS[v].k)) : ''; if (t === 'at') return r(Icon.mob('y' + parseInt(v)));
     if (t === 'unv') { const u = UNV.find(q => q.k === v); return u ? `<span class="hun">${Unvan.yaz(u)}</span>` : ''; } if (t === 'gem') { const g = this.gem(v); return g ? `<span class="htas">${tasSvg(g.k, g.l)}</span>` : ''; } if (t === 'slh' || t === 'tkm') return r(Icon.item(this.esya({ s: t === 'slh' ? 'silah' : 'zirh', ra: t === 'slh' ? +v : 2, up: 0, lv: 0, t: t === 'slh' ? 'n' : v }, 0), G.S.cls));
     const x = susOf(t, v); return x ? susIc(t, x) : odIc([t, v]);
   },
@@ -94,7 +94,7 @@ const HedV = {
   alan() { const u = Gm.f.u?.[0], o = u && [...G.others.entries()].find(([id]) => String(id).slice(0, 9) === u)?.[1]; return { c: this.f.c || o?.p?.c || G.S.cls, sv: o?.sv || G.S.sv, o }; },
   liste(t = this.f.t) {
     const f = this.f; if (t === 'esy') return Object.keys(SLOT).flatMap(s => ['n', 'z', 'b'].map(e => [t, `${s}.${f.ra}.${f.up}.${f.lv}.${e}`])).concat([0, 1].map(i => [t, `${Gan.U_()[i].s}.${Math.max(3, f.ra)}.${f.up}.${f.lv}.u${i}`]));
-    if (t === 'yav') return HPET.map((_, i) => [t, `${i}.${f.pr}.${f.pl}`]); if (t === 'bnk') return MOUNTS.slice(0, YILB).map((_, i) => [t, String(i)]); if (t === 'at') return DON.map((_, i) => [t, `${i}.${f.ak}`]); if (t === 'unv') return UNV.filter(u => !u.vip && !u.gm).map(u => [t, u.k]); if (t === 'gem') return TASK.map(k => [t, `${k}.${f.gl}.${f.gn}`]); return SUS[t].map(x => [t, x.k]);
+    if (t === 'yav') return HPET.map((_, i) => [t, `${i}.${f.pr}.${f.pl}`]); if (t === 'bnk') return MOUNTS.slice(0, YILB).map((_, i) => [t, String(i)]); if (t === 'at') return DON.map((_, i) => [t, `${i}.${f.ak}`]); if (t === 'unv') return UNV.filter(u => !u.vip && !u.gm).map(u => [t, u.k]); if (t === 'gem') return TASK.map(k => [t, `${k}.${f.gl}.${f.gn}`]); return SUS[t].filter(x => x.k !== 'gm').map(x => [t, x.k]);
   },
   /** değer değişse de aynı parça seçili kalır */
   no(t = this.f.t) { return clamp(this.f.k[t] | 0, 0, this.liste(t).length - 1); },

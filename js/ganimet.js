@@ -82,7 +82,7 @@ const Gan = {
   yol(k) { const K = KANK[k]; return [K.y[0].toLocaleUpperCase('tr') + K.y.slice(1) + ', ' + yuz(K.o) + ' olasılık', 'Her seferinde bir telek gelir, ' + K.n + ' telekte kanat kesin senindir', 'Satılmaz']; },
   telekKart(k) {
     const K = KANK[k]; if (!K) return ''; const z = this.d.kz[k]; if (Dukkan.var_('kanat', k)) return z ? `<p class="note">${new Date(z[0]).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} günü ${z[1]}. telekte kazandın.</p>` : ''; const n = this.say(k), h = this.hak(k);
-    return `<div class="telek"><span class="bar xp"><u style="transform:scaleX(${(n / K.n).toFixed(3)})"></u></span><small>${n} / ${K.n} telek · ${h.n ? 'bugün ' + h.n + ' tam şanslı denemen var' : 'bugünkü denemelerin bitti, yarın ' + KHAK + ' tane daha'}</small></div>`;
+    return `<div class="telek">${smR('telek')}<span class="bar xp"><u style="transform:scaleX(${(n / K.n).toFixed(3)})"></u></span><small>${n} / ${K.n} telek · ${h.n ? 'bugün ' + h.n + ' tam şanslı denemen var' : 'bugünkü denemelerin bitti, yarın ' + KHAK + ' tane daha'}</small></div>`;
   },
 
   /* ---------- ganimet yerleri ---------- */

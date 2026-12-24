@@ -31,7 +31,7 @@ const Tus = {
   },
   /** resimler: sınıfa, silaha, bineğe ve yoldaşa göre */
   dolu() {
-    const S = G.S, K = becl(); $$('.sk').forEach((b, i) => { this.res(b, K[i].ic); b.setAttribute('aria-label', K[i].ad); }); this.vur(UI.near); const m = $('#mnt'), mi = Yilki.mt ?? Bnk.od ?? (S.mt || 0), k = mi >= YILB ? 'yb' + (mi - YILB) : MOUNTS[mi]?.k; if (m._k !== k) { m._k = k; $('img', m)?.remove(); m.insertAdjacentHTML('beforeend', `<img alt="" src="${Icon.mob(k)}">`); } const e = $('#slh'); if (e) { const g = Object.assign(G.weaponH(), { t: Mizrak.on ? 'kilic' : 'mizrak' }), u = JSON.stringify(g); if (e._u !== u) { e._u = u; $('img', e).src = Icon.weapon(Silah.giy(g, Dukkan.sus().si)); } }
+    const S = G.S, K = becl(); $$('.sk').forEach((b, i) => { this.res(b, K[i].ic); b.setAttribute('aria-label', K[i].ad); }); this.vur(UI.near); const m = $('#mnt'), mi = Yilki.mt ?? Bnk.od ?? (S.mt || 0), k = mi >= YILB ? 'yb' + (mi - YILB) : MOUNTS[mi]?.k; if (m._k !== k) { m._k = k; $('img', m)?.remove(); m.insertAdjacentHTML('beforeend', `<img alt="" src="${Icon.mob(k)}">`); } const e = $('#slh'); if (e) { const g = Object.assign(G.weaponH(), { t: IKA[S.cls][Mizrak.iks ? 0 : 3] }), u = JSON.stringify(g); if (e._u !== u) { e._u = u; $('img', e).src = Icon.weapon(Silah.giy(g, Dukkan.sus().si)); } }
   },
   /** ortadaki tuş: elindeki silah; yakında biri varsa onun yüzü */
   vur(nr) {

@@ -80,10 +80,10 @@ class Giysi {
   dispose() { this.gone = 1; if (!this.mesh) return; this.mesh.removeFromParent(); this.koz.removeFromParent(); this.koz.material.dispose(); this.tas.removeFromParent(); this.mat.dispose(); this.mesh.skeleton.dispose(); }
 }
 /** gövde, kumaşı da inince görünür: arada eteksiz an olmaz */
-{ const ld = Mdl.load; Mdl.load = function (n, ...a) { const r = ld.call(this, n, ...a), k = String(n).startsWith('kt_') && n.slice(3); return k && GYS[k] ? Promise.all([r, ld.call(this, 'gy_' + k)]).then(q => q[0]) : r; }; }
+{ const ld = Mdl.load; Mdl.load = function (n, ...a) { const r = ld.call(this, n, ...a), k = String(n).startsWith('kt_') && n.slice(3).replace(/_f$/, ''); return k && GYS[k] ? Promise.all([r, ld.call(this, 'gy_' + k)]).then(q => q[0]) : r; }; }
 {
   const H = Human.prototype, ft = H.fit, up = H.update, ds = H.dispose, gh = H.ghost;
-  H.fit = function (t) { ft.call(this, t); const k = this.o.npc ? '' : this.o.cos; if (GYS[k] && this.name === 'kt_' + k) this.gy = new Giysi(this, k); };
+  H.fit = function (t) { ft.call(this, t); const k = this.o.npc ? '' : this.o.cos; if (GYS[k] && this.name.replace(/_f$/, '') === 'kt_' + k) this.gy = new Giysi(this, k); };
   H.update = function (dt, st) { const sn = this.snap; up.call(this, dt, st); if (this.gy && this.root.visible && this.mesh) { if (sn) this.gy.sn = 1; this.gy.adim(Math.min(dt, .1), st); } };
   H.dispose = function () { this.gy?.dispose(); ds.call(this); }; H.ghost = function (o) { this.gy?.dispose(); this.gy = null; return gh.call(this, o); };
 }

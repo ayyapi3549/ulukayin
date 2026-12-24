@@ -4,19 +4,28 @@
    Ata Sınavı: yalnız senin girdiğin meydan. Elli beş basamak, her basamakta bir öncekinden güçlü boss.
    Kızıl Ada sayfası (ada.js) üçüncü sekmede durur. */
 const SBG = 3, SBPAY = .03, SBO = [78, 20.6, 1.4], SBKES = 5, SBULU = 40;
-const TEKN = 55, TEKG = 3, TEKS = 210, TEKKES = 7, TEKO = [32, 56, 11, 1], TEKD = ['Genç', '', 'Azgın', 'Ulu', 'Kadim'];
+const TEKN = 55, TEKG = 3, TEKS = 210, TEKKES = 7, TEKO = [32, 56, 11, 1], TEKD = ['', 'Azgın', 'Ulu', 'Kadim'];
 const TEKL = (() => {
   const A = ADAB.map(b => Object.assign({}, b)), B = [
     { k: 'tepegoz', m: 'tepegoz', ad: BOSS.tepegoz.ad, sc: 2.9, c: '#ffb04a', sira: ['vur', 'yagmur', 'atil', 'vur'], ip: 'Kaya fırlatır. Yerdeki halka kapanmadan çık.' },
     { k: 'sahmeran', m: 'sahmeran', ad: BOSS.sahmeran.ad, sc: 2.9, c: '#4aff9a', sira: ['yagmur', 'dalga', 'cizgi', 'halka'], fis: 1, ip: 'Zehri yerde fışkırır. Yerinde durma, hep yürü.' },
-    { k: 'erlik', m: 'erlik', ad: BOSS.erlik.ad, sc: 3.2, c: '#ff4a22', sira: ['halka', 'cizgi', 'yagmur', 'vur', 'yavru'], yav: ['kormos', 'tazi'], ip: 'Öfkesi arttıkça hızlanır. Şifayı sona sakla.' }
-  ]; return [A[0], A[1], A[2], B[0], A[3], A[4], B[1], A[5], A[6], B[2], A[7]];
+    { k: 'erlik', m: 'erlik', ad: BOSS.erlik.ad, sc: 3.2, c: '#ff4a22', sira: ['halka', 'cizgi', 'yagmur', 'vur', 'yavru'], yav: ['kormos', 'tazi'], ip: 'Öfkesi arttıkça hızlanır. Şifayı sona sakla.' },
+    { k: 'bozata', m: 'bozata', ad: 'Boz Ata', sc: 2.7, c: '#ffc27a', sira: ['atil', 'vur', 'atil', 'yavru'], yav: ['kurt', 'sirtlan'], ip: 'Yolu işaretleyip koşar. Çizginin dışına yuvarlan.' },
+    { k: 'ormanana', m: 'ormanana', ad: 'Orman Anası', sc: 1.9, c: '#9be24a', sira: ['yagmur', 'yavru', 'vur', 'dalga'], yav: ['orumcek', 'cin'], fis: 1, ip: 'Yavrularını çağırır. Önce onları temizle.' },
+    { k: 'yediyel', m: 'yediyel', ad: 'Yedi Başlı Yel', sc: 2, c: '#8fdcff', sira: ['cizgi', 'atil', 'yagmur', 'cizgi'], ip: 'Her baş ayrı yöne üfler. Işınların arasında dur.' },
+    { k: 'balbalbey', m: 'balbalbey', ad: 'Balbal Bey', sc: 1.95, c: '#ffb04a', sira: ['vur', 'dalga', 'vur', 'halka'], fis: 1, ip: 'Ağır vurur, geç doğrulur. Vuruşundan sonra yüklen.' },
+    { k: 'ayazbeyi', m: 'ayazbeyi', ad: 'Ayaz Beyi', sc: 2, c: '#9fe0ff', sira: ['halka', 'yagmur', 'atil', 'yavru'], yav: ['buzcuk', 'karparsi'], ip: 'Halka çizince dibine gir, kenarda kalan donar.' },
+    { k: 'kizilbey', m: 'kizilbey', ad: 'Kızıl Tepe Beyi', sc: 2.3, c: '#ff5a3a', sira: ['atil', 'vur', 'cizgi', 'vur', 'yavru'], yav: ['tazi', 'demirer'], ip: 'Üst üste vurur. Üçüncü vuruştan sonra karşılık ver.' },
+    { k: 'ayazkagan', m: 'ayazkagan', ad: 'Ayaz Kağan', sc: 2.2, c: '#7ad0ff', sira: ['halka', 'dalga', 'yagmur', 'atil'], fis: 1, ip: 'Önce halka, ardından dalga gelir. İçeri gir, sonra kaç.' },
+    { k: 'abra', m: 'abra', ad: 'Abra', sc: 1.6, c: '#ff5a2a', sira: ['cizgi', 'atil', 'halka', 'yagmur'], ip: 'Dört yana ışın salar, ardından atılır. Hiç durma.' },
+    { k: 'yerkagan', m: 'yerkagan', ad: 'Yer Kağanı', sc: 2.2, c: '#7aff8a', sira: ['vur', 'dalga', 'halka', 'yagmur', 'vur'], fis: 1, ip: 'Adımı yeri sarsar. Dalga geçince içeri gir.' }
+  ], H = Object.fromEntries([...A, ...B].map(b => [b.k, b])); return 'bozata alabas ormanana kokbas bulan yediyel tepegoz balbalbey demir ayazbeyi yelbe sahmeran kizilbey karakura ayazkagan yutpa abra erlik yerkagan karas'.split(' ').map(k => H[k]);
 })();
 const tekLv = n => Math.max(2, Math.round(2 + (n - 1) * 98 / (TEKN - 1)));
 
 /* ---------- saat bossu ---------- */
 const Saat = {
-  ep: (t = Date.now() / 1000) => Math.floor(t / BP), k: e => BOSS_ORDER[(e % 3 + 3) % 3], bas: e => new Date(e * BP * 1000),
+  ep: (t = Date.now() / 1000) => Math.floor(t / BP), k: e => BOSS_ORDER[(e % BOSS_ORDER.length + BOSS_ORDER.length) % BOSS_ORDER.length], bas: e => new Date(e * BP * 1000),
   get d() { const S = G.S; let d = S.sb; if (!d || typeof d !== 'object') d = S.sb = {}; if (d.g !== gunK()) { d.g = gunK(); d.n = 0; } for (const k of ['n', 's', 'u']) d[k] = d[k] | 0; return d; },
   hak() { return Math.max(0, SBG - this.d.n); },
   /** yeniş yazılır; değerli ödül hakkı varsa harcanır */
@@ -68,9 +77,11 @@ const Tek = {
     const ilk = n > d.en, bes = n % 5 === 0; S.stat.tek = (S.stat.tek | 0) + 1; if (ilk) d.en = n; else { d.n++; d.s++; }
     let c = 1 + (r => { let i = 0; while (i < 3 && r > TEKO[i]) r -= TEKO[i++]; return i; })(rnd() * 100); if (ilk) c = Math.max(c, bes ? 3 : 2); else if (d.s >= TEKKES) c = Math.max(c, 3); if (!ilk && c > 2) d.s = 0;
     G.addXp(dkXp(lv, ilk ? 6 : 8)); G.gold(200 + lv * 70); S.dust += 2; if (bes && ilk) Dukkan.ver('mus', 1, 1); Gelis.dus(1, 1); UI.banner(b.name + ' yenildi', ilk ? n + '. basamak geçildi' + (n < TEKN ? ', sıradaki ' + this.ad(n + 1) : '. Atalar sana baş eğdi') : 'Bugünkü ödül ' + d.n + ' / ' + this.gun, 'boss');
-    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), lv, c); it.kb = 1.07; G.give(it, G.pl.pos); if (ilk && n % TEKL.length === 0) Gan.parcaVer('b', lv, 3, G.pl.pos); G.save(1); }, 1400); Bugun.say('tek'); G.saveLB(); G.save(1);
+    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), lv, c); it.kb = 1.07; G.give(it, G.pl.pos); if (ilk && n % TEKL.length === 0) Gan.parcaVer('b', lv, 3, G.pl.pos); G.save(1); }, 1400); Bugun.say('tek'); this.binek(); G.saveLB(); G.save(1);
   },
-  isik() { return this.hak() > 0 && this.d.en > 0; }
+  isik() { return this.hak() > 0 && this.d.en > 0; },
+  /** sınavın verdiği binekler; eski kayıtlarda geçilmiş basamaklar da sayılır */
+  binek() { if (!G.S.mount) return; const i = MOUNTS.findIndex((m, i) => m.tek && this.d.en >= m.tek && !G.S.mts.includes(i)); if (i > 0) G.gainMount(i, 'Ata Sınavı’nın ' + MOUNTS[i].tek + '. basamağı'); }
 };
 Otag.once(Tek, 'gir'); /* yurttayken önce dünyaya dönülür */
 {
@@ -101,7 +112,7 @@ Otag.once(Tek, 'gir'); /* yurttayken önce dünyaya dönülür */
     tek: {
       sec(U_) { return U_.st.n ||= Math.min(TEKN, Tek.d.en + 1); },
       body(U_) {
-        const kl = kilit('tek'); if (kl) return kl; const d = Tek.d, n = this.sec(U_), q = TEKL[(n - 1) % TEKL.length], sg = G.power(), on = Tek.oner(n), gec = n <= d.en, a0 = clamp(n - 3, 1, TEKN - 7), h = Tek.hak();
+        const kl = kilit('tek'); if (kl) return kl; Tek.binek(); const d = Tek.d, n = this.sec(U_), q = TEKL[(n - 1) % TEKL.length], sg = G.power(), on = Tek.oner(n), gec = n <= d.en, a0 = clamp(n - 3, 1, TEKN - 7), h = Tek.hak();
         return `<div class="adl">${Array.from({ length: 8 }, (_, i) => a0 + i).map(k => { const b = TEKL[(k - 1) % TEKL.length], ac = k <= d.en + 1; return `<button data-a="teksec" data-v="${k}" class="${k === n ? 'sel' : ''} ${ac ? '' : 'uy'}" aria-pressed="${k === n}" style="--c:${b.c}"><img alt="" src="${Icon.mob(b.m)}"><b>${k}.</b><small class="${tekLv(k) > G.S.lvl + 4 ? 'zor' : ''}">${sev(tekLv(k))}. seviye</small><small>${k <= d.en ? 'Geçildi' : ac ? 'Sıradaki' : 'Kapalı'}</small></button>`; }).join('')}</div>
 <div class="det etk" style="--c:${q.c}"><h4>${Tek.ad(n)} <small class="note">${sev(tekLv(n))}. seviye</small></h4><p>${q.ip} Üç buçuk dakikan var, meydanda yalnız sen varsın.</p><p class="note">Önerilen SG <b class="${sg >= on ? 'up' : 'dn'}">${Sg.yaz(on)}</b> · seninki ${Sg.yaz(sg)}</p><div class="row"><button class="btn gold" data-a="tekgir" data-v="${n}" ${n > d.en + 1 || gec && !h ? 'disabled' : ''}>${gec ? 'Yeniden yen' : 'Sınava gir'}</button></div></div>
 <div class="unust"><span><b>${gec ? 'Bugünkü tekrar hakkın' : 'İlk geçiş ödülü'}</b><small>${gec ? (h ? 'Her yeniş aşağıdaki orandan eşya getirir' : 'Yarın üç yenisi gelir') : (n % 5 ? 'En az destansı eşya' : 'En az efsanevi eşya ve bir muska') + (n % TEKL.length ? '' : ', sınıf takımı parçası') + '. Hak harcamaz, yenilsen de yeniden denersin'}</small></span>${gec ? pip(d.n, Tek.gun) : ''}</div>

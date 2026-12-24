@@ -20,40 +20,27 @@ Object.assign(GL, {
 /** varlığın hareket takımı ve becerileri: elindeki silaha bakar */
 const takm = e => e.p.c === 'alp' && e.p.w?.t === 'mizrak' ? 'mizrak' : e.p.c, becl = (c = G.S.cls, mz = c === 'alp' && G.S?.cls === 'alp' && Mizrak.on) => mz && c === 'alp' ? MZSK : CLS[c].sk;
 
+/* Öteki sınıfların ikinci silahı: Yaycı arbalet, Kam davul, Börü çift balta. Gücü ve becerileri aynıdır, yalnız elde duruşu ve görünüşü değişir. */
+const IKA = { alp: ['kilic', 'Kılıç', 'Hızlı, yakın', 'mizrak', 'Mızrak', 'Uzun, geniş, ağır', 'Mızrak elinde: uzun ve geniş vurur', 'Kılıç elinde: hızlı ve yakından vurur'], yayci: ['yay', 'Yay', 'Alıştığın silah', 'arbalet', 'Arbalet', 'Gücü yayla aynı', 'Arbalet elinde', 'Yay elinde'], kam: ['asa', 'Asa', 'Alıştığın silah', 'davul', 'Davul', 'Gücü asayla aynı', 'Davul elinde', 'Asa elinde'], boru: ['pence', 'Hançer', 'Alıştığın silah', 'balta', 'Çift Balta', 'Gücü hançerle aynı', 'Baltalar elinde', 'Hançerler elinde'] };
+Object.assign(GL, {
+  arbalet: '<path d="M12 2v18" class="l" stroke-width="2.600"/><path d="M2.500 10.500C5 5 8.500 3.800 12 3.800s7 1.200 9.500 6.700" class="l" stroke-width="2.200"/><path d="M2.500 10.500 12 13.500l9.500-3" class="t"/><path d="M12 .800l2.400 4h-4.800z"/><path d="M9.500 19.500h5v3h-5z"/>',
+  davul: '<ellipse cx="12" cy="7.500" rx="9" ry="4.200"/><path d="M3 7.500v8.500c0 2.300 4 4.200 9 4.200s9-1.900 9-4.200V7.500" class="l" stroke-width="2"/><path d="M3.500 10l4.500 9M20.500 10 16 19M8 11.500l4 8.500 4-8.500" class="t"/><path d="M20.500 1.500 13 7" class="l" stroke-width="2"/>',
+  balta: '<path d="M7 22 15.500 4" class="l" stroke-width="2.400"/><path d="M14 2.500c3.500-.800 7 1.200 8.300 4.700-2.300 1-3.800 2.900-4.300 5.300-1.200-2.500-3.300-4-6.500-4.500z"/><path d="M13.200 5.200 9 3.500l-1 4 3.700.800z" class="t"/>'
+});
+if (!GL.pence) GL.pence = '<path d="M20.500 2.500 9 14l-2-2z"/><path d="M4.500 11.500l8 8M8.500 15.500 3 21" class="l" stroke-width="2.400"/>';
+if (!GL.yay) GL.yay = '<path d="M6 2c9 2 13 8 13 10s-4 8-13 10" class="l" stroke-width="2.600"/><path d="M6 2v20M2 12h17" class="t"/><path d="M23 12l-5 3v-6z"/>';
+if (!GL.asa) GL.asa = '<path d="M4 22 14.500 9.500" class="l" stroke-width="2.600"/><circle cx="17" cy="6.500" r="4"/><path d="M11.500 6.500a5.500 5.500 0 0 1 5.500-5.500M22.500 6.500a5.500 5.500 0 0 1-5.500 5.500" class="l"/>';
 const Mizrak = {
-  gC: new Map(), sC: {},
+  /** ikinci silah elde mi (bütün sınıflar) */
+  get iks() { const S = G.S; return !!(S && S.mz === 1 && this.acik()); },
   get on() { const S = G.S; return !!(S && S.cls === 'alp' && S.mz === 1 && this.acik()); },
-  acik() { const S = G.S; return S?.cls === 'alp' && S.sv >= MZSV; },
+  acik() { const S = G.S; return !!S && S.sv >= MZSV; },
   /** oyuncunun düz vuruş menzili */
   menzil() { return this.on ? 4.3 : CLS[G.S.cls].rng; },
-  gec(v = !this.on) {
-    const S = G.S, p = G.pl; if (S.cls !== 'alp') return; if (!this.acik()) { UI.toast('Mızrak ' + MZSV + '. seviyede açılır'); return; } if (!p.alive || p.act_ || G.now - (this.t ?? -9) < .8) return; if (p.body.act && /^a\d|spin|delme|cast|roar/.test(p.body.act)) p.body.stop();
-    this.t = G.now; S.mz = v ? 1 : 0; S.mzg = 1; p.cd = Math.max(p.cd, .45); p.cb = -1; G.look(); p.body.wT = 2.2; Snd.fx('swing', 1.2); Snd.fx('crit', .25); Fx.ring(p.pos, 2.4, v ? '#ffd27a' : CCOL.alp, .4); Fx.burst(V3(p.pos.x, p.pos.y + 1.1, p.pos.z), 14, v ? '#ffe2a0' : '#ffb08a', { v: 3.4, s: .28 }); UI.toast(v ? 'Mızrak elinde: uzun ve geniş vurur' : 'Kılıç elinde: hızlı ve yakından vurur'); UI.dirty = 1; UI.full(); G.save(1); if (UI.cur) UI.redraw();
+  gec(v = !this.iks) {
+    const S = G.S, p = G.pl; const A = IKA[S.cls]; if (!this.acik()) { UI.toast(A[4] + ' ' + MZSV + '. seviyede açılır'); return; } if (!p.alive || p.act_ || G.now - (this.t ?? -9) < .8) return; if (p.body.act && /^a\d|spin|delme|cast|roar/.test(p.body.act)) p.body.stop();
+    this.t = G.now; S.mz = v ? 1 : 0; S.mzg = 1; p.cd = Math.max(p.cd, .45); p.cb = -1; G.look(); p.body.wT = 2.2; Snd.fx('swing', 1.2); Snd.fx('crit', .25); Fx.ring(p.pos, 2.4, v ? '#ffd27a' : CCOL[S.cls], .4); Fx.burst(V3(p.pos.x, p.pos.y + 1.1, p.pos.z), 14, v ? '#ffe2a0' : '#ffb08a', { v: 3.4, s: .28 }); UI.toast(A[v ? 6 : 7]); UI.dirty = 1; UI.full(); G.save(1); if (UI.cur) UI.redraw();
   },
-
-  /* ---------- model ---------- */
-  /** kılıç namlusunu keser, doğrultur ve sapın ucuna taşır */
-  uc(t) {
-    const E = this.gC.get(t); if (E) return E; const s = t.s, P = t.lods[0].attributes.position, n = P.count, Y0 = .085, N = 40, D = Array.from({ length: N }, () => [9, -9]), y1 = 1.02; let ym = 0; const px = i => P.getX(i) * s, py = i => P.getY(i) * s, pz = i => P.getZ(i) * s;
-    for (let i = 0; i < n; i++) ym = Math.max(ym, py(i)); const dl = y => clamp(Math.floor((y - Y0) / (ym - Y0) * N), 0, N - 1); for (let i = 0; i < n; i++) { const y = py(i); if (y < Y0) continue; const d = D[dl(y)]; d[0] = Math.min(d[0], pz(i)); d[1] = Math.max(d[1], pz(i)); }
-    for (let i = 1; i < N; i++) if (D[i][0] > 5) D[i] = D[i - 1].slice(); const c0 = D.map(d => (d[0] + d[1]) / 2), C = c0.map((_, i) => { let a = 0, w = 0; for (let j = -4; j <= 4; j++) { const q = c0[clamp(i + j, 0, N - 1)]; a += q; w++; } return a / w; });
-    const A = new Float32Array(n * 3), kc = y => { const u = clamp((y - Y0) / (ym - Y0) * N - .5, 0, N - 1), i = Math.floor(u); return lerp(C[i], C[Math.min(N - 1, i + 1)], u - i); };
-    for (let i = 0; i < n; i++) { const y = py(i), b = sstep(Y0, Y0 + .12, y); A[i * 3] = px(i) * .92 / s; A[i * 3 + 1] = (y1 + (y - Y0) * .60) / s; A[i * 3 + 2] = (pz(i) - kc(Math.max(y, Y0)) * .82 * b) * lerp(.62, .86, b) / s; }
-    const at = new THREE.BufferAttribute(A, 3), L = t.lods.map(g => { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, k === 'position' ? at : g.attributes[k]); const I = g.index.array, o = []; for (let i = 0; i < I.length; i += 3) if (py(I[i]) >= Y0 && py(I[i + 1]) >= Y0 && py(I[i + 2]) >= Y0) o.push(I[i], I[i + 1], I[i + 2]); q.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(o) : new Uint16Array(o), 1)); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.3 / s, 0), .6 / s); q.boundingBox = new THREE.Box3(new THREE.Vector3(-.1 / s, y1 / s, -.2 / s), new THREE.Vector3(.1 / s, (y1 + (ym - Y0) * .6) / s, .2 / s)); return q; });
-    this.gC.set(t, L); return L;
-  },
-  /** sap: ahşap ya da maden gövde, deri sargı, boyunda at kılından tuğ */
-  sapG(g) {
-    const x = g.sk && susOf('silah', g.sk), k = g.sk || 'k' + WKAD(g), E = this.sC[k]; if (E) return E; const b = new GB(), T = [['#5a3b26', '#7a5434', '#a8a49a', '#6a2a22', '#2a1c14'], ['#3c2f2a', '#5a463a', '#b8c4cc', '#1f5a78', '#241a16'], ['#1f3a3c', '#2c5a58', '#c8ccd0', '#1f8a80', '#16201f'], ['#5a1a16', '#8a2a20', '#e0a63c', '#c22a1c', '#2a1410'], ['#20304a', '#34507a', '#f0d890', '#e8eef8', '#18202e'], ['#4a0c0c', '#8a1414', '#ffcf6a', '#ff5a2a', '#200a0a']][x ? 3 : WKAD(g)], [w1, w2, md, tg, dr] = x ? [x.g[0], x.g[0], x.g[2], x.c[0], '#1c1614'] : T, el = x ? .3 : 0;
-    b.add(cyl(.9, 1.06, 10, true), { p: [0, .18, 0], s: [.0165, 1.70, .0165], c: w1, c2: w2, ao: .25, j: .12 });
-    for (const [a, z] of [[-.14, .16], [.34, .58]]) { b.add(cyl(1, 1, 10, true), { p: [0, (a + z) / 2, 0], s: [.0195, z - a, .0195], c: dr, ao: .2 }); for (let i = 0; i < 7; i++) b.add(torus(.18, 10), { p: [0, lerp(a, z, (i + .5) / 7), 0], r: [PI / 2 + .22, 0, 0], s: [.0195, .0195, .024], c: dr, c2: '#6a4a34', ao: .2 }); for (const y of [a, z]) b.add(torus(.26, 12), { p: [0, y, 0], r: [PI / 2, 0, 0], s: .0205, c: md, c2: '#fff4d8', ao: .1 }); }
-    b.add(cyl(.72, 1, 10), { p: [0, .975, 0], s: [.027, .13, .027], c: md, c2: '#fff4d8', ao: .15 }); b.add(torus(.3, 12), { p: [0, .915, 0], r: [PI / 2, 0, 0], s: .028, c: md, ao: .1 }); b.add(sph(10, 7), { p: [0, 1.035, 0], s: [.024, .03, .024], c: md, c2: '#fff4d8' });
-    b.add(cone(8), { p: [0, -.745, 0], r: [PI, 0, 0], s: [.022, .13, .022], c: md, c2: '#fff4d8', ao: .2 }); b.add(torus(.3, 12), { p: [0, -.675, 0], r: [PI / 2, 0, 0], s: .022, c: md, ao: .1 });
-    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, u = .17 + .05 * ((i * 7) % 5) / 4, q = .30 + .12 * (i % 3) / 2; b.add(cone(5), { p: [Math.sin(a) * (.022 + u * q * .5), .905 - u * .5 * Math.cos(q), Math.cos(a) * (.022 + u * q * .5)], r: [PI - q * Math.cos(a), 0, q * Math.sin(a)], s: [.011, u, .011], c: tg, c2: tg, e: el, ao: .5, j: .3 }); }
-    return this.sC[k] = b.build();
-  },
-  get sM() { return this._sm ||= propMat({ glow: 1.2 }); },
-  sap(w, L) { const m = new THREE.Mesh(this.sapG(w.g), this.sM); m.castShadow = true; m.scale.setScalar(L); w.root.add(m); w.sap = m; },
 
   /* ---------- beceriler ---------- */
   /** atılış: çizgi boyunca herkese bir kez */
@@ -65,20 +52,20 @@ const Mizrak = {
   },
 
   /** savaş düğmelerinin yanındaki silah değiştirme düğmesi */
-dugme() { let b = $('#slh'); const a = this.acik(); if (!b) { if (!a) return; b = document.createElement('button'); b.id = 'slh'; b.className = 'ut'; Tus.giydir(b, ''); b.insertAdjacentHTML('beforeend', `<img alt=""><i class="dn">${ic('degis')}</i><kbd>5</kbd>`); b.addEventListener('pointerdown', v => { v.preventDefault(); v.stopPropagation(); Tus.bas(b); this.gec(); }); b.addEventListener('keydown', v => { if (v.key === 'Enter') this.gec(); }); $('#act').append(b); } b.hidden = !a; b.setAttribute('aria-label', this.on ? 'Kılıca geç' : 'Mızrağa geç'); },
+dugme() { let b = $('#slh'); const a = this.acik(); if (!b) { if (!a) return; b = document.createElement('button'); b.id = 'slh'; b.className = 'ut'; Tus.giydir(b, ''); b.insertAdjacentHTML('beforeend', `<img alt=""><i class="dn">${ic('degis')}</i><kbd>5</kbd>`); b.addEventListener('pointerdown', v => { v.preventDefault(); v.stopPropagation(); Tus.bas(b); this.gec(); }); b.addEventListener('keydown', v => { if (v.key === 'Enter') this.gec(); }); $('#act').append(b); } b.hidden = !a; b.setAttribute('aria-label', IKA[G.S.cls][this.iks ? 1 : 4] + ': silah değiştir'); },
 
   /* ---------- sayfa ---------- */
   secim() {
-    const S = G.S; if (S.cls !== 'alp') return ''; const a = this.acik(), o = this.on, B = (v, i, ad, s) => `<button data-a="mzsec" data-v="${v}" class="${o === !!v ? 'sel' : ''}" aria-pressed="${o === !!v}" ${a || !v ? '' : 'disabled'}>${ic(i)}<b>${ad}</b><small>${s}</small></button>`;
-    return `<div class="mzs">${B(0, 'kilic', 'Kılıç', 'Hızlı, yakın')}${B(1, 'mizrak', 'Mızrak', a ? 'Uzun, geniş, ağır' : MZSV + '. seviyede açılır')}</div>`;
+    const S = G.S, A = IKA[S.cls], a = this.acik(), o = this.iks, B = (v, i, ad, s) => `<button data-a="mzsec" data-v="${v}" class="${o === !!v ? 'sel' : ''}" aria-pressed="${o === !!v}" ${a || !v ? '' : 'disabled'}>${ic(i)}<b>${ad}</b><small>${s}</small></button>`;
+    return `<div class="mzs">${B(0, A[0], A[1], A[2])}${B(1, A[3], A[4], a ? A[5] : MZSV + '. seviyede açılır')}</div>`;
   }
 };
-Object.assign(ACT, { mzsec(v) { if (!!+v !== Mizrak.on) Mizrak.gec(!!+v); } });
+Object.assign(ACT, { mzsec(v) { if (!!+v !== Mizrak.iks) Mizrak.gec(!!+v); } });
 BOYN.mizrak = ['delme', 'spin', 'roar', 'roar'];
-/* 40. seviyeye gelen (ya da güncelleyip zaten geçmiş olan) Alp'e bir kez haber verilir, düğme ilk dokunuşa dek parlar */
+/* 40. seviyeye gelen (ya da güncelleyip zaten geçmiş olan) kahramana bir kez haber verilir, düğme ilk dokunuşa dek parlar */
 {
   let t = 2; const st = G.step; G.step = function (dt) {
-    const r = st.call(this, dt); if ((t -= dt) > 0 || !this.started) return r; t = 1; const S = this.S; if (S.cls !== 'alp' || !Mizrak.acik()) return r; const b = $('#slh'); if (!b) UI.full(); $('#slh')?.classList.toggle('yeni', S.mzg === 2);
-    if (!S.mzg && S.srm === SURUM && S.q > 1 && !UI.busy() && !Cine.on && !Kapi.on && !Arena.on && !Zindan.on && !Kule.on && !OTG.on && !(this.combat > 0) && this.pl.alive) { S.mzg = 2; UI.banner('Mızrağın hazır', 'Küçük silah düğmesiyle kılıç ile mızrak arasında geç'); Snd.fx('win'); Fx.ring(this.pl.pos, 3, '#ffd27a', .7); this.save(1); $('#slh')?.classList.add('yeni'); } return r;
+    const r = st.call(this, dt); if ((t -= dt) > 0 || !this.started) return r; t = 1; const S = this.S; if (!Mizrak.acik()) return r; const b = $('#slh'); if (!b) UI.full(); $('#slh')?.classList.toggle('yeni', S.mzg === 2);
+    if (!S.mzg && S.srm === SURUM && S.q > 1 && !UI.busy() && !Cine.on && !Kapi.on && !Arena.on && !Zindan.on && !Kule.on && !OTG.on && !(this.combat > 0) && this.pl.alive) { S.mzg = 2; UI.banner('İkinci silahın hazır: ' + IKA[S.cls][4], 'Küçük silah düğmesiyle iki silahın arasında geç'); Snd.fx('win'); Fx.ring(this.pl.pos, 3, '#ffd27a', .7); this.save(1); $('#slh')?.classList.add('yeni'); } return r;
   };
 }

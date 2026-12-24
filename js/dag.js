@@ -79,14 +79,14 @@ const DAG = {
     for (let r = 4; r < 80; r += 4) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (this.bos(X, Z, pay) && Yol.acik(X, Z)) return { x: X, z: Z }; } return p; },
   /** dağ eteği, sırt, yarık kıyısı ve geçit ağzı süsleri. İçeride duranların çarpışması yoktur, dağın kendisi zaten duvar */
   suz(put, r, ok, far) {
-    this.kur(); const sec = a => a[r() * a.length | 0];
+    this.kur(); const sec = a => a[r() * a.length | 0], otur = (k, x, z, s, sk, tilt) => { /* dik yamaçta taşın alt kıyısı boşta kalmasın: çevresindeki en alçak yere gömülür, çok dikse konmaz */ const h = groundH(x, z); let e = h, u = h; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, q = groundH(x + Math.cos(a) * s * .75, z + Math.sin(a) * s * .75); if (q < e) e = q; if (q > u) u = q; } if (u - e > s * 2.2) return; put(k, x, z, s, { y: lerp(h, e, .85), sink: sk, tilt, nc: 1 }); };
     for (const b of [4, 5]) for (const e of this.L[b]) {
       const buz = b === 4, kaya = () => (buz ? 'kayaS' : 'kayaE') + (1 + (r() * 3 | 0)), adm = (e.y ? 6.5 : 7.5) / far;
       for (let u = 2; u < e.en; u += adm * (.7 + r() * .6)) {
         const q = this.nokta(e, u); for (const y of [-1, 1]) {
           const nx = -q.dz * y, nz = q.dx * y, at = m => { let x = q.x + nx * (e.w - m), z = q.z + nz * (e.w - m); x -= dgX(x, z); z -= dgZ(x, z); return [x, z, this.b(x, z)]; };
-          if (e.y) { const [x, z, d] = at(-.4 + r() * 1.6); if (d > -1.8 && d < 2.4 && roadAt(x, z) < .02) { const s = .5 + r() ** 2 * 1.5; put(buz ? r() < .55 ? 'buz' : kaya() : r() < .45 ? 'kor' : kaya(), x, z, buz ? s * .9 : s, { tilt: .5, sink: .2 * s, nc: 1 }); } if (!buz && r() < .28) { const [X, Z, D] = at(-3.5 - r() * 2); if (D < -2 && ok(X, Z, .9)) put('diken', X, Z, .45 + r() * .65, { tilt: .25 }); } continue; }
-          { const [x, z, d] = at(.2 + r() * 1.5); if (d > -.8 && d < 2.6 && r() < .8) { const s = 1.2 + r() ** 1.8 * 2.2; put(kaya(), x, z, s, { tilt: .35, sink: s * .5, nc: 1 }); } }
+          if (e.y) { const [x, z, d] = at(-.4 + r() * 1.6); if (d > -1.8 && d < 2.4 && roadAt(x, z) < .02) { const s = .5 + r() ** 2 * 1.5; otur(buz ? r() < .55 ? 'buz' : kaya() : r() < .45 ? 'kor' : kaya(), x, z, buz ? s * .9 : s, .2 * s, .5); } if (!buz && r() < .28) { const [X, Z, D] = at(-3.5 - r() * 2); if (D < -2 && ok(X, Z, .9)) put('diken', X, Z, .45 + r() * .65, { tilt: .25 }); } continue; }
+          { const [x, z, d] = at(.2 + r() * 1.5); if (d > -.8 && d < 2.6 && r() < .8) { const s = 1.2 + r() ** 1.8 * 2.2; otur(kaya(), x, z, s, s * .35, .35); } }
           if (e.kn) continue; for (let i = 0; i < (buz ? 2 : 1); i++) { const [x, z] = at(-2.5 - r() * 7); if (r() < .72 && ok(x, z, .95)) put(buz ? sec(['cam', 'cam2', 'cam3']) : r() < .5 ? 'olu' : r() < .4 ? 'diken' : 'kor', x, z, buz ? .85 + r() * .8 : .5 + r() * .6, { tilt: .14 }); }
         }
       }

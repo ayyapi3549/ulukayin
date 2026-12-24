@@ -8,7 +8,7 @@ const Cvr = {
   },
   /** ayrıntı basamakları: yakın, orta, uzak */
   lod(n) {
-    if (this.g[n]) return this.g[n]; const h = this.t[n], b = this.b, N = h.n, V = new Int16Array(b, h.p, N * 3), Q = new Int8Array(b, h.q, N * 3), P = new Float32Array(N * 3), S = h.s / 32767; for (let i = 0; i < N * 3; i++) P[i] = V[i] * S;
+    if (this.g[n]) return this.g[n]; const h = this.t[n], b = h.b_ || this.b, N = h.n, V = new Int16Array(b, h.p, N * 3), Q = new Int8Array(b, h.q, N * 3), P = new Float32Array(N * 3), S = h.s / 32767; for (let i = 0; i < N * 3; i++) P[i] = V[i] * S;
     const A = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(Q.slice(), 3, true), uv: new THREE.BufferAttribute(new Uint16Array(b, h.u, N * 2).slice(), 2, true), kd: new THREE.BufferAttribute(new Uint8Array(b, h.k, N).slice(), 1) }, bb = new THREE.Box3(V3(...h.bb.slice(0, 3)), V3(...h.bb.slice(3))), sp = bb.getBoundingSphere(new THREE.Sphere());
     return this.g[n] = h.x.map(([o, c]) => { const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o, c).slice(), 1)); g.boundingBox = bb; g.boundingSphere = sp; return g; });
   },
@@ -16,8 +16,8 @@ const Cvr = {
   get mat() { return this.m_ ||= this.yeniMat(); },
   /** sahneye koyar: o {p, a, s, d: uzaklık basamakları, far} */
   koy(sc, n, o) {
-    const L = this.lod(n), m = new THREE.Mesh(L[0], o.mat || this.mat); m.position.set(...o.p); if (o.r) m.rotation.set(...o.r); else m.rotation.y = o.a || 0; m.scale.setScalar(o.s || 1); m.castShadow = o.gol !== 0; m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; if (m.castShadow) golgeAg(m, () => L[Math.min(1, L.length - 1)].index); sc.add(m);
-    if (o.lod !== 0) { m.updateMatrixWorld(true); const c = V3(0, .5, 0).applyMatrix4(m.matrixWorld), r = L[0].boundingSphere.radius * (o.s || 1), d = o.d || [r * 5.5, r * 15]; World.lodlar.push({ m, c, r, g: L, d: d.slice(0, L.length - 1), far: 1e9 }); } return m;
+    const L = this.lod(n), m = new THREE.Mesh(L[0], o.mat || this.mat); m.position.set(...o.p); if (o.r) m.rotation.set(...o.r); else m.rotation.y = o.a || 0; o.sv ? m.scale.set(...o.sv) : m.scale.setScalar(o.s || 1); m.castShadow = o.gol !== 0; m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; if (m.castShadow) golgeAg(m, () => L[Math.min(1, L.length - 1)].index); sc.add(m);
+    if (o.lod !== 0) { m.updateWorldMatrix(true, false); const c = V3(0, .5, 0).applyMatrix4(m.matrixWorld), r = L[0].boundingSphere.radius * (o.sv ? Math.max(...o.sv) : o.s || 1), d = o.d || [Math.max(r * 6, 13), Math.max(r * 17, 40)]; /* küçük eşya da on üç metreye dek tam ayrıntılı */ World.lodlar.push({ m, c, r, g: L, d: d.slice(0, L.length - 1), far: 1e9, yer: 1 }); } return m;
   },
   /** çadır damı: ortadan kenara yükseklik */
   dam(n, x, y, z, s) { const p = this.t[n].pr, R = Math.hypot(this.t[n].bb[3], 0) * s, K = p.length; return { h: (a, c) => { const d = dist2(a, c, x, z) / R * K; if (d >= K - 1.2) return -99; const i = Math.floor(d); return y + s * Math.min(.9, lerp(p[i], p[Math.min(K - 1, i + 1)], d - i)); } }; },

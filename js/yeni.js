@@ -1,8 +1,20 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.8.1';
+const SURUM = '2.9';
 const YENI = [
+  ['2.9 ile gelenler', [
+    ['yuzg', 'Karakter ekranı baştan', 'Göl kıyısında, kanatlarıyla süzülen kahramanın. Göz, kaş, kirpik, burun, ağız, makyaj, saç ve yüz boyası; hepsi yüzlerce seçenekle.', 'gucac', 'ayna'],
+    ['man', 'Yüzünü istediğin an değiştir', 'Ayna sayfasında yüzünü ve saçını oyunun içinde de değiştirirsin, ücretsiz. Yüzünü öteki oyuncular da görür.', 'gucac', 'ayna'],
+    ['map', 'Kasaba ve bütün diyarlar yenilendi', 'Kökova baştan kuruldu: otağ, pazar, demirci, kuleler, çeşme, halk. Bozkır, orman, vadi, buz ve ateş diyarı da yeni ağaç, kaya ve yapılarla doldu.', 'gucac', 'harita'],
+    ['kilic', 'Her sınıfa ikinci silah', 'Alp mızrak, Yaycı arbalet, Kam davul, Böru çift balta taşır. 40. seviyede açılır, savaşırken tek dokunuşla değişir.', 'gucac', 'canta'],
+    ['bag', 'Zırhlar ve silahlar baştan', 'Dört sınıfın altı basamak zırhı ve silahı, kadın ve erkek için ayrı ayrı yeniden yapıldı. Eşya resimleri de yenilendi.', 'gucac', 'canta'],
+    ['kanat', 'Kanat biçimleri', 'Kanadını yıldızla büyüt: 20. yıldızda ikinci, 40. yıldızda ulu biçimi açılır. Dört yeni kanat da geldi.', 'gucac', 'dolap'],
+    ['boss', 'Yeni bosslar', 'Farklı seviyelerde yeni bosslar ve baştan yapılan canavarlar. Hepsinin kendi yürüyüşü ve vuruşu var.', 'gucac', 'ada'],
+    ['paw', 'Yoldaşlar büyür', 'Yoldaşların yetişkin hâli var, Ak Ejder ve Gece Parsı baştan yapıldı. Düş yumurtasından dokuz yeni hayvan çıkar.', 'tkac', 'yoldas:pet', 'yoldas'],
+    ['horse', 'Bineklere yeni görünüş', 'Kendi yarattığın binekler dışında on binek baştan yapıldı. Kırda ceylan, tilki, keçi ve deve sürüleri dolaşır.', 'gucac', 'dolap'],
+    ['aura', 'Yeni efektler', 'Auralar, ata ruhu, Simurg, göktaşları, kapılar ve Nevruz örsü yenilendi.', 'gucac', 'dolap']
+  ]],
   ['2.8.1 ile gelenler', [
     ['horse', 'Hayvanların yürüyüşü düzeldi', 'Binekler ve bütün hayvanlar ön bacaklarını artık dümdüz ve sağlam basıyor, ayakları yere tam oturuyor. Mamut da ağır ağır, fil gibi yürüyor.', 'gucac', 'dolap']
   ]],

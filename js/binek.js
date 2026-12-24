@@ -8,12 +8,16 @@ const BNH = [
   { k: 'atla', ad: 'Uzun Atlayış', ic: 'bata', cd: 6, c: '#6ad0ff', s: 'Otuz metre ileri atlar, indiği yerdeki yaratıkları savurur. Uçarken yere dalar.' },
   { k: 'kor', ad: 'Kor Koşusu', ic: 'bkor', cd: 11, c: '#ff8a2a', s: 'Dört saniye boyunca ardında ateş bırakarak koşar.' },
   { k: 'sicra', ad: 'Tan Sıçrayışı', ic: 'bsic', cd: 5, c: '#ffd46a', s: 'Olduğu yerden on beş metre yükselir, bastığı yere tan ışığı düşer.' },
+  { k: 'kanat', ad: 'Bulut Hamlesi', ic: 'bkan', cd: 7, c: '#5ab0ff', s: 'Yerdeyken göğe fırlar, uçarken iki saniye bulutların arasından ok gibi geçer.' },
+  { k: 'atla', ad: 'Kar Atlayışı', ic: 'bata', cd: 6, c: '#bfe8ff', s: 'Otuz metre ileri atlar, indiği yerdeki yaratıkları savurur. Uçarken yere dalar.' },
+  { k: 'kanat', ad: 'Güneş Hamlesi', ic: 'bkan', cd: 7, c: '#ffc04a', s: 'Yerdeyken göğe fırlar, uçarken iki saniye güneş gibi parlayıp ileri gider.' },
+  { k: 'atla', ad: 'Yer Sarsan', ic: 'bata', cd: 6, c: '#ff8a5a', s: 'Otuz metre ileri atlar, indiği yer sarsılır ve yaratıklar savrulur.' },
   { k: 'dort', ad: 'Dörtnal', ic: 'bdort', cd: 10, c: '#ffd9a0', s: 'Beş saniye boyunca rüzgârla yarışır.' }
 ];
 const Bnk = {
   cd: 0, hz: 0, hzT: 0, sz: null, od: null, odT: 0,
   /** şu an binilen bineğin sırası */
-  i(m = Yilki.mt ?? this.od ?? (G.S.mt || 0)) { return m >= YILB ? 5 : BNH[m] ? m : 0; },
+  i(m = Yilki.mt ?? this.od ?? (G.S.mt || 0)) { return m >= YILB ? BNH.length - 1 : BNH[m] && m < BNH.length - 1 ? m : 0; },
   get h() { return BNH[this.i()]; },
   carp() { return this.hzT > 0 ? this.hz : 1; },
   hamle() {
@@ -47,5 +51,5 @@ const Bnk = {
 {
   const r = Player.prototype.roll; Player.prototype.roll = function () { if (this.ride) { Bnk.hamle(); return; } return r.call(this); };
   const st = G.step; G.step = function (dt) { const q = st.call(this, dt); if (this.started) Bnk.adim(dt); return q; };
-  const ne = G.netEv; G.netEv = function (q, t, a) { if (t !== 'bh') return ne.call(this, q, t, a); const o = this.others.get(q.id), H = BNH[num(a?.[0], 0, 5, 0) | 0]; if (!o || this.now - (o.bhT ?? -9) < 1) return; o.bhT = this.now; Bnk.bas(o.pos, H.c, 3.5); };
+  const ne = G.netEv; G.netEv = function (q, t, a) { if (t !== 'bh') return ne.call(this, q, t, a); const o = this.others.get(q.id), H = BNH[num(a?.[0], 0, BNH.length - 1, 0) | 0]; if (!o || this.now - (o.bhT ?? -9) < 1) return; o.bhT = this.now; Bnk.bas(o.pos, H.c, 3.5); };
 }

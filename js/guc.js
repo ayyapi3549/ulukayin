@@ -24,11 +24,11 @@ const SOZ = {
   'aura:kar': { o: { def: 7, hp: 3 }, y: ['Ayaz', 'Sana saldıran yakındaki düşmanları her 3 saniyede bir yavaşlatır.'] },
   'aura:yaprak': { o: { ch: 120, hp: 3 } },
   'iz:altin': { o: { au: 8, atk: 2 } }, 'iz:kan': { o: { em: 2, atk: 2 } }, 'iz:mor': { o: { kh: 12, crit: 2 } },
-  'binek:karayel': { o: { bn: 20, atk: 5, crit: 2 } }, 'binek:altinsigin': { o: { bn: 16, hp: 6, xp: 5, au: 5 } },
+  'binek:karayel': { o: { bn: 20, atk: 5, crit: 2 } }, 'binek:altinsigin': { o: { bn: 16, hp: 6, xp: 5, au: 5 } }, 'binek:gokejder': { o: { bn: 22, atk: 6, hp: 4, crit: 2 } }, 'binek:konrul': { o: { bn: 24, atk: 5, crit: 3 } },
   'pet:akejder': { o: { def: 5, kh: 8 } }, 'pet:gecekedi': { o: { crit: 3, spd: 3 } }
 };
 /** oyunda kazanılan binekler ve bahar kanadı */
-const BOZ = [{ rh: 10 }, { bn: 6, hp: 4, ch: 20 }, { bn: 10, atk: 4, crit: 1 }, SOZ['binek:karayel'].o, SOZ['binek:altinsigin'].o], KOZ = { hp: 2, spd: 2 };
+const BOZ = [{ rh: 10 }, { bn: 6, hp: 4, ch: 20 }, { bn: 10, atk: 4, crit: 1 }, SOZ['binek:karayel'].o, SOZ['binek:altinsigin'].o, SOZ['binek:gokejder'].o, { bn: 14, atk: 4, crit: 2 }, SOZ['binek:konrul'].o, { bn: 8, hp: 9, def: 8 }], KOZ = { hp: 2, spd: 2 };
 /** VIP basamağının toplam katkısı (öncekilerle toplanmaz, onların yerine geçer) */
 const VOZ = [{}, { atk: 1, hp: 2, xp: 2, au: 3 }, { atk: 2, hp: 3, xp: 3, au: 5 }, { atk: 3, hp: 4, def: 2, xp: 5, au: 6 }, { atk: 4, hp: 5, def: 3, crit: 1, xp: 6, au: 8 }, { atk: 5, hp: 6, def: 4, crit: 1, bk: 3, xp: 8, au: 10 }, { atk: 6, hp: 8, def: 5, crit: 2, bk: 4, xp: 10, au: 12 }, { atk: 7, hp: 10, def: 6, crit: 2, bk: 5, xp: 12, au: 15 }, { atk: 8, hp: 12, def: 8, crit: 3, bk: 6, xp: 15, au: 18 }, { atk: 10, hp: 15, def: 10, crit: 4, bk: 8, xp: 20, au: 25 }];
 const KOLK = .5;

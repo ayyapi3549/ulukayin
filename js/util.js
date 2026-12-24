@@ -1,4 +1,6 @@
 'use strict';
+/** hazır resmin adresi; dosya sayısı sınırı olan sayfada küçük resimler koda gömülüdür (RSV) */
+const resY = ad => window.RSV?.[ad] || 'assets/' + ad + '.webp';
 /* ---------- matematik, rastgelelik, gürültü ---------- */
 const TAU = Math.PI * 2, PI = Math.PI;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
