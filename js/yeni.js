@@ -1,8 +1,16 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.4';
+const SURUM = '2.5';
 const YENI = [
+  ['2.5 ile gelenler', [
+    ['takvim', 'Her şeyin takvimi', 'Saat bossları, etkinlikler, akşam buluşmaları ve şenlikler saat saat yazar. Sıradakine kaç dakika kaldığı da akar.', 'tkac', 'takvim:bugun'],
+    ['gunes', 'Yedi günün planı', 'Hafta sekmesinde her günün buluşması, günün bossu ve bereketli bölgesi önceden belli.', 'tkac', 'takvim:hafta'],
+    ['gift', 'Şenlik takvimi', 'Aylara bak: Nardugan, Nevruz ve sezon ne zaman başlar, ne zaman biter.', 'tkac', 'takvim:ay'],
+    ['dolap', 'Yepyeni menü', 'Kahraman, Macera, Güç, Takvim, Dostlar ve Armağan. Her konunun kendi resimli bölümü var.', 'gucac', 'b_macera'],
+    ['guclen', 'Kartlar konuşuyor', 'Kartın altında o an ne olduğu yazar: bekleyen iş, kalan hak ya da başlayan boss.', 'gucac', 'b_guc'],
+    ['chat', 'Haberi sen seç', 'Boss, buluşma ve etkinlik haberlerini Takvim’den tek tek açıp kapatırsın.', 'tkac', 'takvim:bugun']
+  ]],
   ['2.4 ile gelenler', [
     ['guclen', 'Kırmızı sayı ne diyor?', 'Sayının neyi saydığı sayfanın başında tek tek yazar. Yazıya dokun, doğrudan o işin yerine git.', 'gucac', 'guclen'],
     ['chat', 'Sohbette Sistem bölümü', 'Kim ne düşürdü, ne üretti, hangi unvanı aldı: hepsi adıyla yazar. Değerlileri ekranın üstünden kayan yazıyla geçer.', 'sohsis', ''],
@@ -29,7 +37,7 @@ const YENI = [
     ['guclen', 'Yeni savaş tuşları', 'Kabartma çerçeveler, sınıfının renginde büyük vuruş düğmesi, bekleyen beceride saniye sayacı.', 'becac', ''],
     ['mizrak', 'Alp’e mızrak', 'Alp 40. seviyede ikinci silahını açar. Uzun ve geniş vurur, dört yeni becerisi var. Savaşırken kılıçla değiştir.', 'becac', ''],
     ['goz', 'Gizli yerler', 'Haritada görünmeyen on beş yer. Yaklaşınca küçük haritanın kenarı parlar.', 'tkac', 'kitap:gizli', 'kitap'],
-    ['horse', 'Bineklerin huyu', 'Her bineğin kendine özgü bir hareketi var. Binince zıpla düğmesine iki kez bas.', 'tkac', 'yoldas:binek', 'yoldas'],
+    ['horse', 'Bineklerin huyu', 'Her bineğin kendine özgü bir hareketi var. Binince zıpla düğmesine iki kez bas.', 'tkac', 'dolap:binek', 'dolap'],
     ['cicek', 'Nevruz şenliği', '15 Mart’ta başlar, on bir gün sürer. Ateşten atla, örs döv, çiçek as, Bahar Hanı kostümünü kazan.', 'gucac', 'bugun']
   ]],
   ['2.0 ile gelenler', [
@@ -45,7 +53,7 @@ const YENI = [
     ['man', 'Arkadaş ekle', 'Kodunu ver ya da yakındaki oyuncuyu ekle. Çevrimiçi olunca görür, yazışır, yanına gidersin.', 'tkac', 'dost:ark', 'dost'],
     ['boss', 'Saat bossu', 'Her saat başı uyanır, herkes aynı cana vurur. Günün ilk üç yenişi değerli ödül getirir.', 'tkac', 'ada:saat', 'saat'],
     ['arena', 'Ata Sınavı', 'Yalnız senin girdiğin boss meydanı. Elli beş basamak, her biri bir öncekinden güçlü.', 'tkac', 'ada:tek', 'tek'],
-    ['gunes', 'Yolculuk Takvimi', 'Her gün oyuna girince yeni bir özellik ya da armağan açılır, otuz gün sürer.', 'tkac', 'bugun:takvim', 'bugun'],
+    ['gunes', 'Yolculuk Takvimi', 'Her gün oyuna girince yeni bir özellik ya da armağan açılır, otuz gün sürer.', 'tkac', 'takvim:yol'],
     ['guclen', '1000 seviye', 'Sınır 1000 oldu ve her seviye gücünü artırır. Eski kahramanların gücü durur, seviyeleri yeni ölçüye çevrildi.', 'gucac', 'guclen'],
     ['map', 'Gök kapıları', 'Uzak yerlere artık kapıdan geçersin. Yanına vardığın kapı uyanır, sonra hep açık kalır.', 'gucac', 'kapi'],
     ['drum', 'Yeni müzik', 'Her bölgenin kendi ezgisi var. Savaşta davullar katılır, bossların ayrı parçası çalar.', 'gucac', 'ayar']

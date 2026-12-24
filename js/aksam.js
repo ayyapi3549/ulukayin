@@ -31,12 +31,12 @@ const Aks = {
   hafta() { const d = this.d; for (const [i, [n, L]] of AKHF.entries()) if (d.n >= n && d.al <= i) { d.al = i + 1; setTimeout(() => { UI.banner('Bu hafta ' + n + ' buluşma', 'Hafta armağanın geldi'); Arma.ver(L, 'Akşam buluşmaları'); G.save(1); }, 3600); } },
   /** haber: on dakika kala, başlayınca Etk kendisi duyurur */
   adim(dt) {
-    if ((this.t -= dt) > 0) return; this.t = 1; if (!G.started || G.S.q < 3) return; const a = this.sonraki(); if (!a || a.canli || this.hb === a.e || a.kal > 600 || a.kal < 60 || Arena.on || Kule.on || Zindan.on || Cine.on || !this.hak()) return; this.hb = a.e; UI.toast(ETUR[a.k].ad + ' ' + Math.round(a.kal / 60) + ' dakika sonra başlıyor', 'warn'); Snd.fx('quest', .6);
+    if ((this.t -= dt) > 0) return; this.t = 1; if (!G.started || G.S.q < 3 || !Gunce.haber('bul')) return; const a = this.sonraki(); if (!a || a.canli || this.hb === a.e || a.kal > 600 || a.kal < 60 || Arena.on || Kule.on || Zindan.on || Cine.on || !this.hak()) return; this.hb = a.e; UI.toast(ETUR[a.k].ad + ' ' + Math.round(a.kal / 60) + ' dakika sonra başlıyor', 'warn'); Snd.fx('quest', .6);
   },
   /** Bugün sayfasındaki büyük kart */
   kart() {
     const a = this.sonraki(); if (!a) return ''; const T = ETUR[a.k], s = new Date(a.t * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), bug = this.gunNo(a.t * 1000) === this.gunNo();
-    return `<div class="aksk ${a.canli ? 'live' : ''}" style="--c:${T.c}"><i>${ic(T.ic)}</i><span><small>${a.canli ? 'Şu an sürüyor' : (bug ? 'Bugün ' : 'Yarın ') + s}</small><b>${T.ad}</b><small>${a.canli ? 'Bitmesine ' + esur(a.kal) : aksur(a.kal) + ' sonra'}${this.hak() || a.k === 'sandik' && Sen.acik() && !Sen.gece() ? '' : ' · bugünkü ödülünü aldın'}</small></span>${a.canli ? `<button class="btn gold" data-a="etkat" data-v="${a.k}">Katıl</button>` : '<button class="btn sec" data-a="tkac" data-v="etkin:takvim">Bak</button>'}</div>`;
+    return `<div class="aksk ${a.canli ? 'live' : ''}" style="--c:${T.c}"><i>${ic(T.ic)}</i><span><small>${a.canli ? 'Şu an sürüyor' : (bug ? 'Bugün ' : 'Yarın ') + s}</small><b>${T.ad}</b><small>${a.canli ? 'Bitmesine ' + esur(a.kal) : aksur(a.kal) + ' sonra'}${this.hak() || a.k === 'sandik' && Sen.acik() && !Sen.gece() ? '' : ' · bugünkü ödülünü aldın'}</small></span>${a.canli ? `<button class="btn gold" data-a="etkat" data-v="${a.k}">Katıl</button>` : '<button class="btn sec" data-a="tkac" data-v="takvim:bugun">Bak</button>'}</div>`;
   },
   /** Etkinlik sayfasındaki haftalık çizelge */
   cizelge() {

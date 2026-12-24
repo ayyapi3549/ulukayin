@@ -222,4 +222,4 @@ PAN.destan = {
   }
 };
 Object.assign(ACT, { dyola() { UI.close(); if (!G.auto) UI.auto(1); } });
-BOL[0].i.push('destan'); GERI.destan = 'ev'; GL.tomar = '<path d="M5 3h12.500a2.500 2.500 0 0 1 2.500 2.500V8h-4v10.500a2.500 2.500 0 0 1-2.500 2.500H5.500A2.500 2.500 0 0 1 3 18.500V17h3V5.500A2.500 2.500 0 0 0 5 3z"/><path d="M9 8h4.500M9 11.500h4.500M9 15h3" class="hl"/>';
+GL.tomar = '<path d="M5 3h12.500a2.500 2.500 0 0 1 2.500 2.500V8h-4v10.500a2.500 2.500 0 0 1-2.500 2.500H5.500A2.500 2.500 0 0 1 3 18.500V17h3V5.500A2.500 2.500 0 0 0 5 3z"/><path d="M9 8h4.500M9 11.500h4.500M9 15h3" class="hl"/>';

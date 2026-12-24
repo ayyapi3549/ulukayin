@@ -137,4 +137,4 @@ Object.assign(ACT, {
 Ada.git = function (i) {
   const p = G.pl; if (!p.alive) return; const e = Kapi.engel(); if (e) { UI.toast(e, 'warn'); return; } Etk.birak(); Balik.bitir(); this.kur(); this.sec = i; if (i === undefined) { Kapi.git(6); return; } const a = ADA.yer(i)[2], x = ADA.x + Math.cos(a) * 24, z = ADA.z + Math.sin(a) * 24; UI.close(); UI.tp(x, z, { ry: PI / 2 - a, c: KAPL[6].c });
 };
-BOLD.kapi = 'macera'; GERI.kapi = 'harita';
+

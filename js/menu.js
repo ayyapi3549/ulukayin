@@ -1,43 +1,100 @@
 'use strict';
-/* ==================== MENÜ: beş bölüm ==================== */
-/* Bölüm düğmeleri (dikeyde altta, yatayda solda) hep görünür; sayfa değiştirmek için menüyü kapatmak gerekmez.
-   Her bölümün kendi rengi var (a: açık, b: koyu, v: vurgu). Rozet yalnız yapılacak bir iş varsa çıkar. Her iş türü bir sayılır: 40 bilgi de beklese "kitaba işle" tek iştir. */
+/* ==================== MENÜ: altı ana bölüm, her konunun kendi bölümü ==================== */
+/* Altı ana bölüm (dikeyde altta, yatayda solda) hep görünür. Ana bölüme dokununca o konunun bölümleri resimli kartlarla açılır;
+   her bölüm kendi adıyla, kendi resmiyle ve yalnız kendi sekmeleriyle gelir. Bir bölüm birden çok sayfanın sekmesini toplayabilir:
+   "Kanatlar" hem Dolap'taki kanatları hem Geliştir'deki kanat yıldızlarını gösterir. Eski bağlantıların hepsi sayfa ve sekme adıyla çalışır.
+   Ana bölümün renkleri a: açık, b: koyu, v: vurgu. Kırmızı sayı bekleyen işlerin sayısıdır. */
 const BOL = [
-  { k: 'kahraman', ic: 'man', ad: 'Kahraman', r: ['#2b3f86', '#16204a', '#8fb0ff'], s: ['ev'], i: ['canta', 'dolap', 'kisi', 'yoldas', 'unvan', 'yurt'] },
-  { k: 'macera', ic: 'ada', ad: 'Macera', r: ['#1f6a4c', '#0d3226', '#7fe0a8'], s: ['ada', 'zindan', 'etkin', 'arena', 'harita'] },
-  { k: 'guc', ic: 'gelis', ad: 'Güç', r: ['#8a4a16', '#3f1d0a', '#ffb861'], s: ['guclen', 'gelis', 'birles', 'kitap'] },
-  { k: 'dost', ic: 'chat', ad: 'Dostlar', r: ['#146a78', '#08333d', '#74e2ea'], s: ['dost', 'oba', 'sira', 'dilek'] },
-  { k: 'arm', ic: 'gift', ad: 'Armağan', r: ['#96203a', '#470b1b', '#ff9fb0'], s: ['bugun', 'hediye', 'yol', 'dukkan', 'ayar'] }
+  { k: 'kahraman', ic: 'man', ad: 'Kahraman', r: ['#2b3f86', '#131b42', '#8fb0ff'], p: 'ev' },
+  { k: 'macera', ic: 'ada', ad: 'Macera', r: ['#1f6a4c', '#0b2c21', '#7fe0a8'], p: 'b_macera' },
+  { k: 'guc', ic: 'gelis', ad: 'Güç', r: ['#8a4a16', '#381a08', '#ffb861'], p: 'b_guc' },
+  { k: 'takvim', ic: 'takvim', ad: 'Takvim', r: ['#5b3c9c', '#241447', '#cdb6ff'], p: 'takvim' },
+  { k: 'dost', ic: 'chat', ad: 'Dostlar', r: ['#146a78', '#072d37', '#74e2ea'], p: 'b_dost' },
+  { k: 'arm', ic: 'gift', ad: 'Armağan', r: ['#96203a', '#400918', '#ff9fb0'], p: 'b_arm' }
 ];
-/** menüde yeri olmayan sayfalar hangi bölümün renginde açılsın */
-const BOLD = { umay: 'kahraman', demirci: 'guc', kader: 'guc', tacir: 'arm', korkut: 'dost', armagan: 'dost', tasi: 'arm', yeni: 'arm', tamek: 'arm', guncel: 'arm', gm: 'arm' };
-/** geri oku nereye döner */
-const GERI = { canta: 'ev', dolap: 'ev', kisi: 'ev', yoldas: 'ev', unvan: 'ev', yurt: 'ev', tasi: 'ayar', yeni: 'ayar', tamek: 'ayar', guncel: 'ayar', gm: 'ayar', armagan: 'dost' };
-/** sayfa içi sekmelerin simgeleri */
-const SIC = {
-  dolap: { kost: 'man', kanat: 'kanat', silah: 'kilic', aura: 'aura', binek: 'horse' }, kisi: { kisi: 'man', bec: 'bolt', takim: 'shield' }, yoldas: { pet: 'paw', binek: 'horse', agil: 'cit' },
-  yurt: { yurt: 'yurt', ocak: 'meteor', bahce: 'cicek', susle: 'aura' }, unvan: { gelisim: 'up', savas: 'kilic', etkin: 'etkin', vip: 'unvan', gizli: 'ghost' }
-};
+/* k: anahtar, b: ana bölüm, r: resmin yeri, s: [sayfa, sekme, ad, simge], c: karttaki canlı satır, z: görünsün mü, kl: takvim kilidi, a: sayfa yerine eylem, g: geniş kart */
+const SYF = [
+  { k: 'canta', b: 'kahraman', ad: 'Çanta', ic: 'bag', r: 0, s: [['canta', '']], c: () => G.S.items.length + ' / ' + Dukkan.bag() + ' göz' },
+  { k: 'beceri', b: 'kahraman', ad: 'Beceriler', ic: 'bolt', r: 1, s: [['kisi', 'bec', 'Beceriler', 'bolt'], ['kisi', 'kisi', 'Özellikler', 'man'], ['kisi', 'takim', 'Sınıf eşyaları', 'shield']], c: () => CLS[G.S.cls].ad },
+  { k: 'kostum', b: 'kahraman', ad: 'Kostümler', ic: 'dolap', r: 2, s: [['dolap', 'kost', 'Kostüm', 'man'], ['dolap', 'silah', 'Silah', 'kilic'], ['dolap', 'aura', 'Aura', 'aura']], c: () => { const L = Dolap.liste('kost').filter(q => q.k); return L.filter(q => q.sende).length + ' / ' + L.length + ' sende'; } },
+  { k: 'kanat', b: 'kahraman', ad: 'Kanatlar', ic: 'kanat', r: 3, s: [['dolap', 'kanat', 'Kanatlarım', 'kanat'], ['gelis', 'kanat', 'Geliştir', 'up']], c: () => { const L = Dolap.liste('kanat').filter(q => q.k); return L.filter(q => q.sende).length + ' / ' + L.length + ' sende'; } },
+  { k: 'binek', b: 'kahraman', ad: 'Binekler', ic: 'horse', r: 4, s: [['dolap', 'binek', 'Bineklerim', 'horse'], ['gelis', 'binek', 'Besle', 'up'], ['yoldas', 'agil', 'Ağıl', 'cit']], c: () => G.S.mount ? (MOUNTS[G.S.mt || 0] || MOUNTS[0]).ad : 'Tulpar bekliyor' },
+  { k: 'yoldas', b: 'kahraman', ad: 'Yoldaşlar', ic: 'paw', r: 5, s: [['yoldas', 'pet', 'Yoldaşlarım', 'paw'], ['yoldas', 'gures', 'Güreş', 'claw']], c: () => { const n = G.S.pets.length; return n ? n + ' yoldaş' : 'Henüz yok'; } },
+  { k: 'unvan', b: 'kahraman', ad: 'Unvanlar', ic: 'unvan', r: 6, s: [['unvan', 'gelisim', 'Gelişim', 'up'], ['unvan', 'savas', 'Savaş', 'kilic'], ['unvan', 'etkin', 'Etkinlik', 'etkin'], ['unvan', 'vip', 'VIP', 'unvan'], ['unvan', 'gizli', 'Gizli', 'ghost']], c: () => Unvan.takili()?.ad || 'Takılı değil' },
+  { k: 'yurt', b: 'kahraman', ad: 'Yurdum', ic: 'yurt', r: 7, s: [['yurt', 'yurt', 'Yurdum', 'yurt'], ['yurt', 'ocak', 'Ocak', 'meteor'], ['yurt', 'bahce', 'Bahçe', 'cicek'], ['yurt', 'susle', 'Süsle', 'aura']], c: () => Otag.ozet() },
+
+  { k: 'boss', b: 'macera', ad: 'Bosslar', ic: 'boss', r: 8, g: 1, s: [['ada', 'saat', 'Saat bossu', 'gunes'], ['ada', 'tek', 'Bireysel', 'arena'], ['ada', 'ada', 'Kızıl Ada', 'ada']], c: () => Saat.canli() ? BOSS[Saat.k(Saat.ep())].ad + ' uyanık!' : BOSS[Saat.k(Saat.ep() + 1)].ad + ' ' + aksur(G.bossT) + ' sonra', h: () => Saat.canli() },
+  { k: 'zindan', b: 'macera', ad: 'Zindanlar', ic: 'zindan', r: 9, s: [['zindan', '']], c: () => Zindan.kalan() + ' sandık hakkın var' },
+  { k: 'etkin', b: 'macera', ad: 'Etkinlikler', ic: 'etkin', r: 10, s: [['etkin', 'takvim', 'Etkinlikler', 'etkin'], ['etkin', 'tezgah', 'Tamga tezgâhı', 'dukkan']], c: () => { const a = Etk.an(); return ETUR[a.k].ad + (a.canli ? ' sürüyor' : ' ' + aksur(a.kal) + ' sonra'); }, h: () => Etk.an().canli },
+  { k: 'kule', b: 'macera', ad: 'Gök Kulesi', ic: 'etkin', r: 11, kl: 'kule', s: [['etkin', 'kule']], c: () => Kule.en ? Kule.en + ' / ' + KAT + ' kat' : 'Birinci kata çık' },
+  { k: 'meydan', b: 'macera', ad: 'Er Meydanı', ic: 'arena', r: 12, s: [['arena', '']], c: () => Arena.kalan() + ' dövüş hakkın var' },
+  { k: 'balik', b: 'macera', ad: 'Balık', ic: 'fish', r: 13, kl: 'balik', s: [['etkin', 'balik']], c: () => 'Her gölün balığı ayrı' },
+  { k: 'harita', b: 'macera', ad: 'Harita', ic: 'map', r: 14, s: [['harita', '', 'Harita', 'map'], ['kapi', '', 'Gök Kapıları', 'iz']], c: () => ADA.on ? 'Kızıl Ada' : BIO[biomeAt(G.pl.pos.x, G.pl.pos.z)]?.ad || 'Kökova' },
+  { k: 'destan', b: 'macera', ad: 'Destan', ic: 'tomar', r: 15, s: [['destan', '']], c: () => { const q = G.Q; return q ? q.ad : 'Bölümleri oku'; } },
+
+  { k: 'guclen', b: 'guc', ad: 'Güçlen', ic: 'guclen', r: 16, g: 1, s: [['guclen', '']], c: () => { const g = G.power(), e = Sg.esik.find(e => e > g); return e ? 'Sıradaki eşik ' + Sg.kisa(e) : 'Bütün eşikleri geçtin'; } },
+  { k: 'ors', b: 'guc', ad: 'Demirci', ic: 'anvil2', r: 17, a: 'syfors', s: [['demirci', ''], ['kader', '']], c: () => { const L = Object.values(G.S.eq).filter(Boolean); return L.length ? 'En düşük eşyan +' + Math.min(...L.map(i => i.up | 0)) : 'Önce bir eşya kuşan'; } },
+  { k: 'tas', b: 'guc', ad: 'Taşlar', ic: 'gelis', r: 18, s: [['gelis', 'tas', 'Taşlar', 'gelis'], ['gelis', 'soy', 'Soylar', 'shield']], c: () => 'Yuvaları doldur' },
+  { k: 'birles', b: 'guc', ad: 'Birleştir', ic: 'birles', r: 19, s: [['birles', '']], c: () => 'Üç eşya, bir üst nadirlik' },
+  { k: 'kitap', b: 'guc', ad: 'Kitap', ic: 'kitap', r: 20, s: [['kitap', 'yaratik', 'Yaratıklar', 'paw'], ['kitap', 'boss', 'Bosslar', 'boss'], ['kitap', 'esya', 'Eşyalar', 'bag'], ['kitap', 'yoldas', 'Yoldaşlar', 'horse'], ['kitap', 'yer', 'Yerler', 'map'], ['kitap', 'gizli', 'Gizli yerler', 'goz']], c: () => 'Her bilgi kalıcı güç' },
+
+  { k: 'takvim', b: 'takvim', ad: 'Takvim', ic: 'takvim', r: 21, s: [['takvim', 'bugun', 'Bugün', 'gunes'], ['takvim', 'hafta', 'Hafta', 'takvim'], ['takvim', 'ay', 'Şenlikler', 'gift'], ['takvim', 'yol', 'Yolculuk', 'yol']] },
+
+  { k: 'dost', b: 'dost', ad: 'Arkadaşlar', ic: 'chat', r: 22, g: 1, s: [['dost', 'ark', 'Arkadaşlar', 'man'], ['dost', 'dunya', 'Bu dünya', 'map'], ['dost', 'dostluk', 'Dostluk', 'gift']], c: () => G.others.size ? (G.others.size + 1) + ' oyuncu bu dünyada' : 'Arkadaşını çağır' },
+  { k: 'oba', b: 'dost', ad: 'Oba', ic: 'oba', r: 23, s: [['oba', 'oba', 'Obam', 'oba'], ['oba', 'lig', 'Oba ligi', 'unvan']], c: () => Oba.d ? Oba.d.ad || 'Obam' : 'Bir oba kur' },
+  { k: 'tug', b: 'dost', ad: 'Tuğ savaşı', ic: 'rib', r: 24, kl: 'tug', s: [['oba', 'tug']], c: () => Tug.say() + ' / 5 tuğ sende' },
+  { k: 'sira', b: 'dost', ad: 'Sıralama', ic: 'cup', r: 25, s: [['sira', 'g', 'Savaş Gücü', 'guclen'], ['sira', 'b', 'Boss', 'boss'], ['sira', 's', 'Göktaşı', 'meteor']], c: () => 'Dünyanın en güçlüleri' },
+  { k: 'dilek', b: 'dost', ad: 'Dilek ağacı', ic: 'rib', r: 26, s: [['dilek', '']], c: () => 'Bir dilek bağla' },
+
+  { k: 'isler', b: 'arm', ad: 'Günün işleri', ic: 'gunes', r: 27, g: 1, s: [['bugun', '', 'Bugün', 'gunes'], ['yol', 'gun', 'Günlük', 'rib'], ['yol', 'hafta', 'Haftalık', 'takvim']], c: () => Bugun.puan() + ' / 90 puan' },
+  { k: 'hediye', b: 'arm', ad: 'Hediyeler', ic: 'gift', r: 28, s: [['hediye', 'arma', 'Armağanlar', 'gift'], ['hediye', 'giris', 'Her gün', 'takvim'], ['hediye', 'ilk', 'İlk yükleme', 'akce']], c: () => 'Topladıkların ve bekleyenler' },
+  { k: 'nar', b: 'arm', ad: 'Nardugan', ic: 'gift', r: 29, z: () => Sen.acik(), s: [['hediye', 'nar']], c: () => 'Tombala kartın ' + Math.min(3, Sen.dolu()) + ' / 3' },
+  { k: 'nev', b: 'arm', ad: 'Nevruz', ic: 'cicek', r: 30, z: () => Nvz.acik(), s: [['hediye', 'nev']], c: () => 'Çiçek topla, ağaca as' },
+  { k: 'yol', b: 'arm', ad: 'Sezon yolu', ic: 'yol', r: 31, s: [['yol', 'yol']], c: () => sezon().ad + ', ' + Dukkan.bas() + '. basamak' },
+  { k: 'dukkan', b: 'arm', ad: 'Dükkân', ic: 'dukkan', r: 32, s: [['dukkan', 'sus', 'Kuşam', 'dolap'], ['dukkan', 'esya', 'Eşya', 'bag'], ['dukkan', 'vip', 'VIP', 'unvan'], ['dukkan', 'ay', 'Ay Kartı', 'gunes'], ['dukkan', 'akce', 'Akçe', 'akce']], c: () => 'VIP ' + Dukkan.vip },
+  { k: 'yeni', b: 'arm', ad: 'Yenilikler', ic: 'goz', r: 33, s: [['yeni', '']], c: () => SURUM + ' ile gelenler' },
+  { k: 'ayar', b: 'arm', ad: 'Ayarlar', ic: 'gear', r: 34, s: [['ayar', '']], c: () => 'Görüntü, ses, kahraman' }
+];
+/** bölümü olmayan küçük sayfalar hangi rengi alır ve geri oku nereye döner */
+const BOLD = { umay: 'kahraman', tacir: 'arm', korkut: 'dost', armagan: 'dost', tasi: 'arm', tamek: 'arm', guncel: 'arm', gm: 'arm' };
+const GERI = { umay: 'yoldas', tasi: 'ayar', tamek: 'ayar', guncel: 'ayar', gm: 'ayar', armagan: 'dost' };
+/** eski yerinden taşınan sekmeler */
+const TASIN = { 'bugun:takvim': ['takvim', 'yol'], 'yoldas:binek': ['dolap', 'binek'] };
+/** sayfa içi sekmelerin simgeleri (bölümü olmayan sayfalar için) */
+const SIC = { yoldas: {} };
 const Menu = {
-  son: {}, n: {}, bul: n => BOL.find(b => b.s.includes(n) || b.i?.includes(n)) || BOL.find(b => b.k === BOLD[n]) || BOL[0],
+  n: {}, iz: [],
+  /** sayfa ve sekmenin bölümü */
+  syf(n, t) { const D = PAN[n], q = D?.ic?.[t] || t || D?.tabs?.[0][0] || ''; return this.M[n + ':' + q] || this.M[n + ':'] || null; },
+  get M() { const M = {}; for (const s of SYF) for (const q of s.s) M[q[0] + ':' + q[1]] = s; Object.defineProperty(this, 'M', { value: M }); return M; },
+  bul(n, t) { const h = BOL.find(b => b.p === n); if (h) return h; const s = this.syf(n, t), k = s ? s.b : BOLD[n]; return BOL.find(b => b.k === k) || BOL[0]; },
+  acik: s => Rehber.acik(s.s[0][0]), var_: s => !s.z || !!s.z(),
+  /** kapalı bölümün yazısı; açıksa boş */
+  kilit(s) { if (!this.acik(s)) return Rehber.ne(s.s[0][0], 1); const g = s.kl ? Takvim.kilit(s.kl) : 0; return g ? g + '. gün' : ''; },
+  liste(b) { return SYF.filter(s => s.b === b && this.var_(s)); },
   kur() {
     const h = b => `<button data-b="${b.k}" style="--a:${b.r[0]};--b:${b.r[1]};--v:${b.r[2]}"><i>${ic(b.ic)}</i><b>${b.ad}</b><em class="nb" data-nb="b:${b.k}" hidden></em></button>`, f = e => { const b = e.target.closest('button'); if (b) this.bolum(b.dataset.b); };
-    for (const s of ['.bolb', '#menu']) { $(s).innerHTML = BOL.map(h).join(''); $(s).onclick = f; } $('#mb').insertAdjacentHTML('beforeend', '<em class="nb" data-nb="hep" hidden></em>'); $('.ge').innerHTML = ic('geri'); $('.ge').onclick = () => { const g = GERI[UI.cur]; g && UI.open(g); };
-    $('.sek').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.p !== UI.cur) Rehber.ac(b.dataset.p); }; $('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) UI.sekme(b.dataset.t); };
+    for (const s of ['.bolb', '#menu']) { $(s).innerHTML = BOL.map(h).join(''); $(s).onclick = f; } $('#mb').insertAdjacentHTML('beforeend', '<em class="nb" data-nb="hep" hidden></em>'); $('.ge').innerHTML = ic('geri'); $('.ge').onclick = () => this.geri(); $('.ayb').innerHTML = ic('gear'); $('.ayb').onclick = () => UI.open('ayar'); setTimeout(() => { const i = this.rsm_ = new Image(); i.src = 'assets/bolum.webp'; i.decode?.().catch(() => { }); }, 9000);
+    $('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p || UI.cur; if (p === UI.cur) { UI.sekme(b.dataset.t); return; } if (!Rehber.acik(p)) { Rehber.ac(p); return; } this.gz = 1; UI.open(p, b.dataset.t); };
   },
-  /** bölümün açılacak sayfası: en son bakılan, yoksa açık olan ilk sayfa */
-  ilk(b) { const s = this.son[b.k]; return s && Rehber.acik(s) ? s : b.s.find(k => Rehber.acik(k)); },
-  bolum(k) {
-    const b = BOL.find(x => x.k === k); if (!b) return; const p = this.ilk(b); if (!p) { UI.toast(b.ad + ' ' + Rehber.ne(b.s.slice().sort((x, y) => (RHA[x] || 1) - (RHA[y] || 1))[0])); return; }
-    if (UI.cur === p) { if (!UI.cur || !document.body.classList.contains('pan')) return; $('.pb').scrollTop = 0; return; } if (b === this.bul(UI.cur) && b.s.includes(UI.cur)) { $('.pb').scrollTop = 0; return; } Rehber.ac(p);
+  /** ana bölüme dokununca hep kendi sayfası açılır */
+  bolum(k) { const b = BOL.find(x => x.k === k); if (!b) return; if (UI.cur === b.p) { $('.pb').scrollTop = 0; return; } this.iz = []; this.gz = 1; UI.open(b.p); },
+  /** geri oku: nereden geldiysen oraya, yoksa bölümün sayfasına */
+  geri() { const q = this.iz.pop(); this.gz = 1; if (q) { UI.open(q[0], q[1]); return; } const g = GERI[UI.cur] || this.bul(UI.cur, UI.U_?.tab).p; g === UI.cur ? UI.close() : UI.open(g); },
+  /** UI.open'dan önce: taşınan sekmeyi yeni yerine çevirir, geldiğin yeri yazar */
+  yol(n, t) {
+    const T = TASIN[n + ':' + (t || '')]; if (T) [n, t] = T; const c = UI.cur, U_ = UI.U_; if (!c) this.iz = []; else if (!this.gz && c !== n && PAN[n]) { this.iz.push([c, U_?.tab]); if (this.iz.length > 8) this.iz.shift(); } this.gz = 0; return [n, t];
   },
-  /** başlık, bölüm düğmeleri ve sekmeler */
+  /** resim: bütün bölümlerin sahneleri tek dosyada, altı sütun altı sıra */
+  rs: r => `background-position:${(r % 6) * 20}% ${Math.floor(r / 6) * 20}%`,
+  /** başlık, ana bölümler ve sekmeler */
   ciz(n, U_) {
-    const D = PAN[n], b = this.bul(n), P = $('.pw'), ust = b.s.includes(n) && b.s.length > 1; if (ust) this.son[b.k] = n; P.style.cssText = `--a:${b.r[0]};--b:${b.r[1]};--v:${b.r[2]}`; P.dataset.b = b.k; Stage.zemin(b.r[0], b.r[1]);
-    $('h2', P).textContent = ust ? b.ad : n === 'ev' ? 'Kahraman' : D.ad; $('.ge', P).hidden = !GERI[n]; P.classList.toggle('skl', ust);
-    const S = $('.sek', P); S.hidden = !ust; S.innerHTML = !ust ? '' : b.s.map(k => { const m = UI.M.find(q => q[0] === k), a = Rehber.acik(k); return `<button data-p="${k}" class="${a ? '' : 'kil'}" ${k === n ? 'aria-current="page"' : ''}><i>${ic(a ? m[1] : 'kilit')}</i><b>${m[2]}</b>${a ? `${Rehber.y.has(k) ? '<em class="yn">Yeni</em>' : ''}<em class="nb" data-nb="${k}" hidden></em>` : `<em class="sv">${Rehber.ne(k, 1)}</em>`}</button>`; }).join('');
-    $$('.bolb button', P).forEach(x => { const on = x.dataset.b === b.k, q = BOL.find(z => z.k === x.dataset.b); on ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); x.classList.toggle('kil', !this.ilk(q)); });
-    const T = $('.tabs', P), L = D.tabs || [], I = SIC[n]; T.className = 'tabs' + (I ? ' byk' : ''); T.hidden = L.length < 2; clearTimeout(this.oy); this.oy = setTimeout(() => UI.cur === n && this.onyukle(b.k), 700); T.innerHTML = L.length < 2 ? '' : L.map(t => `<button data-t="${t[0]}">${I ? `<i>${ic(I[t[0]] || 'etkin')}</i>` : ''}<b>${t[1]}</b></button>`).join(''); this.sekme(); this.yaz();
+    const D = PAN[n], s = this.syf(n, U_?.tab), b = this.bul(n, U_?.tab), P = $('.pw'), kok = b.p === n; this.sb = s; P.style.cssText = `--a:${b.r[0]};--b:${b.r[1]};--v:${b.r[2]}`; P.dataset.b = b.k; Stage.zemin(b.r[0], b.r[1]);
+    $('h2', P).textContent = kok ? b.ad : s && !s.a ? s.ad : D.ad; $('.ge', P).hidden = kok; $('.ayb', P).hidden = !kok; P.classList.toggle('kok', kok); P.classList.toggle('sekli', !!s && !s.a && s.s.length > 1);
+    const R = $('.sahn', P), r = s && !kok && !s.a && !D.st ? s.r : kok && n !== 'ev' ? { macera: 14, guc: 17, takvim: 21, dost: 22, arm: 28 }[b.k] : -1; R.hidden = r < 0; if (r >= 0) R.firstElementChild.style.cssText = this.rs(r);
+    $$('.bolb button', P).forEach(x => x.dataset.b === b.k ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'));
+    const T = $('.tabs', P), L = s && !s.a ? (s.s.length > 1 ? s.s : []) : (D.tabs || []).map(t => [n, t[0], t[1], SIC[n]?.[t[0]]]); T.className = 'tabs' + (L.length ? ' n' + L.length : '') + (L.length > 4 ? ' cok' : ''); T.hidden = L.length < 2; clearTimeout(this.oy); this.oy = setTimeout(() => UI.cur === n && this.onyukle(b.k), 700);
+    T.innerHTML = L.length < 2 ? '' : L.filter(q => q[0] !== n || !D.tabs || D.tabs.some(t => t[0] === q[1]) || !q[1]).map(q => { const a = Rehber.acik(q[0]); return `<button data-p="${q[0]}" data-t="${q[1]}" class="${a ? '' : 'kil'}">${q[3] || !a ? `<i>${ic(a ? q[3] : 'kilit')}</i>` : ''}<b>${q[2]}</b></button>`; }).join(''); this.sekme(); this.yaz();
   },
   /** bölüm açılınca o bölümün yüzleri ve modelleri önden hazırlanır, sayfaya geçince beklenmez */
   onyukle(k) {
@@ -45,7 +102,7 @@ const Menu = {
     else if (k === 'dost') for (const r of Net.lbd.slice(0, 3)) if (r.id !== Net.uid && CLS[r.c] && typeof r.n === 'string') UI.yuz(r.c, hashStr(str(r.n, 16)) & 1);
   },
   /** seçili sekme; Dolap'ta boya kostümün, iz silahın içindedir */
-  sekme() { const U_ = UI.U_, D = PAN[UI.cur]; if (!U_ || !D) return; const s = D.ic?.[U_.tab] || U_.tab; $$('.tabs button').forEach(x => { const on = x.dataset.t === s; x.setAttribute('aria-pressed', on); if (on) x.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }); },
+  sekme() { const U_ = UI.U_, D = PAN[UI.cur]; if (!U_ || !D) return; if (this.syf(UI.cur, U_.tab) !== this.sb) { this.ciz(UI.cur, U_); return; } const s = D.ic?.[U_.tab] || U_.tab || ''; $$('.tabs button').forEach(x => { const on = x.dataset.p === UI.cur && x.dataset.t === s; x.setAttribute('aria-pressed', on); if (on) x.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }); },
   /** başlığın sağındaki küçük bilgiler */
   cip() { const n = UI.cur, D = PAN[n], S = G.S, a = `<span>${ic('coin')}${Sg.kisa(S.au)}</span>`, k = `<span>${ic('akce')}${Sg.kisa(Dukkan.d.av)}</span>`, t = `<span>${ic('dust')}${fmt(S.dust)}</span>`, h = D?.cip ? D.cip(UI.U_).map(x => `<span>${x}</span>`).join('') : { ev: a + k, canta: a, gelis: a, birles: a + t, demirci: a, kader: a + t, tacir: a, umay: t }[n] || ''; const e = $('.cps'); if (e._h !== h) { e._h = h; e.innerHTML = h; } },
 
@@ -59,6 +116,7 @@ const Menu = {
   /* ---------- rozetler ---------- */
   /** Kırmızı sayı bekleyen işlerin sayısıdır; her işin adı da burada durur: [yazı, sekme, sayfadaki yeri]. Sayfanın üstündeki şerit bunları tek tek yazar. */
   is: {
+    takvim: () => Takvim.altinVar() ? [['Altın saatin hazır', 'bugun', '[data-a=altinbas]']] : [],
     canta: () => { const L = Rehber.iyiler(); return L.length ? [[L.length > 1 ? L.length + ' daha iyi eşyan var' : 'Daha iyi ' + SLOT[L[0].s].toLocaleLowerCase('tr') + ' var', '', L.map(i => `[data-a=sec][data-v="${i.id}"]`).join()]] : []; },
     kisi: () => Bec.bos() ? [[Bec.bos() + ' beceri puanın var', 'bec', '[data-a=bcdag]']] : [],
     yoldas: () => { const n = G.S.yum | 0, L = []; if (n) L.push([n > 1 ? n + ' yumurtan çatlamayı bekliyor' : 'Yumurtan çatlamayı bekliyor', 'pet', '[data-a=ycat]']); if (Yilki.isik()) L.push(['Tayın büyüdü', 'agil', '[data-a=yltal]']); return L; },
@@ -76,16 +134,17 @@ const Menu = {
     dukkan: () => { const L = []; if (Dukkan.vipVar()) L.push(['VIP armağanın hazır', 'vip', '[data-a=vipal]']); if (Dukkan.ayVar()) L.push(['Ay Kartı payın hazır', 'ay', '[data-a=ayal]']); return L; }
   },
   isler(k) { const f = this.is[k]; if (!f || !G.S || !Rehber.acik(k)) return []; try { return f(); } catch (e) { return []; } },
-  /** sayfanın üstündeki şerit: bu bölümün kırmızı sayısı neleri sayıyor. Önce bu sayfadakiler. */
+  /** bölümün bekleyen işleri: {k: sayfa, i: sırası, q: iş} */
+  bis(s) { const L = [], G_ = new Set(); for (const [p] of s.s) { if (G_.has(p)) continue; G_.add(p); this.isler(p).forEach((q, i) => { if (this.syf(p, q[1]) === s) L.push({ k: p, i, q }); }); } return L; },
+  /** sayfanın üstündeki şerit: bu bölümün kırmızı sayısı neleri sayıyor */
   serit(n) {
-    const b = this.bul(n), P = n === 'ev' ? b.i : b.s.includes(n) ? [n, ...b.s.filter(k => k !== n)] : [n], L = P.flatMap(k => this.isler(k).map((q, i) => ({ k, i, q }))); if (!L.length) return '';
-    const ad = k => (UI.M.find(m => m[0] === k) || [])[2] || PAN[k]?.ad || '';
-    return `<div class="isl" role="group" aria-label="Kırmızı sayının gösterdiği işler"><p><em>${L.length}</em>${L.length > 1 ? 'iş seni bekliyor. Dokun, yerine git.' : 'iş seni bekliyor'}</p>${L.map(({ k, i, q }) => `<button data-a="isgit" data-v="${k}:${i}" class="${k === n ? 'bu' : ''}"><i>${ic((UI.M.find(m => m[0] === k) || [])[1] || 'etkin')}</i><span>${esc(q[0])}</span>${k === n ? '' : `<small>${esc(ad(k))}</small>`}</button>`).join('')}</div>`;
+    const s = this.syf(n, UI.U_?.tab), L = n === 'ev' ? this.liste('kahraman').flatMap(s => this.bis(s).map(x => ({ ...x, s }))) : s ? this.bis(s).map(x => ({ ...x, s })) : []; if (!L.length) return '';
+    return `<div class="isl" role="group" aria-label="Kırmızı sayının gösterdiği işler"><p><em>${L.length}</em>${L.length > 1 ? 'iş seni bekliyor. Dokun, yerine git.' : 'iş seni bekliyor'}</p>${L.map(({ k, i, q, s }) => `<button data-a="isgit" data-v="${k}:${i}" class="${k === n ? 'bu' : ''}"><i>${ic(s.ic)}</i><span>${esc(q[0])}</span>${n === 'ev' ? `<small>${s.ad}</small>` : ''}</button>`).join('')}</div>`;
   },
   /** işin düğmesine kırmızı nokta, sekmesine sayı koyar */
   isaret() {
     const U_ = UI.U_, n = UI.cur; if (!U_ || !this.is[n]) return; const L = this.isler(n), T = {}; for (const [, t, s] of L) { if (t) T[t] = (T[t] || 0) + 1; if (s && (!t || t === U_.tab)) for (const e of $$('.pb ' + s.split(',').join(', .pb '))) if (!e.disabled && !e.closest('.isl') && !e.classList.contains('isr')) { e.classList.add('isr'); e.insertAdjacentHTML('beforeend', '<s class="nkt"></s>'); } }
-    if (!PAN[n].yeni) for (const b of $$('#panel .tabs button')) b.dataset.yn = T[b.dataset.t] || '';
+    for (const b of $$('#panel .tabs button')) { const p = b.dataset.p, t = b.dataset.t; if (p === n && !PAN[n].yeni) b.dataset.yn = T[t] || ''; else if (p !== n) b.dataset.yn = this.isler(p).filter(q => (q[1] || PAN[p].tabs?.[0][0] || '') === t).length || ''; }
   },
   /** şeritten seçilen işin yerine götürür ve orayı parlatır */
   isgit(v) {
@@ -94,22 +153,40 @@ const Menu = {
     e.classList.remove('isp'); void e.offsetWidth; e.classList.add('isp'); setTimeout(() => e.classList.remove('isp'), 2600);
   },
   isik() {
-    const N = this.n = {}; let hep = 0; for (const b of BOL) { let t = 0; for (const k of [...b.s, ...(b.i || [])]) { if (!this.is[k]) continue; const v = this.isler(k).length; N[k] = v; t += v; } N['b:' + b.k] = t; hep += t ? 1 : 0; } N.hep = hep; for (const x of $$('#menu button')) x.classList.toggle('kil', !this.ilk(BOL.find(z => z.k === x.dataset.b))); this.yaz();
+    const N = this.n = {}; let hep = 0; for (const k in this.is) N[k] = this.isler(k).length;
+    for (const b of BOL) { let t = 0; for (const s of this.liste(b.k)) { const v = this.kilit(s) ? 0 : this.bis(s).length; N['s:' + s.k] = v; t += v; } N['b:' + b.k] = t; hep += t ? 1 : 0; } N.hep = hep; this.yaz();
   },
   yaz() { for (const e of $$('[data-nb]')) { const v = this.n[e.dataset.nb] | 0, s = v > 99 ? '99+' : String(v); if (e.textContent !== s) e.textContent = s; if (e.hidden !== !v) e.hidden = !v; } }
 };
 
 ACT.isgit = v => Menu.isgit(v);
+/** karttan bölüme */
+ACT.syf = v => { const s = SYF.find(q => q.k === v); if (!s) return; if (!Menu.acik(s)) { Rehber.ac(s.s[0][0]); return; } if (s.a) { ACT[s.a](); return; } const [p, t] = s.s[0]; if (Rehber.y.delete(p)) { (G.S.rhg ||= []).push(p); UI.dirty = 1; } UI.open(p, t); };
+/** demirciye: en zayıf parçayla */
+ACT.syfors = () => { const L = Object.values(G.S.eq).filter(Boolean); if (!L.length) { UI.toast('Önce bir eşya kuşan'); return; } ACT.gucors(L.sort((a, b) => (a.up | 0) - (b.up | 0))[0].s); };
+
+/* ---------- ana bölümlerin sayfaları: resimli kartlar ---------- */
+const Karo = {
+  /** kartın alt satırı: önce bekleyen iş, yoksa o anki durum */
+  yazi(s) { const k = Menu.kilit(s); if (k) return [/gün$/.test(k) ? k + ' açılır' : k.replace(/\. sv$/, '. seviyede açılır'), 'klt']; const L = Menu.bis(s); if (L.length) return [L[0].q[0] + (L.length > 1 ? ' ve ' + (L.length - 1) + ' iş daha' : ''), 'is']; try { return [s.c?.() || '', s.h?.() ? 'cn' : '']; } catch (e) { return ['', '']; } },
+  kart(s, kucuk, gen) {
+    const [y, c] = this.yazi(s), kl = c === 'klt', yn = Rehber.y.has(s.s[0][0]) && Menu.syf(s.s[0][0]) === s;
+    return `<button class="kr ${gen ? 'gen' : ''} ${kl ? 'kil' : ''}" data-a="syf" data-v="${s.k}"><span class="rs"><i style="${Menu.rs(s.r)}"></i></span><span class="kyz"><b>${s.ad}</b><small class="${c}" data-cs="${s.k}">${esc(y)}</small></span>${kl ? `<span class="kt">${ic('kilit')}</span>` : ''}${yn && !kl ? '<em class="yn">Yeni</em>' : ''}<em class="nb" data-nb="s:${s.k}" hidden></em></button>`;
+  },
+  izgara(b, kucuk) { const L = Menu.liste(b), tek = (L.length + L.filter(s => s.g).length) % 2; return `<div class="krs ${kucuk ? 'kck' : ''} n${L.length}">${L.map((s, i) => this.kart(s, kucuk, !kucuk && (s.g || (tek && i === L.length - 1)))).join('')}</div>`; },
+  /** sayaçlar sayfayı yeniden çizmeden akar */
+  tik(U_, B) { Menu.yaz(); clearInterval(U_.kz); U_.kz = setInterval(() => { if (!B.isConnected || UI.U_ !== U_) { clearInterval(U_.kz); return; } for (const e of $$('[data-cs]', B)) { const [y, c] = this.yazi(SYF.find(s => s.k === e.dataset.cs)); if (e.textContent !== y) e.textContent = y; if (e.className !== c) e.className = c; } }, 1000); }
+};
+for (const b of BOL) if (b.p.startsWith('b_')) PAN[b.p] = { ad: b.ad, body: () => Karo.izgara(b.k), after: (U_, B) => Karo.tik(U_, B) };
 
 /* ---------- kahraman sayfası ---------- */
 PAN.ev = {
   ad: 'Kahraman', st: 1,
   body() {
-    const S = G.S, sg = G.power(), no = Sg.esik.find(e => e > sg), al = Sg.esik.filter(e => e <= sg).pop() || 0, gb = Rehber.acik('guclen'), L = [['canta', 'bag', 'Çanta', S.items.length + ' / ' + Dukkan.bag() + ' göz'], ['dolap', 'dolap', 'Dolap', 'Kostüm, kanat, binek'], ['kisi', 'bolt', 'Beceriler'], ['yoldas', 'paw', 'Yoldaş'], ['unvan', 'unvan', 'Unvan'], ['yurt', 'yurt', 'Yurdum', Otag.ozet()]];
-    return `<div class="sgs"><span><small>Savaş Gücü</small><b>${Sg.yaz(sg)}</b></span><span class="bb"><span class="bar xp"><u style="transform:scaleX(${no ? clamp((sg - al) / (no - al), 0, 1).toFixed(3) : 1})"></u></span><small>${no ? 'Hedef ' + Sg.kisa(no).replace(' ', '\u00a0') : 'Bütün eşikleri geçtin'}</small></span>${gb ? '<button class="btn gold" data-a="gucac" data-v="guclen">Güçlen</button>' : ''}</div>
-<div class="evk">${L.map(([k, i, ad, s]) => { const a = Rehber.acik(k); return `<button class="${s ? 'b' : ''} ${a ? '' : 'kil'}" data-a="gucac" data-v="${k}"><i>${ic(a ? i : 'kilit')}</i><b>${ad}</b>${s && a ? `<small>${s}</small>` : a ? '' : `<small>${Rehber.ne(k, 1)}</small>`}<em class="nb" data-nb="${k}" hidden></em></button>`; }).join('')}</div>`;
+    const sg = G.power(), no = Sg.esik.find(e => e > sg), al = Sg.esik.filter(e => e <= sg).pop() || 0, gb = Rehber.acik('guclen');
+    return `<div class="sgs"><span><small>Savaş Gücü</small><b>${Sg.yaz(sg)}</b></span><span class="bb"><span class="bar xp"><u style="transform:scaleX(${no ? clamp((sg - al) / (no - al), 0, 1).toFixed(3) : 1})"></u></span><small>${no ? 'Hedef ' + Sg.kisa(no).replace(' ', '\u00a0') : 'Bütün eşikleri geçtin'}</small></span>${gb ? '<button class="btn gold" data-a="gucac" data-v="guclen">Güçlen</button>' : ''}</div>${Karo.izgara('kahraman', 1)}`;
   },
-  after() { Menu.yaz(); },
+  after(U_, B) { Karo.tik(U_, B); },
   /** kahramanın iki yanında kuşamı */
   ust() {
     const S = G.S, es = k => { const it = S.eq[k]; return `<button class="kus ${it ? 'r' + it.ra : 'bos'}" style="--rc:${it ? RAR[it.ra].c : '#8a93b8'}" data-a="${it ? 'esyaya' : 'gucac'}" data-v="${it ? it.id : 'canta'}" aria-label="${SLOT[k]}${it ? ': ' + esc(it.n) : ', boş'}">${it ? `<img alt="" src="${Icon.item(it, S.cls)}">` : `<span>${SLOT[k]}</span>`}${it?.up ? `<small>+${it.up}</small>` : ''}</button>`; };
