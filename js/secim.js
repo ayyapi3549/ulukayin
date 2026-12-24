@@ -1,0 +1,50 @@
+'use strict';
+/* ==================== KARAKTER SEÇİMİ ==================== */
+/* Oynanan kahraman Net.yer'de durur. Ötekiler rafta bekler; seçilince yer değiştirirler. */
+const Secim = {
+  YER: 'ulukayin2.raf', EN: 4,
+  oku() { try { const L = JSON.parse(localStorage.getItem(this.YER) || '[]'); return Array.isArray(L) ? L.map(q => Main.fix(q)).filter(q => q && q.kim) : []; } catch (e) { return []; } },
+  yaz(L) { localStorage.setItem(this.YER, JSON.stringify(L)); },
+  /** rafta bekleyenler; oynanan kahraman ikinci kez görünmez */
+  raf(S) { return Net.gm ? [] : this.oku().filter((q, i, A) => q.kim !== S?.kim && A.findIndex(w => w.kim === q.kim) === i); },
+  /** a kahramanı b'nin yerine geçer: buluttaki eski kayıt seçimi geri çevirmesin */
+  yerine(a, b) { a.rp = [].concat(a.rp || []).filter(k => k !== b.kim && k !== a.kim).concat(b.kim).slice(-8); b.rp = [].concat(b.rp || []).filter(k => k !== a.kim); },
+  /** açılışta oynanan kahraman yoksa raftaki en ileri kahraman öne alınır */
+  acilis(S) { if (S || Net.gm) return S; const L = this.raf(null).sort((a, b) => (b.seen || 0) - (a.seen || 0)); if (!L.length) return S; const q = L.shift(); q.seen = Date.now(); try { localStorage.setItem(Net.yer, JSON.stringify(q)); this.yaz(L); } catch (e) { } return q; },
+  /** raftaki kahramanı öne al. Önce ikisi birden rafa yazılır: yarıda kalsa da kimse kaybolmaz */
+  sec(kim) {
+    const a = Title.S, L = this.raf(a), q = L.find(k => k.kim === kim); if (!q || !a) return; this.yerine(q, a); q.seen = Date.now();
+    try { this.yaz([a, ...L]); localStorage.setItem(Net.yer, JSON.stringify(q)); this.yaz([a, ...L.filter(k => k !== q)].slice(0, this.EN)); } catch (e) { UI.toast('Kayıt yazılamadı, telefonda yer aç', 'warn'); return; }
+    Title.o_ = null; Snd.fx('equip'); Title.open(q);
+  },
+  /** yeni kahraman yola çıkarken şimdiki rafa kalkar */
+  yeni(N) { const a = this.bek; this.bek = null; if (!a || Net.gm) return 1; this.yerine(N, a); try { this.yaz([a, ...this.raf(a)].slice(0, this.EN)); return 1; } catch (e) { UI.toast('Kayıt yazılamadı, telefonda yer aç', 'warn'); this.bek = a; return 0; } },
+  sil() {
+    const a = Title.S, L = this.raf(a); try { localStorage.setItem('ulukayin2.onceki', JSON.stringify(a)); } catch (e) { /* yedek için yer yok */ }
+    if (L.length) { const q = L[0]; this.yerine(q, a); q.seen = Date.now(); localStorage.setItem(Net.yer, JSON.stringify(q)); this.yaz(L.slice(1)); Title.o_ = null; Title.open(q); } else { Title.o_ = null; Title.rp = [].concat(a.rp || [], a.kim).slice(-8); try { localStorage.removeItem(Net.yer); } catch (e) { } Title.open(null); } UI.toast(a.name + ' silindi');
+  },
+  yuz(S) { const g = Title.gor(S); return g ? Icon.hero(g.l, g.w) : Icon.hero({ cls: S.cls, body: S.body, dye: S.dye, skin: S.skin, hair: S.hair, tier: 2 }); },
+  kart(S) {
+    const L = this.raf(S), n = L.length + 1; let h = `<div class="card make back"><div class="cont"><img alt="" src="${this.yuz(S)}"><div><b>${esc(S.name)}</b>${titleOf(S.lvl)}<span class="svy">${S.sv || sev(S.lvl)}. seviye ${CLS[S.cls].ad}</span></div></div>`;
+    if (!Net.gm) h += `<div class="kahl" role="group" aria-label="Kahramanların">${[S, ...L].map((q, i) => `<button data-k="${i ? esc(q.kim) : ''}" aria-pressed="${!i}"><img alt="" src="${this.yuz(q)}"><b>${esc(q.name)}</b><small>${q.sv || sev(q.lvl)}</small></button>`).join('')}${n < this.EN ? `<button class="yeni" data-k="+"><i>${ic('arti')}</i><b>Yeni</b><small>kahraman</small></button>` : ''}</div>`;
+    return h + `<button class="btn gold go">Oyuna gir</button>${Net.gm ? '' : '<button class="silk">Bu kahramanı sil</button>'}</div>`;
+  },
+  bagla(T, S) {
+    $('.go', T).onclick = () => Title.go(S); const K = $('.kahl', T), s = $('.silk', T); if (K) K.onclick = e => { const b = e.target.closest('button'); if (!b || Title.gone) return; if (b.dataset.k === '+') { this.bek = S; Title.o_ = null; Title.rp = [].concat(S.rp || [], S.kim).slice(-8); Title.open(null); } else if (b.dataset.k) this.sec(b.dataset.k); else Title.act(); };
+    if (s) s.onclick = () => { if (!s.dataset.ok) { s.dataset.ok = 1; s.classList.add('red'); s.textContent = 'Emin misin? ' + S.name + ' silinir'; setTimeout(() => { if (s.isConnected) { delete s.dataset.ok; s.classList.remove('red'); s.textContent = 'Bu kahramanı sil'; } }, 5000); return; } this.sil(); };
+    /* yüz resimleri modeller yüklendikçe gelir */ clearInterval(this.ti); let k = 0; this.ti = setInterval(() => { if (!T.isConnected || T.hidden || Title.S !== S || ++k > 40) { clearInterval(this.ti); return; } const L = [S, ...this.raf(S)]; $$('.kahl button:not(.yeni) img', T).forEach((m, i) => { const u = L[i] && this.yuz(L[i]); if (u && m.src !== u) m.src = u; }); const m = $('.cont img', T), u = this.yuz(S); if (m && m.src !== u) m.src = u; }, 500);
+  },
+  /** yeni kahraman ekranından geri */
+  vazgec() { const a = this.bek; if (!a) return 0; this.bek = null; Title.o_ = null; Title.rp = null; Title.open(a); return 1; },
+  /** oyundan karakter seçimine dön */
+  don() { if (this.git) return; this.git = 1; G.save(1); Rn.black_ = 1; Snd.vol?.(0, 0); setTimeout(() => { G.started = false; location.reload(); }, 420); },
+  sor() {
+    let e = $('#cikk'); if (e) { this.don(); return; } e = document.createElement('div'); e.id = 'cikk'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Oyundan çık'); e.innerHTML = `<div><b>Karakter seçimine dönülsün mü?</b><p>Yolculuğun kaydedilir.</p><button class="btn gold" data-c="1">Karakter seçimi</button><button class="btn sec" data-c="0">Oyunda kal</button></div>`; e.onclick = v => { const b = v.target.closest('[data-c]'); if (b?.dataset.c === '1') this.don(); else if (b || v.target === e) e.remove(); }; document.body.append(e);
+  }
+};
+GL.arti ||= '<path d="M12 4v16M4 12h16" class="l"/>';
+ACT.secim = () => { UI.close(); Secim.sor(); };
+SYF.push({ k: 'secim', b: 'arm', ad: 'Karakterler', ic: 'man', r: 35, a: 'secim', s: [['ayar', 'secim']], c: () => Net.gm ? 'GM kahramanı' : 'Seç, değiştir, yenisini yap' });
+/** Android'in geri tuşu: açık olanı kapatır; kapatacak bir şey yoksa oyundan değil, kahramandan çıkar */
+Secim.geri = () => { if (!G.started) return Title.gone ? 1 : Secim.vazgec(); if (UI.cur) { UI.close(); return 1; } Secim.sor(); return 1; };
+window.geri ||= Secim.geri;

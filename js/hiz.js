@@ -147,11 +147,13 @@ vec3 k=c.rgb/max(c.a,.01);k*=k*(.6+.4*k)*(1.16+.28*fract(rn*7.3));vec3 n=normali
 const Uyum = {
   k: 0, ft: 16, n: 0, iyi: 0, don: 0, sb: 0, sn: 0, k0: 0, tv: 0,
   B: [{ uz: 1, s: 1, g: 1, c: 1 }, { uz: .8, s: 1, g: 2, c: .75 }, { uz: .65, s: .9, g: 3, c: .5, sade: 1 }, { uz: .5, s: .8, g: 4, c: .35, sade: 1 }, { uz: .42, s: .7, g: 0, c: .25, sade: 1 }],
-  uygula() { const b = Rn.yk = this.B[this.k]; if (Math.abs(Rn.scale - b.s) > .01) { Rn.scale = b.s; Rn.resize(); } Orman.fr = 99; },
+  uygula() { const b = this.B[this.k], z = Rn.yk = Pil.din ? this.B[Math.max(this.k, 1)] : b, s = b.s * (Pil.din > 1 ? .87 : 1); if (Math.abs(Rn.scale - s) > .01) { Rn.scale = s; Rn.resize(); } Orman.fr = 99; return z; },
+  /** istenen kare hızı değişti: ölçüm baştan başlar, eski hızın süresi yeni hıza suç yazmasın */
+  gec(ms) { this.ft = ms; this.n = 0; this.sb = this.sn = 0; },
   /** iPhone düşük güç modunda ekranı 30 karede tutar: iki basamak kısmak süreyi hiç değiştirmediyse sınır telefonundur, ayrıntı geri gelir */
   sabit() { return this.sn > 60 && this.sb / this.sn > .86; },
   adim(real) {
-    if (document.hidden || real > .24 || UI.cur || Cine.on || !G.started) { this.n = 0; this.sb = this.sn = 0; return; } const now = performance.now(); if (this.tv && now > this.tv) this.tv = 0; const h = Rn.kare === 30 || this.tv ? 41 : 21.5; this.ft = lerp(this.ft, real * 1000, .05); this.sn++; if (Math.abs(real * 1000 - 33.4) < 2.2) this.sb++; if (++this.n < 90) return;
+    if (document.hidden || real > .24 || UI.cur || Cine.on || !G.started) { this.n = 0; this.sb = this.sn = 0; return; } const now = performance.now(); if (this.tv && now > this.tv) this.tv = 0; const h = Pil.hd === 30 || this.tv ? 41 : 21.5; this.ft = lerp(this.ft, real * 1000, .05); this.sn++; if (Math.abs(real * 1000 - 33.4) < 2.2) this.sb++; if (++this.n < 90) return;
     if (this.ft > h && this.k < 4) {
       if (!this.k) this.k0 = 0; if (h < 30 && this.k - this.k0 >= 2 && this.sabit()) { this.k = this.k0; this.tv = now + 24e4; this.n = 0; this.iyi = 0; this.sb = this.sn = 0; this.uygula(); return; }
       if (!this.sabit()) this.k0 = this.k + 1; this.k++; this.n = 0; this.iyi = 0; this.sb = this.sn = 0; this.don++; this.uygula();

@@ -22,7 +22,7 @@ const Birles = {
   },
   yap(U3, sessiz) {
     const S = G.S, b = this.bedel(U3); if (!this.yeter(b)) return null; const it = this.sonuc(U3), ust = U3.includes(S.eq[it.s]); it.id = S.id++; S.au -= b.au; S.dust -= b.dz; S.items = S.items.filter(i => !U3.includes(i)); if (ust) delete S.eq[it.s]; S.items.push(it); S.stat.bir = (S.stat.bir || 0) + 1; if (it.ra === 5) S.stat.kz = (S.stat.kz || 0) + 1;
-    if (G.daha(it)) G.equip(it, 1); else G.recalc(); G.prog('birles', it.ra); if (!sessiz) { Snd.fx(it.ra > 2 ? 'win' : 'rare'); if (it.ra > 3) { Fx.pillar(G.pl.pos, 2.2, 18, RAR[it.ra].c, 2); Fx.ring(G.pl.pos, 7, RAR[it.ra].c, .9); } G.save(1); } UI.dirty = 1; return it;
+    if (ust || !S.eq[it.s]) G.equip(it, 1); else { G.recalc(); if (!sessiz) Giysin.sor(it); } G.prog('birles', it.ra); if (!sessiz) { Snd.fx(it.ra > 2 ? 'win' : 'rare'); if (it.ra > 3) { Fx.pillar(G.pl.pos, 2.2, 18, RAR[it.ra].c, 2); Fx.ring(G.pl.pos, 7, RAR[it.ra].c, .9); } G.save(1); } UI.dirty = 1; return it;
   },
   /** destansıya kadar olan her şeyi sırayla birleştirir */
   hepsi() { let n = 0, son = null; for (let ra = 0; ra < 2; ra++) for (let d = 1; d;) { d = 0; for (const g of this.gruplar()) { const U3 = g[1] === ra && this.uclu(g[2]); if (!U3) continue; const r = this.yap(U3, 1); if (r) { n++; son = r; d = 1; } } } if (n) G.save(1); return { n, son }; },

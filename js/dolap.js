@@ -76,6 +76,6 @@ PAN.tasi = {
   }
 };
 Object.assign(ACT, {
-  tasi() { UI.open('tasi'); }, hzl(v) { Rn.kare = +v; ls.set('ulukayin2.kare', v); UI.redraw(); }, async taskop(v, U_) { const y = await Tasi.yaz(); U_.st.y = y; let ok = 0; try { await navigator.clipboard.writeText(y); ok = 1; } catch (e) { /* aşağıdaki kutudan elle kopyalanır */ } UI.redraw(); const a = $('.tasy'); if (!ok && a) { a.focus(); a.select(); try { ok = document.execCommand('copy'); } catch (e) { /* yok */ } } UI.toast(ok ? 'Kahramanın kopyalandı' : 'Kutudaki yazının tamamını kopyala', ok ? 'good' : ''); },
+  tasi() { UI.open('tasi'); }, kuz(v) { G.cam.dist = G.S.opt.uz = +v; G.save(); UI.redraw(); }, hzl(v) { Rn.kare = +v; ls.set('ulukayin2.kare', v); UI.redraw(); }, async taskop(v, U_) { const y = await Tasi.yaz(); U_.st.y = y; let ok = 0; try { await navigator.clipboard.writeText(y); ok = 1; } catch (e) { /* aşağıdaki kutudan elle kopyalanır */ } UI.redraw(); const a = $('.tasy'); if (!ok && a) { a.focus(); a.select(); try { ok = document.execCommand('copy'); } catch (e) { /* yok */ } } UI.toast(ok ? 'Kahramanın kopyalandı' : 'Kutudaki yazının tamamını kopyala', ok ? 'good' : ''); },
   async tasoku(v, U_) { const S = await Tasi.oku($('.tasg')?.value || ''); if (!S) { UI.toast('Bu yazı okunamadı. Tamamını kopyaladığından emin ol', 'warn'); return; } U_.st.S = S; UI.redraw(); }, tasur(v, U_) { Tasi.al(U_.st.S); }, tasvaz(v, U_) { U_.st.S = null; UI.redraw(); }
 });

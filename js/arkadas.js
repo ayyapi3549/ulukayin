@@ -233,8 +233,8 @@ const Soh = {
   /* ---------- işaretler ---------- */
   rozet() { const n = Ark.hzr ? Ark.yeni() : 0; for (const [s, v] of [['a', n], ['o', this.ob]]) { const e = $(`#csk [data-s=${s}] .nb`); if (e) { e.hidden = !v; e.textContent = v; } } },
   cubuk() {
-    const e = $('#cb'), y = Ark.hzr ? Ark.yeni() : 0, n = y + this.ob, k = y ? Ark.sirali().find(q => Ark.d.L[q].ok) : '', t = k ? Ark.d.L[k].n + ' yazdı' : this.ob ? 'Obandan mesaj var' : 'Mesaj yaz'; if (e._t === t + n) return; e._t = t + n;
-    $('span', e).textContent = t; const r = $('.nb', e); r.hidden = !n; r.textContent = n; e.classList.toggle('dolu', !!n); e.setAttribute('aria-label', n ? t + ', ' + n + ' yeni mesaj' : 'Mesaj yaz');
+    const e = $('#cb'), y = Ark.hzr ? Ark.yeni() : 0, n = y + this.ob, k = y ? Ark.sirali().find(q => Ark.d.L[q].ok) : '', t = k ? Ark.d.L[k].n + ' yazdı' : this.ob ? 'Obandan mesaj var' : 'Sohbet'; if (e._t === t + n) return; e._t = t + n;
+    $('span', e).textContent = t; const r = $('.nb', e); r.hidden = !n; r.textContent = n; e.classList.toggle('dolu', !!n); e.setAttribute('aria-label', n ? t + ', ' + n + ' yeni mesaj' : 'Sohbet, mesaj yaz');
   },
 
   /* ---------- klavye: pencere hep üstünde kalır ---------- */

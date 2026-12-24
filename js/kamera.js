@@ -54,7 +54,7 @@ const Kam = {
     if (Kapi.cm) { const q = Kapi.cm; c.position.set(q.x, q.y, q.z); this.kc = 1; C.snap = 1; _v.set(P.x, P.y + (p.yo || 0) + 1.35, P.z); if (s) this.lk = _v.clone(); this.lk.lerp(_v, 1 - Math.exp(-9 * dt)); this.karis(dt, this.lk); this.fv = por ? 58 : 46; if (c.fov !== this.fv) { c.fov = this.fv; c.updateProjectionMatrix(); } return; }
     if (this.kc) { this.kc = 0; const q = c.position, a = angDiff(C.yaw, Math.atan2(P.x - q.x, P.z - q.z)); this.gel = { t: 0, D: 1.25, y: a, p: 0, d: 0, yum: 1 }; this.kar(.6); }
     this.don(dt); if (this.kn) { if (this.konus(por)) { if (!this.kv) { this.kv = 1; this.kz = 0; this.kar(.75); document.body.classList.add('kns'); } this.karis(dt, _k2); return this.fov(por ? 54 : 42, dt); } } if (this.kv) { this.kv = 0; this.kar(.8); document.body.classList.remove('kns'); }
-    const el = p.target?.el && p.target.alive && p.target.pos.distanceTo(P) < 18, boss = G.bos(45), D = C.dist * (por ? .94 : Rn.h < 560 ? .78 : .88) + (p.eng && !p.ride ? 1.3 : 0) + (C.dl || 0) * 1.6 + (p.fly ? 5 : p.ride ? 2.6 : 0) + (boss ? (por ? 7 : 6) : 0) + (p.wolf ? 1.5 : 0) + (el ? 2.5 : 0);
+    const el = p.target?.el && p.target.alive && p.target.pos.distanceTo(P) < 18, boss = G.bos(45), D = C.dist * (por ? .94 : Rn.h < 560 ? .92 : .95) + (p.eng && !p.ride ? 1.3 : 0) + (C.dl || 0) * 1.6 + (p.fly ? 5 : p.ride ? 2.6 : 0) + (boss ? (por ? 4.5 : 3.8) : 0) + (p.wolf ? 1.5 : 0) + (el ? 2.5 : 0);
     C.dl = damp(C.dl || 0, p.dal ? 1 : 0, p.dal ? 2.2 : 5, dt); const w = p.fly ? 15 : 13, gy = P.y + (p.yo || 0), up = (p.ride ? 2.35 : p.wolf ? 1.6 : 1.5) + (boss ? Math.min(3.4, boss.h * (por ? .5 : .32)) : el ? Math.min(1.8, p.target.h * .3) : 0);
     /* yay geriden gelir; hızının payı eklenince kahraman koşarken de ekranın ortasında kalır */ f.x = yay(Y, 'x', P.x, w, dt) + Y.xV * 2 / w; f.z = yay(Y, 'z', P.z, w, dt) + Y.zV * 2 / w; f.y = yay(Y, 'y', gy, p.fly ? 11 : 11 + 34 * C.dl, dt) + Y.yV * (C.ya = damp(C.ya || 0, p.gr ? .05 : .13, 8, dt)) * (1 - C.dl) + yay(Y, 'up', up, 4.2, dt); C.d = yay(Y, 'd', D, 3, dt);
     { const pt = C.pitch + C.dl * Math.max(0, .62 - C.pitch); C.pt = s ? pt : damp(C.pt ?? pt, pt, 22, dt); } C.yw = s ? C.yaw : angDamp(C.yw ?? C.yaw, C.yaw, 22, dt); let ga = 0, gp = 0, gd = 0; const g_ = this.gel; if (g_) { g_.t += dt; const u = clamp(g_.t / g_.D, 0, 1), e = g_.yum ? 1 - yum5(u) : (1 - u) ** 3 * (1 + 3 * u * .6); ga = g_.y * e; gp = g_.p * e; gd = g_.d * e; if (u >= 1) this.gel = null; } else if (Rn.black_ && !Main.calm) gd = Rn.kap * Rn.kap * 3.5;
@@ -122,4 +122,29 @@ const Sahne = {
     this.oyna([{ t: 1.5, p: [at(.55, h * 1.25 * m, h * .22), at(.38, h * 1.05 * m, h * .3)], b: [V3(B.x, B.y + h * .62, B.z), V3(B.x, B.y + h * .7, B.z)], f: 46, ad: b.name, alt: b.B.un || '', sn: 'bsk', an: () => { Snd.fx('roar'); Fx.shake = .7; } }, { t: 1.3, gec: .8, p: [at(-.3, h * 1.9 * m, h * .8), at(-.12, h * 2.2 * m, h * .95)], b: [V3(B.x, B.y + h * .5, B.z), V3(B.x, B.y + h * .42, B.z)], f: 50 }], null, { gec: .45 });
   }
 };
+
+/* ---------- son darbe: boss yıkılırken zaman ağırlaşır, kamera yıkılışın çevresini dolanır ---------- */
+const Son = {
+  on: 0, t: 0, L: 1, gor: new Map(), sira: [], bn: [],
+  /** zamanın hızı: darbede neredeyse durur, yıkılırken ağır akar, sonunda açılır. t: geçen gerçek süre, L: uzunluk çarpanı */
+  hiz(t) { return t < .8 ? .05 : t < 3 ? lerp(.05, .46, sstep(.8, 1.5, t)) : lerp(.46, 1, sstep(3, 3.9, t)); },
+  zaman(dt) { if (!Sahne.on) { this.on = 0; return 1; } this.t += dt; return this.hiz(this.t / this.L); },
+  uygun(b) { const p = G.pl; return G.S.opt?.sd !== 0 && !this.on && b.mineF > .002 && p.alive && !p.fly && b.b.ready && !Sahne.on && !Cine.on && !Main.calm && !Serin.on && !UI.mesgul() && dist2(b.pos.x, b.pos.z, p.pos.x, p.pos.z) < 34; },
+  /** ödül hemen verilir ve kaydedilir; yalnız başlık yazısı çekimin sonuna saklanır */
+  dar(b) {
+    if (!this.uygun(b)) { b.dustu(); return; } this.on = 1; this.t = 0; this.bn = []; b.dustu(); if (Sahne.on) { this.bit(); return; } /* bossun kendi yazısı çekimin başlığı olur, ötekiler (seviye, kitap) sonraya kalır */ const y = this.bn.splice(Math.max(0, this.bn.findIndex(q => q[0].includes(b.name) || q[2] === 'boss')), 1)[0];
+    const p = G.pl, P = p.pos.clone(), B = b.pos.clone(), h = clamp(b.h || 3, 2, 13), a = Math.atan2(P.x - B.x, P.z - B.z), D = Math.max(2.5, dist2(P.x, P.z, B.x, B.z)), m = Rn.h > Rn.w ? 1.34 : 1, r0 = Math.max(h * 1.05, (b.r || 2) + 3.4) * m, C = b.col || b.B?.c || '#ffb04a', id = b.name + gunK(), kisa = this.gor.has(id); this.gor.set(id, 1); this.L = kisa ? .62 : 1; const L = this.L;
+    const at = (q, d, yk) => V3(B.x + Math.sin(a + q) * d, B.y + yk, B.z + Math.cos(a + q) * d), u = () => clamp(Sahne.t / (Sahne.K[Sahne.i]?.t || 1), 0, 1), bk = k => () => V3(B.x, B.y + h * k(u()), B.z), yn = rnd() < .5 ? 1 : -1;
+    const son = () => { this.bit(); const q = this.sira.shift(); if (q) Sahne.oyna(...q); };
+    const K = [
+      { t: .95 * L, p: [() => at(yn * lerp(.95, .72, u()), r0 * lerp(.92, .80, u()), h * lerp(.14, .22, u()))], b: [bk(e => .56 + .06 * e)], f: 44, an: () => { b.b.flash(1, '#fff4dc'); Fx.ring(B, h * 1.2, C, .8, .2); Fx.burst(V3(B.x, B.y + h * .55, B.z), 60, C, { v: 9, s: .5, y: .2 }); Fx.burst(V3(B.x, B.y + h * .55, B.z), 26, '#ffffff', { v: 12, s: .25 }); Fx.shake = 1.1; Snd.fx('boom', 1); Titre.ver(90, 0); } },
+      { t: 2.15 * L, p: [() => { const e = u(), q = e * e * (3 - 2 * e); return at(yn * lerp(.72, -.62, q), r0 * lerp(.80, 1.12, q), h * lerp(.22, .62, q)); }], b: [bk(e => lerp(.62, .22, e * e))], f: 48, gec: .5, an: () => { Snd.fx('drum', .8); } },
+      { t: 1.35 * L, p: [() => { const e = u(); return at(yn * lerp(-.30, -.16, e), D + lerp(3.2, 4.4, e) * m, lerp(1.5, 2.3, e)); }], b: [bk(e => lerp(.30, .22, e))], f: 50, gec: .7, ad: y?.[0] || b.name + ' yıkıldı', alt: y?.[1] || '', sn: 'bsk', sart: 0, an: () => { Snd.fx('win', .8); if (p.alive && !p.ride) p.play('roar', 1.6); } }
+    ]; p.ry = Math.atan2(B.x - P.x, B.z - P.z); p.target = null; if (!Sahne.oyna(K, son, { gec: .18 })) { this.bit(); y && UI.banner(...y); }
+  },
+  bit() { this.on = 0; for (const q of this.bn.splice(0)) UI.banner(...q); }
+};
+{ const o = UI.banner; UI.banner = function (...a) { if (Son.on) { Son.bn.push(a); return; } return o.apply(this, a); }; }
+{ const o = G.egg; G.egg = function (ac, yum) { if (!ac && Sahne.on) { setTimeout(() => this.egg(ac, yum), 500); return; } return o.call(this, ac, yum); }; }
+{ const o = Sahne.oyna; Sahne.oyna = function (K, son, q) { if (this.on && Son.on) { Son.sira.push([K, son, q]); return 1; } return o.call(this, K, son, q); }; }
 { const busy = UI.busy; UI.busy = function () { return Sahne.on || busy.call(this); }; const dir = Input.dir; Input.dir = function () { return Sahne.on ? (this.on = false, null) : dir.call(this); }; const talk = UI.talk; UI.talk = function (k) { const n = G.npcs.find(x => x.k === k), acik = !this.busy(); talk.call(this, k); if (n && acik && !$('#dlg').hidden && G.pl.pos.distanceTo(n.pos) < 6) { Kam.kn = n; Kam.ks = 0; G.pl.ry = Math.atan2(n.pos.x - G.pl.pos.x, n.pos.z - G.pl.pos.z); } }; }

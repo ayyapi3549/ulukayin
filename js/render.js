@@ -11,7 +11,7 @@ const lodSec = (d, h = 2) => { const L = Rn.q.lod, k = (Rn.yk ? Rn.yk.uz : 1) * 
 const Rn = {
   /** ayarlardaki parlaklık: yalnız gölgeleri açar, ışıklı yerleri yakmaz */
   parla(v) { this.ay = .05 + .45 * num(v, 0, 1, .38); },
-  scale: 1, hurt: 0, fade: 1, sat: 1, ay: .22, fr: 0, kare: 60, golR: 34,
+  scale: 1, hurt: 0, fade: 1, sat: 1, ay: .22, fr: 0, kare: 0, golR: 34,
   init(canvas, qi) {
     this.qi = qi; this.q = QUAL[qi];
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });

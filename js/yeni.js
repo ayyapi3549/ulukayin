@@ -1,8 +1,19 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.6';
+const SURUM = '2.7';
 const YENI = [
+  ['2.7 ile gelenler', [
+    ['bolt', 'Telefonun daha az ısınır', 'Dokunmadığında ekran daha seyrek çizilir, uzaklar sadeleşir. Akıcılığı Ayarlar’dan seçersin.', 'gucac', 'ayar'],
+    ['tac', 'Güç Sıralaması', 'Yoldaşlar, kanatlar, binekler ve kostümler en güçlüden zayıfa. Dokun, gör, tak.', 'gucac', 'derece'],
+    ['birles', 'Sentez', 'Aynı tipten iki eşyayı kat, eşyanın seviyesi bir üst kademeye geçsin. Adı, artısı ve taşları kalır.', 'gucac', 'birles'],
+    ['bag', 'Eşyaya dokun, seçeneklerini gör', 'Giy, Birleştir, Sentezle, Ayrıştır tek kartta. Bulduğun iyi eşyayı artık sen giyersin.', 'gucac', 'canta'],
+    ['boss', 'Bosslar can yakıyor', 'Büyük saldırıların arasında da vururlar, çabuk bitmezler. Son vuruş ağır çekimle gelir.', 'gucac', 'b_macera'],
+    ['goz', 'Daha geniş görüş', 'Kamera uzaklaştı. Hasar, eşya ve güç yazıları küçüldü, kenara çekildi, süresi dolunca gider.', 'gucac', 'ayar'],
+    ['guclen', 'Bütün beceriler yenilendi', 'Her sınıfın becerisi daha net ve parlak. Kurt hâlindeki vuruşlar güçlendi, çağırdığın kurtlar gerçekten vurur.', 'gucac', 'beceri'],
+    ['man', 'Karakter seçimi', 'Oyundan çıkınca karakter seçimine dönersin. Dört kahramanın yan yana durur.', 'gucac', 'ayar'],
+    ['dolap', 'Kızıl kanat baştan', 'Erlik Kanadı altın işlemeli, rüzgârla oynayan bir kanat oldu. Uçarken bineğin ayak sallamaz.', 'gucac', 'dolap']
+  ]],
   ['2.6 ile gelenler', [
     ['gunes', 'Ulu Kayın baştan', 'Dokuz kat dal, ışıklı çiçek dizileri ve göle dökülen ışık. Gece mutlaka bak. Kahraman artık köklere tırmanmaz, meydan açık.', 'gucac', 'harita'],
     ['man', 'Parmağını nereye itersen', 'Kahraman tam o yöne döner. Az itersen yürür, çok itersen koşar. Dövüşten de iterek çıkarsın.', 'gucac', 'ayar'],

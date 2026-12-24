@@ -89,7 +89,7 @@ const Gm = {
     if (this.sor.length && G.now > 5 && !Cine.on && !UI.busy()) { const [a, b] = this.sor.shift(); UI.banner(a, b); UI.chat(a, b, 'net gm'); Snd.fx('quest'); }
     if (Ortak.yasak && !this.ceza(this.ben, 'at')) { Ortak.yasakla(0); UI.toast('Ortak dünyaya geri döndün', 'good'); } else if (Ortak.yasak && !this.ys) { this.ys = 1; UI.banner('Ortak dünyadan çıkarıldın', 'Tek başına oynamayı sürdürebilirsin. Dönüş ' + gmSaat(this.ceza(this.ben, 'at').b)); }
     if (this.ham && Ortak.bag) for (const b of Ortak.bag) if (b.acik && b.gy !== this.d.t && (b.gt || 0) < this.d.t && performance.now() - (b.ga || 0) > 7000 + (this.rg ||= rnd() * 15000)) { b.gy = this.d.t; Ortak.gmYolla(this.ham, b); }
-    const o = this.d?.or, v = o && o.b > n && G.started && !document.body.classList.contains('pan'), e = $('#gmo'); if (e) { if (e.hidden !== !v) e.hidden = !v; if (v) { const t = this.oranAd() + ' · ' + (o.b - n > 36e5 ? Math.ceil((o.b - n) / 36e5) + ' saat' : esur((o.b - n) / 1000)); if (e.textContent !== t) e.textContent = t; } }
+    const o = this.d?.or, v = o && o.b > n && G.started && !document.body.classList.contains('pan'), e = $('#gmo'); if (e) { if (e.hidden !== !v) e.hidden = !v; if (v) { const ad = this.oranAd(), t = (ad.match(/^\d+(?:[.,]\d+)?/) || ['+'])[0] + '× · ' + (o.b - n > 36e5 ? Math.ceil((o.b - n) / 36e5) + ' sa' : esur((o.b - n) / 1000)); if (this._oa !== ad + o.b) { this._oa = ad + o.b; e.setAttribute('aria-label', ad); } if (e.textContent !== t) e.textContent = t; } }
   }
 };
 

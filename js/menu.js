@@ -86,7 +86,7 @@ const Menu = {
     const T = TASIN[n + ':' + (t || '')]; if (T) [n, t] = T; const c = UI.cur, U_ = UI.U_; if (!c) this.iz = []; else if (!this.gz && c !== n && PAN[n]) { this.iz.push([c, U_?.tab]); if (this.iz.length > 8) this.iz.shift(); } this.gz = 0; return [n, t];
   },
   /** resim: bütün bölümlerin sahneleri tek dosyada, altı sütun altı sıra */
-  rs: r => `background-position:${(r % 6) * 20}% ${Math.floor(r / 6) * 20}%`,
+  rs: r => `background-position:${(r % 6) * 20}% ${(Math.floor(r / 6) * 100 / 6).toFixed(3)}%`,
   /** başlık, ana bölümler ve sekmeler */
   ciz(n, U_) {
     const D = PAN[n], s = this.syf(n, U_?.tab), b = this.bul(n, U_?.tab), P = $('.pw'), kok = b.p === n; this.sb = s; P.style.cssText = `--a:${b.r[0]};--b:${b.r[1]};--v:${b.r[2]}`; P.dataset.b = b.k; Stage.zemin(b.r[0], b.r[1]);
@@ -124,7 +124,7 @@ const Menu = {
     yurt: () => { const n = Otag.isik(); return n ? [[n + ' evlek toplanmayı bekliyor', 'bahce', '']] : []; },
     etkin: () => Kule.gunVar() ? [['Günlük kule payın hazır', 'kule', '[data-a=kulegun]']] : [],
     gelis: () => { const L = []; if (!Gelis.isik()) return L; if (Gelis.bosTas()) L.push(['Boş yuvana taş tak', 'tas', '[data-a=gldag]']); if (Gelis.yilYeter('binek')) L.push(['Bineğini besle', 'binek', '[data-a=glbes]']); if (Gelis.yilYeter('kanat')) L.push(['Kanadına tüy ekle', 'kanat', '[data-a=glbes]']); return L; },
-    birles: () => { const g = Birles.gruplar().find(g => { const u = g[1] > 1 && Birles.uclu(g[2]); return u && Birles.yeter(Birles.bedel(u)); }); return g ? [['Üç eşyan birleşmeye hazır', '', `[data-a=birsec][data-v="${g[0]}:${g[1]}"]`]] : []; },
+    birles: () => { const g = Birles.hazir().find(g => { const u = g[1] > 1 && Birles.uclu(g[2]); return u && Birles.yeter(Birles.bedel(u)); }); return g ? [['Üç eşyan birleşmeye hazır', '', `[data-a=birles]`]] : []; },
     kitap: () => { const n = Kitap.bekleyen().length; return n ? [[n + ' yeni bilgi işlenmeyi bekliyor', '', '[data-a=kitapal]']] : []; },
     dost: () => { const o = [...G.others.values()].find(o => Dost.keseVar(o)); return o ? [[o.name + ' burada, kese yolla', 'dunya', '[data-a=dkese]']] : []; },
     oba: () => { const L = []; if (Oba.hazir().length) L.push(['Oba ödülün hazır', 'oba', '[data-a=obaal]']); if (Tug.isik()) L.push(['Tuğ payın birikti', 'tug', '[data-a=tugal]']); return L; },

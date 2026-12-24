@@ -10,7 +10,7 @@ if (APK) {
   /* Android uygulaması hep tam ekrandır; ekran yönünü Android çevirir. */
   Object.defineProperty(Tam, 'acik', { get: () => true }); Tam.ac = async () => true; Tam.gec = async () => { }; Tam.yon = () => Kab.yon(String(G.S?.opt?.yon || '')); document.body.classList.add('tamek'); Kab.yon(String(Net.local()?.opt?.yon || ''));
   /** Android geri tuşu: açık olanı kapatır, kapatacak bir şey yoksa 0 döner */
-  window.geri = () => { if (!$('#egg').hidden) return 1; if (UI.cur) { const g = GERI[UI.cur]; g ? UI.open(g) : UI.close(); return 1; } if (!$('#dlg').hidden) { UI.dlgClose(); return 1; } if (!$('#cf').hidden) { UI.chatOpen(0); return 1; } if ($('#menu').classList.contains('open')) { UI.menu(0); return 1; } return 0; };
+  window.geri = () => { if (!$('#egg').hidden) return 1; if (UI.cur) { const g = GERI[UI.cur]; g ? UI.open(g) : UI.close(); return 1; } if (!$('#dlg').hidden) { UI.dlgClose(); return 1; } if (!$('#cf').hidden) { UI.chatOpen(0); return 1; } if ($('#menu').classList.contains('open')) { UI.menu(0); return 1; } return Secim.geri(); };
 } else {
   /* ---- ana ekrana ekleme ---- */
   if (EVDE) { Object.defineProperty(Tam, 'acik', { get: () => true }); Tam.gec = async () => { }; document.body.classList.add('tamek'); }

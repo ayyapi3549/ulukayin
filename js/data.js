@@ -80,6 +80,8 @@ function randomPet(seed, hint = {}) {
   const A = { ates: ['Kor', 'Alaz', 'Köz', 'Yalım'], su: ['Damla', 'Çay', 'Irmak', 'Göl'], yel: ['Yel', 'Esin', 'Bora', 'Poyraz'], toprak: ['Kaya', 'Tomur', 'Yosun', 'Çakıl'], isik: ['Tan', 'Işıl', 'Güneş', 'Aydın'], golge: ['Gece', 'Tün', 'Karan', 'Alaca'], buz: ['Ayaz', 'Kırağı', 'Kar', 'Buzul'], simsek: ['Çakın', 'Yıldır', 'Şavk', 'Gürle'] }, Bn = { quad: ['pati', 'diş', 'kuyruk', 'yele'], bird: ['kanat', 'gaga', 'tüy', 'uçan'], snake: ['kıvrım', 'pul', 'çıngı', 'evren'], wisp: ['ruh', 'çırağ', 'soluk', 'cin'], biped: ['bebek', 'cüce', 'tosun', 'can'] };
   return { ad: hint.ad || pick(r, A[el]) + pick(r, Bn[plan]), el, ra, g };
 }
+/** saldırıyı artıran özler; ötekiler canı artırır */
+const PETA = ['ates', 'simsek', 'golge', 'yel'];
 const PSK = { ates: 'Köz Tükürüğü', su: 'Şifa Damlası', yel: 'Yel Bıçağı', toprak: 'Taş Kabuk', isik: 'Umay Işığı', golge: 'Can Emme', buz: 'Kırağı Nefesi', simsek: 'Çakın' };
 
 const TITLES = [[1, 'Yolcu'], [5, 'Akıncı'], [10, 'Batur'], [15, 'Tarkan'], [20, 'Yabgu'], [27, 'Tigin'], [34, 'Kağan'], [42, 'Gök Kağan'], [50, 'Ulukayın Bekçisi'], [62, 'Dokuz Gök Eri'], [74, 'Yıldız Kağan'], [87, 'Ulu Kağan'], [100, 'Binyılın Kağanı']];
@@ -128,7 +130,7 @@ const xpNeed = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .07 + Ma
 /* Güç, canavar ve eşya hesabı 1-100 arası "iç seviye" ile yürür (S.lvl, it.lv, m.lv). Oyuncu ise 1-1000 arası seviyeyi görür (S.sv).
    Aradaki eğri: her görünen seviye gücü biraz artırır, ortalama onu bir iç seviye eder.
    Tempo saatle tanımlı: günde bir buçuk saat oynayan ilk gün 85, ilk ay 360, üçüncü ay 550 dolayına gelir; 1000 bir yılı aşar. */
-const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 1450, SVK = 2.826, XPDK = 50;
+const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 1800, SVK = 2.826, XPDK = 50;
 const icL = sv => 1 + (LVEN - 1) * Math.pow((clamp(sv, 1, SVEN) - 1) / (SVEN - 1), 1 / SVU), icS = sv => Math.floor(icL(sv) + 1e-6);
 /** iç seviyenin görünen karşılığı: o iç seviyeye ilk erişilen basamak */
 const sev = l => l <= 1 ? 1 : Math.min(SVEN, Math.ceil(1 + (SVEN - 1) * Math.pow((l - 1) / (LVEN - 1), SVU) - 1e-6));
@@ -148,9 +150,9 @@ const nakG = l => baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3, vurK = l => 3.2 + .08
 const BOSN = { saat: 360, hikaye: 100, ada: 200, tek: 130, zindan: 120 };
 /** ortak bossta payların toplamı: kalabalık arttıkça boss da dayanır (iki kişi 1,3, dört kişi 1,7, on kişi 2,5 kat hızlı) */
 const PAYU = 2.5, payTop = L => { let t = 0; for (const f of L) if (f > 0) t += Math.pow(f, PAYU); return Math.pow(t, 1 / PAYU); };
-const upRate = u => [1, 1, 1, .9, .8, .7, .6, .48, .36][u] ?? .3, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((25 + it.lv * 9) * (1 + it.up * .9) * (1 + it.ra * .5) * (1 + it.lv / 30));
+const upRate = u => [1, 1, 1, .85, .74, .63, .52, .41, .3][u] ?? .25, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((31 + it.lv * 11) * (1 + it.up * .9) * (1 + it.ra * .5) * (1 + it.lv / 30));
 /* Örs çubuğu: tutmayan her vuruş bir göz doldurur, dolu çubukta sıradaki vuruş kesin tutar. CUB: o basamakta en çok kaç vuruş gerekir */
-const CUB = [1, 1, 1, 2, 3, 3, 4, 5, 7], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : upRate(it.up), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
+const CUB = [1, 1, 1, 2, 3, 4, 5, 6, 8], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : upRate(it.up), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
 /* nadirliğin güce katkısı: kızıl eşya ancak üç gökselin birleşmesinden doğar */
 const RAG = [1, 1.28, 1.56, 1.84, 2.12, 2.8];
 const itemPow = it => (5 + it.lv * 2.3) * RAG[clamp(it.ra | 0, 0, 5)] * (1 + it.up * .13) * (it.kb || 1);

@@ -140,7 +140,7 @@ const Gan = {
 }
 Object.assign(ACT, {
   yukselt(v) { const it = byId(v); if (it && Gan.yuk(it)) { Snd.fx('anvil'); UI.toast(it.n + ' ' + sev(it.lv) + '. seviyeye yükseldi', 'good'); } UI.redraw(1); },
-  takima() { UI.open('kisi'); $('#panel .tabs [data-t="takim"]')?.click(); }, esyaya(v) { UI.open('canta'); UI.U_.st.id = +v; UI.redraw(1); },
+  takima() { UI.open('kisi'); $('#panel .tabs [data-t="takim"]')?.click(); }, esyaya(v) { UI.open('canta'); Esya.ac(+v); UI.redraw(); },
   kanata(v) { UI.open('dolap'); UI.U_.st.k_kanat = v; $('#panel .tabs [data-t="kanat"]')?.click(); }
 });
 UNV.push(

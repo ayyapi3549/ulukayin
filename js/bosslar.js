@@ -3,8 +3,8 @@
 /* Saat bossu: her saat başı uyanır, yirmi dakika kalır, dünyadaki herkes aynı cana vurur. Günde üç yenişi değerlidir.
    Ata Sınavı: yalnız senin girdiğin meydan. Elli beş basamak, her basamakta bir öncekinden güçlü boss.
    Kızıl Ada sayfası (ada.js) üçüncü sekmede durur. */
-const SBG = 3, SBPAY = .03, SBO = [64, 33, 3], SBKES = 4, SBULU = 30;
-const TEKN = 55, TEKG = 3, TEKS = 210, TEKKES = 6, TEKO = [16, 58, 23.5, 2.5], TEKD = ['Genç', '', 'Azgın', 'Ulu', 'Kadim'];
+const SBG = 3, SBPAY = .03, SBO = [70, 27.7, 2.3], SBKES = 4, SBULU = 30;
+const TEKN = 55, TEKG = 3, TEKS = 210, TEKKES = 6, TEKO = [22, 58, 18.2, 1.8], TEKD = ['Genç', '', 'Azgın', 'Ulu', 'Kadim'];
 const TEKL = (() => {
   const A = ADAB.map(b => Object.assign({}, b)), B = [
     { k: 'tepegoz', m: 'tepegoz', ad: BOSS.tepegoz.ad, sc: 2.9, c: '#ffb04a', sira: ['vur', 'yagmur', 'atil', 'vur'], ip: 'Kaya fırlatır. Yerdeki halka kapanmadan çık.' },
@@ -24,7 +24,7 @@ const Saat = {
   /** iki eşya, bir muska; efsanevi en geç dördüncü, göksel en geç otuzuncu yenişte kesin */
   esya(b) {
     const d = this.d, S = G.S; let c = 2 + (r => r < SBO[0] ? 0 : r < SBO[0] + SBO[1] ? 1 : 2)(rnd() * 100); d.s++; d.u++; if (d.s >= SBKES) c = Math.max(c, 3); if (d.u >= SBULU) c = 4; if (c > 2) d.s = 0; if (c > 3) d.u = 0;
-    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), S.lvl + 1, c); it.kb = 1.1; it.bs = b.k; G.give(it, b.pos); if (c > 2) UI.banner(it.n, RAR[c].ad + ' eşya düştü'); G.save(1); }, 900); setTimeout(() => G.drop([0, 46, 45, 8.5, .5], S.lvl, b.pos), 1700); Dukkan.ver('mus', 1, 1);
+    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), S.lvl + 1, c); it.kb = 1.1; it.bs = b.k; G.give(it, b.pos); if (c > 2) UI.banner(it.n, RAR[c].ad + ' eşya düştü'); G.save(1); }, 900); setTimeout(() => G.drop([0, 54, 39.6, 6, .4], S.lvl, b.pos), 1700); Dukkan.ver('mus', 1, 1);
   },
   /** beş dakika kala ve uyanınca haber verir */
   adim(dt) {
@@ -40,13 +40,13 @@ class TekBoss extends Boss {
     const q = TEKL[(n - 1) % TEKL.length], sc = q.sc * .86, B = Object.assign({ bi: 5 }, q, { ad: Tek.ad(n), sc, r: bossR(q.m) * sc * 1.05 }); if (BOSS[q.k]) delete B.r;
     super(q.k, 9e6 + n, 1, { B, A: { x: KULE.x, z: KULE.z - 4, r: KULE.r - 4 } }); this.no = n; this.lv = this.mlv = tekLv(n); this.gor = 60; this.don = 60; this.gez = KULE.r * .62; this.tek = 1; this.ry = 0; this.gir = 1; this.cd = 5.4; if (q.t) this.b.u.uTint.value.set(q.t[0]);
   }
-  soloHp() { return this.sh ||= bosDps(this.lv) * BOSN.tek; }
+  soloHp() { return this.sh ||= this.canL(BOSN.tek); }
   frac() { return clamp(1 - this.mineF, 0, 1); }
   kisi() { return 1; }
   bildir() { }
   hurt(d, o) { if (Arena.hz || Arena.son) return; super.hurt(d, o); }
   /** aynı seviyede, kuşamı yerinde bir yolcunun canına oranla; savunma işler */
-  atkPl(k) { if (Arena.son) return; const l = this.lv, h = baseHp(l) + (5 + l * 2.3) * 10, d = baseDef(l) + (5 + l * 2.3) * 1.4; G.hurtPl(h * k * .95 * (1 + d * 1.15 / 100), this); }
+  atkPl(k) { if (!Arena.son) this.vurL(k, .95); }
   dustu() { Arena.bitti(1); }
 }
 const Tek = {

@@ -8,7 +8,7 @@ const ZINB = [
   { k: 'ayaz', m: 'karakura', ad: 'Ayaz Kuyusu', bad: 'Ayaz Kağan', nin: 'Ayaz Kağan’ın', un: 'Kışı kuyuya saklayan', s: 'Kuyunun dibinde kış hiç bitmiyor.', ac: 22, lv: 25, sc: 2.5, c: '#7ad0ff', t: ['#c4ecff', '#5ac0ff'], ks: ['buzkurdu', 'karakon', 'buzkurdu'], us: 'ayi', sira: ['halka', 'yagmur', 'atil', 'dalga'], fis: 1, yav: ['buzkurdu', 'karakon'], ip: 'Halka çizince dibine gir, kenarda kalan donar.', z: [LAY.kaya, '#c4d8ec', '#8caccc', '#6484a4'], sis: [.03, .06, .1], hem: [.7, .88, 1.08], ses: 1.1 },
   { k: 'abra', m: 'yutpa', ad: 'Demir Zindan', bad: 'Abra', nin: 'Abra’nın', un: 'Yeraltı denizinin yılanı', s: 'Erlik’in tutsakları burada bekler. Kapıyı Abra tutar.', ac: 38, lv: 41, sc: 2, c: '#ff5a2a', t: ['#ff9a78', '#ff3a1a'], ks: ['kormos', 'tazi', 'kormos'], us: 'tazi', sira: ['cizgi', 'atil', 'halka', 'yagmur', 'yavru'], yav: ['tazi', 'kormos'], ip: 'Dört yana ışın salar, ardından atılır. Hiç durma.', z: [LAY.kaya, '#c0a49c', '#98706a', '#74484a'], sis: [.075, .024, .02], hem: [1.05, .74, .64], ses: .6 }
 ];
-const ZINK = [['Olağan', 1, 0, [0, 58, 34, 7, 1]], ['Zor', 1.3, 6, [0, 36, 45, 16, 3]], ['Yiğit', 1.65, 12, [0, 14, 50, 28, 8]]], ZING = 3, ZINT = 9, ZINS = 480;
+const ZINK = [['Olağan', 1, 0, [0, 64, 30, 5.3, .7]], ['Zor', 1.3, 6, [0, 42, 43.7, 12.2, 2.1]], ['Yiğit', 1.65, 12, [0, 18, 54, 22, 6]]], ZING = 3, ZINT = 9, ZINS = 480;
 
 class ZinMob extends Mob {
   constructor(o, j) { super(o); this.j = j; this.kule = 1; this.zin = 1; this.pay = 0; this.max = this.hp = Math.round(this.max * o.kat * (this.el ? .62 : 1) * 2.4); this.atk *= o.kat; this.foe = G.pl; }
@@ -26,10 +26,10 @@ class ZinMob extends Mob {
 }
 class ZinBoss extends Boss {
   constructor(R) { const B = R.B, o = ZIN.ODA[2]; super(B.k, R.no, 1, { B: Object.assign({ c: B.c, bi: 5 }, B, { ad: B.bad, r: bossR(B.m) * B.sc * 1.05 }), A: { x: o.x, z: o.z - 5, r: o.r - 3 } }); this.R = R; this.lv = this.mlv = R.lv; this.gor = 40; this.don = 46; this.gez = o.r * .55; this.ry = 0; this.b.u.uTint.value.set(B.t[0]); this.zin = 1; }
-  soloHp() { const l = this.lv; return bosDps(l) * BOSN.zindan * (.85 + .15 * this.R.kat) * Zindan.kisiK(); }
+  soloHp() { return (this.sg ||= this.canL(BOSN.zindan)) * (.85 + .15 * this.R.kat) * Zindan.kisiK(); }
   frac() { return clamp(1 - this.mineF - Zindan.payi(99), 0, 1); }
   bildir() { }
-  atkPl(k) { const l = this.lv, h = baseHp(l) + (5 + l * 2.3) * 10, d = baseDef(l) + (5 + l * 2.3) * 1.4; G.hurtPl(h * k * .8 * this.R.kat * (1 + d * 1.15 / 100), this); }
+  atkPl(k) { this.vurL(k, .8 * this.R.kat); }
   dustu() { Zindan.bitti(); }
 }
 

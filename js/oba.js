@@ -49,10 +49,10 @@ const TAMG = (c, t, k = '') => `<span class="tamga ${k}" style="--c:${ORENK[c] |
 /* ---------- çağrı kutusu: oba daveti ve düello ---------- */
 const Cagri = {
   L: [], ac(o) { if (this.L.some(q => q.k === o.k) || this.L.length > 3) return; this.L.push(o); if (this.L.length === 1) this.goster(); },
-  goster() { const o = this.L[0], e = $('#cag'); clearTimeout(this.z); if (!o) { e.hidden = true; return; } e.hidden = false; $('b', e).textContent = o.ad; $('p', e).textContent = o.s; const [a, b] = $$('button', e); a.textContent = o.ev; b.textContent = o.ha || 'Şimdi değil'; a.onclick = () => this.bit(1); b.onclick = () => this.bit(0); Snd.fx('quest'); this.z = setTimeout(() => this.bit(0), (o.t || 20) * 1000); },
+  goster() { const o = this.L[0], e = $('#cag'); clearTimeout(this.z); if (!o) { e.hidden = true; return; } e.hidden = false; $('b', e).textContent = o.ad; $('p', e).textContent = o.s; const [a, b] = $$('button', e); a.textContent = o.ev; b.textContent = o.ha || 'Şimdi değil'; a.onclick = () => this.bit(1); b.onclick = () => this.bit(0); Snd.fx('quest'); this.z = setTimeout(() => this.bit(o.sure ? 2 : 0), (o.t || 20) * 1000); },
   /** soru başka yerden yanıtlandı */
   kapat(k) { const i = this.L.findIndex(q => q.k === k); if (i < 0) return; this.L.splice(i, 1); if (!i) this.goster(); },
-  bit(v) { clearTimeout(this.z); const o = this.L.shift(); if (o) { v ? o.evet() : o.hayir?.(); } this.goster(); }
+  bit(v) { clearTimeout(this.z); const o = this.L.shift(); if (o) { v === 2 ? o.sure() : v ? o.evet() : o.hayir?.(); } this.goster(); }
 };
 
 /* ---------- oyuna bağlantılar ---------- */
