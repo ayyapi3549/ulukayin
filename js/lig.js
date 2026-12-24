@@ -16,7 +16,7 @@ const Lig = {
   },
   sira() { return this.liste().findIndex(q => q.ben) + 1; }, odul: s => LIGO.find(o => s <= o[0]),
   adim(dt) {
-    if ((this.t -= dt) > 0) return; this.t = 8; const d = Oba.d; if (!d || !G.started) return; const h = haftaK(), l = d.lig; if (l && l.h < h) { if (UI.busy() || G.combat > 0 || Cine.on || Arena.on || Zindan.on || !G.pl.alive) return; d.lig = null; if (l.p >= LIGE && l.s > 0) { const o = this.odul(l.s); UI.banner('Oba ligi bitti', d.n + ' haftayı ' + l.s + '. sırada kapattı', 'boss'); Snd.fx('win'); setTimeout(() => { Arma.ver(o[2], 'Oba ligi'); G.save(1); }, 3400); if (l.s === 1) G.S.stat.lig = (G.S.stat.lig | 0) + 1; } G.save(1); return; }
+    if ((this.t -= dt) > 0) return; this.t = 8; const d = Oba.d; if (!d || !G.started) return; const h = haftaK(), l = d.lig; if (l && l.h < h) { if (UI.mesgul() || G.combat > 0 || Cine.on || Arena.on || Zindan.on || !G.pl.alive) return; d.lig = null; if (l.p >= LIGE && l.s > 0) { const o = this.odul(l.s); UI.banner('Oba ligi bitti', d.n + ' haftayı ' + l.s + '. sırada kapattı', 'boss'); Snd.fx('win'); setTimeout(() => { Arma.ver(o[2], 'Oba ligi'); G.save(1); }, 3400); if (l.s === 1) G.S.stat.lig = (G.S.stat.lig | 0) + 1; } G.save(1); return; }
     if (Net.lbd.length || !Net.ready) d.lig = { h, s: this.sira(), p: Math.round(this.ben()) }; if ((this.yt -= 8) <= 0) { this.yt = 90; G.saveLB(); }
   },
   sayfa() {

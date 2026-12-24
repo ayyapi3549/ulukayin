@@ -1,8 +1,18 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.5';
+const SURUM = '2.6';
 const YENI = [
+  ['2.6 ile gelenler', [
+    ['gunes', 'Ulu Kayın baştan', 'Dokuz kat dal, ışıklı çiçek dizileri ve göle dökülen ışık. Gece mutlaka bak. Kahraman artık köklere tırmanmaz, meydan açık.', 'gucac', 'harita'],
+    ['man', 'Parmağını nereye itersen', 'Kahraman tam o yöne döner. Az itersen yürür, çok itersen koşar. Dövüşten de iterek çıkarsın.', 'gucac', 'ayar'],
+    ['goz', 'Kamera yumuşak izler', 'Koşarken yavaşça ardına geçer, binekte dönüp durmaz. Hızını Ayarlar’dan seçersin.', 'gucac', 'ayar'],
+    ['map', 'Çukurlar düzeldi', 'Lav yarıkları sığlaştı, yamaçlar yumuşadı. Kahraman batıp birden yukarı fırlamaz.', 'gucac', 'harita'],
+    ['chat', 'Kocaman yazı yeri', 'Oyun ekranında hep duran “Mesaj yaz” çubuğuna dokun. Yazı kutusu büyüdü, klavye açılınca üstünde kalır.', 'sohd', ''],
+    ['man', 'Arkadaşınla sohbetten yazış', 'Sohbette Arkadaş bölümü var. Arkadaşını seç, yaz, oradan yanına git. Dostlar sayfasına girmen gerekmez.', 'soha', ''],
+    ['tomar', 'Kim yazdı, hemen gör', 'Arkadaşın yazınca çubukta adı çıkar. Dokununca yazışmanız açılır.', 'soha', ''],
+    ['gift', 'Sohbet yarıda kesilmez', 'Sen yazışırken armağan sayfası ve boss sahneleri bekler, sohbeti kapatınca gelir.', 'sohd', '']
+  ]],
   ['2.5 ile gelenler', [
     ['takvim', 'Her şeyin takvimi', 'Saat bossları, etkinlikler, akşam buluşmaları ve şenlikler saat saat yazar. Sıradakine kaç dakika kaldığı da akar.', 'tkac', 'takvim:bugun'],
     ['gunes', 'Yedi günün planı', 'Hafta sekmesinde her günün buluşması, günün bossu ve bereketli bölgesi önceden belli.', 'tkac', 'takvim:hafta'],
@@ -116,10 +126,10 @@ const YENI = [
     ['dolap', 'Dolap', 'Kostüm, kanat, aura ve silah görünüşlerini üstünde dene.', 'gucac', 'dolap']
   ]]
 ];
-ACT.sohsis = () => { UI.close(); UI.chatOpen('s'); };
+ACT.sohsis = () => { UI.close(); UI.chatOpen('s'); }; ACT.sohd = () => { UI.close(); UI.chatOpen('d'); }; ACT.soha = () => { UI.close(); UI.chatOpen('a'); };
 const Yeni = {
   t: 2,
-  adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.srm === SURUM) return; if (S.lvl < 2) { S.srm = SURUM; return; } if (G.S.q < 2 || UI.busy() || Cine.on || KULE.on || ZIN.on || OTG.on || ADA.on || G.combat > 0 || !G.pl.alive || G.now < 5) return; S.srm = SURUM; G.save(1); UI.open('yeni'); }
+  adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.srm === SURUM) return; if (S.lvl < 2) { S.srm = SURUM; return; } if (G.S.q < 2 || UI.mesgul() || Cine.on || KULE.on || ZIN.on || OTG.on || ADA.on || G.combat > 0 || !G.pl.alive || G.now < 5) return; S.srm = SURUM; G.save(1); UI.open('yeni'); }
 };
 PAN.yeni = {
   ad: 'Yenilikler',

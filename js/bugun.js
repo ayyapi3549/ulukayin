@@ -42,7 +42,7 @@ const Bugun = {
 /* ==================== HIZLI SÖZLER: yazmadan anlaş ==================== */
 const HSOZ = ['Selam!', 'Boss var, gel!', 'Zindana gidelim mi?', 'Bana yardım et', 'Beni bekle', 'Geliyorum', 'Sağ ol!', 'Helal olsun!'];
 {
-  const en = UI.enter; UI.enter = function () { const r = en.call(this), f = $('#cf'); if (f && !$('#hsz')) { const e = document.createElement('div'); e.id = 'hsz'; e.setAttribute('aria-label', 'Hızlı sözler'); e.innerHTML = HSOZ.map(s => `<button type="button">${s}</button>`).join(''); f.append(e); e.addEventListener('pointerdown', v => v.preventDefault()); e.onclick = v => { const b = v.target.closest('button'); if (!b) return; v.preventDefault(); UI.sayIt(b.textContent); UI.chatOpen(0); }; } return r; };
+  const en = UI.enter; UI.enter = function () { const r = en.call(this), f = $('#cf'); if (f && !$('#hsz')) { const e = document.createElement('div'); e.id = 'hsz'; e.setAttribute('aria-label', 'Hızlı sözler'); $('#chat').insertBefore(e, f); } return r; };
 }
 
 /* ==================== YAZI BOYU ==================== */
@@ -83,11 +83,8 @@ const Haber = {
   /* ---- sohbetteki bölüm ---- */
   satir(h) { const S = $('#sis'); if (!S || !$('#chat').classList.contains('open') || this.sk !== 's') return; const dip = S.scrollHeight - S.scrollTop - S.clientHeight < 40; $('.bosh', S)?.remove(); S.append(this.p(h)); while (S.children.length > this.MAX) S.firstChild.remove(); if (dip) S.scrollTop = 1e6; },
   p(h) { const p = document.createElement('p'), z = document.createElement('time'), d = new Date(h.z), g = new Date(); z.textContent = d.toDateString() === g.toDateString() ? d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); p.append(z); const s = document.createElement('span'); if (h.t === '-') { s.className = 'dz'; s.textContent = h.a; } else this.dok_(s, h); p.append(s); return p; },
-  sekme(k) {
-    this.dok = performance.now(); if (k === 's') $('#ci').blur(); this.sk = k = k === 's' ? 's' : 'd'; const C = $('#chat'); C.dataset.s = k; for (const b of $$('#csk [data-s]')) if (b.dataset.s !== 'x') b.setAttribute('aria-pressed', b.dataset.s === k);
-    if (k === 's') { const S = $('#sis'); S.replaceChildren(...this.L.map(h => this.p(h))); if (!this.L.length) { const p = document.createElement('p'); p.className = 'bosh'; p.textContent = 'Henüz haber yok. Biri değerli bir eşya düşürünce ya da üretince burada adıyla yazar.'; S.append(p); } S.scrollTop = 1e6; } else $('#log').scrollTop = 1e6;
-  },
-  kur() { const N = $('#csk'); if (N.k_) return; N.k_ = 1; $('[data-s=x]', N).innerHTML = ic('x'); $('#chat').addEventListener('pointerdown', () => { this.dok = performance.now(); }, true); N.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'x') UI.chatOpen(0); else this.sekme(b.dataset.s); }; },
+  /** Sistem bölümü baştan çizilir */
+  sayfa() { const S = $('#sis'); S.replaceChildren(...this.L.map(h => this.p(h))); if (!this.L.length) { const p = document.createElement('p'); p.className = 'bosh'; p.textContent = 'Henüz haber yok. Biri değerli bir eşya düşürünce ya da üretince burada adıyla yazar.'; S.append(p); } S.scrollTop = 1e6; },
 
   /* ---- yukarıdaki kayan yazı ---- */
   musait() { const c = document.body.classList; return !UI.cur && !Cine.on && !document.hidden && $('#egg').hidden && !c.contains('shn') && !c.contains('gecis') && !c.contains('kns') && !c.contains('srm') && !c.contains('sohb') && !c.contains('bilh'); },
@@ -108,7 +105,6 @@ const Haber = {
   dyn(U_) { return U_.st.dyn ||= new Set(Array.isArray(Dukkan.d.yn) ? Dukkan.d.yn : []); }
 };
 {
-  const en = UI.enter; UI.enter = function () { const r = en.call(this); Haber.kur(); return r; };
   const st = G.start; G.start = function (S) { Haber.yukle(); return st.call(this, S); };
   const ua = Unvan.adim; Unvan.adim = function (dt) { ua.call(this, dt); Haber.adim(dt); };
   const ne = G.netEv; G.netEv = function (q, t, a) { if (t === 'Hb') { Haber.olay(q, a); return; } return ne.call(this, q, t, a); };

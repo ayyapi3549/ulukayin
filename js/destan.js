@@ -178,7 +178,7 @@ const Destan = {
   },
   /** ana yol seviye istiyorsa sıradaki yan hikâyeyi başlat */
   yanBak() {
-    const S = G.S; if (S.ar || S.bq || S.q >= QUESTS.length || S.qs || S.lvl >= G.qlv() - 1 || this.kon || UI.busy() || Cine.on || !G.pl.alive || G.now < 5) return; const B = S.arb ||= [], y = YAN.find(q => q.lv <= S.lvl && q.lv > S.lvl - 9 && !B.includes(q.id)); if (!y) return;
+    const S = G.S; if (S.ar || S.bq || S.q >= QUESTS.length || S.qs || S.lvl >= G.qlv() - 1 || this.kon || UI.mesgul() || Cine.on || !G.pl.alive || G.now < 5) return; const B = S.arb ||= [], y = YAN.find(q => q.lv <= S.lvl && q.lv > S.lvl - 9 && !B.includes(q.id)); if (!y) return;
     S.ar = { k: y.id, a: 0, mp: S.qp | 0 }; S.qp = 0; S.qs = 0; UI.dirty = 1; UI.banner(y.ad, 'Yan hikâye · ' + NPC[y.k].ad); setTimeout(() => this.fis(y.k, y.L[0][4]), 1300); G.save(1);
   },
   yanQ(S) { const y = this.y; if (!y) { S.ar = null; return null; } const a = clamp(S.ar.a | 0, 0, y.L.length - 1), k = y.id + a; if (this.yk !== k) { const [t, m, n, s] = y.L[a]; this.yk = k; this.yq = { t, m: m || undefined, n, s, ad: y.ad, npc: y.k, nd: y.L[a][4], say: '', sz: 1, yn: 1, no: 1 }; } return this.yq; },
@@ -189,7 +189,7 @@ const Destan = {
   },
   adim(dt) {
     if (this.sah && this.sah.adim(dt) === false) this.sah = null; if ((this.t -= dt) > 0) return; this.t = .3; const q = G.Q, S = G.S, P = G.pl.pos; this.yanBak();
-    if (q?.t === 'elite' && !S.qs && !q.sz) { const m = G.mobs.find(m => m.el === q.e && m.alive); if (m) { this.ep = m.pos.clone(); const d = DST[S.q], k = 'k' + q.e; if (d?.gir && !Sahne.gor.has(k) && m.b.ready && !G.pl.fly && !UI.busy() && P.distanceTo(m.pos) < 17) { Sahne.gor.add(k); this.karsi(m, d); } } }
+    if (q?.t === 'elite' && !S.qs && !q.sz) { const m = G.mobs.find(m => m.el === q.e && m.alive); if (m) { this.ep = m.pos.clone(); const d = DST[S.q], k = 'k' + q.e; if (d?.gir && !Sahne.gor.has(k) && m.b.ready && !G.pl.fly && !UI.mesgul() && P.distanceTo(m.pos) < 17) { Sahne.gor.add(k); this.karsi(m, d); } } }
     /* uzağa giderken neden gidildiği bir kez söylenir */ if (q && (G.auto || G.way) && !q.sz && !S.qs && this.nk !== S.q && !UI.busy() && DST[S.q]) { const g = G.goal(); if (g && dist2(P.x, P.z, g.x, g.z) > 70) { this.nk = S.q; this.fis('sen', DST[S.q].nd); } }
   }
 };

@@ -67,7 +67,7 @@ const Takvim = {
   adim(dt) {
     if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S, d = this.d; if (this.sr && !this.altin()) { this.sr = 0; UI.toast('Altın saat bitti. Yarın yine başlatabilirsin'); } else if (this.altin()) this.sr = 1;
     { const b = this.burada(); if (b && !this.bb) UI.toast('Bereketli bölge: burada av deneyimi %30 fazla', 'good'); this.bb = b; }
-    if (d.b >= d.n || S.srm !== SURUM || UI.busy() || Cine.on || KULE.on || ZIN.on || Arena.on || G.combat > 0 || !G.pl.alive || G.now < 7) return; this.haber(d.b = d.b + 1 < d.n - 3 ? d.n : d.b + 1); G.save(1);
+    if (d.b >= d.n || S.srm !== SURUM || UI.mesgul() || Cine.on || KULE.on || ZIN.on || Arena.on || G.combat > 0 || !G.pl.alive || G.now < 7) return; this.haber(d.b = d.b + 1 < d.n - 3 ? d.n : d.b + 1); G.save(1);
   },
   haber(n) {
     const q = TKV[n - 1], y = TKV[n]; Snd.fx('quest'); UI.dirty = 1; Fx.pillar(G.pl.pos, 2.4, 18, '#8fe6dc', 1.6);

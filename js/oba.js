@@ -41,7 +41,7 @@ const Oba = {
     const d = this.d; if (!d || z !== this.iz(d.k) || !Array.isArray(L)) return; const h = haftaK(); L.slice(0, 5).forEach((l, i) => { if (!Array.isArray(l) || !/^[a-z0-9]{4,24}$/.test(l[0]) || l[0] === this.ben || l[2] !== h) return; if (!i) o.obi = l[0]; const u = d.u[l[0]], p = num(l[3], 0, 2e5, 0) | 0; if (!u && Object.keys(d.u).length >= 40) return; if (!u || u[1] !== h || p >= u[2]) d.u[l[0]] = [str(l[1], 16) || 'Yolcu', h, p, num(l[4], 1, 99, 1) | 0, Math.min(Date.now(), num(l[5], 0, 1e14, 0))]; }); if (UI.cur === 'oba' && document.activeElement?.tagName !== 'INPUT') UI.redraw();
   },
   soyle(t) { t = str(t, 120).trim(); const d = this.d; if (!t || !d) return; this.yaz(G.S.name, t, 1); Net.ev('os', this.iz(d.k), t); if (!this.cev().length) UI.toast('Şu an dünyada başka obadaşın yok'); },
-  yaz(n, t, ben) { this.L.push([n, t, ben]); if (this.L.length > 30) this.L.shift(); UI.chat('[' + (this.d?.n || 'Oba') + '] ' + n, t, 'net'); if (UI.cur === 'oba' && document.activeElement?.tagName !== 'INPUT') UI.redraw(); },
+  yaz(n, t, ben) { this.L.push([n, t, ben]); if (this.L.length > 30) this.L.shift(); UI.chat('[' + (this.d?.n || 'Oba') + '] ' + n, t, 'oba'); Soh.oba(ben); if (UI.cur === 'oba' && document.activeElement?.tagName !== 'INPUT') UI.redraw(); },
   cagir(id) { const d = this.d, o = G.others.get(id); if (!d || !o) return; Net.ev('oc', id, d.k, d.n, d.c, d.t); UI.toast(o.name + ' obana çağrıldı', 'good'); }
 };
 const TAMG = (c, t, k = '') => `<span class="tamga ${k}" style="--c:${ORENK[c] || ORENK[0]}"><i>${OTAM[t] || OTAM[0]}</i></span>`;

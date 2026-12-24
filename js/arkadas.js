@@ -95,8 +95,8 @@ const Ark = {
     let m; try { m = await this.o.coz(A, v); } catch (e) { return; } const q = this.d.L[k]; if (!q || !m || typeof m !== 'object') return; const z = num(m.z, 0, 1e15, 0); if (!z || z <= q.z) return;
     if (m.sil) { if (z <= q.rz) return; delete this.d.L[k]; this.O.delete(k); this.C.delete(k); this.o.birak(A.on); G.save(1); this.tazele(); return; }
     q.z = z; Object.assign(q, this.kisi(m)); q.son = Math.min(Date.now(), z); const al = num(m.al, 0, 1e15, 0); const bk = q.ms.length; if (bk) q.ms = q.ms.filter(x => x[0] > al);
-    let y = 0; if (Array.isArray(m.ms) && !(typeof Gm === 'object' && Gm.ceza(String(m.u).slice(0, 9), 'sus'))) for (const x of m.ms.slice(0, ARKM)) if (Array.isArray(x) && Number.isFinite(x[0]) && x[0] > q.al && x[0] < 1e15) { q.al = x[0]; const t = str(x[1], ARKY).trim(); if (t) { y++; this.not(k, 0, t); } }
-    if (y) { const ac = UI.cur === 'dost' && UI.U_?.st.yz === k; if (!ac) { q.ok = Math.min(99, q.ok + y); const s = this.ls[k]?.at(-1)?.[2] || ''; UI.toast(q.n + ': ' + (s.length > 60 ? s.slice(0, 58) + '…' : s)); UI.chat(q.n, s, 'net'); } Snd.fx('quest', .7); this.yakinda(k); G.save(); }
+    let y = 0; const yz = []; if (Array.isArray(m.ms) && !(typeof Gm === 'object' && Gm.ceza(String(m.u).slice(0, 9), 'sus'))) for (const x of m.ms.slice(0, ARKM)) if (Array.isArray(x) && Number.isFinite(x[0]) && x[0] > q.al && x[0] < 1e15) { q.al = x[0]; const t = str(x[1], ARKY).trim(); if (t) { y++; yz.push(t); this.not(k, 0, t); } }
+    if (y) { const ac = UI.cur === 'dost' && UI.U_?.st.yz === k || Soh.bakiyor(k); if (!ac) { q.ok = Math.min(99, q.ok + y); Soh.geldi(k, yz); } Snd.fx('quest', .7); this.yakinda(k); G.save(); }
     if (!eski) {
       const vardi = this.O.has(k); if (m.on) { this.O.set(k, { t: performance.now(), d: /^D[123]$/.test(m.d) ? m.d : '', oz: m.oz ? 1 : 0 }); if (!vardi) { this.geldi(q); if (performance.now() - (this.gz[k] || -1e9) > 1500 || !y) this.yakinda(k, 200 + Math.random() * 400); } } else this.O.delete(k);
       const c = m.cg; if (m.on && Array.isArray(c) && Number.isFinite(c[0]) && c[0] > (q.cgi || 0) && this.kodOk(c[1])) { q.cgi = c[0]; Cagri.ac({ k: 'arkc' + k, ad: q.n + ' seni yanına çağırıyor', s: c[1] === this.o.kod ? 'Kapıdan geçip yanına varırsın.' : 'Onun dünyasına geçip yanına varırsın.', ev: 'Yanına git', evet: () => this.git(k, c[1]), t: 40 }); }
@@ -179,3 +179,82 @@ Object.assign(ACT, {
   const sr = Dost.satir; Dost.satir = function (o, U_) { const h = sr.call(this, o, U_), k = Ark.izden(o.p.di), g = Ark.dugme(o); return g ? h.replace('<span class="dbt">', '<span class="dbt">' + g) : k ? h.replace('<small class="dsk">', '<small class="dsk">Arkadaşın · ') : h; };
 }
 UNV.push({ k: 'ark3', g: 'etkin', r: 1, ad: 'Yol Arkadaşı', s: '3 arkadaş edin', n: 3, h: S => Object.keys(S.ark?.L || {}).length, o: { xp: 3, hp: 2 } });
+
+/* ==================== SOHBET: Dünya, Arkadaş, Oba, Sistem ==================== */
+/* Oyun ekranındaki geniş "Mesaj yaz" çubuğu pencereyi açar. Arkadaşla yazışma, Arkadaşlar sayfasındakiyle aynı
+   deftere (Ark.ls) yazılır. Pencere klavye açılınca onun üstünde durur; yollayınca kapanmaz, muhabbet sürer. */
+const SOHB = { d: ['Dünyaya yaz', 120], a: ['Arkadaşına yaz', ARKY], o: ['Obana yaz', 120], s: ['', 1] };
+const Soh = {
+  sk: 'd', kis: '', ob: 0, tas: {}, enb: {},
+  acik: () => $('#chat').classList.contains('open'), dokun: () => document.body.classList.contains('touch'),
+  /** şu an ekranda bu arkadaşın yazışması mı var */
+  bakiyor(k) { return this.acik() && this.sk === 'a' && this.kis === k && !document.hidden; },
+  anahtar() { return this.sk === 'a' ? 'a' + this.kis : this.sk; },
+
+  /* ---------- açma, kapama, bölüm ---------- */
+  ac(v) {
+    const C = $('#chat'), f = $('#cf'), o = !!(v ?? !this.acik()); if (!o && !this.acik()) { f.hidden = true; return; } this.kur(); if (!o) this.tas[this.anahtar()] = $('#ci').value;
+    f.hidden = !o; C.classList.toggle('open', o); document.body.classList.toggle('sohb', o); if (!o) { $('#ci').blur(); this.klavye(); this.cubuk(); return; }
+    for (const p of $('#log').children) p.classList.add('gec'); $('#ci').value = ''; this.sekme(typeof v === 'string' ? v : this.ilk(), 1); Input.k.clear(); if (!this.dokun()) $('#ci').focus();
+  },
+  /** okunmamış nerede ise orası, yoksa en son baktığın bölüm */
+  ilk() { return Ark.hzr && Ark.yeni() ? 'a' : this.ob && Oba.d ? 'o' : this.sk === 's' || this.sk === 'o' && !Oba.d ? 'd' : this.sk; },
+  kisi(k) { if (!Ark.d.L[k]) return; if (this.acik()) this.tas[this.anahtar()] = $('#ci').value; this.kis = k; this.sec = 1; if (this.acik()) this.sekme('a', 1); else this.ac('a'); },
+  sekme(k, y) {
+    if (!SOHB[k] || k === 'o' && !Oba.d) k = 'd'; const i = $('#ci'), C = $('#chat'); if (!y) this.tas[this.anahtar()] = i.value; this.sk = Haber.sk = k;
+    if (k === 'a') { const L = Ark.d.L; if (!this.sec && !(L[this.kis]?.ok)) { const S = Ark.hzr ? Ark.sirali() : []; this.kis = S.find(q => L[q].ok) || (L[this.kis] ? this.kis : S[0] || ''); } this.sec = 0; } if (k === 'o') this.ob = 0;
+    C.dataset.s = k; for (const b of $$('#csk [data-s]')) if (b.dataset.s !== 'x') b.setAttribute('aria-pressed', b.dataset.s === k); $('#csk [data-s=o]').hidden = !Oba.d;
+    i.placeholder = SOHB[k][0]; i.setAttribute('aria-label', SOHB[k][0]); i.maxLength = SOHB[k][1]; i.value = this.tas[this.anahtar()] || ''; if (k === 's') i.blur();
+    const H = $('#hsz'); if (H) H.innerHTML = (k === 'a' ? ARKHZ : HSOZ).map(s => `<button type="button">${s}</button>`).join('');
+    if (k === 's') Haber.sayfa(); else if (k === 'd') $('#log').scrollTop = 1e6; else this.ciz(1); this.rozet(); this.klavye();
+  },
+
+  /* ---------- arkadaş ve oba yazışması ---------- */
+  ciz(dip) {
+    const Y = $('#yzs'), A = $('#ars'), alt = dip || Y.scrollHeight - Y.scrollTop - Y.clientHeight < 60; if (this.sk === 'o') { A.replaceChildren(); $('#chat').classList.remove('yok'); Y.innerHTML = Oba.L.length ? Oba.L.map(([n, t, b]) => `<p class="${b ? 'bn' : ''}">${b ? '' : `<b>${esc(n)}</b>`}${esc(t)}</p>`).join('') : '<p class="bos">Yazdıkların yalnız obadaşlarının ekranında görünür.</p>'; if (alt) Y.scrollTop = 1e6; return; }
+    const d = Ark.d, L = Ark.hzr ? Ark.sirali() : []; if (!d.L[this.kis]) this.kis = L[0] || ''; const k = this.kis, q = d.L[k], O = Ark.o, x = $('.arc', A)?.scrollLeft || 0; if (q && q.ok && !document.hidden) { q.ok = 0; UI.dirty = 1; }
+    A.innerHTML = `<div class="arc">${L.map(z => { const p = d.L[z]; return `<button type="button" data-k="${z}" class="${Ark.durum(z) ? 'var' : 'yok'}" aria-pressed="${z === k}"><i class="nk">${Ark.resim(p)}</i><b>${esc(p.n)}</b>${p.ok ? `<em class="nb">${p.ok}</em>` : ''}</button>`; }).join('')}<button type="button" data-x="ekle" class="eks"><i>+</i><b>Ekle</b></button></div>${q ? `<div class="arh"><span><b>${esc(q.n)}</b><small>${Ark.neYapar(k)}</small></span>${Ark.durum(k) ? '<button type="button" class="btn sec" data-x="git">Yanına git</button>' : ''}</div>` : ''}`;
+    if (x) $('.arc', A).scrollLeft = x; $('#chat').classList.toggle('yok', !q || !O);
+    Y.innerHTML = !O ? '<p class="bos">Arkadaşınla uzaktan yazışmak uygulamada ve telefon sürümünde çalışır. Burada aynı dünyadakilere Dünya bölümünden yazabilirsin.</p>' : !q ? '<p class="bos">Henüz arkadaşın yok. Kodunu yolla; kabul edince burada yazışırsınız.<button type="button" class="btn gold" data-x="kod">Kodunu yolla</button></p>' : (O.maske ? '' : '<p class="bos">Şu an bağlantı yok. Yazdıkların bağlanınca gider.</p>') + Ark.yazilar(k); if (alt) Y.scrollTop = 1e6;
+  },
+  /** arkadaştan yazı geldi: pencere açıksa oraya düşer, değilse oyun ekranında belli olur */
+  geldi(k, L) { const q = Ark.d.L[k]; if (!q || this.bakiyor(k)) return; const s = L.at(-1) || ''; for (const t of L.slice(-3)) UI.chat(q.n, t, 'ark', k); if (UI.cur) { const d = document.createElement('div'); d.className = 'to arkt'; d.textContent = q.n + ': ' + (s.length > 60 ? s.slice(0, 58) + '…' : s); d.onclick = () => { d.remove(); UI.close(); this.kisi(k); }; UI.pushT(d, 1); } const e = $('#cb'); e.classList.remove('gel'); void e.offsetWidth; e.classList.add('gel'); this.cubuk(); },
+  /** arkadaş listesi, hali ya da yazışması değişti */
+  tazele() { if (this.acik() && this.sk === 'a') this.ciz(); this.rozet(); this.cubuk(); },
+  oba(ben) { const b = this.acik() && this.sk === 'o'; if (b) this.ciz(ben); else if (!ben) this.ob = Math.min(99, this.ob + 1); this.rozet(); this.cubuk(); },
+
+  /* ---------- yollama ---------- */
+  yolla(t, hazir) {
+    const i = $('#ci'); t = String(t).trim(); if (!t) { if (this.dokun()) i.focus(); else this.ac(0); return; }
+    if (this.sk === 'a') { if (!Ark.soyle(this.kis, t)) return; } else if (this.sk === 'o') Oba.soyle(t); else UI.sayIt(t);
+    if (!hazir) i.value = ''; if (this.sk === 'd') { $('#log').scrollTop = 1e6; if (hazir || !this.dokun()) this.ac(0); }
+  },
+
+  /* ---------- işaretler ---------- */
+  rozet() { const n = Ark.hzr ? Ark.yeni() : 0; for (const [s, v] of [['a', n], ['o', this.ob]]) { const e = $(`#csk [data-s=${s}] .nb`); if (e) { e.hidden = !v; e.textContent = v; } } },
+  cubuk() {
+    const e = $('#cb'), y = Ark.hzr ? Ark.yeni() : 0, n = y + this.ob, k = y ? Ark.sirali().find(q => Ark.d.L[q].ok) : '', t = k ? Ark.d.L[k].n + ' yazdı' : this.ob ? 'Obandan mesaj var' : 'Mesaj yaz'; if (e._t === t + n) return; e._t = t + n;
+    $('span', e).textContent = t; const r = $('.nb', e); r.hidden = !n; r.textContent = n; e.classList.toggle('dolu', !!n); e.setAttribute('aria-label', n ? t + ', ' + n + ' yeni mesaj' : 'Mesaj yaz');
+  },
+
+  /* ---------- klavye: pencere hep üstünde kalır ---------- */
+  klavye() {
+    const v = window.visualViewport, C = $('#chat'), w = innerWidth, y = v ? v.height : innerHeight; this.enb[w] = Math.max(this.enb[w] || 0, innerHeight, y); const od = this.acik() && document.activeElement === $('#ci'), a = od && this.enb[w] - y > 120;
+    C.classList.toggle('kbd', a); C.classList.toggle('dar', a && y < 400); C.style.setProperty('--ky', (a && v ? Math.max(0, Math.round($('#hud').getBoundingClientRect().bottom - v.height - v.offsetTop)) : 0) + 'px'); C.style.setProperty('--kh', Math.round(y) + 'px'); if (this.klv !== a) { this.klv = a; if (!a && !od) scrollTo(0, 0); for (const q of ['#log', '#yzs']) $(q).scrollTop = 1e6; }
+  },
+  kur() {
+    const C = $('#chat'); if (C.k_) return; C.k_ = 1; $('#csk [data-s=x]').innerHTML = ic('x'); const i = $('#ci');
+    C.addEventListener('mousedown', e => { if (e.target !== i) e.preventDefault(); });
+    $('#csk').onclick = e => { const s = e.target.closest('button')?.dataset.s; if (s === 'x') this.ac(0); else if (s) this.sekme(s); };
+    $('#ars').onclick = $('#yzs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, x = b.dataset.x; if (k) this.kisi(k); else if (x === 'ekle') { this.ac(0); UI.open('dost', 'ark'); } else if (x === 'git') { const q = this.kis; this.ac(0); Ark.git(q); } else if (x === 'kod') Ark.paylas(); };
+    $('#log').addEventListener('click', e => { const p = e.target.closest('.ark'); if (p?.dataset.k) this.kisi(p.dataset.k); });
+    $('#cf').onsubmit = e => { e.preventDefault(); this.yolla(i.value); }; i.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); this.ac(0); } });
+    i.onfocus = () => { this.klavye(); setTimeout(() => this.klavye(), 350); }; i.onblur = () => setTimeout(() => this.klavye(), 60); for (const n of ['resize', 'scroll']) window.visualViewport?.addEventListener(n, () => { if (this.acik()) this.klavye(); }); addEventListener('resize', () => this.klavye());
+    document.addEventListener('pointerdown', e => { if (this.acik() && !e.target.closest?.('#chat, #hud button, #gunp')) this.ac(0); }, true); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.tazele(); });
+  }
+};
+UI.chatOpen = function (v) { Soh.ac(v); };
+{
+  const en = UI.enter; UI.enter = function () { const r = en.call(this), H = $('#hsz'); if (H) H.onclick = e => { const b = e.target.closest('button'); if (b) Soh.yolla(b.textContent, 1); }; Soh.kur(); Soh.cubuk(); return r; };
+  const tz = Ark.tazele; Ark.tazele = function (y) { tz.call(this, y); Soh.tazele(); };
+}

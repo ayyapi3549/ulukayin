@@ -31,7 +31,7 @@ const AVST = 288e5, Avs = {
     return `<div class="avs ${D ? 'on' : ''}"><i>${ic('sandik')}</i><span><b>Avcı Sandığı</b><small>${D ? 'Doldu. Topla ki yeniden dolmaya başlasın' : '%' + Math.floor(f * 100) + ' dolu, ' + this.sure() + ' sonra dolar'}</small><span class="bar xp"><u style="transform:scaleX(${f.toFixed(3)})"></u></span></span><button class="btn ${f >= .5 ? 'gold' : 'sec'}" data-a="avsal" ${f >= .1 ? '' : 'disabled'}>Topla</button><div class="arm">${y.map(q => `<span>${ic(q[0])}<i>${q[1]}</i></span>`).join('')}</div><p class="note">Oyun kapalıyken de dolar. Seviyen ve kule katın yükseldikçe içi büyür.</p></div>`;
   },
   /** oyuna dönünce bir kez haber ver */
-  sor(dt) { if (this.sr || !this.acik()) return; this.st = (this.st || 0) + dt; if (this.st < 9 || UI.busy() || G.combat > 0 || Cagri.L.length || Zindan.on || Arena.on) return; this.sr = 1; if (this.oran() < .5) return; const L = this.yaz(this.icinde()).slice(0, 4).map(q => q[1]).join(', '); Cagri.ac({ k: 'avs', ad: this.dolu() ? 'Avcı Sandığın doldu' : 'Avcı Sandığın %' + Math.floor(this.oran() * 100) + ' dolu', s: 'Sen yokken biriken: ' + L, ev: 'Topla', ha: 'Sonra', t: 30, evet: () => this.al() }); }
+  sor(dt) { if (this.sr || !this.acik()) return; this.st = (this.st || 0) + dt; if (this.st < 9 || UI.mesgul() || G.combat > 0 || Cagri.L.length || Zindan.on || Arena.on) return; this.sr = 1; if (this.oran() < .5) return; const L = this.yaz(this.icinde()).slice(0, 4).map(q => q[1]).join(', '); Cagri.ac({ k: 'avs', ad: this.dolu() ? 'Avcı Sandığın doldu' : 'Avcı Sandığın %' + Math.floor(this.oran() * 100) + ' dolu', s: 'Sen yokken biriken: ' + L, ev: 'Topla', ha: 'Sonra', t: 30, evet: () => this.al() }); }
 };
 ACT.avsal = () => { Avs.al(); UI.redraw(1); };
 ACT.isler = v => UI.open('yol', v || undefined);
@@ -63,12 +63,12 @@ const Titre = {
 const Rahat = {
   ayar() {
     const o = G.S.opt, seg = (a, v, L) => `<span class="seg">${L.map(q => `<button data-a="${a}" data-v="${q[0]}" aria-pressed="${v === q[0]}">${q[1]}</button>`).join('')}</span>`;
-    return `<h3>Rahatlık</h3><div class="set"><label>Hasar sayısı${seg('rhs', o.hs | 0, [[0, 'Hepsi'], [1, 'Kritik'], [2, 'Kapalı']])}</label><label>Başkalarının kanadı${seg('rkg', o.kg === 0 ? 0 : 1, [[1, 'Göster'], [0, 'Gizle']])}</label><label>Kanat alevi ve çarkı${seg('rka', o.ka === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label><label>Yukarıdaki kayan yazı${seg('rky', o.ky === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label>${Titre.var_ ? `<label>Titreşim${seg('rtit', o.tit === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label>` : ''}</div><div class="gmd" style="margin-top:14px"><i>${ic('kar')}</i><span><b>Serin mod</b><small>Ekran kararır, kahramanın avlanmayı sürdürür. Telefon az ısınır, pil az gider.</small></span><button class="btn" data-a="serin">Başlat</button></div>`;
+    return `<h3>Rahatlık</h3><div class="set"><label>Koşarken kamera ardına geçsin${seg('rkt', o.kt ?? 1, [[0, 'Hayır'], [1, 'Ağır'], [2, 'Çabuk']])}</label><label>Hasar sayısı${seg('rhs', o.hs | 0, [[0, 'Hepsi'], [1, 'Kritik'], [2, 'Kapalı']])}</label><label>Başkalarının kanadı${seg('rkg', o.kg === 0 ? 0 : 1, [[1, 'Göster'], [0, 'Gizle']])}</label><label>Kanat alevi ve çarkı${seg('rka', o.ka === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label><label>Yukarıdaki kayan yazı${seg('rky', o.ky === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label>${Titre.var_ ? `<label>Titreşim${seg('rtit', o.tit === 0 ? 0 : 1, [[1, 'Açık'], [0, 'Kapalı']])}</label>` : ''}</div><div class="gmd" style="margin-top:14px"><i>${ic('kar')}</i><span><b>Serin mod</b><small>Ekran kararır, kahramanın avlanmayı sürdürür. Telefon az ısınır, pil az gider.</small></span><button class="btn" data-a="serin">Başlat</button></div>`;
   },
   /** başka oyuncunun kanadı ve aurası */
   gizle(o) { const g = G.S?.opt?.kg === 0; if (!g && !o._gz) return; o._gz = g; o.body?.wn?.forEach(w => { w.root.visible = !g; }); if (o.aur) o.aur.o.root.visible = !g; }
 };
-Object.assign(ACT, { rhs(v) { G.S.opt.hs = +v; G.save(1); UI.redraw(); }, rkg(v) { G.S.opt.kg = +v; G.save(1); UI.redraw(); }, rka(v) { G.S.opt.ka = +v; G.save(1); UI.redraw(); }, rky(v) { G.S.opt.ky = +v; if (!+v) Haber.sustur(); G.save(1); UI.redraw(); }, rtit(v) { G.S.opt.tit = +v; Titre.ver(40, 0); G.save(1); UI.redraw(); }, serin() { Serin.ac(); } });
+Object.assign(ACT, { rkt(v) { G.S.opt.kt = +v; G.save(1); UI.redraw(); }, rhs(v) { G.S.opt.hs = +v; G.save(1); UI.redraw(); }, rkg(v) { G.S.opt.kg = +v; G.save(1); UI.redraw(); }, rka(v) { G.S.opt.ka = +v; G.save(1); UI.redraw(); }, rky(v) { G.S.opt.ky = +v; if (!+v) Haber.sustur(); G.save(1); UI.redraw(); }, rtit(v) { G.S.opt.tit = +v; Titre.ver(40, 0); G.save(1); UI.redraw(); }, serin() { Serin.ac(); } });
 
 /* ---------- ekran uyumasın: oto sürerken ---------- */
 const Uyanik = { t: 0, adim(dt) { if ((this.t -= dt) > 0) return; this.t = 4; const g = !!(G.auto || Serin.on) && !document.hidden; if (g && !this.k && !this.b && navigator.wakeLock) { this.b = 1; navigator.wakeLock.request('screen').then(k => { this.b = 0; this.k = k; k.addEventListener('release', () => { this.k = null; }); }, () => { this.b = 0; this.t = 60; }); } else if (!g && this.k) { this.k.release().catch(() => { }); this.k = null; } } };
@@ -90,7 +90,7 @@ const Serin = {
   adim(dt) {
     if (this.on) { if ((this.y -= dt) <= 0) { this.y = 1; this.yaz(); } if (Arena.on || (UI.busy() && (this.z += dt) > 1.2)) this.kapat(); else if (!UI.busy()) this.z = 0; return; }
     /* uzun süre dokunulmadan oto sürerse bir kez öner */
-    if (!DOKUN || this.sr || !G.auto || UI.busy() || Zindan.on || Kule.on || Arena.on || Balik.on || Cagri.L.length || G.S.opt.srg === gunK() || performance.now() - this.el < 6e4) return; this.sr = 1; Cagri.ac({ k: 'srn', ad: 'Telefonun ısınmasın', s: 'Serin modda ekran kararır, kahramanın avlanmayı sürdürür.', ev: 'Serin moda geç', t: 18, evet: () => this.ac(), hayir: () => { G.S.opt.srg = gunK(); } });
+    if (!DOKUN || this.sr || !G.auto || UI.mesgul() || Zindan.on || Kule.on || Arena.on || Balik.on || Cagri.L.length || G.S.opt.srg === gunK() || performance.now() - this.el < 6e4) return; this.sr = 1; Cagri.ac({ k: 'srn', ad: 'Telefonun ısınmasın', s: 'Serin modda ekran kararır, kahramanın avlanmayı sürdürür.', ev: 'Serin moda geç', t: 18, evet: () => this.ac(), hayir: () => { G.S.opt.srg = gunK(); } });
   }
 };
 addEventListener('pointerdown', () => { Serin.el = performance.now(); }, { capture: true, passive: true });

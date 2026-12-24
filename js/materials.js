@@ -108,7 +108,7 @@ diffuseColor.rgb *= .82 + .36 * texture2D( uDet, vWP.xz * .11 + vWP.y * .13 ).r;
 /* Yaprak kartları */
 function leafMat(tex, o = {}) {
   return patch(new THREE.MeshLambertMaterial({ vertexColors: true, map: tex, alphaTest: .36, side: THREE.DoubleSide, alphaToCoverage: !!o.a2c }), {
-    noflip: 1, key: 'leaf' + (o.a2c ? 'c' : '') + (o.fogk || 1) + (o.big || 0) + (o.glow || 0), def: o.fogk ? { FOGK: o.fogk.toFixed(1) } : {},
+    noflip: 1, key: 'leaf' + (o.a2c ? 'c' : '') + (o.dal ? 'd' : '') + (o.fogk || 1) + (o.big || 0) + (o.glow || 0), def: o.fogk ? { FOGK: o.fogk.toFixed(1) } : {},
     vp: 'attribute float emi; varying float vEmi;',
     vb: `vEmi = emi;
 #ifdef USE_INSTANCING
@@ -116,7 +116,7 @@ vec4 ip_ = instanceMatrix * vec4( 0., 0., 0., 1. );
 #else
 vec4 ip_ = vec4( 0. );
 #endif
-float s1_ = sin( uTime * 1.3 + ip_.x * .2 + ip_.z * .13 ) * position.y * .012 * uWind;
+float s1_ = ${o.dal ? 'sin( uTime * .8 + position.x * .06 + position.z * .05 + position.y * .03 ) * .07 * uWind' : 'sin( uTime * 1.3 + ip_.x * .2 + ip_.z * .13 ) * position.y * .012 * uWind'};
 transformed.x += s1_ * ${(o.big || 1).toFixed(1)} + sin( uTime * 3.1 + position.x * 2.3 + position.y * 1.7 ) * .045 * ${(o.big || 1).toFixed(1)} * uWind;
 transformed.y += sin( uTime * 2.3 + position.z * 2.9 ) * .035 * ${(o.big || 1).toFixed(1)} * uWind;`,
     fp: 'varying float vEmi;',
