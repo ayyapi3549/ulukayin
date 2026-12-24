@@ -87,7 +87,7 @@ class Human {
     this.back = new THREE.Group(); this.B.chest.add(this.back); this.back.position.set(0, P('armL').y - P('chest').y - .08, -.15); this.snap = 1; if (this._w) this.weapon(this._w); if (this._k) this.wings(this._k); this.onfit?.();
   }
   /** yeni gövdelerde kumaş boyası ve kademe madeni */
-  boya(kz, tr) { const o = this.o, U = this.u, k = this.name.slice(3).replace(/_f$/, ''), g = TRG_[k], d = o.dye % 6, kos = !!KOST[k]; U.uDB.value.set(g[0]); U.uDK.value.set(d === (kos ? 0 : CLS[o.cls].dye % 6) ? 0 : g[3] ?? 1, g[4] ?? .3); U.uDT.value.set(kos ? KOST[k].dye[d] : DYE2[d]); U.uGm.value = g[1]; U.uK.value[4].copy(kos ? _tc.set('#ffffff') : tintOf(CMET[tr], [.75, .95, 1.1, 1.1, 1.25, 1][tr], .6)); }
+  boya(kz, tr) { const o = this.o, U = this.u; if (o.npc) { U.uDK.value.set(0, .3); U.uGm.value = .03; U.uK.value[4].set(1, 1, 1); return; } const k = this.name.slice(3).replace(/_f$/, ''), g = TRG_[k], d = o.dye % 6, kos = !!KOST[k]; U.uDB.value.set(g[0]); U.uDK.value.set(d === (kos ? 0 : CLS[o.cls].dye % 6) ? 0 : g[3] ?? 1, g[4] ?? .3); U.uDT.value.set(kos ? KOST[k].dye[d] : DYE2[d]); U.uGm.value = g[1]; U.uK.value[4].copy(kos ? _tc.set('#ffffff') : tintOf(CMET[tr], [.75, .95, 1.1, 1.1, 1.25, 1][tr], .6)); }
   setLod(l) { if (l === this.lod) return; this.lod = l; if (this.mesh) this.mesh.geometry = this.geos[Math.min(l, this.geos.length - 1)]; this.wp?.forEach(w => w.setLod(l)); }
   /** hareket başlat; o anki duruştan yumuşakça geçer */
   play(a, dur = .5) { if (a === 'hit') { const s = rnd() < .5 ? 1 : -1; this.imp[1] += -5.5; this.imp[3] += s * 3.5; return; } if (this.mesh && Klip.t) { this.QP.set(this.Q); this.bw = 1; this.bl = a === 'die' || a === 'knock' ? .10 : a === 'roll' ? .07 : .09; } this.act = a; this.actT = 0; this.actD = dur; }
@@ -185,7 +185,7 @@ const HAIR2 = ['#2a201d', '#6a4026', '#c79a55', '#e4ddd2', '#8f3a22'], DYE2 = ['
 }, _hg = {}, /** yeni gövdeler: kostüm -> [kumaş rengi, parıltı]; 'm' yalnız erkekte */
   TRG_ = { altay: ['#c9c0b6', .05], ayhan: ['#141c90', .06, 'm'], bozkurt: ['#79726c', .1, 0, .7, .16], buz: ['#69a0d5', .12], gece: ['#28262f', .9], gok: ['#c5bcae', .1, 'm'], kizil: ['#711a1a', .5], nardugan: ['#881613', .02], nevruz: ['#c9c0b6', .04], yagmur: ['#205861', .05], alp: ['#822d1f', .02], boru: ['#323231', .3, 0, .4, .12], kam: ['#0d2044', .05], yayci: ['#3e4722', .02] },
   /** hangi model: kostüm varsa onunki; yoksa sınıf zırhı, kadında _f (başlık açıksa kendi yüzü) */
-  insM = o => { if (!o.eski) { const c = o.cos && KOST[o.cos] ? o.cos : ''; if (c) { if (TRG_[c]) return 'kt_' + c + (TRG_[c][2] && o.body ? '_f' : ''); } else if (o.helm !== 0 && TRG_[o.cls]) return 'kt_' + o.cls + (o.body ? '_f' : ''); } return kosM(o) + '_' + (o.body ? 'f' : 'm'); },
+  insM = o => { if (o.npc) return 'kt_n_' + o.npc; if (!o.eski) { const c = o.cos && KOST[o.cos] ? o.cos : ''; if (c) { if (TRG_[c]) return 'kt_' + c + (TRG_[c][2] && o.body ? '_f' : ''); } else if (o.helm !== 0 && TRG_[o.cls]) return 'kt_' + o.cls + (o.body ? '_f' : ''); } return kosM(o) + '_' + (o.body ? 'f' : 'm'); },
   kosM = o => o.cos && KOST[o.cos] ? KOST[o.cos].m || 'kx_' + o.cos : o.cls;
 /** taban + kademe parçaları + başlık seçeneği (1: açık baş, 2: başlık) */
 function humanGeo(t, tr, op) {

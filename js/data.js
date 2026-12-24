@@ -90,12 +90,12 @@ const titleOf = lv => { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (l
 const NPC = {
   korkut: { ad: 'Korkut Ata', rol: 'Ozan ve bilge', x: 4.6, z: 42, a: .9, o: { cls: 'kam', body: 0, dye: 3, skin: 1, hair: 3, tier: 0 }, sit: 1 },
   umay: { ad: 'Umay', rol: 'Yumurta Anası', x: -29, z: 12.2, a: PI / 2, o: { cls: 'yayci', body: 1, dye: 4, skin: 0, hair: 3, tier: 3 }, wing: ['#ffd9a0', '#ffffff', 0] },
-  temir: { ad: 'Demirci Börteçin', rol: 'Ergenekon ustası', x: 31.5, z: 1, a: PI / 2 , o: { cls: 'alp', body: 0, dye: 2, skin: 2, hair: 0, tier: 1 }, act: 'work' },
-  ilan: { ad: 'Yazıt Bekçisi', rol: 'Av ilanları', x: 13.4, z: 42.2, a: -.2, o: { cls: 'boru', body: 1, dye: 1, skin: 2, hair: 1, tier: 2 } },
+  temir: { ad: 'Demirci Börteçin', rol: 'Ergenekon ustası', x: 31.5, z: 1, a: PI / 2 , o: { cls: 'alp', body: 0, dye: 2, skin: 2, hair: 0, tier: 1 }, act: 'work', cek: 1 },
+  ilan: { ad: 'Yazıt Bekçisi', rol: 'Av ilanları', x: 13.4, z: 42.2, a: -.2, o: { cls: 'boru', body: 1, dye: 1, skin: 2, hair: 1, tier: 2 }, sl: ['alp', 2] },
   tacir: { ad: 'Kervancı Nar', rol: 'Tacir', x: -20.4, z: 40, a: .1, o: { cls: 'yayci', body: 1, dye: 0, skin: 1, hair: 4, tier: 1 } },
-  ayazata: { ad: 'Ayaz Ata', rol: 'Nardugan armağanları', x: 7.6, z: 48.6, a: PI * .95, o: { cls: 'kam', body: 0, dye: 1, skin: 0, hair: 3, tier: 4 }, season: 1 }
+  ayazata: { ad: 'Ayaz Ata', rol: 'Nardugan armağanları', x: 7.6, z: 48.6, a: PI * .95, o: { cls: 'kam', body: 0, dye: 1, skin: 0, hair: 3, tier: 4 }, season: 1, sl: ['kam', 4] }
 };
-for (const k in NPC) NPC[k].o.eski = 1; // köylüler kendi yüzleriyle durur
+for (const k in NPC) NPC[k].o.npc = k; // her köylünün kendi gövdesi var
 const QUESTS = [
   { ad: 'Kökler seni çağırdı', t: 'talk', npc: 'korkut', s: 'Korkut Ata ile konuş', say: 'Uyandın demek. Dokuz gök vardı, evlat. Erlik onuncusunu istedi ve göğü çatlattı. Şimdi parçaları yağıyor üstümüze. Bak yukarı: çatlağı görüyor musun? Önce bozkırın kurtlarını sustur. Sonra konuşuruz.', xp: 30, au: 40 },
   { ad: 'Bozkırın dişleri', t: 'kill', m: 'kurt', n: 4, npc: 'korkut', s: 'Kır Kurdu avla', say: 'Elin silaha alışmış. Yalnız yürünmez bu yolda. Umay’a git, yumurtaların arasında seni bekleyen bir can var.', xp: 70, au: 60, it: ['silah', 1] },

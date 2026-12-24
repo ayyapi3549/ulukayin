@@ -13,6 +13,7 @@ const rnd = Math.random;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const easeOut = t => 1 - (1 - t) ** 3;
 const easeIn = t => t * t * t;
+const easeIO = t => t * t * (3 - 2 * t);
 const fmt = n => { n = Math.round(n); return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1).replace('.', ',') + ' Mn' : n >= 1e5 ? Math.round(n / 1e3) + ' bin' : n.toLocaleString('tr-TR'); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

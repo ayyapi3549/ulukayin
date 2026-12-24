@@ -1,8 +1,15 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.2';
+const SURUM = '2.3';
 const YENI = [
+  ['2.3 ile gelenler', [
+    ['paw', 'On beş yeni canavar', 'Kurt, ayı, yaban domuzu, ak sığın, yılanlar ve ötekiler baştan yapıldı. Koşuları ve vuruşları da yeni.', 'tkac', 'kitap:yaratik', 'kitap'],
+    ['man', 'Şehrin yeni yüzleri', 'Korkut Ata, Umay, Demirci Börteçin, Yazıt Bekçisi, Kervancı Nar ve Ayaz Ata kendi yüzleriyle karşında.', 'gucac', 'destan'],
+    ['yurt', 'Yeni Ulukayın şehri', 'Koçboynuzu işli otağlar, kurt başlı sancaklar, oymalı yazıt taşı ve çatılı demirci ocağı.', 'gucac', 'harita'],
+    ['goz', 'Yurdunda gölet', 'Kendi yurdunda nilüferli bir gölet ve üstünden yürüdüğün taş köprü var.', 'gucac', 'yurt', 'yurt'],
+    ['bag', 'Yeni eşya resimleri', 'Çizme ve tılsımların altı nadirliği de kendi resmiyle görünür.', 'gucac', 'canta']
+  ]],
   ['2.2 ile gelenler', [
     ['kanat', 'Alev alan kanatlar', 'Her kanat kendi renginde yanar. Koşunca ve uçunca alevler arkana savrulur.', 'gucac', 'dolap:kanat', 'dolap'],
     ['iz', 'Kanat Çarkı', 'Sırtında dönen halkalar savaşırken dolar, dolunca kanadının gücünü salar: ateş, ayaz, şifa ya da hız.', 'gucac', 'dolap:kanat', 'dolap'],
