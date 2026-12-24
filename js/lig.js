@@ -27,7 +27,7 @@ const Lig = {
   }
 };
 {
-  const O = PAN.oba, b = O.body, a = O.after; O.tabs = [['oba', 'Obam'], ['lig', 'Oba ligi']]; SIC.oba = { oba: 'oba', lig: 'unvan' };
+  const O = PAN.oba, b = O.body, a = O.after; O.tabs = [['oba', 'Obam'], ['tug', 'Tuğ savaşı'], ['lig', 'Oba ligi']]; SIC.oba = { oba: 'oba', tug: 'rib', lig: 'unvan' };
   O.body = function (U_) { return U_.tab === 'lig' ? Lig.sayfa() : b.call(this, U_); }; O.after = function (U_, B) { if (U_.tab !== 'lig') a?.call(this, U_, B); };
   const st = G.step; G.step = function (dt) { const r = st.call(this, dt); Lig.adim(dt); return r; };
 }

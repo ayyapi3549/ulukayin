@@ -172,7 +172,7 @@ Object.assign(ACT, {
   const D = PAN.dost, b = D.body, a = D.after; D.tabs = [['ark', 'Arkadaşlar'], ['dunya', 'Bu dünya'], ['dostluk', 'Dostluk']]; SIC.dost = { ark: 'man', dunya: 'map', dostluk: 'gift' };
   D.body = function (U_) { return U_.tab === 'dunya' ? b.call(this, U_) : U_.tab === 'dostluk' ? Dost.liste(U_) : Ark.sayfa(U_); };
   D.after = function (U_, B) { a?.call(this, U_, B); const f = $('.akg', B), y = $('.yzf', B); if (f) f.onsubmit = e => { e.preventDefault(); const i = $('input', f), k = Ark.bulKod(i.value); if (!k) { UI.toast('Kod 8 harf ve rakamdan oluşur. Harfleri denetle', 'warn'); i.focus(); return; } i.blur(); i.value = ''; Ark.iste(k); }; if (y) { const l = $('.yzl', B); l.scrollTop = 1e6; y.onsubmit = e => { e.preventDefault(); const i = $('input', y); if (Ark.soyle(U_.st.yz, i.value)) i.value = ''; }; } };
-  const sy = Menu.sayi.dost; Menu.sayi.dost = () => (Ark.hzr ? Ark.bekleyen() + Ark.yeni() : 0) + sy();
+  const sy = Menu.is.dost; Menu.is.dost = () => { const L = sy(); if (Ark.hzr) { const b = Ark.bekleyen(), y = Ark.yeni(); if (y) L.unshift([y > 1 ? y + ' yeni ileti' : 'Yeni ileti', 'ark', '']); if (b) L.unshift([b > 1 ? b + ' arkadaşlık isteği geldi' : 'Arkadaşlık isteği geldi', 'ark', '[data-a=arkkab]']); } return L; };
   const st = G.start; G.start = function (S) { const r = st.call(this, S); Ark.kur(); return r; };
   const ad = G.step; G.step = function (dt) { const r = ad.call(this, dt); if (this.started) Ark.adim(dt); return r; };
   const ne = G.netEv; G.netEv = function (q, t, x) { if (t === 'Ai' || t === 'Ak') { Ark.duy(q, t, x); return; } return ne.call(this, q, t, x); };

@@ -120,6 +120,14 @@ const Destan = {
   kapi(i) { const q = QUESTS[i], b = q && (q.bi || (q.m ? MOB[q.m].bi : q.b ? BOSS[q.b].bi : 0)); if (!b || Kapi.acik(b)) return; G.S.kp = (G.S.kp | 0) | 1 << b; UI.toast(KAPL[b].ad + ' kapısı senin için uyandı', 'good'); G.save(1); },
 
   /** yolda duyulan kısa söz: oyunu durdurmaz */
+  /* İlk vuruş: düşten bir gölge peşinden gelir. Üç vuruşta dağılır, sonra Korkut Ata seslenir. */
+  golgeAdim(dt) {
+    const Q = this.golge, p = G.pl; if (Cine.on || G.dialog || UI.cur || !p.alive) return; Q.t += dt; const m = Q.m;
+    if (!m) { if (Q.t < 1.1) return; let s = null; for (let i = 0; i < 24 && !s; i++) { const a = G.cam.yaw + (i & 1 ? -1 : 1) * i * .16, d = 5.2 + i % 3 * .7; for (const k of [a, a + PI]) { const x = p.pos.x + Math.sin(k) * d, z = p.pos.z + Math.cos(k) * d; if (COL.free(x, z, 1) && Math.abs(walkH(x, z) - p.pos.y) < 1.4) { s = [x, z]; break; } } } if (!s) { this.golge = null; this.cagir(1); return; }
+      const g = Q.m = G.spawn({ k: 'kurt', lv: 1, sc: .92, x: s[0], z: s[1], ad: 'Düş Gölgesi', hostile: 1 }); const hu = g.hurt; g.hurt = function (d, o) { return hu.call(this, Math.min(d, this.max * .36), o); }; g.atk *= .25; g.foe = p; g.b.u.uTint.value.setRGB(.30, .22, .62); g.b.u.uGlow.value = 1.5; Fx.ring(g.pos, 2.2, '#a07cff', .8); Fx.burst(V3(g.pos.x, g.pos.y + .8, g.pos.z), 30, '#a07cff', { v: 4, y: 1 }); Snd.fx('roar', .3); UI.toast('Düşünden bir gölge çıktı, vur!', 'warn'); $('#atk')?.classList.add('isp'); return; }
+    if (m.alive && Q.t < 26) return; this.golge = null; $('#atk')?.classList.remove('isp'); if (m.alive) { m.alive = false; m.dt = 0; m.b.play('die', 1.5); } this.cagir(m.dmgBy ? .9 : 0);
+  },
+  cagir(s) { setTimeout(() => this.fis('korkut', G.S.stat.kill ? 'Gölgeyi dağıttın, elin iyi. Köklerin dibindeyim, yanıma gel.' : 'Uyandın demek. Köklerin dibindeyim, yanıma gel.'), s * 1000); },
   fis(k, t, n = 0) { if ((this.kon || G.dialog || Sahne.on || Kapi.on) && n < 40) { setTimeout(() => this.fis(k, t, n + 1), 700); return; } const y = this.yuz(k), d = document.createElement('div'); d.className = 'to fis'; d.innerHTML = (y.img ? `<img alt="" src="${y.img}">` : '') + `<span><b>${esc(y.ad)}</b>${esc(t)}</span>`; const T = $('#toasts'); T.querySelectorAll('.fis').forEach(e => e.remove()); T.append(d); while (T.children.length > 3) T.firstChild.remove(); setTimeout(() => d.remove(), 3200 + t.length * 45); Snd.fx('ui'); },
 
   /* ---------- sahneler ---------- */
@@ -193,9 +201,9 @@ const Destan = {
   Object.defineProperty(G, 'qbek', { configurable: true, get() { const S = this.S; if (S.ar) return 0; const n = this.qlv() - 1; return this.Q && !S.qs && S.lvl < n ? n : 0; } });
   const pr = G.prog; G.prog = function (t, v) { const S = this.S, q = this.Q, a = S.qp, b = S.qs; pr.call(this, t, v); if (q && !q.sz) Destan.oldu(q, t, v, a, b); };
   const bt = Buyruk.bitti; Buyruk.bitti = function (q) { return q.yn ? Destan.yanBitti() : bt.call(this, q); };
-  const qn = UI.questNew; UI.questNew = function (q) { if (Destan.sus) return; if (G.S.q === 0 && !G.S.ar) { this.banner('Uyanış', 'Destanın birinci bölümü'); setTimeout(() => Destan.fis('korkut', 'Uyandın demek. Köklerin dibindeyim, yanıma gel.'), 3600); return; } const d = DST[G.S.q]; qn.call(this, d && !q.sz ? { ad: q.ad, s: q.s } : q); };
+  const qn = UI.questNew; UI.questNew = function (q) { if (Destan.sus) return; if (G.S.q === 0 && !G.S.ar) { this.banner('Uyanış', 'Destanın birinci bölümü'); if (G.S.stat.kill) setTimeout(() => Destan.fis('korkut', 'Uyandın demek. Köklerin dibindeyim, yanıma gel.'), 3600); else Destan.golge = { t: 0 }; Destan.yuz('korkut'); return; } const d = DST[G.S.q]; qn.call(this, d && !q.sz ? { ad: q.ad, s: q.s } : q); };
   /* karşılaşma sahnesinde koruyucu yerinde durur */ const mu = Mob.prototype.update; Mob.prototype.update = function (dt) { if (Destan.tut === this && Sahne.on && this.alive) { this.b.u.uDis.value = Math.max(0, this.b.u.uDis.value - dt * 1.6); this.b.update(dt, {}); this.b.root.rotation.y = this.ry; return true; } return mu.call(this, dt); };
-  const st = G.step; G.step = function (dt) { const r = st.call(this, dt); if (this.pl) Destan.adim(dt); return r; };
+  const st = G.step; G.step = function (dt) { const r = st.call(this, dt); if (this.pl) { Destan.adim(dt); if (Destan.golge) Destan.golgeAdim(dt); } return r; };
 }
 
 /* ---------- Destan sayfası ---------- */

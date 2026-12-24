@@ -1,8 +1,17 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.3';
+const SURUM = '2.4';
 const YENI = [
+  ['2.4 ile gelenler', [
+    ['guclen', 'Kırmızı sayı ne diyor?', 'Sayının neyi saydığı sayfanın başında tek tek yazar. Yazıya dokun, doğrudan o işin yerine git.', 'gucac', 'guclen'],
+    ['chat', 'Sohbette Sistem bölümü', 'Kim ne düşürdü, ne üretti, hangi unvanı aldı: hepsi adıyla yazar. Değerlileri ekranın üstünden kayan yazıyla geçer.', 'sohsis', ''],
+    ['unvan', 'Yeni kazandığın işaretli', 'Yeni unvanların, eşyaların ve kostümlerin üstünde “Yeni” yazar. Sayfa açılınca yeni unvanın seçili gelir.', 'gucac', 'unvan'],
+    ['paw', 'Yumurta çatlayınca', 'Artık yoldaş sayfasında kalırsın. Yeni yoldaşın seçili durur, sıradaki yumurtayı da oradan çatlatırsın.', 'tkac', 'yoldas:pet', 'yoldas'],
+    ['goz', 'Kahramanın hep görünür', 'Araya kaya, çadır, kök ya da iri bir yaratık girerse ortası açılır.', 'gucac', 'harita'],
+    ['kilic', 'Dört sınıf dengede', 'Alp, Yaycı, Kam ve Börü bosslara birbirine yakın vurur. Seviyeler artık daha dengeli ilerler.', 'becac', ''],
+    ['rib', 'Tuğ savaşı yeniden açık', 'Oba sayfasındaki Tuğ savaşı bölümü geri geldi.', 'tkac', 'oba:tug', 'oba']
+  ]],
   ['2.3 ile gelenler', [
     ['paw', 'On beş yeni canavar', 'Kurt, ayı, yaban domuzu, ak sığın, yılanlar ve ötekiler baştan yapıldı. Koşuları ve vuruşları da yeni.', 'tkac', 'kitap:yaratik', 'kitap'],
     ['man', 'Şehrin yeni yüzleri', 'Korkut Ata, Umay, Demirci Börteçin, Yazıt Bekçisi, Kervancı Nar ve Ayaz Ata kendi yüzleriyle karşında.', 'gucac', 'destan'],
@@ -99,11 +108,12 @@ const YENI = [
     ['dolap', 'Dolap', 'Kostüm, kanat, aura ve silah görünüşlerini üstünde dene.', 'gucac', 'dolap']
   ]]
 ];
+ACT.sohsis = () => { UI.close(); UI.chatOpen('s'); };
 const Yeni = {
   t: 2,
   adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.srm === SURUM) return; if (S.lvl < 2) { S.srm = SURUM; return; } if (G.S.q < 2 || UI.busy() || Cine.on || KULE.on || ZIN.on || OTG.on || ADA.on || G.combat > 0 || !G.pl.alive || G.now < 5) return; S.srm = SURUM; G.save(1); UI.open('yeni'); }
 };
 PAN.yeni = {
   ad: 'Yenilikler',
-  body: () => `<p>Sen yokken dünya büyüdü. Bir karta dokun, oraya git.</p>${YENI.map(([b, L]) => `<h3>${b}</h3><div class="yng">${L.map(([i, ad, s, a, v, k]) => { const ac = Rehber.acik(k || v); return `<button data-a="${a}" data-v="${v}" ${ac ? '' : 'disabled'}>${ic(i)}<span><b>${ad}</b><small>${s}</small>${ac ? '' : `<small class="yk">${Rehber.ne(k || v)}</small>`}</span></button>`; }).join('')}</div>`).join('')}<p class="note" style="margin-top:14px">Yaratıklar, binekler, kristaller ve hava yenilendi. Hareketlerin çoğu gerçek insan hareketinden alındı. Bu sayfayı Ayarlar’da bulursun.</p>`
+  body: () => `<p>Sen yokken dünya büyüdü. Bir karta dokun, oraya git.</p>${YENI.map(([b, L], i) => `<details class="kat" ${UI.ac(b, !i)}><summary>${b} <small>${L.length} yenilik</small></summary><div class="yng">${L.map(([i, ad, s, a, v, k]) => { const ac = Rehber.acik(k || v); return `<button data-a="${a}" data-v="${v}" ${ac ? '' : 'disabled'}>${ic(i)}<span><b>${ad}</b><small>${s}</small>${ac ? '' : `<small class="yk">${Rehber.ne(k || v)}</small>`}</span></button>`; }).join('')}</div></details>`).join('')}<p class="note" style="margin-top:14px">Yaratıklar, binekler, kristaller ve hava yenilendi. Hareketlerin çoğu gerçek insan hareketinden alındı. Bu sayfayı Ayarlar’da bulursun.</p>`
 };

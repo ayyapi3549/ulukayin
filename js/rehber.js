@@ -58,7 +58,7 @@ PAN.guclen = {
     return `<div class="unust"><span><b>${Sg.yaz(sg)} SG</b><small>${k > 1.15 ? 'Seviyene göre güçlüsün' : k > .8 ? 'Seviyene uygun güçtesin' : 'Seviyene göre geridesin, aşağıdakilerle hızlı toparlarsın'}</small></span>${no ? `<span class="unsay"><b>${Sg.kisa(no)}</b><small>sıradaki eşik</small></span>` : ''}</div>${no ? `<span class="bar xp" style="height:9px"><u style="transform:scaleX(${clamp((sg - al) / (no - al), 0, 1).toFixed(3)})"></u></span>` : ''}
 <h3>Hemen yapabileceklerin</h3>${A.length ? `<div class="gul">${A.map(kart).join('')}</div>` : '<p>Elindeki her şeyi kullandın. Şimdi yeni şeyler kazanma zamanı.</p>'}
 <h3>Güç kazanabileceğin yerler</h3><div class="gul">${B.map(kart).join('')}</div>
-<h3>Kuşamın</h3><div class="oran kus">${E.map(([s, it, p]) => `<div style="--c:${it ? RAR[it.ra].c : '#8a7a70'};--k:${p / m}"><span>${SLOT[s]}</span><i></i><b>${it ? fmt(wear(p)) : 'Boş'}</b></div>`).join('')}</div><p class="note">${z[2] > m * .93 ? 'Kuşamın dengeli, hepsini birlikte yükselt.' : `En zayıf halkan: <b>${SLOT[z[0]].toLocaleLowerCase('tr')}</b>. ${z[1] ? 'Onu dövmek ya da daha iyisini bulmak en çok kazandırır.' : 'Buraya ne taksan güçlenirsin.'}`}</p>`;
+<h3>Kuşamın</h3><div class="oran kusl">${E.map(([s, it, p]) => `<div style="--c:${it ? RAR[it.ra].c : '#8a7a70'};--k:${p / m}"><span>${SLOT[s]}</span><i></i><b>${it ? fmt(wear(p)) : 'Boş'}</b></div>`).join('')}</div><p class="note">${z[2] > m * .93 ? 'Kuşamın dengeli, hepsini birlikte yükselt.' : `En zayıf halkan: <b>${SLOT[z[0]].toLocaleLowerCase('tr')}</b>. ${z[1] ? 'Onu dövmek ya da daha iyisini bulmak en çok kazandırır.' : 'Buraya ne taksan güçlenirsin.'}`}</p>`;
   }
 };
 Object.assign(ACT, {

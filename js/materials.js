@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- ortak uniformlar ve malzeme yamaları ---------- */
 const U = {
-  uTime: { value: 0 }, uDet: { value: null }, uWind: { value: 1 }, uPl: { value: V3() }, uSun: { value: V3(0, 1, 0) },
+  uTime: { value: 0 }, uKes: { value: 0 }, uDet: { value: null }, uWind: { value: 1 }, uPl: { value: V3() }, uSun: { value: V3(0, 1, 0) },
   uRim: { value: new THREE.Color(.5, .7, 1) }, uNight: { value: 0 }, uHM: { value: null }, uCM: { value: null }, uCam: { value: V3() },
   uTa: { value: null }, uTn: { value: null }, uOt: { value: null }, uIslak: { value: 0 }
 };
@@ -23,7 +23,9 @@ wp_ = instanceMatrix * wp_;
 #endif
 vWP = ( modelMatrix * wp_ ).xyz;`;
 
+const PATCH = new WeakMap();
 function patch(mat, o) {
+  PATCH.set(mat, o);
   mat.defines = Object.assign(mat.defines || {}, o.def || {});
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.uni || {}, mat.userData.uni || {});
@@ -75,6 +77,14 @@ const gorFC = (a, b) => `{ vec3 co_ = uPl + vec3( 0., 1.1, 0. ) - cameraPosition
 
 /* gövdeler boydan boya açılır: yalnız yatay uzaklığa bakılır */
 const govFC = `{ vec3 co_ = uPl - cameraPosition, cp_ = vWP - cameraPosition; float cl_ = dot( co_.xz, co_.xz ); if ( cl_ < 256. && cl_ > 1. ) { float ct_ = dot( cp_.xz, co_.xz ) / cl_; if ( ct_ < .93 ) { float cr_ = length( cp_.xz - co_.xz * clamp( ct_, 0., 1. ) ), ck_ = max( min( smoothstep( .5, 1.5, cr_ ), smoothstep( .7, 3.2, length( cp_ ) ) ), smoothstep( 5., 8., vWP.y - uPl.y ) ); if ( ck_ < fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) + .02 ) discard; } } }`;
+
+/* Kaya, çadır, kök kamerayla oyuncunun arasına girince ortası açılan ikinci malzeme. Ayağın altındaki zemin açılmaz.
+   Yalnız araya giren parçaya ve yalnız o sırada takılır (Kes), öbür zamanlar hiçbir ek yükü yoktur. */
+const kesFC = `if ( uKes > .01 ) { vec3 co_ = uPl + vec3( 0., 1.25, 0. ) - cameraPosition, cp_ = vWP - cameraPosition; float cl_ = length( co_ ), ct_ = dot( cp_, co_ ) / ( cl_ * cl_ ); if ( ct_ < .985 ) { float cr_ = length( cp_ - co_ * clamp( ct_, 0., 1. ) ), cg_ = uKes * ( .16 + .84 * clamp( ct_, 0., 1. ) ), ck_ = max( smoothstep( 1.05 * cg_, 2.2 * cg_, cr_ ), smoothstep( .62, .22, vWP.y - uPl.y ) ); if ( ck_ < fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) + .02 ) discard; } }`;
+function kesik(mat) {
+  const o = PATCH.get(mat); if (!o) return null; const ud = mat.userData; mat.userData = {}; const m = mat.clone(); mat.userData = ud; m.userData = ud;
+  return patch(m, Object.assign({}, o, { key: o.key + 'K', fp: 'uniform float uKes;' + (o.fp || ''), fc: kesFC + (o.fc || '') }));
+}
 
 /* Dekor malzemesi: köşe rengi + ışıma */
 function propMat(o = {}) {

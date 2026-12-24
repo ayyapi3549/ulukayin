@@ -46,7 +46,7 @@ if(kap>.001){/* gök perdesi: ışıklı bir ağız kapanır ve açılır */vec2
 gl_FragColor=vec4(q,1.);}`, { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: .3 }, fade: { value: 1 }, kap: { value: 0 }, tm: { value: 0 }, kr: { value: new THREE.Color(.16, .80, .74) }, kr2: { value: new THREE.Color(1, .80, .42) }, as2: { value: new THREE.Vector2(1, 1) } });
     this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
     this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true; this.resize();
-    canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); Onar.basla(); });
   },
   applyShadow(sun) { const s = this.q.shadow; sun.castShadow = s > 0; if (s) { sun.shadow.mapSize.set(s, s); const c = sun.shadow.camera, d = this.golR = this.qi > 1 ? 46 : 34; c.left = c.bottom = -d; c.right = c.top = d; c.near = 1; c.far = 190; c.updateProjectionMatrix(); sun.shadow.map?.gec?.(1); sun.shadow.map?.dispose(); sun.shadow.map = golgeHedef(s); this.sun = sun; } },
   resize() {

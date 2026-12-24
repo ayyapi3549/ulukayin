@@ -47,7 +47,7 @@ float al_ = ( vLP.z - .93 ) * .72 + ( vLP.y - 1.93 ) * .52; bo_ = mix( bo_, ak_,
 bo_ = mix( bo_, ak_, max( uAl.y * step( 0., vLP.x ), uAl.z * step( vLP.x, 0. ) ) * smoothstep( .36, .32, vLP.y + ( n_ - .5 ) * .16 ) * mix( 1., step( vLP.z, 0. ), uAl.w ) ); }
 diffuseColor.rgb *= bo_ * uTint * 1.08;` : `diffuseColor.rgb *= ${pick('uK')} * uTint * 1.08;`}${o.kor ? 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .95, .20, .03 ), kr_ );' : ''}`}
 float dn_ = 0.;
-if ( uDis > 0. ) { dn_ = texture2D( uDet, vLP.xy * .35 + vLP.z * .21 ).r; if ( dn_ < uDis * 1.15 - .1 ) discard; }`,
+if ( uDis > 0. ) { dn_ = texture2D( uDet, vLP.xy * .35 + vLP.z * .21 ).r; if ( dn_ < uDis * 1.15 - .1 ) discard; } else if ( uDis < 0. && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) < - uDis ) discard;`,
     fe: `vec3 vd_ = normalize( vViewPosition ); float nv_ = abs( dot( normal, vd_ ) ), rim_ = pow( 1. - nv_, 3. );
 totalEmissiveRadiance += uRim * rim_ * ( .35 + .65 * max( normal.y, 0. ) ) * .8 * ( .22 + diffuseColor.rgb );
 vec3 hv_ = normalize( vd_ + normalize( ( viewMatrix * vec4( uSun, 0. ) ).xyz ) ); float sp_ = pow( max( dot( normal, hv_ ), 0. ), 26. );

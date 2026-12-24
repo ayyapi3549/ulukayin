@@ -61,7 +61,7 @@ const Gan = {
   uluVer(i, ra = 3) {
     const S = G.S, L = this.U_(); if (i === undefined) { const y = [0, 1].filter(j => !this.uluBul(L[j].k)); i = y.length ? pick(rnd, y) : (this.uluBul(L[0].k).ra <= this.uluBul(L[1].k).ra ? 0 : 1); } const u = L[i], e = this.uluBul(u.k); this.d.us = 0; this.d.u[u.k] = 1;
     if (e) { if (e.ra < 5) { e.ra++; e.lv = Math.max(e.lv, S.lvl); G.recalc(); UI.banner(u.ad + ' yükseldi', 'İkincisi düştü, eşyan ' + RAR[e.ra].ad.toLocaleLowerCase('tr') + ' oldu'); } else { S.dust += 25; UI.toast(u.ad + ' zaten en ulu hâlinde: +25 düş tozu', 'dust'); } }
-    else { G.give({ id: S.id++, s: u.s, n: u.ad, ra, lv: Math.max(1, S.lvl), up: 0, kb: 1.15, ul: u.k, soz: u.soz }, G.pl.pos); UI.banner(u.ad, 'Ulu eşya, yalnız ' + CLS[S.cls].ad + ' taşıyabilir'); Net.ev('Gu', i); }
+    else { G.give({ id: S.id++, s: u.s, n: u.ad, ra, lv: Math.max(1, S.lvl), up: 0, kb: 1.15, ul: u.k, soz: u.soz }, G.pl.pos); UI.banner(u.ad, 'Ulu eşya, yalnız ' + CLS[S.cls].ad + ' taşıyabilir'); Haber.ben('ul', i, 5); }
     Fx.pillar(G.pl.pos, 2.6, 22, '#ffd46a', 2.4); Snd.fx('win'); UI.dirty = 1; G.save(1);
   },
   uluDene(o, q) { const d = this.d; d.us += q; if (rnd() * 100 < o || d.us >= ULUN) this.uluVer(); },
@@ -76,7 +76,7 @@ const Gan = {
   hak(k) { const h = this.d.hk[k] ||= { g: 0, n: 0 }, g = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); if (h.g !== g) { h.n = Math.min(KBIR, (h.n | 0) + KHAK * Math.max(1, h.g ? g - h.g : 1)); h.g = g; } return h; },
   telek(k) {
     if (Dukkan.var_('kanat', k)) { Gelis.mal(0, 2); return; } const K = KANK[k], d = this.d, h = this.hak(k), tam = h.n > 0, ad = susOf('kanat', k).ad; if (tam) { h.n--; d.tl[k] = (d.tl[k] | 0) + 1; }
-    if (rnd() * 100 < K.o * (tam ? 1 : 1 / 3) || d.tl[k] >= K.n) { d.kz[k] = [Date.now(), d.tl[k] | 0]; delete d.tl[k]; Dukkan.ver('kanat', k, 1); G.look(); Net.ev('Gk', k); setTimeout(() => { UI.banner(ad, 'Bu kanat artık senin'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2.6, 24, susOf('kanat', k).c[0], 2.6); Fx.burst(G.pl.pos, 70, susOf('kanat', k).c[0], { v: 7, y: 1.2, r: 1.2 }); }, 2600); G.save(1); }
+    if (rnd() * 100 < K.o * (tam ? 1 : 1 / 3) || d.tl[k] >= K.n) { d.kz[k] = [Date.now(), d.tl[k] | 0]; delete d.tl[k]; Dukkan.ver('kanat', k, 1); G.look(); setTimeout(() => { UI.banner(ad, 'Bu kanat artık senin'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2.6, 24, susOf('kanat', k).c[0], 2.6); Fx.burst(G.pl.pos, 70, susOf('kanat', k).c[0], { v: 7, y: 1.2, r: 1.2 }); }, 2600); G.save(1); }
     else if (tam) setTimeout(() => UI.toast('+1 ' + ad + ' teleği, ' + d.tl[k] + ' / ' + K.n, 'dust'), 1800);
   },
   yol(k) { const K = KANK[k]; return [K.y[0].toLocaleUpperCase('tr') + K.y.slice(1) + ', ' + yuz(K.o) + ' olasılık', 'Her seferinde bir telek gelir, ' + K.n + ' telekte kanat kesin senindir', 'Satılmaz']; },
@@ -130,7 +130,7 @@ const Gan = {
   /* etkinlik bitince: yalnız canlı olanlar telek verir */
   const od = Etk.odul; Etk.odul = function (k, ...a) { const c = this.on?.canli; od.call(this, k, ...a); if (c) for (const q in KANK) if (KANK[q].e?.includes(k)) Gan.telek(q); };
   /* dostların kazandığı duyulur */
-  const ne = G.netEv; G.netEv = function (q, t, a) { if (t !== 'Gk' && t !== 'Gu') return ne.call(this, q, t, a); const o = this.others.get(q.id); if (!o || this.now - (o.gkT ?? -99) < 8) return; o.gkT = this.now; const x = t === 'Gk' ? susOf('kanat', a[0]) : ULU[o.p.c]?.[a[0] | 0]; if (!x) return; UI.chat('', o.name + ', ' + x.ad + (t === 'Gk' ? ' kazandı' : ' adlı ulu eşyayı buldu'), 'sys'); Fx.pillar(o.pos, 2.4, 20, t === 'Gk' ? x.c[0] : '#ffd46a', 2); Snd.fx('rare', .6); };
+  const ne = G.netEv; G.netEv = function (q, t, a) { if (t !== 'Gk' && t !== 'Gu') return ne.call(this, q, t, a); const o = this.others.get(q.id); if (!o || this.now - (o.gkT ?? -99) < 8) return; o.gkT = this.now; const x = t === 'Gk' ? susOf('kanat', a[0]) : ULU[o.p.c]?.[a[0] | 0]; if (!x) return; Haber.ekle(o.name, t === 'Gk' ? 'w' : 'ul', x.ad, 5); Fx.pillar(o.pos, 2.4, 20, t === 'Gk' ? x.c[0] : '#ffd46a', 2); Snd.fx('rare', .6); };
   const st = G.start; G.start = function (S) { const r = st.call(this, S); Gan.acilis(); return r; };
   for (const k in KANK) for (const e of KANK[k].e || []) if (ETUR[e]) ETUR[e].o += ' · ' + yuz(KANK[k].o) + ' ' + susOf('kanat', k).ad;
   /* karakter sayfası sekmesi */

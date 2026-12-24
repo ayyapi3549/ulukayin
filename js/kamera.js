@@ -12,7 +12,7 @@ const Kam = {
   y: {}, kn: null, bt: 0,
   /** araya giren iri engel (çadır, kaya) */
   engel(f, sx, sy, sz, D, dt) {
-    let d = D, b = 0; for (let i = 1; i <= 6; i++) { const q = D * i / 6, x = f.x + sx * q, z = f.z + sz * q, y = f.y + sy * q; if (Math.hypot(x, z) < Math.min(9.2, govdeR(y) - .4)) { d = Math.min(d, Math.max(1.6, D * (i - 1) / 6)); break; } if (y < walkH(x, z) + 5 && Main.big(x, z)) { b = Math.max(1.8, D * (i - .8) / 6); break; } }
+    let d = D, b = 0; for (let i = 1; i <= 6; i++) { const q = D * i / 6, x = f.x + sx * q, z = f.z + sz * q, y = f.y + sy * q; if (Math.hypot(x, z) < Math.min(9.2, govdeR(y) - .4)) { d = Math.min(d, Math.max(1.6, D * (i - 1) / 6)); break; } if ((Kes.D || !Kes.hz || OTG.on) && y < walkH(x, z) + 5 && Main.big(x, z)) { b = Math.max(1.8, D * (i - .8) / 6); break; } }
     this.bt = b ? this.bt + dt : 0; if (b && this.bt > .14) d = Math.min(d, b); if (ZIN.on) for (let i = 1; i <= 16; i++) { const q = D * i / 16; if (!ZIN.icinde(f.x + sx * q, f.z + sz * q)) { d = Math.min(d, Math.max(2.6, D * (i - 1) / 16)); break; } } if (OTG.on && Otag.icde) for (let i = 1; i <= 16; i++) { const q = D * i / 16; if (dist2(f.x + sx * q, f.z + sz * q, OTG.x + OTG.o[0], OTG.z + OTG.o[1]) > OTG.or - .7) { d = Math.min(d, Math.max(3.1, D * (i - 1) / 16)); break; } } return d;
   },
   /** kendiliğinden dönüş: hız sınırlı, yavaş başlar yavaş durur */
@@ -62,6 +62,38 @@ const Kam = {
     this.fov((por ? 68 : 55) + (p.fly ? clamp(p.mv, 0, 1.2) * 6 : p.ride ? sstep(.5, 1.2, p.mv) * 4 : (p.dep > .4 ? (p.dep - .4) * 7 : 0) - (G.ws > 0 && !Main.calm ? 7 : 0)), dt);
   },
   fov(v, dt) { const c = Rn.cam; v = damp(this.fv ?? v, v, 3.2, dt); this.fv = v; if (Math.abs(v - c.fov) > .02) { c.fov = v; c.updateProjectionMatrix(); } }
+};
+
+/* ---------- araya giren kaya, çadır, kök ve iri yaratık ---------- */
+const Kes = {
+  M: new Map(), L: new Set(), k: 0, t: 0, n: 0, hz: 0,
+  /** dünyanın malzemeleri ve açılan eşleri; ilk saniyelerde arka planda derlenir */
+  kur() {
+    if (this.hz || !World.pm || !Orman.tur.length) return; this.hz = 1; const T = new Set([World.pm, World.kilimMat, Cvr.mat]); for (const L of World.lodlar) if (L.m.parent && World.trunk && L.m.parent === World.trunk) T.add(L.m.material); this.K = [];
+    for (const t of Orman.tur) if (t.o.d0 && !t.k.startsWith('peri')) for (const p of t.P) if (p[0].gol && p[0].material.type === 'MeshLambertMaterial' && !/gor|leaf/.test(PATCH.get(p[0].material)?.key || 'leaf')) { this.K.push(p[0]); T.add(p[0].material); }
+    const D = []; for (const m of T) { const v = kesik(m); if (!v) continue; this.M.set(m, v); for (const im of new Set([this.K.some(q => q.material === m), World.lodlar.some(q => q.m.material === m)].map((x, i) => x ? i : -1))) { if (im < 0) continue; const src = im ? World.lodlar.find(q => q.m.material === m).m : this.K.find(q => q.material === m), g = new THREE.BufferGeometry(); for (const k in src.geometry.attributes) { const a = src.geometry.attributes[k], b = new THREE.BufferAttribute(new a.array.constructor(3 * a.itemSize), a.itemSize, a.normalized); g.setAttribute(k, b); } const q = im ? new THREE.Mesh(g, v) : new THREE.InstancedMesh(g, v, 1); q.frustumCulled = false; q.receiveShadow = true; Rn.scene.add(q); D.push(Derle.ekle(q)); } }
+    this.D = D;
+  },
+  hazir() { if (!this.D) return !!this.hz; if (this.D.every(m => m.layers.mask)) { for (const m of this.D) { m.removeFromParent(); m.geometry.dispose(); } this.D = null; return true; } return false; },
+  /** kameradan oyuncuya uzanan çizgiyi kesen, belden yukarı bir şey var mı */
+  arada(c, P) {
+    const X = P.x - c.x, Y = P.y + 1.3 - c.y, Z = P.z - c.z, l = Math.hypot(X, Y, Z); if (l < 2 || l > 34) return 0; const n = Math.ceil(l / .45);
+    for (let i = 1; i < n; i++) { const u = i / n; if (l * (1 - u) < .9) break; const x = c.x + X * u, y = c.y + Y * u, z = c.z + Z * u; if (Math.abs(x) < 73 && Math.abs(z) < 73 && rootH(x, z) > y - .2) return 1; const L = COL.cell(x, z); if (L) for (let j = 0; j < L.length; j += 5) { if (L[j + 2] < .8 || L[j + 3] < y || L[j + 3] < -1e8) continue; if (dist2(x, z, L[j], L[j + 1]) > L[j + 2] + .35) continue; const h = L[j + 4]; if (h && h.h(x, z) < y - .25 && h.h(x, z) > -50) continue; return 1; } } return 0;
+  },
+  tak(m, on) { const a = m.userData.km_ || m.material, v = this.M.get(a); if (!v) return; if (on) { m.userData.km_ = a; m.material = v; this.L.add(m); } else { m.material = a; m.userData.km_ = null; this.L.delete(m); } },
+  adim(dt) {
+    const c = Rn.cam.position, P = G.pl.pos; if (!this.hz) { if ((this.bk = (this.bk || 0) + dt) > 2.5) this.kur(); return; } if (this.D && !this.hazir()) return;
+    if (++this.n % 3 === 0) this.t = !Cine.on && !Kapi.cm && this.arada(c, P) ? .3 : this.t - dt * 3; const h = this.t > 0 ? 1 : 0; this.k = damp(this.k, h, h ? 9 : 5, dt); if (this.k < .02 && !h) { this.k = 0; for (const m of [...this.L]) this.tak(m, 0); U.uKes.value = 0; return; }
+    U.uKes.value = this.k; if (this.n % 6 && this.L.size) return; for (const m of this.K) if (!this.L.has(m)) this.tak(m, 1);
+    const X = P.x - c.x, Y = P.y + 1.3 - c.y, Z = P.z - c.z, q = X * X + Y * Y + Z * Z || 1; for (const L of World.lodlar) { const a = L.m.userData.km_ || L.m.material; if (!this.M.has(a)) continue; const u = clamp(((L.c.x - c.x) * X + (L.c.y - c.y) * Y + (L.c.z - c.z) * Z) / q, 0, 1), d = Math.hypot(c.x + X * u - L.c.x, c.y + Y * u - L.c.y, c.z + Z * u - L.c.z), on = d < L.r + 2.4; if (on !== this.L.has(L.m)) this.tak(L.m, on); }
+  },
+  /** kamerayla oyuncunun arasında kalan iri yaratık yarı saydam olur */
+  canli(dt) {
+    const c = Rn.cam.position, P = G.pl.pos, X = P.x - c.x, Y = P.y + 1.2 - c.y, Z = P.z - c.z, q = X * X + Y * Y + Z * Z || 1, bak = f => {
+      const e = f.b?.u?.uDis; if (!e) return; let h = 0; if (f.alive && f.r > .7 && !Cine.on && !Sahne.on) { const y0 = f.pos.y + (f.h || 2) * .5, u = ((f.pos.x - c.x) * X + (y0 - c.y) * Y + (f.pos.z - c.z) * Z) / q; if (u > -.05 && u < .93) { const d = Math.hypot(c.x + X * u - f.pos.x, c.z + Z * u - f.pos.z), y = c.y + Y * u - f.pos.y; if (d < f.r * 1.15 + .3 && y < (f.h || 2) * 1.12 && y > -.5) h = .82; } }
+      if (!h && !f.say_) return; f.say_ = damp(f.say_ || 0, h, h ? 7 : 5, dt); if (f.say_ < .02 && !h) f.say_ = 0; if (e.value <= 0) e.value = f.alive ? -f.say_ : 0;
+    }; for (const m of G.mobs) bak(m); if (G.boss) bak(G.boss);
+  }
 };
 
 /* ---------- sahne: kısa, geçilebilir çekimler ---------- */

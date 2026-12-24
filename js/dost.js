@@ -44,6 +44,8 @@ const Dost = {
     this.art(o, 0); const q = this.d.L[o.p.di]; if (!q || q.k) return; q.k = 1; const p = G.pl, M = p.pos.clone().add(o.pos).multiplyScalar(.5); M.y = walkH(M.x, M.z); if (p.alive && !p.ride && !p.air) { p.ry = Math.atan2(o.pos.x - p.pos.x, o.pos.z - p.pos.z); Davran.yap('drink'); } Fx.pillar(M, 2.2, 20, '#ff5a4a', 2.4); Fx.ring(M, 7, '#ffd46a'); Fx.burst(M, 60, '#ffb04a', { v: 6, y: 1, r: 1.4 }); Snd.fx('win'); UI.banner('Kan kardeşi oldunuz', o.name + ' ile aynı dünyadayken ikiniz de güçlenirsiniz'); G.recalc(); G.save(1); UI.dirty = 1;
   },
   boz(iz) { const q = this.d.L[iz]; if (!q) return; if (q.k) { q.k = 0; UI.toast(q.n + ' ile andın bozuldu'); G.recalc(); } else delete this.d.L[iz]; G.save(1); UI.dirty = 1; },
+  /** armağan verilecek kimse yokken: neden boş olduğunu ve ne yapılacağını söyler */
+  bos() { const A = typeof Ark !== 'undefined' && Ark.hzr, h = this.hd && G.others.size ? 'Bu dostun şu an dünyada değil.' : 'Şu an yanında armağan verecek kimse yok.'; return `<div class="bosk">${ic('gift')}<b>${h}</b><p>Armağan vermek için ikinizin de aynı dünyada olması gerekir. Kodunu arkadaşına yolla, birlikte girin.</p><div class="row">${A ? '<button class="btn gold" data-a="arkpay">Arkadaşını çağır</button>' : ''}<button class="btn sec" data-a="dgeri">Arkadaşlara dön</button></div></div>`; },
   /* ---- ağdan gelen ---- */
   duy(q, t, a) {
     const o = G.others.get(q.id); if (!o || a[0] !== G.peerId()) return; const d = this.gun(), iz = o.p.di;
@@ -85,7 +87,7 @@ const Dost = {
 PAN.armagan = {
   ad: 'Armağan',
   body(U_) {
-    const o = G.others.get(Dost.hd), d = Dost.gun(), S = G.S; if (!o) return '<p>Dostun dünyadan ayrıldı.</p><div class="row"><button class="btn sec" data-a="dgeri">Dostlara dön</button></div>'; const n = DESY - d.e, L = [...S.items].sort((a, b) => !!Dost.uygun(a, o) - !!Dost.uygun(b, o) || itemPow(b) - itemPow(a)), s = L.find(i => i.id === U_.st.i), y = d.yol[0], w = s && Dost.uygun(s, o);
+    const o = G.others.get(Dost.hd), d = Dost.gun(), S = G.S; if (!o) return Dost.bos(); const n = DESY - d.e, L = [...S.items].sort((a, b) => !!Dost.uygun(a, o) - !!Dost.uygun(b, o) || itemPow(b) - itemPow(a)), s = L.find(i => i.id === U_.st.i), y = d.yol[0], w = s && Dost.uygun(s, o);
     return `<div class="obust"><img alt="" src="${Icon.hero(o.p.l, o.p.w)}"><span><b>${esc(o.name)}</b><small>${o.sv}. seviye ${CLS[o.p.c].ad} · ${Dost.ad(d.L[o.p.di])}</small></span><span class="unsay"><b>${n}</b><small>armağan hakkı</small></span></div>${y ? `<p class="yet"><b>Yolda:</b> ${esc(y.it.n)}</p>` : s ? `<div class="det"><h4 style="color:${RAR[s.ra].c}">${esc(s.n)}${s.up ? ' +' + s.up : ''}</h4><p class="note">${RAR[s.ra].ad} ${SLOT[s.s].toLocaleLowerCase('tr')}, ${sev(s.lv)}. seviye</p>${w ? `<p>${w}.</p>` : ''}<div class="row"><button class="btn gold" data-a="dyolla" data-v="${s.id}" ${w || n < 1 ? 'disabled' : ''}>${n < 1 ? 'Bugünlük bitti' : 'Armağan et'}</button></div></div>` : `<p>Çantandan bir eşya seç. ${s ? '' : 'Silah verirsen dostunun sınıfına uyar.'}</p>`}<h3>Çantandakiler</h3>${L.length ? `<div class="grid">${L.map(i => itBtn(i, 'armsec', i.id, (s === i ? 'sel' : '') + (Dost.uygun(i, o) ? ' sol' : ''))).join('')}</div>` : '<p class="note">Çantan boş.</p>'}<div class="row" style="margin-top:14px"><button class="btn sec" data-a="dgeri">Dostlara dön</button></div>`;
   }
 };

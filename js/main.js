@@ -12,6 +12,19 @@ function guessQuality() {
   return /intel.*(hd|uhd)/i.test(g) ? 1 : 2;
 }
 
+/* Telefon arka planda ekran kartı belleğini geri alabilir; o zaman ekran kararır ve oyun donmuş gibi durur.
+   Oyun bunu fark eder, kaydeder, sayfayı kendiliğinden yeniler ve doğrudan dünyaya döner. */
+const Onar = {
+  on: 0, ses(k, v) { try { if (v === undefined) return sessionStorage.getItem('ulukayin2.' + k); v === null ? sessionStorage.removeItem('ulukayin2.' + k) : sessionStorage.setItem('ulukayin2.' + k, v); } catch (e) { } return null; },
+  basla() {
+    if (this.on) return; this.on = 1; try { G.save(1); } catch (e) { } const t = Date.now(), L = (this.ses('kyp') || '').split(',').map(Number).filter(x => t - x < 3e5).concat(t); this.ses('kyp', L.join(',')); if (G.started) this.ses('don', String(t));
+    const sik = L.length > 2, d = document.createElement('div'); d.id = 'kyp'; d.innerHTML = `<div><b>Görüntü yenileniyor</b><p>${sik ? 'Telefonun belleği dolmuş görünüyor. Görüntü bir basamak hafifletildi.' : 'Yolculuğun kaydedildi, kaldığın yerden sürecek.'}</p><button class="btn gold">Şimdi yenile</button></div>`; document.body.append(d); if (sik && Rn.qi > 0) ls.set('ulukayin2.q', Rn.qi - 1);
+    const git = () => location.reload(); d.querySelector('button').onclick = git; if (L.length > 4) return; const dene = () => { if (document.hidden) return; setTimeout(git, 900); document.removeEventListener('visibilitychange', dene); }; if (document.hidden) document.addEventListener('visibilitychange', dene); else dene();
+  },
+  /** yenilemeden sonra başlangıç ekranında bekletmeden oyuna döner */
+  don(s) { const t = +this.ses('don'); this.ses('don', null); if (s && t && Date.now() - t < 6e5) setTimeout(() => { if (!G.started && !Title.gone && Title.S) Title.go(Title.S); }, 700); }
+};
+
 const Main = {
   last: 0, ft: 16, fn: 0,
   async boot() {
@@ -21,7 +34,7 @@ const Main = {
     World.init(Rn.scene, Rn.q); const S = World.steps(); for (let i = 0; i < S.length; i++) { go(.22 + i / S.length * .5, S[i][0]); await wait(16); S[i][1](); } Rn.applyShadow(World.sun);
     go(.74, 'Kahramanlar uyanıyor'); await wait(16); Fx.init(Rn.scene, Rn.q); G.setup(Rn.scene); Input.init($('#c')); UI.init(); this.px(); Rn.onresize = () => this.px(); addEventListener('resize', () => this.resize()); new ResizeObserver(() => this.resize()).observe($('#game'));
     World.ribbons(Net.wishes.length); const got = await Promise.race([save, wait(7000).then(() => undefined)]); const s = this.fix(got ?? Net.local()); const first = s || { cls: 'alp', body: 0 }; Mdl.own = insM({ cls: first.cls, cos: s?.cos, body: first.body, helm: s?.hl }); const n0 = Mdl.done; Mdl.on = () => go(.78 + Math.min(.2, (Mdl.done - n0) * .025)); await Promise.race([Promise.all([Mdl.load(Mdl.own), Mdl.load(wMod(wGenome(first.cls, 0)))]), wait(25000)]);
-    await document.fonts?.ready?.catch?.(() => { }); go(.97, 'Ocaklar yanıyor'); await Derle.isit(); Title.open(s); go(1, 'Hoş geldin'); this.last = performance.now(); this.loop(this.last); await wait(160); $('#load').classList.add('off'); setTimeout(() => $('#load').remove(), 1000);
+    await document.fonts?.ready?.catch?.(() => { }); go(.97, 'Ocaklar yanıyor'); await Derle.isit(); Title.open(s); go(1, 'Hoş geldin'); this.last = performance.now(); this.loop(this.last); await wait(160); $('#load').classList.add('off'); setTimeout(() => $('#load').remove(), 1000); Onar.don(s);
     const late = d => { const q = this.fix(d); if (!q) return; if (!G.started) { if (!Title.busy && Net.best(Title.S, q) === q && q.seen !== Title.S?.seen) Title.open(q); return; } if (Net.best(G.S, q) === q) { Net.canSync = false; UI.toast('Bulutta daha ileri bir yolculuğun var. Sayfayı yenileyince ondan sürersin'); } };
     Net.onlate = late; if (got === undefined) save.then(late);
     addEventListener('visibilitychange', () => { if (document.hidden) G.save(1); }); addEventListener('pagehide', () => G.save(1)); addEventListener('pointerdown', () => Snd.start(), { capture: true }); addEventListener('keydown', () => Snd.start(), { capture: true, once: true });
@@ -32,7 +45,7 @@ const Main = {
   resize() { const e = $('#game'); if (e.clientWidth === Rn.w && e.clientHeight === Rn.h) return; Rn.resize(); },
 
   loop(t) {
-    requestAnimationFrame(q => this.loop(q)); if (Serin.on ? t - this.last < 47 : Rn.kare === 30 && t - this.last < 30) return; const real = Math.min(.25, (t - this.last) / 1000); this.last = t; if (real <= 0) return; let dt = Math.min(.05, real); try { this.step(dt, real); } catch (e) { if (!this.er || this.er < 5) { this.er = (this.er || 0) + 1; console.error(e); } } if (!Serin.on) Uyum.adim(real); Supur.adim(real); if (G.started && !Cine.on) Derle.bos(real);
+    requestAnimationFrame(q => this.loop(q)); if (Onar.on || Serin.on ? t - this.last < 47 : Rn.kare === 30 && t - this.last < 30) return; const real = Math.min(.25, (t - this.last) / 1000); this.last = t; if (real <= 0) return; let dt = Math.min(.05, real); try { this.step(dt, real); } catch (e) { if (!this.er || this.er < 5) { this.er = (this.er || 0) + 1; console.error(e); } } if (!Serin.on) Uyum.adim(real); Supur.adim(real); if (G.started && !Cine.on) Derle.bos(real);
   },
   step(dt, real) {
     const dt0 = dt; if (Fx.slow > 0) { Fx.slow -= dt; dt *= .12; } U.uTime.value += dt; const c = Rn.cam; let pos;
@@ -42,7 +55,7 @@ const Main = {
   },
 
   /* ---------- kamera: kamera.js ---------- */
-  camera(dt) { Kam.adim(dt); Kam.onAc(); },
+  camera(dt) { Kam.adim(dt); Kam.onAc(); Kes.adim(dt); Kes.canli(dt); },
   big(x, z) { const L = COL.m.get(Math.floor(x / COL.c) * 4096 + Math.floor(z / COL.c)); if (L) for (let i = 0; i < L.length; i += 5) if (L[i + 2] > 2.4 && dist2(x, z, L[i], L[i + 1]) < L[i + 2] + .2) return true; return false; },
   fov(b, add, dt) { const c = Rn.cam, v = damp(this.fv ?? b, b + add, 3, dt); if (Math.abs(v - c.fov) > .02) { c.fov = this.fv = v; c.updateProjectionMatrix(); } }
 };

@@ -78,11 +78,14 @@ const Unvan = {
     const v = Dukkan.vip; if ((S.unvv || 0) !== v) { if (v > (S.unvv || 0) && !this.ilk) { const u = unvOf('vip' + v); this.haber(u); } S.unvv = v; }
     if (!Y.length) { this.ilk = 0; return; }
     if (this.ilk) { this.ilk = 0; G.recalc(); if (Y.length > 1 && S.q > 0) UI.toast(Y.length + ' unvan defterine işlendi', 'good'); return; }
-    S.dust += Y.reduce((a, u) => a + 1 + (u.r > 2 ? 2 : 0), 0); S.unvy = Y[Y.length - 1].k; G.recalc(); G.save(1); this.haber(Y[Y.length - 1], Y.length);
+    S.dust += Y.reduce((a, u) => a + 1 + (u.r > 2 ? 2 : 0), 0); S.unvy = Y[Y.length - 1].k; S.unvn = [...new Set([...this.yeniler(), ...Y.map(u => u.k)])].slice(-40); { const u = Y.reduce((a, u) => u.r > a.r ? u : a); if (u.r > 1) Haber.ben('n', u.k, Math.min(5, u.r)); } G.recalc(); G.save(1); this.haber(Y[Y.length - 1], Y.length);
   },
   haber(u, n = 1) { if (!u) return; UI.banner(u.ad, 'Yeni unvan · ' + Guc.kisa(u.o, 3) + (n > 1 ? ' · ' + (n - 1) + ' unvan daha' : '')); Snd.fx('win'); if (G.pl?.pos) { Fx.pillar(G.pl.pos, 1.6, 13, UNR[u.r][1], 1.5); Fx.burst(G.pl.pos, 40, UNR[u.r][0], { v: 6, g: -2, s: .4, y: 1 }); } UI.dirty = 1; },
   adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1.5; if (!G.S || !G.started) return; if (this.ilk || (!UI.busy() && !Cine.on && !Kule.on && !Arena.on && !Zindan.on && !(G.combat > 0) && !(Etk.on && Etk.on.k === 'yaris'))) this.bak(); },
   isik() { return !!G.S?.unvy; },
+  /** kazanılıp henüz bakılmamış olanlar; üç gün sonra işaret kendiliğinden kalkar */
+  yeniler() { const S = G.S, D = this.d, t = Date.now() - 2592e5; return Array.isArray(S.unvn) ? S.unvn.filter(k => D[k] > t) : []; },
+  gorul(k) { const S = G.S; if (S.unvn?.includes(k)) { S.unvn = S.unvn.filter(q => q !== k); G.save(); } },
 
   /* ---------- baş üstünde ---------- */
   /** unvanın süslü levhası; bir kez çizilir */
@@ -138,15 +141,19 @@ const GmLevha = {
 /* ---------- sayfa ---------- */
 PAN.unvan = {
   ad: 'Unvanlar', st: 1, tabs: UNG,
+  /** sayfa en son kazanılan unvanın sekmesinde açılır */
+  ilk() { return unvOf(Unvan.yeniler().pop())?.g; },
+  yeni(t) { return Unvan.yeniler().filter(k => unvOf(k)?.g === t).length; },
   body(U_) {
-    const S = G.S, s = U_.st, t = U_.tab, L = this.liste(t), T = Unvan.takili(); S.unvy = 0; const sec = this.sec(U_), var_ = Unvan.sahip(sec), giz = q => q.g === 'gizli' && !Unvan.sahip(q), n = Unvan.say(), top = UNV.filter(u => !u.vip).length, h = num(sec.h(S), 0, 1e12, 0), f = var_ && sec !== T ? Unvan.fark(sec.k) : null;
+    const S = G.S, s = U_.st, t = U_.tab, yn = s.yen ||= new Set(Unvan.yeniler()), L = this.liste(t), T = Unvan.takili(); S.unvy = 0; const sec = this.sec(U_), var_ = Unvan.sahip(sec), giz = q => q.g === 'gizli' && !Unvan.sahip(q), n = Unvan.say(), top = UNV.filter(u => !u.vip).length, h = num(sec.h(S), 0, 1e12, 0), f = var_ && sec !== T ? Unvan.fark(sec.k) : null;
     return `<div class="unust"><span>${T ? Unvan.yaz(T, 1) : '<b>Unvan takılı değil</b>'}<small>${T ? Guc.kisa(T.o, 5) : 'Bir unvan seçip tak'}</small></span><span class="unsay"><b>${n} / ${top}</b><small>defterde · saldırı ve can +%${fmtOn(n * UNK)}</small></span></div>
-<div class="unl">${L.map(u => { const v = Unvan.sahip(u), g = giz(u); return `<button data-a="unsec" data-v="${u.k}" class="${u === sec ? 'sel' : ''} ${v ? '' : 'yok'}" aria-pressed="${u === sec}">${g ? '<span class="unv r0">? ? ?</span>' : Unvan.yaz(u)}<small class="${u === T ? 'ust' : ''}">${u === T ? 'Takılı' : v ? 'Sende' : g ? 'Gizli' : u.n > 1 ? Sg.kisa(Math.min(u.n, num(u.h(S), 0, 1e12, 0))) + ' / ' + Sg.kisa(u.n) : 'Sende yok'}</small></button>`; }).join('')}</div>
+${yn.size ? `<p class="note ynb"><em class="yn">Yeni</em> ${yn.size > 1 ? yn.size + ' yeni unvanın var' : 'Yeni bir unvanın var'}, işaretli duruyor.</p>` : ''}<div class="unl">${L.map(u => { const v = Unvan.sahip(u), g = giz(u); return `<button data-a="unsec" data-v="${u.k}" class="${u === sec ? 'sel' : ''} ${v ? '' : 'yok'}" aria-pressed="${u === sec}">${yn.has(u.k) ? '<em class="yn">Yeni</em>' : ''}${g ? '<span class="unv r0">? ? ?</span>' : Unvan.yaz(u)}<small class="${u === T ? 'ust' : ''}">${u === T ? 'Takılı' : v ? 'Sende' : g ? 'Gizli' : u.n > 1 ? Sg.kisa(Math.min(u.n, num(u.h(S), 0, 1e12, 0))) + ' / ' + Sg.kisa(u.n) : 'Sende yok'}</small></button>`; }).join('')}</div>
 <div class="det">${giz(sec) ? `<h4>Gizli unvan</h4><p>${sec.i}</p><p class="note">Koşulu ancak yerine getirince görünür.</p>` : `<h4>${sec.ad}</h4><p>${sec.s}${var_ && !sec.vip && Unvan.d[sec.k] > 1e6 ? `. <span class="note">${new Date(Unvan.d[sec.k]).toLocaleDateString('tr-TR')} günü kazandın.</span>` : ''}</p>${var_ || sec.n < 2 ? '' : `<span class="bar xp" style="height:9px"><u style="transform:scaleX(${clamp(h / sec.n, 0, 1).toFixed(3)})"></u></span><p class="note">${Sg.yaz(Math.min(h, sec.n))} / ${Sg.yaz(sec.n)}</p>`}${Guc.sat(sec.o)}`}${f ? `<p class="gf">Takınca SG <b>${Sg.yaz(f[0])}</b> → <b class="${f[1] >= f[0] ? 'up' : ''}">${Sg.yaz(f[1])}</b></p>` : ''}<div class="row">${var_ ? sec === T ? '<button class="btn sec" data-a="uncik">Çıkar</button><span class="cost">Şu an takılı</span>' : '<button class="btn gold" data-a="untak">Bu unvanı tak</button>' : sec.vip && !sec.gm ? '<button class="btn" data-a="unvip">VIP sayfasını aç</button>' : ''}</div></div>
 <div class="row"><button class="btn sec" data-a="ungor">${S.ug === 0 ? 'Başımın üstünde göster' : 'Başımın üstünde gizle'}</button><span class="note">${t === 'vip' ? 'VIP unvanları deftere sayılmaz, takınca katkı verir.' : 'Takılı unvan bütün katkısını verir, defterdekiler azar azar ekler.'}</span></div>`;
   },
-  liste(t) { const L = UNV.filter(u => u.g === t); return Gm.key && t === 'gizli' ? [GMU, ...L] : L; },
-  sec(U_) { const L = this.liste(U_.tab), T = Unvan.takili(); return L.find(u => u.k === U_.st['u_' + U_.tab]) || L.find(u => u === T) || L.find(u => Unvan.sahip(u)) || L[0]; },
+  liste(t) { const y = UI.U_?.st.yen, q = u => y?.has(u.k) ? 1 : 0, L = UNV.filter(u => u.g === t).sort((a, b) => q(b) - q(a)); return Gm.key && t === 'gizli' ? [GMU, ...L] : L; },
+  after(U_) { Unvan.gorul(this.sec(U_).k); },
+  sec(U_) { const L = this.liste(U_.tab), T = Unvan.takili(); return L.find(u => u.k === U_.st['u_' + U_.tab]) || (U_.st.yen?.size && U_.st.yen.has(L[0]?.k) ? L.filter(u => U_.st.yen.has(u.k)).sort((a, b) => Unvan.d[b.k] - Unvan.d[a.k])[0] : 0) || L.find(u => u === T) || L.find(u => Unvan.sahip(u)) || L[0]; },
   alt(U_) { const u = this.sec(U_), v = Unvan.sahip(u), h = clamp(num(u.h(G.S), 0, 1e12, 0) / u.n, 0, 1); return `<div class="alt">${u.g === 'gizli' && !v ? `<small>${u.i}</small>` : `<small>${Guc.kisa(u.o, 5)}</small>${v ? u === Unvan.takili() ? '<span class="gf">Takılı</span>' : '<button class="btn gold" data-a="untak">Tak</button>' : `<small class="ks">${u.s}</small>${u.n > 1 ? `<span class="bar xp"><u style="transform:scaleX(${h.toFixed(3)})"></u></span>` : ''}`}`}</div>`; },
   stage(U_) { const s = U_.st, u = this.sec(U_), g = u.g === 'gizli' && !Unvan.sahip(u); return [Stage.hero(G.pl.p), { h: 2.4, w: 1.8, c: UNR[u.r][1], yaw: .35 }, g ? '? ? ?' : u.ad, g ? 'gizli' : u.ad]; }
 };

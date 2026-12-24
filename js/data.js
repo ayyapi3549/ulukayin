@@ -1,17 +1,17 @@
 'use strict';
 /* ==================== OYUN VERİLERİ ==================== */
 const CLS = {
-  alp: { ad: 'Alp', soz: 'Kılıçla konuşan bozkır eri', hp: 1.25, atk: 1, def: 1.25, spd: 1, rng: 2.9, kit: 1.02, cd: .56, stat: 'Dayanıklı · Yakın', dye: 0, sk: [
-    { ad: 'Yarma', ic: 'dash', cd: 5, mp: 14, k: 2.4, r: 3.2, d: 'Hedefe atılıp önündeki herkesi biçer.' }, { ad: 'Kasırga', ic: 'spin', cd: 8, mp: 22, k: 3.4, r: 5, d: 'Dönen kılıç çevresindekileri doğrar.' },
+  alp: { ad: 'Alp', soz: 'Kılıçla konuşan bozkır eri', hp: 1.25, atk: 1, def: 1.25, spd: 1, rng: 2.9, kit: 1.36, cd: .56, stat: 'Dayanıklı · Yakın', dye: 0, sk: [
+    { ad: 'Yarma', ic: 'dash', cd: 5, mp: 14, k: 2.9, r: 3.2, d: 'Hedefe atılıp önündeki herkesi biçer.' }, { ad: 'Kasırga', ic: 'spin', cd: 8, mp: 22, k: 4.1, r: 5, d: 'Dönen kılıç çevresindekileri doğrar.' },
     { ad: 'Gök Kalkanı', ic: 'shield', cd: 16, mp: 20, k: 0, r: 0, d: '6 sn hasarın %60’ını keser, canı yeniler.' }, { ad: 'Akın', ic: 'horse', cd: 32, mp: 45, k: 9, r: 7, ult: 1, d: 'Ata ruhlarının atlıları düşmanın üstünden geçer.' }] },
-  yayci: { ad: 'Yaycı', soz: 'Rüzgârı okuyan avcı', hp: .95, atk: 1.12, def: .85, spd: 1.06, rng: 13, kit: 1.15, cd: .6, stat: 'Çevik · Uzak', dye: 5, sk: [
+  yayci: { ad: 'Yaycı', soz: 'Rüzgârı okuyan avcı', hp: .95, atk: 1.12, def: .85, spd: 1.06, rng: 13, kit: 1.44, cd: .6, stat: 'Çevik · Uzak', dye: 5, sk: [
     { ad: 'Üç Ok', ic: 'arrows', cd: 4.5, mp: 12, k: 2.5, r: 14, d: 'Yelpaze gibi açılan üç ok.' }, { ad: 'Ok Yağmuru', ic: 'rain', cd: 9, mp: 24, k: 3.6, r: 5.5, d: 'Hedefin üstüne ok bulutu iner.' },
     { ad: 'Geri Sekme', ic: 'leap', cd: 9, mp: 12, k: 1.6, r: 5, d: 'Geriye sıçrar, bıraktığı tuzak yavaşlatır.' }, { ad: 'Simurg Oku', ic: 'bird', cd: 30, mp: 45, k: 9, r: 30, ult: 1, d: 'Ok, alevden bir Simurg’a dönüşüp her şeyi deler.' }] },
-  kam: { ad: 'Kam', soz: 'Davuluyla ruhları çağıran', hp: .9, atk: 1.22, def: .8, spd: 1, rng: 12, kit: 1.2, cd: .78, stat: 'Büyü · Şifa', dye: 3, sk: [
+  kam: { ad: 'Kam', soz: 'Davuluyla ruhları çağıran', hp: .9, atk: 1.22, def: .8, spd: 1, rng: 12, kit: 1.44, cd: .78, stat: 'Büyü · Şifa', dye: 3, sk: [
     { ad: 'Yıldırım', ic: 'bolt', cd: 4.5, mp: 16, k: 2.6, r: 12, d: 'Düşmandan düşmana seken gök ateşi.' }, { ad: 'Davul Dalgası', ic: 'drum', cd: 9, mp: 26, k: 2.6, r: 7, d: 'Ses dalgası düşmanı savurur, dostu iyileştirir.' },
     { ad: 'Ata Ruhu', ic: 'ghost', cd: 18, mp: 28, k: 0, r: 0, d: '12 sn boyunca senin için savaşan bir ruh.' }, { ad: 'Gök Çağrısı', ic: 'meteor', cd: 34, mp: 55, k: 10, r: 8, ult: 1, d: 'Çatlaktan bir göktaşı koparıp düşürür.' }] },
-  boru: { ad: 'Börü', soz: 'Yarı insan, yarı bozkurt', hp: 1.05, atk: 1.08, def: .95, spd: 1.14, rng: 2.5, kit: 1.05, cd: .4, stat: 'Seri · Vahşi', dye: 1, sk: [
-    { ad: 'Atılış', ic: 'pounce', cd: 3.5, mp: 10, k: 2, r: 3, d: 'Hedefin içinden geçip arkasında belirir.' }, { ad: 'Kama Fırtınası', ic: 'claw', cd: 7, mp: 20, k: 3.6, r: 3.6, d: 'Göz açıp kapayana dek yedi darbe.' },
+  boru: { ad: 'Börü', soz: 'Yarı insan, yarı bozkurt', hp: 1.05, atk: 1.08, def: .95, spd: 1.14, rng: 2.5, kit: .77, cd: .4, stat: 'Seri · Vahşi', dye: 1, sk: [
+    { ad: 'Atılış', ic: 'pounce', cd: 3.5, mp: 10, k: 1.6, r: 3, d: 'Hedefin içinden geçip arkasında belirir.' }, { ad: 'Kama Fırtınası', ic: 'claw', cd: 7, mp: 20, k: 2.8, r: 3.6, d: 'Göz açıp kapayana dek yedi darbe.' },
     { ad: 'Uluma', ic: 'howl', cd: 18, mp: 24, k: 0, r: 0, d: 'İki kurt çağırır; 8 sn hızlanır, vurdukça iyileşirsin.' }, { ad: 'Bozkurt', ic: 'wolf', cd: 36, mp: 45, k: 5, r: 6, ult: 1, d: '12 sn dev bir bozkurda dönüşürsün.' }] }
 };
 const RAR = [{ ad: 'Sıradan', c: '#d9d2c4' }, { ad: 'Nadir', c: '#4fc3b8' }, { ad: 'Destansı', c: '#d28bff' }, { ad: 'Efsanevi', c: '#ffb23e' }, { ad: 'Göksel', c: '#7db0ff' }, { ad: 'Kızıl', c: '#ff3b30' }];
