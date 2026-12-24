@@ -13,7 +13,7 @@ const Dream = {
     if (has('kanat|uçan') && h.plan !== 'bird') Object.assign(h.g, { wing: has('yarasa|deri') ? 2 : 1, ws: 1 }); if (has('boynuz')) Object.assign(h.g, { horn: has('tek boynuz') ? 4 : 1, hs: .9 }); if (has('üç göz')) h.g.eyes = 3; if (has('tek göz')) h.g.eyes = 1; const q = t.match(/(iki|üç|dört|beş|altı|yedi|sekiz|dokuz|\d) kuyruk/); if (q) h.g.tails = clamp({ iki: 2, 'üç': 3, 'dört': 4, 'beş': 5, 'altı': 6, yedi: 7, sekiz: 8, dokuz: 9 }[q[1]] || +q[1], 0, 9); if (has('parlak|parla|ışılda|ışık')) h.g.gl = 1.1; if (has('minik|küçük|küçücük')) h.g.size = .5; if (has('kocaman|büyük|dev')) h.g.size = .8; if (has('benek|çil')) h.g.pat = 1; if (has('çizgi')) h.g.pat = 2; if (has('yele')) h.g.mane = 1; if (has('diken')) h.g.spike = .9; if (has('ibik|taç')) h.g.crest = 1.2;
     return randomPet(hashStr(t), h);
   },
-  roll() { const r = rnd(); return r > .95 ? 4 : r > .78 ? 3 : r > .42 ? 2 : 1; },
+  roll() { return Yum.ra('d'); },
   async pet(text, signal) {
     const L = this.local(text), ra = this.roll(); L.ra = ra; if (!Net.sample) return L; const p = `Bir oyunda oyuncunun anlattığı düşten sevimli bir evcil yaratık tasarlıyorsun. Yaratık aşağıdaki alanlardan kurulan bir 3B modeldir. Düşteki hayvana, renklere ve ayrıntılara elinden geldiğince sadık kal.
 Yalnızca JSON döndür: {"ad":"en çok 16 harfli, Türkçe, özgün bir özel ad","el":"ates|su|yel|toprak|isik|golge|buz|simsek","soz":"yaratığın oyuncuya ilk sözü, en çok 12 sözcük, Türkçe","g":{...}}

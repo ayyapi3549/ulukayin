@@ -34,7 +34,7 @@ const Arma = {
   }
 };
 /** armağan kutucukları */
-const armK = L => L.map(o => `<span>${odIc(o)}<i>${odAd(o)}</i></span>`).join('');
+const armK = L => L.map(o => `<span>${HRS[o[0]] ? `<img alt="" src="${HRS[o[0]]}">` : odIc(o)}<i>${odAd(o)}</i></span>`).join('');
 PAN.hediye = {
   ad: 'Armağanlar', get tabs() { return [['arma', 'Armağanlar'], ['giris', 'Her gün'], ...(Sen.acik() ? [['nar', 'Nardugan']] : []), ...(Nvz.acik() ? [['nev', 'Nevruz']] : []), ['ilk', 'İlk yükleme']]; },
   body(U_) {

@@ -51,7 +51,7 @@ class DuelloEs {
 const Arena = {
   on: 0, hz: 0, r: null, tur: '',
   get d() { const S = G.S, d = S.arn && typeof S.arn === 'object' ? S.arn : (S.arn = {}); if (!Number.isFinite(d.p)) d.p = 1000; if (Birik.don(d, ARG, ART)) d.tz = (d.tz | 0) + 1; for (const k of ['w', 'l', 'en', 'dw', 'ser']) d[k] = d[k] | 0; return d; },
-  kalan() { return Birik.kalan(this.d, ARG); },
+  kalan() { return Birik.kalan(this.d, ARG + Yar.hak()); },
   /** üç rakip: kolay, denk, zor. Adlar sıralamadaki gerçek oyunculardan, yetmezse gezginlerden */
   rakipler() {
     const d = this.d, S = G.S, k = d.g + ':' + d.tz + ':' + d.n + ':' + S.lvl; if (this.rk?.k === k) return this.rk.L; const r = mulberry(hashStr(S.kim + k)), H = Net.lbd.filter(q => q.id !== Net.uid && typeof q.n === 'string' && str(q.n, 16).trim() && str(q.n, 16) !== S.name).map(q => ({ n: str(q.n, 16), c: CLS[q.c] ? q.c : pick(r, Object.keys(CLS)), l: num(q.l, 1, LVEN, S.lvl) | 0, g: 1 })), T = arKat(d.p);

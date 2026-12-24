@@ -8,7 +8,7 @@ const ZINB = [
   { k: 'ayaz', m: 'karakura', ad: 'Ayaz Kuyusu', bad: 'Ayaz Kağan', nin: 'Ayaz Kağan’ın', un: 'Kışı kuyuya saklayan', s: 'Kuyunun dibinde kış hiç bitmiyor.', ac: 22, lv: 25, sc: 2.5, c: '#7ad0ff', t: ['#c4ecff', '#5ac0ff'], ks: ['buzkurdu', 'karakon', 'buzkurdu'], us: 'ayi', sira: ['halka', 'yagmur', 'atil', 'dalga'], fis: 1, yav: ['buzkurdu', 'karakon'], ip: 'Halka çizince dibine gir, kenarda kalan donar.', z: [LAY.kaya, '#c4d8ec', '#8caccc', '#6484a4'], sis: [.03, .06, .1], hem: [.7, .88, 1.08], ses: 1.1 },
   { k: 'abra', m: 'yutpa', ad: 'Demir Zindan', bad: 'Abra', nin: 'Abra’nın', un: 'Yeraltı denizinin yılanı', s: 'Erlik’in tutsakları burada bekler. Kapıyı Abra tutar.', ac: 38, lv: 41, sc: 2, c: '#ff5a2a', t: ['#ff9a78', '#ff3a1a'], ks: ['kormos', 'tazi', 'kormos'], us: 'tazi', sira: ['cizgi', 'atil', 'halka', 'yagmur', 'yavru'], yav: ['tazi', 'kormos'], ip: 'Dört yana ışın salar, ardından atılır. Hiç durma.', z: [LAY.kaya, '#c0a49c', '#98706a', '#74484a'], sis: [.075, .024, .02], hem: [1.05, .74, .64], ses: .6 }
 ];
-const ZINK = [['Olağan', 1, 0, [0, 64, 30, 5.3, .7]], ['Zor', 1.3, 6, [0, 42, 43.7, 12.2, 2.1]], ['Yiğit', 1.65, 12, [0, 18, 54, 22, 6]]], ZING = 3, ZINT = 9, ZINS = 480;
+const ZINK = [['Olağan', 1, 0, [0, 70, 26.2, 3.5, .3]], ['Zor', 1.3, 6, [0, 50, 40.8, 8, 1.2]], ['Yiğit', 1.65, 12, [0, 28, 53, 15.5, 3.5]]], ZING = 3, ZINT = 9, ZINS = 480;
 
 class ZinMob extends Mob {
   constructor(o, j) { super(o); this.j = j; this.kule = 1; this.zin = 1; this.pay = 0; this.max = this.hp = Math.round(this.max * o.kat * (this.el ? .62 : 1) * 2.4); this.atk *= o.kat; this.foe = G.pl; }
@@ -37,7 +37,7 @@ const Zindan = {
   R: null, g: null,
   get on() { return this.R ? 1 : 0; },
   get d() { const S = G.S, d = S.zin && typeof S.zin === 'object' ? S.zin : (S.zin = {}); Birik.don(d, ZING, ZINT); d.t |= 0; if (!d.y || typeof d.y !== 'object') d.y = {}; if (!d.r || typeof d.r !== 'object') d.r = {}; return d; },
-  kalan() { return Birik.kalan(this.d, ZING); },
+  kalan() { return Birik.kalan(this.d, ZING + Yar.hak()); },
   /** 62. iç seviyeden sonra Demir Zindan'ın en zor kademesi oyuncuyla birlikte derinleşir */
   seviye: (i, k) => Math.max(ZINB[i].lv + ZINK[k][2], i === 2 ? (G.S?.lvl || 1) - 8 + k * 4 : 0),
   oner(i, k) { return Math.round(Sg.seviye(this.seviye(i, k)) * .5 * (1 + k * .22)); },

@@ -14,7 +14,7 @@ const Birles = {
   },
   /** birleşecek üçlü: en iyisi ve en zayıf ikisi; üstündeki eşya gerekmedikçe yakılmaz */
   uclu(L) { if (L.length < 3) return null; const e = G.S.eq[L[0].s], t = L.find(i => i.tk) || L[0], q = L.filter(i => i !== t && !i.tk); if (q.length < 2) return null; q.sort((a, b) => (a === e) - (b === e) || itemPow(a) - itemPow(b)); return [t, q[0], q[1]]; },
-  bedel(U3) { const ra = U3[0].ra, lv = Math.max(...U3.map(i => i.lv)); return { au: Math.round((40 + lv * 14) * [1, 2, 6, 18, 50][ra]), dz: [0, 0, 0, 3, 10][ra] }; },
+  bedel(U3) { const ra = U3[0].ra, lv = Math.max(...U3.map(i => i.lv)); return { au: Math.round((40 + lv * 14) * [1, 2, 8, 26, 75][ra]), dz: [0, 0, 2, 6, 16][ra] }; },
   yeter(b) { return G.S.au >= b.au && G.S.dust >= b.dz; },
   sonuc(U3) {
     const t = U3[0], ra = t.ra + 1, r = mulberry(U3.reduce((a, i) => a * 31 + i.id, 7)), kb = Math.max(...U3.map(i => i.kb || 1)), bs = U3.find(i => i.bs), ad = t.g || t.tk ? t.n : adla(bs && ra < 5 ? Ada.B.find(b => b.k === bs.bs)?.nin || pick(r, IPRE[ra]) : pick(r, IPRE[ra]), pick(r, iad(t.s, G.S.cls)));

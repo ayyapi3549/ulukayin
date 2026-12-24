@@ -30,7 +30,7 @@ const Tug = {
   /* ---------- dünya ---------- */
   /** herkeste aynı yer: yola yakın, düz, boş */
   yerler() {
-    if (this.yr) return this.yr; const R = []; for (const q of TUGL) { const B = BIO[q.b]; let e = null, ep = 1e9; for (let r = 170; r < 236; r += 4) for (let k = -14; k < 15; k++) { const a = B.a + k * .02, x = Math.cos(a) * r, z = Math.sin(a) * r, ro = Math.max(roadAt(x, z), roadAt(x + 5, z), roadAt(x - 5, z), roadAt(x, z + 5), roadAt(x, z - 5)); if (ro > .04 || groundH(x, z) < 1.5) continue; let eg = 0; for (let j = 0; j < 8; j++) eg = Math.max(eg, Math.abs(groundH(x + Math.cos(j * .785) * 5, z + Math.sin(j * .785) * 5) - groundH(x, z))); if (W.lakes.some(L => dist2(x, z, L.x, L.z) < L.r + 12) || ARENAS.some(A => dist2(x, z, A.x, A.z) < A.r + 14)) continue; let yd = 99; for (let s = 6; s < 24; s += 2) for (let j = 0; j < 12; j++) if (roadAt(x + Math.cos(j * .524) * s, z + Math.sin(j * .524) * s) > .5) yd = Math.min(yd, s); const p = eg * 9 + Math.abs(yd - 10) + Math.abs(r - 205) * .12; if (p < ep) { ep = p; e = { x, z }; } } R.push(e || { x: B.x * 205 + B.z * 14, z: B.z * 205 - B.x * 14 }); } return this.yr = R;
+    if (this.yr) return this.yr; const R = []; for (const q of TUGL) { const B = BIO[q.b]; let e = null, ep = 1e9; for (let r = 170; r < 236; r += 4) for (let k = -14; k < 15; k++) { const a = B.a + k * .02, x = Math.cos(a) * r, z = Math.sin(a) * r, ro = Math.max(roadAt(x, z), roadAt(x + 5, z), roadAt(x - 5, z), roadAt(x, z + 5), roadAt(x, z - 5)); if (ro > .04 || groundH(x, z) < 1.5 || !DAG.bos(x, z, 9) || !Yol.acik(x, z) || Otlak.ic(x, z, 13)) continue; let eg = 0; for (let j = 0; j < 8; j++) eg = Math.max(eg, Math.abs(groundH(x + Math.cos(j * .785) * 5, z + Math.sin(j * .785) * 5) - groundH(x, z))); if (W.lakes.some(L => dist2(x, z, L.x, L.z) < L.r + 12) || ARENAS.some(A => dist2(x, z, A.x, A.z) < A.r + 14)) continue; let yd = 99; for (let s = 6; s < 24; s += 2) for (let j = 0; j < 12; j++) if (roadAt(x + Math.cos(j * .524) * s, z + Math.sin(j * .524) * s) > .5) yd = Math.min(yd, s); const p = eg * 9 + Math.abs(yd - 10) + Math.abs(r - 205) * .12; if (p < ep) { ep = p; e = { x, z }; } } R.push(e || { x: B.x * 205 + B.z * 14, z: B.z * 205 - B.x * 14 }); } return this.yr = R;
   },
   kur(scene) {
     this.L = this.yerler().map((q, i) => {
@@ -99,7 +99,7 @@ OPU.tug = [30, 'Tuğ almak'];
   const b = World.cityBuild; World.cityBuild = function () { const r = b.call(this); Tug.kur(this.scene); return r; };
   const k = Guc.kaynak; Guc.kaynak = function (dn) { const L = k.call(this, dn), t = Tug.kat(); if (t) L.push(['Tuğlar (' + Tug.say() + ')', t, 'tug']); return L; };
   const e = G.netEv; G.netEv = function (q, t, a) { if (t === 'tg') { const o = this.others.get(q.id); if (o) Tug.duy(o, a[0], a[1]); return; } return e.call(this, q, t, a); };
-  const s = G.step; G.step = function (dt) { const r = s.call(this, dt); Tug.adim(dt); return r; };
+  const s = G.step; G.step = function (dt) { const r = s.call(this, dt); Tug.adim(dt); Otlak.adim(dt); return r; };
   const O = PAN.oba, bd = O.body, af = O.after; O.tabs = [['oba', 'Oba'], ['tug', 'Tuğ savaşı']]; O.body = function (U_) { return U_.tab === 'tug' ? Tug.sayfa(U_) : bd.call(this, U_); }; O.after = function (U_, p) { if (U_.tab !== 'tug') af.call(this, U_, p); };
 }
 Object.assign(ACT, { tugal() { const n = Tug.al(); if (n) UI.toast('+' + n + ' tamga ve altın', 'good'); UI.redraw(); }, tugmey(v) { Tug.meydan(+v); }, tugyol(v) { Tug.yol(+v); }, tugac() { UI.open('oba'); $('#panel .tabs [data-t="tug"]')?.click(); } });

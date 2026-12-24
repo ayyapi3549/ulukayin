@@ -77,7 +77,7 @@ const Gelis = {
   dagitFark(z = G.S.tss | 0) { const S = G.S, e = S.tss; S.tss = z; const d = this.d, o = d.y, Y = this.dagit(1); S.tss = e; if (!Y) return 0; d.y = Y; let f = 0; try { f = Sg.guc(Guc.isle(G.pl.ham, Guc.topla())) - G.power(); } finally { d.y = o; } return f; },
 
   /* ---------- yıldız ---------- */
-  yilBedel(k, n = this.d[k]) { return { m: 2 + Math.floor(n * .7), au: Math.round(60 + n * n * 9 + n * 40) }; },
+  yilBedel(k, n = this.d[k]) { return { m: 2 + Math.floor(n * .8), au: Math.round(70 + n * n * 10.5 + n * 46) }; },
   yilKat(k, n = this.d[k]) { const Y = YIL[k], T = {}, b = Math.floor(n / 10); if (!n) return null; for (const q in Y.o) T[q] = Y.o[q] * n; for (const q in Y.b) if (b) T[q] = (T[q] || 0) + Y.b[q] * b; for (const q in T) T[q] = yv1(T[q]); return T; },
   yilVar(k) { return k === 'binek' ? !!G.S.mount : !!G.pl?.kanat; },
   yilYeter(k) { const b = this.yilBedel(k), d = this.d; return d[k] < YILN && this.yilVar(k) && d[YIL[k].m] >= b.m && G.S.au >= b.au; },

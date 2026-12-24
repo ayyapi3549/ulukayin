@@ -7,6 +7,7 @@ const OZN = {
 const ozYaz = (k, v) => (k === 'bk' ? '−' : '+') + '%' + String(Math.round(v * 10) / 10).replace('.', ',');
 /** o: yüzde katkılar, y: özel yetenek [ad, anlatım] */
 const SOZ = {
+  'kost:ejder': { o: { atk: 10, kh: 18, hp: 6, def: 5 } },
   'kost:gok': { o: { hp: 8, def: 10, atk: 4 }, y: ['Güneş Kalkanı', 'Savaşta canın %30’un altına inince 5 saniyelik kalkan açılır. Dakikada bir çalışır.'] },
   'kost:kizil': { o: { atk: 9, kh: 20, hp: 3 }, y: ['Kor Patlaması', 'Kritik vuruşlarının dörtte biri çevredeki düşmanlara da saldırının %45’i kadar vurur.'] },
   'kost:nardugan': { o: { xp: 8, au: 8, hp: 5, ik: 40 }, y: ['Şenlik Sofrası', 'İçtiğin her iksir 40 ruh da doldurur.'] },

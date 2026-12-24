@@ -48,7 +48,7 @@ const Kam = {
   /** L: yeni kadrajın baktığı nokta */
   karis(dt, L) { const k = this.k_, c = Rn.cam, s = this.son_ ||= { p: new THREE.Vector3(), l: new THREE.Vector3() }; _k.copy(L); if (k) { k.t += dt; const u = clamp(k.t / k.D, 0, 1), e = yum5(u); c.position.lerpVectors(k.p, c.position, e); _k.lerpVectors(k.l, L, e); if (u >= 1) this.k_ = null; } c.lookAt(_k); s.p.copy(c.position); s.l.copy(_k); },
   adim(dt) {
-    const p = G.pl, C = G.cam, c = Rn.cam, P = p.pos, por = Rn.h > Rn.w, Y = this.y, f = C.f || (C.f = P.clone()); if (Cine.on) return Cine.step(dt); const s = C.snap; C.snap = 0;
+    const p = G.pl, C = G.cam, c = Rn.cam, P = p.pos, por = Rn.h > Rn.w, Y = this.y, f = C.f || (C.f = P.clone()); if (Cine.on) return Cine.step(dt); if (Foto.on) return Foto.kare(dt); const s = C.snap; C.snap = 0;
     if (s) { this.k_ = null; this.bt = 0; C.yv = 0; for (const k in Y) delete Y[k]; if (Rn.kap > .5 && !Main.calm && !Serin.on) { const ic = ZIN.on || KULE.on; this.gel = { t: 0, D: 1.9, d: ic ? 3 : por ? 8 : 10, p: ic ? .16 : .34, y: (rnd() < .5 ? -1 : 1) * (ic ? .5 : .85) }; } else this.gel = null; }
     if (Sahne.on) return Sahne.kare(dt);
     if (Kapi.cm) { const q = Kapi.cm; c.position.set(q.x, q.y, q.z); this.kc = 1; C.snap = 1; _v.set(P.x, P.y + (p.yo || 0) + 1.35, P.z); if (s) this.lk = _v.clone(); this.lk.lerp(_v, 1 - Math.exp(-9 * dt)); this.karis(dt, this.lk); this.fv = por ? 58 : 46; if (c.fov !== this.fv) { c.fov = this.fv; c.updateProjectionMatrix(); } return; }

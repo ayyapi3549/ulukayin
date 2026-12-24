@@ -181,9 +181,10 @@ const HAIR2 = ['#2a201d', '#6a4026', '#c79a55', '#e4ddd2', '#8f3a22'], DYE2 = ['
   gece: { m: 'yayci', t: 4, dye: ['#2a2238', '#4a1420', '#12383c', '#16264e', '#3c1a58', '#4a3614'], me: '#8a78c0', me2: '#c8b0ff', gem: '#b46aff' },
   yagmur: { m: 'kam', t: 4, dye: ['#1f8c94', '#8c2c3a', '#1c7a5a', '#2c5cb0', '#6a3c94', '#c09038'], me: '#bfe8f0', me2: '#e8fcff', gem: '#4affe0' },
   buz: { m: 'kx_kizil', dye: ['#28486c', '#5a3a5c', '#1c5a66', '#203c80', '#4a3a80', '#4c5a68'], me: '#a8dcff', me2: '#e8f8ff', mk: 1.5, gem: '#7ae8ff' },
-  ayhan: { m: 'kx_gok', dye: ['#2a2c54', '#4a1c30', '#143c44', '#16285a', '#38204e', '#3c3018'], me: '#cfd8ff', me2: '#ffffff', gem: '#c0a8ff' }
+  ayhan: { m: 'kx_gok', dye: ['#2a2c54', '#4a1c30', '#143c44', '#16285a', '#38204e', '#3c3018'], me: '#cfd8ff', me2: '#ffffff', gem: '#c0a8ff' },
+  ejder: { dye: ['#5a0f1c', '#7a1418', '#1c3a3c', '#1e2a52', '#3c1c50', '#5a3a14'], gem: '#ff6a1c' }
 }, _hg = {}, /** yeni gövdeler: kostüm -> [kumaş rengi, parıltı]; 'm' yalnız erkekte */
-  TRG_ = { altay: ['#c9c0b6', .05], ayhan: ['#141c90', .06, 'm'], bozkurt: ['#79726c', .1, 0, .7, .16], buz: ['#69a0d5', .12], gece: ['#28262f', .9], gok: ['#c5bcae', .1, 'm'], kizil: ['#711a1a', .5], nardugan: ['#881613', .02], nevruz: ['#c9c0b6', .04], yagmur: ['#205861', .05], alp: ['#822d1f', .02], boru: ['#323231', .3, 0, .4, .12], kam: ['#0d2044', .05], yayci: ['#3e4722', .02] },
+  TRG_ = { altay: ['#c9c0b6', .05], ayhan: ['#141c90', .06, 'm'], bozkurt: ['#79726c', .1, 0, .7, .16], buz: ['#69a0d5', .12], ejder: ['#711a1a', .75, 0, 0], gece: ['#28262f', .9], gok: ['#c5bcae', .1, 'm'], kizil: ['#711a1a', .5], nardugan: ['#881613', .02], nevruz: ['#c9c0b6', .04], yagmur: ['#205861', .05], alp: ['#822d1f', .02], boru: ['#323231', .3, 0, .4, .12], kam: ['#0d2044', .05], yayci: ['#3e4722', .02] },
   /** hangi model: kostüm varsa onunki; yoksa sınıf zırhı, kadında _f (başlık açıksa kendi yüzü) */
   insM = o => { if (o.npc) return 'kt_n_' + o.npc; if (!o.eski) { const c = o.cos && KOST[o.cos] ? o.cos : ''; if (c) { if (TRG_[c]) return 'kt_' + c + (TRG_[c][2] && o.body ? '_f' : ''); } else if (o.helm !== 0 && TRG_[o.cls]) return 'kt_' + o.cls + (o.body ? '_f' : ''); } return kosM(o) + '_' + (o.body ? 'f' : 'm'); },
   kosM = o => o.cos && KOST[o.cos] ? KOST[o.cos].m || 'kx_' + o.cos : o.cls;

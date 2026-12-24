@@ -35,6 +35,7 @@
   <button id="mb" class="rb" aria-label="Menü" aria-expanded="false"></button>
   <div id="chat"><nav id="csk" aria-label="Sohbet bölümleri"><button type="button" data-s="d" aria-pressed="true">Dünya</button><button type="button" data-s="a" aria-pressed="false">Arkadaş<em class="nb" hidden></em></button><button type="button" data-s="o" aria-pressed="false" hidden>Oba<em class="nb" hidden></em></button><button type="button" data-s="s" aria-pressed="false">Sistem</button><button type="button" data-s="x" aria-label="Sohbeti kapat"></button></nav><div id="ars"></div><div id="log" role="log" aria-live="off"></div><div id="sis" role="log" aria-live="off" aria-label="Sistem haberleri"></div><div id="yzs" role="log" aria-live="polite" aria-label="Yazışma"></div><div id="dv"></div><form id="cf" hidden><input id="ci" maxlength="120" placeholder="Dünyaya yaz" autocomplete="off" aria-label="Dünyaya yaz" enterkeyhint="send"><button class="btn gold">Gönder</button></form></div>
   <button id="cb" aria-label="Mesaj yaz"><i></i><span>Sohbet</span><em class="nb" hidden></em></button>
+  <button id="ftb" hidden><i></i><span>Fotoğraf çek</span></button>
   <button id="fsb" class="rb" aria-label="Tam ekran"></button>
   <div id="joy"><i></i></div>
   <div id="act">
@@ -45,6 +46,8 @@
 </div>
 
 <div id="cag" hidden role="alertdialog" aria-live="assertive"><b></b><p></p><div class="row"><button class="btn gold"></button><button class="btn sec"></button></div></div>
+<div id="fot" hidden><div class="fal" aria-label="Fotoğraf alanı"></div><i class="ffl"></i><div class="fus"><button type="button" data-a="kapat" class="fb" aria-label="Fotoğraftan çık"></button><span></span><button type="button" data-a="dn" class="fdn" aria-pressed="false"><i></i><span>Dondur</span></button><button type="button" data-a="yz" class="fyz" aria-pressed="true"><i></i><span>Ad yaz</span></button></div><div class="fal2"><div class="fsc" role="group" aria-label="Seçenekler"></div><button type="button" data-a="cek" class="fck" aria-label="Fotoğraf çek"><i></i></button><nav class="fsk" aria-label="Fotoğraf ayarları"></nav></div></div>
+<div id="fotr" hidden role="dialog" aria-label="Çekilen fotoğraf"><img alt="Çektiğin fotoğraf"><p aria-live="polite"></p><div class="row"><button type="button" class="btn gold" data-a="pay">Paylaş</button><button type="button" class="btn" data-a="kay">Kaydet</button><button type="button" class="btn sec" data-a="yeni">Yeni fotoğraf</button></div></div>
 <div id="ust"><div id="gmo" hidden></div><div id="kay" hidden><span></span></div><div id="toasts" role="status"></div><div id="ban" aria-live="polite"></div><div id="sgp" hidden aria-hidden="true"><b></b><small>Savaş Gücü</small><i></i></div></div>
 <section id="dlg" hidden><img alt=""><div><h3></h3><p></p><div class="row"></div></div></section>
 <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pad"><div class="pw"><i class="zem"></i><i class="sahn" hidden><i></i></i><i class="kl"></i><header><button class="ge" aria-label="Geri" hidden></button><h2 id="pad"></h2><span class="cps"></span><button class="ayb" aria-label="Ayarlar" hidden></button><button class="rb xb" aria-label="Kapat"></button></header><div class="tabs"></div><div class="pc"><div class="ps"></div><div class="pb"></div></div><nav class="bolb" aria-label="Bölümler"></nav></div></section>
@@ -63,6 +66,7 @@
 <script src="js/render.js"></script>
 <script src="js/models.js"></script><script src="js/cevre.js"></script>
 <script src="js/human.js"></script>
+<script src="js/giysi.js"></script>
 <script src="js/data.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/audio.js"></script>
@@ -71,6 +75,8 @@
 <script src="js/net.js"></script>
 <script src="js/actors.js"></script>
 <script src="js/foes.js"></script>
+<script src="js/dag.js"></script>
+<script src="js/otlak.js"></script>
 <script src="js/game.js"></script>
 <script src="js/savas.js"></script>
 <script src="js/icons.js"></script>
@@ -110,7 +116,9 @@
 <script src="js/arkadas.js"></script>
 <script src="js/kanat.js"></script>
 <script src="js/guclu.js"></script><script src="js/esya.js"></script>
-<script src="js/sentez.js"></script><script src="js/derece.js"></script><script src="js/ekran.js"></script><script src="js/secim.js"></script><script src="js/surum.js"></script>
+<script src="js/sentez.js"></script><script src="js/derece.js"></script>
+<script src="js/gmtam.js"></script><script src="js/gmver.js"></script><script src="js/yumurta.js"></script><script src="js/ekran.js"></script><script src="js/secim.js"></script>
+<script src="js/foto.js"></script><script src="js/yardim.js"></script><script src="js/surum.js"></script>
 <script src="js/kabuk.js"></script>
 <script src="js/guncel.js"></script>
 <script src="js/main.js"></script>

@@ -1,0 +1,74 @@
+'use strict';
+/* ==================== AV ALANLARI ==================== */
+/* Her sürünün belli bir yeri vardır: düz, çiğnenmiş bir toprak, çevresinde sınır taşları.
+   Yerler bir kez hesaplanıp tabloya yazıldı; böylece her telefonda birebir aynıdır. [bölge, x, z, yarıçap, tür] */
+const OTLY = [
+  [1, -21.1, 116.1, 12.5, 'kurt'], [1, -24.3, 164.2, 12.5, 'kurt'], [1, 42.4, 172.9, 12.5, 'kurt'], [1, -58.2, 234.9, 12.5, 'kurt'], [1, 12.4, 273.7, 12.5, 'domuz'], [1, 124.7, 322.7, 12.5, 'domuz'], [1, 17.2, 381.6, 12.5, 'domuz'], [1, 57.8, 405.9, 12.5, 'haydut'], [1, 192.4, 380.1, 12.5, 'haydut'], [1, -6, 430, 12.5, 'haydut'],
+  [2, 137.5, -11.4, 12.5, 'cin'], [2, 171.1, 72.8, 12.5, 'cin'], [2, 148.3, 131.2, 12.5, 'cin'], [2, 240.7, 67.7, 12.5, 'kutuk'], [2, 244.6, 209.4, 12.5, 'kutuk'], [2, 338.3, 72.6, 12.5, 'kutuk'], [2, 382.1, 137.2, 12.5, 'sigin'], [2, 417.1, -27.5, 12.5, 'sigin'], [2, 385.6, 190.3, 12.5, 'sigin'],
+  [3, 19.6, -128.5, 12.5, 'engerek'], [3, 65.3, -212.2, 12.5, 'engerek'], [3, 190.6, -191.2, 12.5, 'engerek'], [3, 270.4, -104.9, 12.5, 'yelkusu'], [3, 245.2, -154.8, 11.5, 'yelkusu'], [3, 128.4, -364, 12.5, 'yelkusu'], [3, 173.5, -362.6, 12.5, 'tasbebek'], [3, 384.1, -210.5, 12.5, 'tasbebek'], [3, 64.3, -437.3, 12.5, 'tasbebek'],
+  [4, -34.3, -121.2, 12.5, 'karakon'], [4, -104.2, -70.8, 12.5, 'karakon'], [4, -153.5, -176.6, 12.5, 'buzcuk'], [4, -111.8, -210.1, 11.5, 'buzcuk'], [4, -137.9, -286.6, 10.5, 'buzkurdu'], [4, -68.5, -339.1, 10.5, 'buzkurdu'], [4, -245.2, -255.4, 12.5, 'buzkaya'], [4, -319.7, -152.1, 12.5, 'buzkaya'], [4, -217, -289.8, 11.5, 'ayi'], [4, -137.1, -335, 10.5, 'ayi'],
+  [5, -111.7, 74.1, 12.5, 'kormos'], [5, -175.9, 71.9, 10.5, 'kormos'], [5, -159, 160.6, 12.5, 'kivilcim'], [5, -223.7, -53.3, 10.5, 'kivilcim'], [5, -304.7, 27.7, 12.5, 'tazi'], [5, -265.9, 159.4, 12.5, 'tazi'], [5, -215, 239.7, 12.5, 'komur'], [5, -314.5, -69.1, 11.5, 'komur'], [5, -357.9, 7.3, 12.5, 'alev'], [5, -257, 255, 11.5, 'alev'], [5, -309.2, 195.8, 12.5, 'evren'], [5, -223.4, 289.9, 12.5, 'evren']
+];
+const OTLN = { kurt: 'Kurt İni', domuz: 'Domuz Yatağı', haydut: 'Çakal Kampı', cin: 'Cin Açıklığı', kutuk: 'Kütük Korusu', sigin: 'Sığın Otlağı', engerek: 'Engerek Yuvası', yelkusu: 'Yelkuşu Tüneği', tasbebek: 'Taşbebek Halkası', karakon: 'Karakoncolos Sığınağı', buzcuk: 'Buzcuk Düzlüğü', buzkurdu: 'Buz Kurdu İni', buzkaya: 'Buz Kaya Ocağı', ayi: 'Ayı İni', kormos: 'Körmös Eşiği', kivilcim: 'Kıvılcım Ocağı', tazi: 'Tazı İni', komur: 'Kömür Ocağı', alev: 'Alev Çanağı', evren: 'Evren Yuvası' };
+const OTLS = [0, 10, 9, 9, 10, 12];
+const Otlak = {
+  L: null, n: 8,
+  /** arazi ilk kez kurulunca çağrılır */
+  liste() { return this.L ||= (OTLY || this.hesap()).map((q, i) => ({ i, bi: q[0], x: q[1], z: q[2], r: q[3], k: q[4], y: 0 })); },
+  /** nokta bir av alanının içinde mi; pay sınırı dışarı iter */
+  ic(x, z, pay = 0) { for (const o of this.liste()) if (Math.abs(x - o.x) < o.r + pay && dist2(x, z, o.x, o.z) < o.r + pay) return o; return null; },
+  /** çukur ve tümsekler alınır: alan düz, kıyısı yumuşak bir geçiş */
+  duzle(H) {
+    const n = W.N + 1, c = W.S / W.N, S2 = W.S / 2; for (const o of this.liste()) {
+      let t = 0, m = 0; for (let i = 0; i < 24; i++) for (const q of [0, .45, .85]) { t += groundH(o.x + Math.cos(i / 24 * TAU) * o.r * q, o.z + Math.sin(i / 24 * TAU) * o.r * q); m++; } o.y = Math.max(1.8, t / m); }
+    for (const o of this.liste()) { const R = o.r * 1.62, i0 = Math.floor((o.x - R + S2) / c), i1 = Math.ceil((o.x + R + S2) / c), j0 = Math.floor((o.z - R + S2) / c), j1 = Math.ceil((o.z + R + S2) / c); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = i * c - S2, z = j * c - S2, d = dist2(x, z, o.x, o.z); if (d >= R) continue; const k = j * n + i, q = (1 - sstep(o.r * 1.02, R, d)) * sstep(-.5, -4, DAG.B[k]) * (1 - roadAt(x, z)); H[k] = lerp(H[k], o.y + Noise.n2(x * .13, z * .13) * .16, q); } }
+  },
+  /** çiğnenmiş zeminin payı 0..1; w: bölge ağırlıkları */
+  iz(x, z) { const o = this.ic(x, z, 3); return o ? 1 - sstep(o.r * .84, o.r + 1.4, dist2(x, z, o.x, o.z) + Noise.n2(x * .31, z * .31) * 1.5) : 0; },
+  /** sınır taşları: kendi rastgelesi vardır, dünyanın kalanı değişmez. Çarpışması yoktur, kimse takılmaz */
+  suz(put) {
+    const T = [, ['kaya1', 'kaya2', 'kaya3'], ['kaya1', 'mantar', 'kaya3', 'mantarK'], ['kayaC1', 'kayaC2', 'kayaC3'], ['buz', 'kayaS1', 'buz', 'kayaS2'], ['kor', 'kayaE1', 'kor', 'kayaE2']], B = [0, .34, .40, .40, .42, .40];
+    for (const o of this.liste()) { const r = mulberry(9100 + o.i), n = 18, a0 = r() * TAU; for (let i = 0; i < n; i++) { const a = a0 + (i + (r() - .5) * .3) / n * TAU, R = o.r + .9 + r() * .5, x = o.x + Math.cos(a) * R, z = o.z + Math.sin(a) * R, t = T[o.bi][i % T[o.bi].length], k = /mantar/.test(t) ? 1.7 : /buz|kor/.test(t) ? .62 : 1; if (i % 6 === 0) { put('balbal', x, z, .82, { a: Math.atan2(o.x - x, o.z - z) + PI, tilt: .1, nc: 1 }); continue; } put(t, x, z, B[o.bi] * k * (.8 + r() * .5), { tilt: .3, sink: .1, nc: 1 }); } }
+  },
+  /** sürünün yerleri: ortada en irisi, çevresinde iki halka. i: sürüdeki sıra */
+  yer(o, i, r) { if (!i) return [o.x + (r() - .5) * 1.6, o.z + (r() - .5) * 1.6]; const ic = i < 4, a = ic ? i / 3 * TAU + .5 : (i - 4) / 4 * TAU + 1.1, d = o.r * (ic ? .42 : .74) + (r() - .5) * 1.2, q = a + o.i + (r() - .5) * .3; return [o.x + Math.cos(q) * d, o.z + Math.sin(q) * d]; },
+  lv(o) { return gokLv(MOB[o.k].lv, .4); },
+  /** kahramana göre zorluk: 0 kolay, 1 uygun, 2 zor, 3 çok zor */
+  zor(o) { const d = this.lv(o) - G.S.lvl; return d < -7 ? 0 : d < 3 ? 1 : d < 7 ? 2 : 3; },
+  RNK: ['#d8cdbd', '#a6f0a0', '#ffd25a', '#ff8a74'], ZOR: ['kolay', 'sana uygun', 'zor', 'çok zor'],
+  ad(o) { return OTLN[o.k]; }, svy(o) { return sev(this.lv(o)) + '. seviye'; },
+  /** yanındayken yerde ince bir sınır çizgisi belirir */
+  halka(o) {
+    const N = 120, g = this.g_ ||= (() => { const q = new THREE.BufferGeometry(), I = [], U_ = new Float32Array((N + 1) * 4); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 6), 3)); for (let i = 0; i <= N; i++) { U_.set([i / N * 40, 0, i / N * 40, 1], i * 4); if (i < N) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } q.setAttribute('uv', new THREE.BufferAttribute(U_, 2)); q.setIndex(I); return q; })();
+    if (!this.m) { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 32); for (const [k, a] of [[0, 0], [.34, .22], [.46, 1], [.58, 1], [.7, .22], [1, 0]]) gr.addColorStop(k, `rgba(255,255,255,${a})`); x.fillStyle = gr; x.beginPath(); x.roundRect ? x.roundRect(5, 0, 46, 32, 12) : x.rect(5, 0, 46, 32); x.fill(); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; this.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0, fog: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })); this.m.renderOrder = 2; this.m.frustumCulled = false; G.scene.add(this.m); Derle.ekle(this.m); }
+    const P = g.attributes.position; for (let i = 0; i <= N; i++) { const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a); for (let j = 0; j < 2; j++) { const R = o.r - .1 + (j ? .55 : -.55), x = o.x + c * R, z = o.z + s * R; P.setXYZ(i * 2 + j, x, groundH(x, z) + .09, z); } } P.needsUpdate = true; this.m.material.color.set(this.RNK[this.zor(o)]); this.h = o; this.hz = this.zor(o);
+  },
+  adim(dt) {
+    const p = G.pl; if (!p) return; const P = p.pos, kp = ADA.on || ZIN.on || KULE.on || OTG.on || Arena.on; if ((this.t = (this.t || 0) - dt) <= 0) { this.t = .2; let e = null, ed = 1e9; if (!kp && P.y - walkH(P.x, P.z) < 30) for (const o of this.liste()) { const d = dist2(P.x, P.z, o.x, o.z) - o.r; if (d < ed) { ed = d; e = o; } } this.yk = ed < 60 ? e : null; this.yd = ed; if (this.yk && ed < 34 && (this.h !== e || this.hz !== this.zor(e)) && !(this.m?.visible && this.m.material.opacity > .03)) this.halka(e); }
+    if (this.m) { const o = this.h, d = o ? Math.abs(dist2(P.x, P.z, o.x, o.z) - o.r) : 99, v = !kp && this.yk === o && this.hz === this.zor(o) ? 1 - sstep(9, 26, d) : 0, M = this.m.material; M.opacity = damp(M.opacity, v * .8, 5, dt); this.m.visible = M.opacity > .015; }
+  },
+  /** dünyadaki tabela: alanın üstünde adı ve seviyesi */
+  tabela(pr, tx, FH, F, g, P) { const o = this.yk; if (!o || this.yd < -2 || this.yd > 52 || Etk.on || G.combat > 0) return; const q = pr(o.x, o.y + 6.2, o.z); if (!q || q[1] < 136 && q[0] < 300) return; const z = this.zor(o); g.globalAlpha = clamp((52 - this.yd) / 10, 0, 1) * clamp((this.yd + 2) / 4, 0, 1); tx(this.ad(o), q[0], q[1], this.RNK[z], FH(16)); tx(this.svy(o) + ', ' + this.ZOR[z], q[0], q[1] + 17, '#f0dcc0', F(13, 700)); g.globalAlpha = 1; },
+  /** haritada: rengi zorluğu söyler */
+  harita(g, f, sc, big) { if (ADA.on || ZIN.on || KULE.on || OTG.on) return; const P = G.pl.pos; g.save(); if (big) { for (const o of this.liste()) { const [x, y] = f(o.x, o.z), z = this.zor(o); g.beginPath(); g.arc(x, y, 13, 0, TAU); g.fillStyle = 'rgba(40,6,14,.62)'; g.fill(); g.lineWidth = 5; g.strokeStyle = this.RNK[z]; g.stroke(); } } else { const k = f(P.x + 1, P.z)[0] - f(P.x, P.z)[0]; for (const o of this.liste()) if (dist2(P.x, P.z, o.x, o.z) < 170) { const n = g.canvas.width / 2, x = n + (o.x - P.x) * k, y = n + (o.z - P.z) * k, r = o.r * k; if (Math.hypot(x - n, y - n) > n + r) continue; g.beginPath(); g.arc(x, y, r, 0, TAU); g.lineWidth = 2.6; g.strokeStyle = this.RNK[this.zor(o)]; g.stroke(); } } g.restore(); },
+  /** sınırın sana yakın kıyısına götürür */
+  git(i) { const o = this.liste()[i], P = G.pl.pos, d = dist2(P.x, P.z, o.x, o.z) || 1, k = d < o.r ? 1 : (o.r + 1.5) / d; UI.close(); UI.auto(0); if (d < o.r) { UI.toast('Zaten ' + this.ad(o) + ' içindesin'); return; } G.way = { x: o.x + (P.x - o.x) * k, z: o.z + (P.z - o.z) * k }; UI.toast(this.ad(o) + ' yolundasın', 'good'); },
+  /** harita sayfasındaki liste: önce sana uygun olanlar, yakından uzağa */
+  sec() { const P = G.pl.pos, L = this.liste().map(o => ({ o, z: this.zor(o), d: Math.round(dist2(P.x, P.z, o.x, o.z)) })), q = z => z === 1 ? 0 : z === 2 ? 1 : z === 0 ? 2 : 3; const T = new Map(); L.sort((a, b) => q(a.z) - q(b.z) || MOB[b.o.k].lv - MOB[a.o.k].lv || a.d - b.d); for (const e of L) if (!T.has(e.o.k)) T.set(e.o.k, e); return [...T.values()].slice(0, 5); },
+  /** dünyanın kalan yerleriyle çakışmayan, düz ve yola yakın yerler */
+  hesap() {
+    const out = []; for (let bi = 1; bi < 6; bi++) {
+      const A = []; for (let r = 118; r < W.R - 44; r += 4) for (let a = -.6; a <= .6; a += 4 / r) { const t = BIO[bi].a + a, x = Math.cos(t) * r, z = Math.sin(t) * r; for (const R of [12.5, 11.5, 10.5]) { const p = this.puan(x, z, R, bi); if (p < 90) { A.push([x, z, R, p, r]); break; } } }
+      const ks = MOBS_BY[bi], n = OTLS[bi], S = []; for (const ara of [44, 38, 33, 29]) { S.length = 0; for (let i = 0; i < n; i++) { const hd = lerp(128, W.R - 66, n > 1 ? i / (n - 1) : 0); let e = null, ep = 1e9; for (const c of A) { if (S.some(q => dist2(q[0], q[1], c[0], c[1]) < Math.max(ara, q[2] + c[2] + 7))) continue; const p = c[3] + Math.abs(c[4] - hd) * .16; if (p < ep) { ep = p; e = c; } } if (e) S.push(e); } if (S.length === n) break; }
+      S.sort((a, b) => a[4] - b[4]); S.forEach((c, i) => out.push([bi, +c[0].toFixed(1), +c[1].toFixed(1), c[2], ks[Math.min(ks.length - 1, Math.floor(i * ks.length / S.length))]]));
+    } return out;
+  },
+  /** 0 en iyi, 99 olmaz */
+  puan(x, z, R, bi) {
+    const h = groundH(x, z); if (h < 1.6) return 99; let mn = h, mx = h, o = 0, yo = 99; for (let i = 0; i < 16; i++) { const c = Math.cos(i / 16 * TAU), s = Math.sin(i / 16 * TAU); for (const q of [.35, .7, 1, 1.3]) { const X = x + c * R * q, Z = z + s * R * q, y = groundH(X, Z); if (biomeAt(X, Z) !== bi || roadAt(X, Z) > .02 || !DAG.bos(X, Z, 3) || !Yol.acik(X, Z) || y < 1.2) return 99; if (q < 1.1) { mn = Math.min(mn, y); mx = Math.max(mx, y); } } o += groundH(x + c * 27, z + s * 27) / 16; for (let q = R + 3; q < 46; q += 4) if (roadAt(x + c * q, z + s * q) > .5) yo = Math.min(yo, q); }
+    if (mx - mn > 3.6 || o - h > 2.6 || h - o > 2.6) return 99; if (W.lakes.some(L => dist2(x, z, L.x, L.z) < L.r * 1.2 + R + 4) || ARENAS.some(M => dist2(x, z, M.x, M.z) < M.r * 1.5 + R + 6) || Tug.yerler().some(T => dist2(x, z, T.x, T.z) < R + 14) || KAPL.some(T => !T.ada && dist2(x, z, T.x, T.z) < R + 18) || DAG.gecitler().some(g => dist2(x, z, g.x, g.z) < R + 12)) return 99;
+    for (const [X, Z, q] of [[BIO[1].x * 205 - 70, BIO[1].z * 205, 18], [BIO[5].x * 215 - 14, BIO[5].z * 215 + 14, 24], [BIO[5].x * 285 + 26, BIO[5].z * 285 + 44, 20]]) if (dist2(x, z, X, Z) < R + q) return 99;
+    { const G_ = Gizli.yerler(); for (let i = 0; i < G_.length; i++) { const p = G_[i], q = GZL[i]; if (dist2(x, z, p.x, p.z) < R + q.pr + 7) return 99; if (q.tur === 'ata') { const c = Math.cos(p.a), s = Math.sin(p.a), u = clamp((x - p.x) * c + (z - p.z) * s, 0, 28); if (dist2(x, z, p.x + c * u, p.z + s * u) < R + 9) return 99; } } }
+    return (mx - mn) * 5 + Math.abs(o - h) * 5 + (yo < 99 ? Math.abs(yo - 22) * .12 : 9) - (R - 10.5) * 1.5;
+  }
+};

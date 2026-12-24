@@ -1,8 +1,20 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.7';
+const SURUM = '2.8';
 const YENI = [
+  ['2.8 ile gelenler', [
+    ['aura', 'Kanatlı yardımcılar', 'On küçük peri ve melek omzunda uçar. Biri iksirini içirir, biri kalkan açar, biri seninle vurur. Son dördü VIP’e özel.', 'gucac', 'yardim'],
+    ['foto', 'Fotoğraf modu', 'Kahramanına iyice yaklaş, pozunu, saati ve güzel bir manzarayı seç, resmini çek ve paylaş.', 'gucac', 'foto'],
+    ['kanat', 'Altı kanat baştan', 'Kelebek, buz kristali, ışık kılıçları, ejder, anka ve karanlık lord. Rüzgârla oynar, uçarken çırpar.', 'gucac', 'dolap'],
+    ['dolap', 'Üç görkemli kostüm', 'Ejderha Lordu, Buz Hükümdarı ve Yıldız Büyücüsü. Etekleri savrulur, ışıkları kumaşın içinden gelir.', 'gucac', 'dolap'],
+    ['map', 'Geçitli dağlar', 'Ateş ve buz diyarını aşılmaz dağlar çevirir, içeri geçitlerden girilir. Harita da büyüdü.', 'gucac', 'harita'],
+    ['claw', 'Bölgesinin canavarları', 'Ateşte kıvılcım, kömür ve alev; buzda buzcuk ve buz kaya. Kimi yakından vurur, kimi uzaktan atar.', 'tkac', 'kitap:yaratik', 'kitap'],
+    ['rib', 'Av alanları', 'Her sürünün sınırları belli, düz bir yeri var. Haritadan seç, doğrudan oraya git.', 'gucac', 'harita'],
+    ['paw', 'Yumurtaları onar onar', 'Bir ya da on yumurtayı birden çatlat, çıkanları tek sayfada gör. En üst nadirlikler artık daha zor çıkar.', 'tkac', 'yoldas:pet', 'yoldas'],
+    ['anvil2', 'Güçlü eşya daha değerli', 'Düşme, güçlendirme, birleştirme ve sentez biraz zorlaştı. Destansı ve üstü eşyalar daha seyrek çıkar.', 'gucac', 'canta'],
+    ['gunes', 'Ekran kararmaz', 'Oto sürerken ekran artık açık kalır. Dokunmadığında oyun sakin çizilir, telefon yine serin kalır.', 'gucac', 'ayar']
+  ]],
   ['2.7 ile gelenler', [
     ['bolt', 'Telefonun daha az ısınır', 'Dokunmadığında ekran daha seyrek çizilir, uzaklar sadeleşir. Akıcılığı Ayarlar’dan seçersin.', 'gucac', 'ayar'],
     ['tac', 'Güç Sıralaması', 'Yoldaşlar, kanatlar, binekler ve kostümler en güçlüden zayıfa. Dokun, gör, tak.', 'gucac', 'derece'],

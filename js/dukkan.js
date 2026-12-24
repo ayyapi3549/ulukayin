@@ -18,23 +18,24 @@ const KESE = [
 /** Süsler: t tür, k anahtar, f Gök Akçe */
 const SUS = {
   kost: [
+    { k: 'ejder', ad: 'Ejderha Lordu', f: 1680, s: 'Ejder pulundan kaftan, kor nakışlar ve savrulan etekler. Boynuzları ateşte dövüldü.' },
     { k: 'gok', ad: 'Gök Hanı', f: 1280, s: 'Dokuz göğün ak altın zırhı. Sırtında güneş çarkı döner.' },
     { k: 'kizil', ad: 'Yeraltı Beyi', f: 1280, s: 'Kor damarlı kara demir, omuzdan yükselen boynuzlar.' },
     { k: 'nardugan', ad: 'Nardugan Kaftanı', f: 980, s: 'Kar kürklü şenlik kaftanı ve kızıl börk.' },
     { k: 'altay', ad: 'Altay Hanı', f: 880, s: 'Ak kumaş, tan altını pullar. Eski hanların tören zırhı.' },
     { k: 'bozkurt', ad: 'Bozkurt Postu', f: 880, s: 'Gümüş tüylü post, buz mavisi gözler. Sürünün önünde yürürsün.' },
-    { k: 'gece', ad: 'Gece Avcısı', f: 880, s: 'Karanlığa dikilmiş pelerin. Mor taşlar yalnız ay ışığında yanar.' },
+    { k: 'gece', ad: 'Yıldız Büyücüsü', f: 880, s: 'Gece göğünden biçilmiş kaftan. Başının ardında iki yıldız çemberi döner, çevrende küçük gezegenler salınır.' },
     { k: 'yagmur', ad: 'Yağmur Kamı', f: 880, s: 'Gölden çıkan kamın giysisi. Boncukları yağmur sesi çıkarır.' },
-    { k: 'buz', ad: 'Buz Beyi', f: 1280, s: 'Hiç erimeyen buzdan dövülmüş boynuzlu zırh.' },
+    { k: 'buz', ad: 'Buz Hükümdarı', f: 1280, s: 'Omuzlarından buz kristalleri yükselir, sırtında buzdan bir çember döner. Pelerininin ucu kar gibi dağılır.' },
     { k: 'ayhan', ad: 'Ay Hanı', f: 1280, s: 'Gece göğünden kesilmiş kumaş, ay gümüşünden çark.' }
   ],
   kanat: [
-    { k: 'turna', ad: 'Turna Kanadı', c: ['#38d0c4', '#d6fff6', 0], s: 'Göç yolunu ezbere bilen turnanın teleklerinden.' },
-    { k: 'zumrut', ad: 'Zümrüt Kanat', c: ['#3adf8a', '#e8ffe0', 0], s: 'Orman Anası’nın bahar armağanı.' },
-    { k: 'gokk', ad: 'Gök Kanadı', c: ['#6ab8ff', '#ffffff', 0], s: 'Buz mavisi teleklerden örülü.' },
-    { k: 'erlikk', ad: 'Erlik Kanadı', c: ['#ff4a3a', '#3a0c12', 1], s: 'Yeraltının efendisinden koparıldı.' },
-    { k: 'kork', ad: 'Kor Kanat', c: ['#ff6a1c', '#2a1210', 1], s: 'Her çırpışta kıvılcım kokar.' },
-    { k: 'karask', ad: 'Karaş Kanadı', c: ['#ff2a1c', '#140608', 1], s: 'Karanlıktan kopmuş, damarlarında kor akan kanat.' }
+    { k: 'turna', ad: 'Kılıç Fırtınası', c: ['#38d0c4', '#d6fff6', 0], s: 'Işıktan dövülmüş kırk kılıç, sahibinin arkasında asılı durur.' },
+    { k: 'zumrut', ad: 'Peri Kanadı', c: ['#3adf8a', '#e8ffe0', 0], s: 'Üstünde çiçekler açan, her çırpışta ışık saçan kelebek kanadı.' },
+    { k: 'gokk', ad: 'Buz Kristali', c: ['#6ab8ff', '#ffffff', 0], s: 'Hiç erimeyen buzdan kesilmiş, etrafında kristaller süzülür.' },
+    { k: 'erlikk', ad: 'Kızıl Anka', c: ['#ff4a3a', '#3a0c12', 1], s: 'Küllerinden doğan kuşun altın işlemeli kanadı.' },
+    { k: 'kork', ad: 'Ejder Kanadı', c: ['#ff6a1c', '#2a1210', 1], s: 'Damarlarında lav akan ejderin kendi kanadı.' },
+    { k: 'karask', ad: 'Karanlık Lord', c: ['#ff2a1c', '#140608', 1], s: 'Kemikten iskelet, geceden zar. Maskeleri hâlâ fısıldar.' }
   ],
   aura: [
     { k: 'kor', ad: 'Kor Halkası', f: 380, c: ['#ff7a2a', '#ffd06a'], m: 0, s: 'Ayağının altında ateş döner.' },
@@ -256,7 +257,7 @@ function susVitrin(t, k) {
 }
 const akce = n => `<span class="ak">${ic('akce')}${fmt(n)}</span>`;
 const susIc = (t, x) => t === 'iz' ? izRes(x.c) : susRes(t, x) ? `<img alt="" class="r${t[0]}" src="${susRes(t, x)}">` : t === 'silah' ? `<img alt="" src="${Icon.weapon(Silah.giy(G.weaponG(), x.k))}">` : t === 'kost' ? `<img alt="" src="${Icon.hero(Object.assign({}, G.pl.p.l, { cos: x.k }), G.pl.p.w)}">` : t === 'binek' ? `<img alt="" src="${Icon.mob(x.k)}">` : t === 'pet' ? `<img alt="" src="${Icon.pet(x.p.g)}">` : `<span class="gi" style="--c:${t === 'iz' ? x.c : x.c[0]}">${ic({ kanat: 'kanat', aura: 'aura', iz: 'iz' }[t])}</span>`;
-const odAd = ([t, v]) => t === 'tamga' ? v + ' tamga' : t === 'yum' ? (v > 1 ? v + ' yoldaş yumurtası' : 'Yoldaş yumurtası') : t === 'goz' ? 'Çantada 20 göz daha' : t === 'tas' ? v + ' tombala taşı' : t === 'tkm' ? Gan.T_()[v].ad + ' takımından bir parça' : t === 'slh' ? RAR[v].ad + ' ' + iad('silah', G.S.cls)[Math.min(v, iad('silah', G.S.cls).length - 1)] : t === 'akce' ? fmt(v) + ' Gök Akçe' : t === 'altin' ? fmt(v) + ' altın' : t === 'toz' ? v + ' düş tozu' : t === 'iksir' ? v + ' iksir' : t === 'mus' ? v + ' örs muskası' : t === 'xp' ? v + ' dk tütsü' : susOf(t, v)?.ad || '';
+const odAd = ([t, v]) => HYT.has(t) ? Hed.ad([t, v]) : t === 'tamga' ? v + ' tamga' : t === 'yum' ? (v > 1 ? v + ' yoldaş yumurtası' : 'Yoldaş yumurtası') : t === 'goz' ? 'Çantada 20 göz daha' : t === 'tas' ? v + ' tombala taşı' : t === 'tkm' ? Gan.T_()[v].ad + ' takımından bir parça' : t === 'slh' ? RAR[v].ad + ' ' + iad('silah', G.S.cls)[Math.min(v, iad('silah', G.S.cls).length - 1)] : t === 'akce' ? fmt(v) + ' Gök Akçe' : t === 'altin' ? fmt(v) + ' altın' : t === 'toz' ? v + ' düş tozu' : t === 'iksir' ? v + ' iksir' : t === 'mus' ? v + ' örs muskası' : t === 'xp' ? v + ' dk tütsü' : susOf(t, v)?.ad || '';
 const odIc = ([t]) => ic({ tamga: 'boss', yum: 'paw', goz: 'bag', tas: 'dust', tkm: 'shield', slh: 'kilic', akce: 'akce', altin: 'coin', toz: 'dust', iksir: 'pot', mus: 'anvil2', xp: 'cup', kost: 'man', kanat: 'kanat', aura: 'aura', iz: 'iz', pet: 'paw', binek: 'horse', silah: 'kilic' }[t]);
 const DENE = '<p class="dene"><b>Deneme mağazası.</b> Para alınmaz, kart istenmez. ₺ fiyatları yalnız plandır.</p>';
 

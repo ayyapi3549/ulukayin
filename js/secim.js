@@ -46,5 +46,5 @@ GL.arti ||= '<path d="M12 4v16M4 12h16" class="l"/>';
 ACT.secim = () => { UI.close(); Secim.sor(); };
 SYF.push({ k: 'secim', b: 'arm', ad: 'Karakterler', ic: 'man', r: 35, a: 'secim', s: [['ayar', 'secim']], c: () => Net.gm ? 'GM kahramanı' : 'Seç, değiştir, yenisini yap' });
 /** Android'in geri tuşu: açık olanı kapatır; kapatacak bir şey yoksa oyundan değil, kahramandan çıkar */
-Secim.geri = () => { if (!G.started) return Title.gone ? 1 : Secim.vazgec(); if (UI.cur) { UI.close(); return 1; } Secim.sor(); return 1; };
+Secim.geri = () => { if (Foto.on) { $('#fotr').hidden ? Foto.kapat() : Foto.r_yeni(); return 1; } if (!G.started) return Title.gone ? 1 : Secim.vazgec(); if (UI.cur) { UI.close(); return 1; } Secim.sor(); return 1; };
 window.geri ||= Secim.geri;

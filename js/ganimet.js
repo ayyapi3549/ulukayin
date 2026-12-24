@@ -11,7 +11,7 @@ const TKM = {
   kam: { b: { ad: 'Gök Davulu', o: { hp: 5, rh: 25 }, bi: 1, y: ['Çift Tokmak', 'Davul Dalgası’nın ardından %60 güçte bir dalga daha yayılır.'] }, z: { ad: 'Ata Ocağı', o: { atk: 5, bk: 3 }, bi: 2, y: ['Uyanan Atalar', 'Ata Ruhu 20 saniye kalır, %25 daha güçlü vurur.'] } },
   boru: { b: { ad: 'Dolunay Sürüsü', o: { atk: 4, em: 2 }, bi: 3, y: ['Uzun Gece', 'Bozkurt biçimi 18 saniye sürer.'] }, z: { ad: 'Gölge Pençe', o: { crit: 2, spd: 4 }, bi: 0, y: ['Av Kokusu', 'Atılış %40 daha çabuk dolar, %30 daha güçlü vurur.'] } }
 };
-const TKN = { b: 12, z: 8 }, TKO = { b: 14, z: [15, 20, 25] };
+const TKN = { b: 15, z: 11 }, TKO = { b: 11, z: [11, 15, 20] };
 
 /* ---------- ulu eşyalar: sınıf başına iki tane ---------- */
 const ULU = {
@@ -20,12 +20,12 @@ const ULU = {
   kam: [{ k: 'umaydali', s: 'silah', ad: 'Umay’ın Dalı', y: 'Becerilerin değdiği her düşman canının %1’ini geri verir, saniyede en çok %4.', soz: 'Kesilmedi, kendi düştü. Hâlâ yapraklanır.' }, { k: 'boncuk', s: 'tilsim', ad: 'Dokuzuncu Boncuk', y: 'Her dokuzuncu becerin ruh harcamaz ve hemen yeniden dolar.', soz: 'Sekizi göğü sayar, dokuzuncusu seni.' }],
   boru: [{ k: 'asenadisi', s: 'silah', ad: 'Asena’nın Dişi', y: 'Canı %30’un altındaki düşmana %30 daha güçlü vurursun.', soz: 'Dişi kurdun emzirdiği ele geçer, başkasını ısırır.' }, { k: 'tasma', s: 'tilsim', ad: 'Dolunay Tasması', y: 'Bozkurt iken devirdiğin her düşman biçimini 1,5 saniye uzatır.', soz: 'Kapatıldığı gece sürünün sesi hiç kesilmez.' }]
 };
-const ULUN = 60;
+const ULUN = 80;
 
 /* ---------- kanatlar: o yüzde olasılık, n kesin gelen telek ---------- */
 const KANK = {
-  turna: { o: 2, n: 40, y: 'Gök Yarışı, Yıldız Yağmuru, Bilgi Taşı ve Sandık Gecesi', e: ['yaris', 'yildiz', 'bilgi', 'sandik'] }, zumrut: { o: 2, n: 40, y: 'Ocak Savunması, Altın Geyik, Göç Kervanı, Ulu Boss ve Oba Ocağı', e: ['ocak', 'geyik', 'kervan', 'ulu', 'ates'] },
-  gokk: { o: 1, n: 60, y: 'Tepegöz ve Şahmeran' }, erlikk: { o: 1, n: 40, y: 'Erlik Han' }, kork: { o: 1, n: 60, y: 'zindanların Yiğit kademesi' }, karask: { o: .5, n: 120, y: 'Kızıl Ada’da Yutpa ve Karaş Han' }
+  turna: { o: 1.5, n: 50, y: 'Gök Yarışı, Yıldız Yağmuru, Bilgi Taşı ve Sandık Gecesi', e: ['yaris', 'yildiz', 'bilgi', 'sandik'] }, zumrut: { o: 1.5, n: 50, y: 'Ocak Savunması, Altın Geyik, Göç Kervanı, Ulu Boss ve Oba Ocağı', e: ['ocak', 'geyik', 'kervan', 'ulu', 'ates'] },
+  gokk: { o: .8, n: 75, y: 'Tepegöz ve Şahmeran' }, erlikk: { o: .8, n: 50, y: 'Erlik Han' }, kork: { o: .8, n: 75, y: 'zindanların Yiğit kademesi' }, karask: { o: .4, n: 150, y: 'Kızıl Ada’da Yutpa ve Karaş Han' }
 };
 const KHAK = 5, KBIR = 20, yuz = v => '%' + (+v.toFixed(1)).toLocaleString('tr-TR');
 
@@ -53,7 +53,7 @@ const Gan = {
   /** eksik yerden başlar; hepsi varsa en zayıfını yeniler */
   parcaVer(t, lv, ra, P) { const S = G.S, L = Object.keys(SLOT).map(k => [k, this.parca(t, k)]), y = L.filter(x => !x[1]), k = y.length ? pick(rnd, y)[0] : L.sort((a, b) => itemPow(a[1]) - itemPow(b[1]))[0][0], it = { id: S.id++, s: k, n: this.parcaAd(t, k), ra, lv: Math.max(1, lv), up: 0, kb: 1.08, tk: t }; G.give(it, P); setTimeout(() => UI.banner(it.n, this.T_()[t].ad + ' takımı, ' + Object.keys(SLOT).filter(q => this.parca(t, q)).length + ' / 5 parça'), 900); G.save(1); return it; },
   /** o: yüzde, q: sayaca eklenen */
-  dene(t, o, q, lv, P) { const d = this.d; d.t[t] = (d.t[t] | 0) + q; if (rnd() * 100 >= o && d.t[t] < TKN[t]) return 0; d.t[t] = 0; this.parcaVer(t, lv, [2, 3, 4][G.roll([72, 24, 4])], P); return 1; },
+  dene(t, o, q, lv, P) { const d = this.d; d.t[t] = (d.t[t] | 0) + q; if (rnd() * 100 >= o && d.t[t] < TKN[t]) return 0; d.t[t] = 0; this.parcaVer(t, lv, [2, 3, 4][G.roll([80, 18, 2])], P); return 1; },
 
   /* ---------- ulu eşya ---------- */
   uluAd(i) { return this.U_()[i].ad; },
@@ -86,10 +86,10 @@ const Gan = {
   },
 
   /* ---------- ganimet yerleri ---------- */
-  ada(i, lv, P, tam) { if (tam) { if (this.dene('b', TKO.b, 1, lv, P)) { /* parça kendini duyurur */ } if (i > 1) setTimeout(() => this.uluDene(1, 1), 3200); } if (i > 5) this.telek('karask'); },
-  dunya(b) { setTimeout(() => { this.dene('b', 40, 3, G.S.lvl, b.pos); this.uluDene(2, 2); this.telek(b.k === 'erlik' ? 'erlikk' : 'gokk'); }, 3400); },
-  zindan(k, lv) { this.dene('z', TKO.z[k], 1, lv, G.pl.pos); if (k === 2) { this.uluDene(1, 1); this.telek('kork'); } },
-  adaKart(i) { const c = this.T_().b, n = TKN.b - (this.d.t.b | 0); return `<div class="det"><h4>Sana özel ganimet</h4><ul><li><b>${c.ad} takımı</b> parçası: ${yuz(TKO.b)}, en geç ${n} yenişte kesin</li>${i > 1 ? `<li><b>${this.U_().map(u => u.ad).join('</b> ya da <b>')}</b>: ${yuz(1)}, en geç ${ULUN - this.d.us} yenişte kesin</li>` : ''}${i > 5 ? `<li><b>Karaş Kanadı</b>: ${Dukkan.var_('kanat', 'karask') ? 'senin' : yuz(KANK.karask.o) + ', ' + this.say('karask') + ' / ' + KANK.karask.n + ' telek'}</li>` : ''}</ul><div class="row"><button class="btn sec" data-a="takima">Sınıf eşyaların</button></div></div>`; },
+  ada(i, lv, P, tam) { if (tam) { if (this.dene('b', TKO.b, 1, lv, P)) { /* parça kendini duyurur */ } if (i > 1) setTimeout(() => this.uluDene(.7, 1), 3200); } if (i > 5) this.telek('karask'); },
+  dunya(b) { setTimeout(() => { this.dene('b', 30, 3, G.S.lvl, b.pos); this.uluDene(1.4, 2); this.telek(b.k === 'erlik' ? 'erlikk' : 'gokk'); }, 3400); },
+  zindan(k, lv) { this.dene('z', TKO.z[k], 1, lv, G.pl.pos); if (k === 2) { this.uluDene(.7, 1); this.telek('kork'); } },
+  adaKart(i) { const c = this.T_().b, n = TKN.b - (this.d.t.b | 0); return `<div class="det"><h4>Sana özel ganimet</h4><ul><li><b>${c.ad} takımı</b> parçası: ${yuz(TKO.b)}, en geç ${n} yenişte kesin</li>${i > 1 ? `<li><b>${this.U_().map(u => u.ad).join('</b> ya da <b>')}</b>: ${yuz(1)}, en geç ${ULUN - this.d.us} yenişte kesin</li>` : ''}${i > 5 ? `<li><b>Karanlık Lord kanadı</b>: ${Dukkan.var_('kanat', 'karask') ? 'senin' : yuz(KANK.karask.o) + ', ' + this.say('karask') + ' / ' + KANK.karask.n + ' telek'}</li>` : ''}</ul><div class="row"><button class="btn sec" data-a="takima">Sınıf eşyaların</button></div></div>`; },
 
   /* ---------- çanta kartı ---------- */
   det(it) {

@@ -25,6 +25,7 @@ const Snd = {
     if (!this.c || this.c.state !== 'running' || !this.on) return; const t = this.c.currentTime, L = this.last || (this.last = {}); if (t - (L[n] || 0) < .045) return; L[n] = t; const T = (...a) => this.tone(...a), N = (...a) => this.nz(...a);
     switch (n) {
       case 'bolum': T(98, 98, t, 2.6, .34 * k); T(147, 147, t + .05, 2.6, .2 * k); T(55, 41, t, .8, .7 * k); N(t, .5, .3 * k, 300, 80, { q: .7 }); [294, 440, 587].forEach((f, i) => T(f, f, t + .35 + i * .28, 1.6, .09 * k, { ty: 'triangle' })); break;
+      case 'kamera': N(t, .05, .5 * k, 5200, 1800, { q: .8 }); T(1500, 700, t, .03, .12 * k, { ty: 'square' }); N(t + .085, .06, .42 * k, 4200, 1200, { q: .8 }); break;
       case 'kapi': N(t, 1.1, .26 * k, 260, 2600, { q: 1.4 }); [0, .16, .32, .5].forEach((d, i) => T([392, 523, 659, 880][i], [394, 525, 661, 882][i], t + d, .9, .07 * k, { ty: 'triangle' })); T(70, 120, t, 1, .3 * k); break; case 'gecit': N(t, .8, .4 * k, 3800, 180, { q: .8 }); T(660, 165, t, .7, .13 * k, { ty: 'triangle' }); T(90, 45, t, .6, .4 * k); break;
       case 'adimb': T(78, 30, t, .34, .5 * k); N(t, .22, .30 * k, 420, 70, { ty: 'lowpass' }); break;
       case 'swing': N(t, .16, .22 * k, 700, 2600, { q: 1.6 }); break; case 'hit': T(190, 60, t, .14, .4 * k); N(t, .09, .35 * k, 1700, 400); break; case 'crit': T(260, 50, t, .22, .55 * k); N(t, .16, .5 * k, 3600, 500); T(1900, 900, t, .1, .1, { ty: 'square' }); break;

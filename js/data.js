@@ -31,25 +31,33 @@ const IPRE = [['Yıpranmış', 'Yalın', 'Çoban işi', 'Eski'], ['Bozkır', 'Ye
 const IYE = { 'Kılıç': 'Kılıcı', 'Pala': 'Palası', 'Eğri Kılıç': 'Eğri Kılıcı', 'Gaddare': 'Gaddaresi', 'Yay': 'Yayı', 'Boynuz Yay': 'Boynuz Yayı', 'Kiriş': 'Kirişi', 'Asa': 'Asası', 'Tokmak': 'Tokmağı', 'Değnek': 'Değneği', 'Yatağan': 'Yatağanı', 'Hançer': 'Hançeri', 'Kama': 'Kaması', 'Börk': 'Börkü', 'Tolga': 'Tolgası', 'Miğfer': 'Miğferi', 'Taç': 'Tacı', 'Kaftan': 'Kaftanı', 'Cebe': 'Cebesi', 'Pul Zırh': 'Pul Zırhı', 'Yelek': 'Yeleği', 'Çizme': 'Çizmesi', 'Çarık': 'Çarığı', 'Dizlik': 'Dizliği', 'Edik': 'Ediği', 'Muska': 'Muskası', 'Kemik Tılsım': 'Kemik Tılsımı', 'Yüzük': 'Yüzüğü', 'Zincir Börk': 'Zincir Börkü', 'Tuğlu Tolga': 'Tuğlu Tolgası', 'Kalpak': 'Kalpağı', 'Tüylü Başlık': 'Tüylü Başlığı', 'Kürklü Börk': 'Kürklü Börkü', 'Boynuzlu Başlık': 'Boynuzlu Başlığı', 'Tüy Taç': 'Tüy Tacı', 'Post Başlık': 'Post Başlığı', 'Diş Taç': 'Diş Tacı', 'Kemik Miğfer': 'Kemik Miğferi', 'Göğüslük': 'Göğüslüğü', 'Deri Cebe': 'Deri Cebesi', 'Sadaklı Yelek': 'Sadaklı Yeleği', 'Cübbe': 'Cübbesi', 'Boncuklu Kaftan': 'Boncuklu Kaftanı', 'Post Zırh': 'Post Zırhı', 'Kürk Yelek': 'Kürk Yeleği', 'Kemik Göğüslük': 'Kemik Göğüslüğü', 'Demir Çizme': 'Demir Çizmesi', 'Baldırlık': 'Baldırlığı', 'Yumuşak Edik': 'Yumuşak Ediği', 'Keçe Çizme': 'Keçe Çizmesi', 'Mest': 'Mesti', 'Keçe Edik': 'Keçe Ediği', 'Pençe Çizme': 'Pençe Çizmesi', 'Post Çarık': 'Post Çarığı', 'Kürklü Edik': 'Kürklü Ediği', 'Sessiz Çarık': 'Sessiz Çarığı' };
 const adla = (on, ad) => on + ' ' + (/’n?[iıuü]n$/.test(on) ? IYE[ad] || ad : ad);
 
-/* canavarlar: anahtar aynı zamanda model adıdır; r gövde yarıçapı, sp saçtığı kıvılcım */
+/* canavarlar: anahtar aynı zamanda model adıdır; r gövde yarıçapı, sp saçtığı kıvılcım, sr sıklığı, ss iriliği
+   uz uzaktan vurur: r menzil, c renk, s boy, sp hız, y yay, b düştüğü yerde alan · ez üç vuruşta bir yere çarpar: r yarıçap, w hazırlık */
 const MOB = {
   kurt: { ad: 'Kır Kurdu', lv: 1, bi: 1, hp: 1, atk: 1, spd: 4.6, xp: 1, r: 0.30 },
   domuz: { ad: 'Yaban Domuzu', lv: 3, bi: 1, hp: 1.35, atk: 1.05, spd: 4, xp: 1.2, r: 0.45 },
   haydut: { ad: 'Taş Çakal', lv: 5, bi: 1, hp: 1.15, atk: 1.2, spd: 5, xp: 1.3, r: 0.26 },
-  cin: { ad: 'Orman Cini', lv: 7, bi: 2, hp: .95, atk: 1.15, spd: 4.8, xp: 1.1, r: 0.26 },
-  kutuk: { ad: 'Kütükayak', lv: 9, bi: 2, hp: 1.7, atk: 1.1, spd: 3, xp: 1.6, r: 0.66 },
+  cin: { ad: 'Orman Cini', lv: 7, bi: 2, hp: .95, atk: 1.15, spd: 4.8, xp: 1.1, r: 0.26, uz: { r: 7.5, c: '#9be24a', s: .15, sp: 15 } },
+  kutuk: { ad: 'Kütükayak', lv: 9, bi: 2, hp: 1.7, atk: 1.1, spd: 3, xp: 1.6, r: 0.66, ez: { r: 2.8, w: .95 } },
   sigin: { ad: 'Kızıl Sığın', lv: 12, bi: 2, hp: 1.4, atk: 1.35, spd: 5.4, xp: 1.5, r: 0.40 },
-  engerek: { ad: 'Kum Engereği', lv: 14, bi: 3, hp: 1.05, atk: 1.35, spd: 4.4, xp: 1.2, r: 0.19 },
+  engerek: { ad: 'Kum Engereği', lv: 14, bi: 3, hp: 1.05, atk: 1.35, spd: 4.4, xp: 1.2, r: 0.19, uz: { r: 7, c: '#a8d83a', s: .14, sp: 16 } },
   yelkusu: { ad: 'Yelkuşu', lv: 16, bi: 3, hp: 1.1, atk: 1.4, spd: 5.6, xp: 1.4, r: 0.33 },
-  tasbebek: { ad: 'Taşbebek', lv: 19, bi: 3, hp: 2, atk: 1.25, spd: 2.8, xp: 1.8, r: 0.86 },
+  tasbebek: { ad: 'Taşbebek', lv: 19, bi: 3, hp: 2, atk: 1.25, spd: 2.8, xp: 1.8, r: 0.86, ez: { r: 3.1, w: 1 } },
   karakon: { ad: 'Karakoncolos', lv: 23, bi: 4, hp: 1.45, atk: 1.4, spd: 4.7, xp: 1.4, r: 0.62 },
+  buzcuk: { ad: 'Buzcuk', lv: 24, bi: 4, hp: .85, atk: 1.3, spd: 4.4, xp: 1.05, r: 0.30, sp: '#cfeeff', sr: 3, ss: .2, uz: { r: 8.5, c: '#8fdcff', s: .15, sp: 17 } },
   buzkurdu: { ad: 'Buz Kurdu', lv: 26, bi: 4, hp: 1.25, atk: 1.55, spd: 6, xp: 1.4, r: 0.38 },
+  buzkaya: { ad: 'Buz Kaya', lv: 28, bi: 4, hp: 2.3, atk: 1.55, spd: 2.7, xp: 2, r: 0.85, sp: '#cfeeff', sr: 3, ss: .25, ez: { r: 3.4, w: 1.05, c: '#8fdcff' } },
   ayi: { ad: 'Ak Ayı', lv: 29, bi: 4, hp: 2.2, atk: 1.5, spd: 4.2, xp: 2, r: 0.70 },
   kormos: { ad: 'Körmös', lv: 32, bi: 5, hp: 1.4, atk: 1.65, spd: 5, xp: 1.5, r: 0.47, sp: '#ff5a1c' },
+  kivilcim: { ad: 'Kıvılcım', lv: 33, bi: 5, hp: .8, atk: 1.4, spd: 5.6, xp: 1.1, r: 0.34, sp: '#ffa03a', sr: 16, ss: .34, uz: { r: 9, c: '#ffae3a', s: .15, sp: 18 } },
   tazi: { ad: 'Alev Tazısı', lv: 36, bi: 5, hp: 1.3, atk: 1.85, spd: 6.6, xp: 1.6, r: 0.33, sp: '#ff8a2a' },
+  komur: { ad: 'Kömür Golemi', lv: 38, bi: 5, hp: 2.3, atk: 1.75, spd: 2.8, xp: 2.1, r: 0.78, sp: '#ff7a24', sr: 9, ss: .26, ez: { r: 3.3, w: 1.05, c: '#ff5a1c' } },
+  alev: { ad: 'Alev Ruhu', lv: 40, bi: 5, hp: 1.35, atk: 1.7, spd: 4.4, xp: 1.6, r: 0.42, sp: '#ff8a26', sr: 26, ss: .5, uz: { r: 10, c: '#ff7a1c', s: .26, sp: 13, y: 2.2, b: 2.2 } },
   evren: { ad: 'Kara Evren', lv: 41, bi: 5, hp: 2.3, atk: 1.9, spd: 4.6, xp: 2.4, r: 0.33, sp: '#ff5a1c' }
 };
-const MOBS_BY = [[], ['kurt', 'domuz', 'haydut'], ['cin', 'kutuk', 'sigin'], ['engerek', 'yelkusu', 'tasbebek'], ['karakon', 'buzkurdu', 'ayi'], ['kormos', 'tazi', 'evren']];
+const MOBS_BY = [[], ['kurt', 'domuz', 'haydut'], ['cin', 'kutuk', 'sigin'], ['engerek', 'yelkusu', 'tasbebek'], ['karakon', 'buzcuk', 'buzkurdu', 'buzkaya', 'ayi'], ['kormos', 'kivilcim', 'tazi', 'komur', 'alev', 'evren']];
+/** sürüye karışan ikinci tür: yakından vuranların arkasında uzaktan vuran durur */
+const MOBES = { kutuk: 'cin', ayi: 'buzcuk', buzkaya: 'buzcuk', komur: 'kivilcim', tazi: 'kivilcim', evren: 'alev' };
 const BOSS = {
   tepegoz: { ad: 'Tepegöz', un: 'Bozkırın Tek Gözlü Belası', bi: 1, sc: 4.2 },
   sahmeran: { ad: 'Şahmeran', un: 'Yılanların Şahı', bi: 3, sc: 4 },
@@ -130,7 +138,7 @@ const xpNeed = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .07 + Ma
 /* Güç, canavar ve eşya hesabı 1-100 arası "iç seviye" ile yürür (S.lvl, it.lv, m.lv). Oyuncu ise 1-1000 arası seviyeyi görür (S.sv).
    Aradaki eğri: her görünen seviye gücü biraz artırır, ortalama onu bir iç seviye eder.
    Tempo saatle tanımlı: günde bir buçuk saat oynayan ilk gün 85, ilk ay 360, üçüncü ay 550 dolayına gelir; 1000 bir yılı aşar. */
-const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 1800, SVK = 2.826, XPDK = 50;
+const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 2050, SVK = 2.826, XPDK = 50;
 const icL = sv => 1 + (LVEN - 1) * Math.pow((clamp(sv, 1, SVEN) - 1) / (SVEN - 1), 1 / SVU), icS = sv => Math.floor(icL(sv) + 1e-6);
 /** iç seviyenin görünen karşılığı: o iç seviyeye ilk erişilen basamak */
 const sev = l => l <= 1 ? 1 : Math.min(SVEN, Math.ceil(1 + (SVEN - 1) * Math.pow((l - 1) / (LVEN - 1), SVU) - 1e-6));
@@ -142,7 +150,7 @@ const icDk = l => 60 * SVT * (Math.pow((l + 1) / LVEN, SVK) - Math.pow(l / LVEN,
 const dkXp = (l, m) => mobXp(l) * XPDK * m, svNeed = sv => Math.round(svDk(Math.min(sv, SVEN - 1)) * XPDK * mobXp(icL(sv)));
 /** 45. iç seviyeden sonra bütün dünya oyuncuyla birlikte yükselir: her bölgenin canavarı ona denk olur */
 const GOKB = 46, gokLv = (lv, h = 0) => { const l = G.S?.lvl || 1; return l < GOKB ? lv : Math.max(lv, l - 3 + Math.floor(h * 4)); };
-const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .12), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .6), mobXp = lv => (9 + 5.6 * lv + .42 * lv * lv) * (1 + clamp((lv - 4) / 14, 0, 1) * .95);
+const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .22), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .85), mobXp = lv => (9 + 5.6 * lv + .42 * lv * lv) * (1 + clamp((lv - 4) / 14, 0, 1) * .95);
 const baseAtk = lv => 11 + 3.7 * lv + .1 * lv * lv, baseHp = lv => 120 + 27 * lv + .9 * lv * lv, baseDef = lv => 3 + 1.4 * lv;
 /* boss canları süreyle tanımlı: orta kuşamlı bir oyuncunun saniyelik hasarı ölçüldü, can onun katı.
    vurK: becerilerle birlikte saniyede kaç saldırı gücü vurulduğu */
@@ -150,9 +158,9 @@ const nakG = l => baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3, vurK = l => 3.2 + .08
 const BOSN = { saat: 360, hikaye: 100, ada: 200, tek: 130, zindan: 120 };
 /** ortak bossta payların toplamı: kalabalık arttıkça boss da dayanır (iki kişi 1,3, dört kişi 1,7, on kişi 2,5 kat hızlı) */
 const PAYU = 2.5, payTop = L => { let t = 0; for (const f of L) if (f > 0) t += Math.pow(f, PAYU); return Math.pow(t, 1 / PAYU); };
-const upRate = u => [1, 1, 1, .85, .74, .63, .52, .41, .3][u] ?? .25, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((31 + it.lv * 11) * (1 + it.up * .9) * (1 + it.ra * .5) * (1 + it.lv / 30));
+const upRate = u => [1, 1, 1, .8, .68, .56, .45, .34, .23][u] ?? .2, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((36 + it.lv * 12.6) * (1 + it.up * .9) * (1 + it.ra * .5) * (1 + it.lv / 30) * Yar.ucuz());
 /* Örs çubuğu: tutmayan her vuruş bir göz doldurur, dolu çubukta sıradaki vuruş kesin tutar. CUB: o basamakta en çok kaç vuruş gerekir */
-const CUB = [1, 1, 1, 2, 3, 4, 5, 6, 8], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : upRate(it.up), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
+const CUB = [1, 1, 1, 2, 3, 5, 6, 8, 11], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : Math.min(1, upRate(it.up) + Yar.ors()), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
 /* nadirliğin güce katkısı: kızıl eşya ancak üç gökselin birleşmesinden doğar */
 const RAG = [1, 1.28, 1.56, 1.84, 2.12, 2.8];
 const itemPow = it => (5 + it.lv * 2.3) * RAG[clamp(it.ra | 0, 0, 5)] * (1 + it.up * .13) * (it.kb || 1);

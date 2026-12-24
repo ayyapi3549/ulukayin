@@ -87,7 +87,7 @@ const Haber = {
   sayfa() { const S = $('#sis'); S.replaceChildren(...this.L.map(h => this.p(h))); if (!this.L.length) { const p = document.createElement('p'); p.className = 'bosh'; p.textContent = 'Henüz haber yok. Biri değerli bir eşya düşürünce ya da üretince burada adıyla yazar.'; S.append(p); } S.scrollTop = 1e6; },
 
   /* ---- yukarıdaki kayan yazı ---- */
-  musait() { const c = document.body.classList; return !UI.cur && !Cine.on && !document.hidden && $('#egg').hidden && !c.contains('shn') && !c.contains('gecis') && !c.contains('kns') && !c.contains('srm') && !c.contains('sohb') && !c.contains('bilh'); },
+  musait() { const c = document.body.classList; return !UI.cur && !Cine.on && !document.hidden && $('#egg').hidden && !c.contains('shn') && !c.contains('fot') && !c.contains('gecis') && !c.contains('kns') && !c.contains('srm') && !c.contains('sohb') && !c.contains('bilh'); },
   sustur() { this.Q.length = 0; this.an?.cancel(); this.an = null; this.h = null; const e = $('#kay'); if (e) e.hidden = true; },
   oyna(h) {
     const e = $('#kay'), s = e.firstChild; s.replaceChildren(); this.dok_(s, h); if (h.r > 1 && h.t !== 'n' && h.t !== 'w' && h.t !== 'ul' && h.t !== 's') { const q = document.createElement('small'); q.textContent = RAR[h.r].ad; s.append(' ', q); } e.style.setProperty('--rc', this.renk(h)); e.hidden = false; this.h = h;

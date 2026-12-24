@@ -48,10 +48,10 @@ const Main = {
     requestAnimationFrame(q => this.loop(q)); if (t - this.last < Pil.ara(t)) return; const real = Math.min(.25, (t - this.last) / 1000); this.last = t; if (real <= 0) return; let dt = Math.min(.05, real); try { this.step(dt, real); } catch (e) { if (!this.er || this.er < 5) { this.er = (this.er || 0) + 1; console.error(e); } } if (!Serin.on) Uyum.adim(real); Supur.adim(real); if (G.started && !Cine.on) Derle.bos(real);
   },
   step(dt, real) {
-    const dt0 = dt; if (Fx.slow > 0) { Fx.slow -= dt; dt *= .12; } else if (Son.on) dt *= Son.zaman(dt); U.uTime.value += dt; const c = Rn.cam; let pos;
+    const dt0 = dt; if (Fx.slow > 0) { Fx.slow -= dt; dt *= .12; } else if (Son.on) dt *= Son.zaman(dt); if (Foto.on && Foto.don) dt = 0; U.uTime.value += dt; const c = Rn.cam; let pos;
     if (G.started) { Cine.clock(dt); Input.cam(dt); G.step(dt); this.camera(dt0); pos = G.pl.pos; } else { Title.step(dt); pos = Title.p; }
     World.update(dt, c, pos); Fx.pm.uniforms.px.value = Rn.ph / (2 * Math.tan(c.fov * PI / 360)); Fx.update(dt); Rn.hurt = Math.max(0, Rn.hurt - dt * 1.5);
-    const full = UI.cur && Rn.w < 700 && Rn.h > Rn.w, st = Stage.o && (UI.cur || G.eggOn); Rn.fade = damp(Rn.fade, st ? .42 : 1, 7, real); Rn.kt = clamp((Rn.kt || 0) + real / (Rn.black_ ? .34 : -.8), 0, 1); Rn.kap = Rn.black_ ? 1 - (1 - Rn.kt) ** 2 : Rn.kt * Rn.kt * (3 - 2 * Rn.kt); { const g_ = !!(Rn.black_ || Kapi.on); if (this.gc !== g_) document.body.classList.toggle('gecis', this.gc = g_); } if (Serin.on) { /* serin mod: yalnız hesap */ } else if (!full) Rn.render(dt); else { Rn.r.setRenderTarget(null); Rn.r.setClearColor(0x1a060b, 1); Rn.r.clear(); } if (st) Stage.render(real); if (G.started) UI.frame(dt);
+    const full = UI.cur && Rn.w < 700 && Rn.h > Rn.w || G.eggOn === 2, st = Stage.o && (UI.cur || G.eggOn); Rn.fade = damp(Rn.fade, st ? .42 : 1, 7, real); Rn.kt = clamp((Rn.kt || 0) + real / (Rn.black_ ? .34 : -.8), 0, 1); Rn.kap = Rn.black_ ? 1 - (1 - Rn.kt) ** 2 : Rn.kt * Rn.kt * (3 - 2 * Rn.kt); { const g_ = !!(Rn.black_ || Kapi.on); if (this.gc !== g_) document.body.classList.toggle('gecis', this.gc = g_); } if (Serin.on) { /* serin mod: yalnız hesap */ } else if (!full) Rn.render(dt); else { Rn.r.setRenderTarget(null); Rn.r.setClearColor(0x1a060b, 1); Rn.r.clear(); } if (st) Stage.render(real); if (G.started) UI.frame(dt);
   },
 
   /* ---------- kamera: kamera.js ---------- */
@@ -69,7 +69,7 @@ const Cine = {
   },
   step(dt) { this.t += dt; const k = clamp(this.t / this.D, 0, 1), e = k * k * k * (k * (k * 6 - 15) + 10), c = Rn.cam; this.cp.getPoint(e, c.position); const g = walkH(c.position.x, c.position.z) + .5; if (c.position.y < g) c.position.y = g; this.ct.getPoint(e, _v); c.lookAt(_v); Main.fov(Rn.h > Rn.w ? 68 : 55, 0, dt); if (this.el) { const i = Math.min(2, Math.floor(this.t / this.D * 3.05)); if (i !== this.si) { this.si = i; const p = $('p', this.el); p.textContent = this.say[i]; p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; } } if (k >= 1) this.end(); },
   /** giriş gündüz geçer; bitince gök, dünyanın ortak saatine doğru hızla döner */
-  clock(dt) { if (this.on || World.force === undefined) return; World.force = undefined; const r = World.timeNow(); this.ck ??= .17; if (G.S && G.S.q < 3 && G.S.lvl < 5) { if (this.ck < .24) this.ck += dt / 1080; World.force = this.ck; return; } this.ck += dt * .05; if (this.ck >= (r < .17 ? r + 1 : r)) { this.ck = undefined; return; } World.force = this.ck % 1; },
+  clock(dt) { if (this.on || Foto.on || World.force === undefined) return; World.force = undefined; const r = World.timeNow(); this.ck ??= .17; if (G.S && G.S.q < 3 && G.S.lvl < 5) { if (this.ck < .24) this.ck += dt / 1080; World.force = this.ck; return; } this.ck += dt * .05; if (this.ck >= (r < .17 ? r + 1 : r)) { this.ck = undefined; return; } World.force = this.ck % 1; },
   end() { if (!this.on) return; this.on = 0; this.ck = .17; this.el?.remove(); this.el = null; G.cam.snap = 1; $('#hud').hidden = false; if (this.long) { UI.dirty = 1; UI.region(BIO[0]); setTimeout(() => G.Q && UI.questNew(G.Q), 2600); if (Input.touch || matchMedia('(pointer:coarse)').matches) setTimeout(() => !UI.cur && UI.toast('Solda yürü, sağda bak. “Oto” senin yerine oynar', 'ipuc'), 6200); else setTimeout(() => UI.toast('WASD ile yürü, F ile saldır, X ile otoya geç'), 6200); } }
 };
 

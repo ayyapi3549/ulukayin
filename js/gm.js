@@ -57,15 +57,15 @@ const Gm = {
     if (!D || D.v !== 1 || !Number.isFinite(D.t) || D.t > Date.now() + 1728e5) return 0; if (!this.d || D.t > this.d.t) this.koy(D, { j: h.j, s: h.s }); return D.t;
   },
   koy(D, ham) {
-    for (const k of ['du', 'ar', 'kd', 'cz']) if (!Array.isArray(D[k])) D[k] = []; this.d = D; this.ham = ham; this.ls('gmd', JSON.stringify(ham)); const n = Date.now(), g = this.gorulen();
+    for (const k of ['du', 'ar', 'kd', 'cz', 'ar2', 'kd2']) if (!Array.isArray(D[k])) D[k] = []; this.d = D; this.ham = ham; this.ls('gmd', JSON.stringify(ham)); const n = Date.now(), g = this.gorulen();
     const yeni = (k, f) => { if (!g.includes(k)) { g.push(k); f(); } };
     for (const q of D.du) if (q.b > n && (!q.u || q.u === this.ben)) yeni(q.i, () => this.sor.push([q.u ? 'Yönetimden sana' : 'Duyuru', q.m])); if (D.or?.b > n) yeni(D.or.i, () => this.sor.push([this.oranAd(), 'Bitiş ' + gmSaat(D.or.b)]));
-    for (const q of D.ar) if (this.benim(q)) yeni(q.i, () => this.sor.push(['Yönetimden armağan', 'Menüde Armağan sayfasında seni bekliyor'])); this.ls('gmg', JSON.stringify(g.slice(-80))); Ortak.yasakla(!!this.ceza(this.ben, 'at')); for (const q of [...Net.peers.values()]) this.ele(q.id); UI.dirty = 1; if (UI.cur === 'gm') UI.redraw(1);
+    for (const q of [...D.ar, ...D.ar2]) if (this.benim(q)) yeni(q.i, () => this.sor.push(['Yönetimden armağan', 'Menüde Armağan sayfasında seni bekliyor'])); this.ls('gmg', JSON.stringify(g.slice(-80))); Ortak.yasakla(!!this.ceza(this.ben, 'at')); for (const q of [...Net.peers.values()]) this.ele(q.id); UI.dirty = 1; if (UI.cur === 'gm') UI.redraw(1);
   },
   gorulen() { try { const a = JSON.parse(this.ls('gmg') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
   /** defteri değiştirir, imzalar, yollar */
   async yaz(f, ok) {
-    if (!this.key) return false; const n = Date.now(), D = JSON.parse(JSON.stringify(this.d || { v: 1 })); D.v = 1; for (const k of ['du', 'ar', 'kd', 'cz']) D[k] = (D[k] || []).filter(q => q.b > n); if (!(D.or?.b > n)) delete D.or; if (D.et && (D.et.t + ESUR) * 1000 < n) delete D.et;
+    if (!this.key) return false; const n = Date.now(), D = JSON.parse(JSON.stringify(this.d || { v: 1 })); D.v = 1; for (const k of ['du', 'ar', 'kd', 'cz', 'ar2', 'kd2']) D[k] = (D[k] || []).filter(q => q.b > n); if (!(D.or?.b > n)) delete D.or; if (D.et && (D.et.t + ESUR) * 1000 < n) delete D.et;
     f(D); D.t = Math.max(n, (this.d?.t || 0) + 1); const j = JSON.stringify(D); if (j.length > 15000) { UI.toast('Süren işler çok fazla. Önce eskilerden birkaçını kaldır', 'warn'); return false; }
     const h = { j, s: await this.imza(j) }; this.koy(D, h); const k = await Ortak.gmYolla(h); for (const b of Ortak.bag) if (b.acik) { b.gt = D.t; b.gy = D.t; } UI.toast(k ? ok : ok + '. Bağlantı gelince herkese ulaşır', 'good'); return true;
   },
@@ -78,10 +78,10 @@ const Gm = {
   /* ---- armağan ---- */
   get al_() { const S = G.S; return Array.isArray(S.gma) ? S.gma : (S.gma = []); },
   benim(q) { return q.b > Date.now() && (!q.u || q.u === this.ben) && !(G.S && this.al_.includes(q.i)); },
-  bekleyen() { return this.d && G.S ? this.d.ar.filter(q => this.benim(q)) : []; },
+  bekleyen() { return this.d && G.S ? [...this.d.ar, ...this.d.ar2].filter(q => this.benim(q)) : []; },
   al(i) { const q = this.bekleyen().find(x => x.i === i); if (!q) return 0; this.al_.push(i); if (this.al_.length > 120) this.al_.shift(); Arma.ver(q.L, q.m || 'Yönetimin armağanı'); return 1; },
   async ozet(k) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', gmY('kod|' + gmTr(k))))].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); },
-  async kod(v) { if (!this.var || !this.d) return null; const h = await this.ozet(v), q = this.d.kd.find(x => x.h === h); if (!q) return null; if (q.b < Date.now()) return 'Bu kodun süresi dolmuş.'; if (this.al_.includes(q.i)) return 'Bu kodu daha önce kullandın.'; this.al_.push(q.i); Arma.ver(q.L, 'Armağan kodu açıldı'); return ''; },
+  async kod(v) { if (!this.var || !this.d) return null; const h = await this.ozet(v), q = [...this.d.kd, ...this.d.kd2].find(x => x.h === h); if (!q) return null; if (q.b < Date.now()) return 'Bu kodun süresi dolmuş.'; if (this.al_.includes(q.i)) return 'Bu kodu daha önce kullandın.'; this.al_.push(q.i); Arma.ver(q.L, 'Armağan kodu açıldı'); return ''; },
 
   /* ---- her karede ---- */
   adim(dt) {
@@ -97,7 +97,7 @@ const Gm = {
 {
   const cp = Dukkan.carp; Dukkan.carp = function (k) { return cp.call(this, k) * Gm.oran(k); };
   const dn = Gan.dene; Gan.dene = function (t, o, ...a) { return dn.call(this, t, o * Gm.oran('ds'), ...a); };
-  const kl = G.killed; G.killed = function (m) { const r = kl.call(this, m), k = Gm.oran('ds'); if (k > 1 && !m.kule && !m.el && rnd() < .15 * (k - 1)) this.drop([66, 27, 6, 1, 0], m.lv, m.pos); return r; };
+  const kl = G.killed; G.killed = function (m) { const r = kl.call(this, m), k = Gm.oran('ds'); if (k > 1 && !m.kule && !m.el && rnd() < .15 * (k - 1)) this.drop([70, 25.4, 4.1, .5, 0], m.lv, m.pos); return r; };
   /* yönetimin başlattığı etkinlik, saatli etkinliğin yerine geçer */
   const an = Etk.an, tu = Etk.tur, li = Etk.liste; Etk.tur = e => e >= 4e6 ? (Gm.d?.et?.e === e ? Gm.d.et.k : ESIRA[0]) : tu(e);
   Etk.an = function (t = Date.now() / 1000) { const q = Gm.d?.et; if (q && ETUR[q.k] && t >= q.t && t < q.t + ESUR) return { e: q.e, k: q.k, canli: true, kal: q.t + ESUR - t }; return an.call(this, t); };
@@ -109,7 +109,7 @@ const Gm = {
   /* armağanlar */
   const is = Arma.isik, to = Arma.topla, sh = Menu.is.hediye, bd = PAN.hediye.body, af = PAN.hediye.after; Arma.isik = function () { return Gm.bekleyen().length > 0 || is.call(this); }; Menu.is.hediye = () => { const n = Gm.bekleyen().length; return n ? [[n > 1 ? 'Yönetimden ' + n + ' armağan geldi' : 'Yönetimden armağan geldi', 'arma', '[data-a=gmal]'], ...sh()] : sh(); };
   Arma.topla = function () { let n = 0; const b = UI.banner; UI.banner = () => { }; try { for (const q of Gm.bekleyen()) n += Gm.al(q.i); } finally { UI.banner = b; } return n + to.call(this); };
-  PAN.hediye.body = function (U_) { const h = bd.call(this, U_); return U_.tab !== 'arma' ? h : Gm.bekleyen().map(q => `<div class="det gmh"><h4>${ic('gm')} Yönetimden armağan</h4>${q.m ? `<p>${esc(q.m)}</p>` : ''}<div class="arm">${armK(q.L)}</div><div class="row"><button class="btn gold" data-a="gmal" data-v="${esc(q.i)}">Al</button></div></div>`).join('') + h; };
+  PAN.hediye.body = function (U_) { const h = bd.call(this, U_); return U_.tab !== 'arma' ? h : Gm.bekleyen().map(q => `<div class="det gmh"><h4>${ic('gm')} Yönetimden armağan</h4>${q.m ? `<p>${esc(q.m)}</p>` : ''}${Hed.liste(q.L)}<div class="row"><button class="btn gold" data-a="gmal" data-v="${esc(q.i)}">Al</button></div></div>`).join('') + h; };
   PAN.hediye.after = function (U_, b) { af.call(this, U_, b); const f = $('.pkod', b); if (f) f.onsubmit = async e => { e.preventDefault(); const v = $('input', f).value; if (!v.trim()) return; const r = await Gm.kod(v), m = r === null ? Arma.kod(v) : r; U_.st.km = m || 'Kod açıldı, armağanların çantanda.'; if (UI.cur === 'hediye') UI.redraw(1); }; };
   /* bugün sayfasında duyuru ve artış */
   const bs = Bugun.sayfa; Bugun.sayfa = function () { const n = Date.now(), D = Gm.d, L = D ? D.du.filter(q => q.b > n && (!q.u || q.u === Gm.ben)) : [], o = D?.or?.b > n; return (o ? `<div class="gmd"><i>${ic('up')}</i><span><b>${Gm.oranAd()}</b><small>Bitiş ${gmSaat(D.or.b)}</small></span></div>` : '') + L.slice(-3).reverse().map(q => `<div class="gmd"><i>${ic('gm')}</i><span><b>${q.u ? 'Yönetimden sana' : 'Duyuru'}</b><small>${esc(q.m)}</small></span></div>`).join('') + bs.call(this); };
@@ -126,9 +126,9 @@ const Gm = {
 const gmCip = (a, L, s, x = '') => `<div class="sug" role="group" ${x}>${L.map(([k, t]) => `<button type="button" data-a="gmf" data-v="${a}:${k}" aria-pressed="${String(s) === String(k)}">${t}</button>`).join('')}</div>`;
 const gmListe = L => L.map(([t, v]) => odAd([t, v])).join(', ');
 PAN.gm = {
-  ad: 'GM paneli', get tabs() { return Gm.key ? [['yay', 'Yayın'], ['arm', 'Armağan'], ['kisi', 'Oyuncular'], ['dene', 'Deneme']] : undefined; },
+  ad: 'GM paneli', get tabs() { if (!Gm.key) return undefined; const L = [['yay', 'Yayın'], ['arm', 'Armağan'], ['kisi', 'Oyuncular']], g = ['dene', 'Güçler']; return Gm.mod ? [g, ...L] : [...L, g]; /* GM kahramanında ilk açılan sekme: tam donanım ve görevleri bitirme */ },
   body(U_) {
-    const F = Gm.f, n = Date.now(), D = Gm.d || { du: [], ar: [], kd: [], cz: [] }, t = U_.tab || 'yay';
+    const F = Gm.f, n = Date.now(), D = Gm.d || { du: [], ar: [], kd: [], cz: [], ar2: [], kd2: [] }, t = U_.tab || 'yay';
     if (!Gm.key) return `<div class="gmg">${ic('gm')}<h3>Yönetici girişi</h3><p>Sana verilen 25 haneli kodu yaz. Bir kez girmen yeter, bu cihaz hatırlar.</p><form class="nform gmform"><input maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" aria-label="Yönetici kodu" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="btn gold" ${F.ara ? 'disabled' : ''}>${F.ara ? 'Bakılıyor…' : 'Gir'}</button></form>${F.hata ? `<p class="yet" role="alert">${esc(F.hata)}</p>` : ''}</div>`;
     const bag = `<p class="gmb ${Ortak.durum === 'acik' ? 'on' : ''}">${Ortak.durum === 'acik' ? 'Bağlı. Komutların bütün dünyalardaki oyunculara gider.' : 'Bağlanıyor. Komutların bağlantı gelince gider.'}</p>`;
     if (t === 'yay') {
@@ -140,9 +140,10 @@ ${du.length ? `<h3>Yayındaki duyurular</h3><div class="gml">${du.map(q => `<div
     }
     if (t === 'arm') {
       const L = F.L ||= {}, S = F.S ||= [], P = [...Net.peers.values()].map(q => [String(q.id).slice(0, 9), G.others.get(q.id)?.name || 'Oyuncu']); if (F.u && !P.some(q => q[0] === F.u[0])) P.push(F.u); const top = GMK.some(q => L[q[0]]) || S.length;
-      const ar = D.ar.filter(q => q.b > n), kd = D.kd.filter(q => q.b > n);
-      return bag + `<h3>İçinde ne olsun?</h3><div class="gmk">${GMK.map(([k, a, ad, en]) => `<div class="${L[k] ? 'on' : ''}">${odIc([k])}<b>${a}</b><button data-a="gmk" data-v="${k}:-1" aria-label="${a} azalt" ${L[k] ? '' : 'disabled'}>−</button><output>${fmt(L[k] || 0)}</output><button data-a="gmk" data-v="${k}:1" aria-label="${a} artır">+</button></div>`).join('')}</div>
-<label class="gms"><span>Görünüş ekle</span><select data-g="sus" aria-label="Görünüş ekle"><option value="">Seç</option>${Object.keys(SUS).map(k => `<optgroup label="${SUST[k] || k}">${SUS[k].map(x => `<option value="${k}:${x.k}">${esc(x.ad)}</option>`).join('')}</optgroup>`).join('')}</select></label>${S.length ? `<div class="sug">${S.map((q, i) => `<button data-a="gmsus" data-v="${i}" aria-label="${esc(odAd(q))} çıkar">${esc(odAd(q))} ✕</button>`).join('')}</div>` : ''}
+      const ar = [...D.ar, ...D.ar2].filter(q => q.b > n), kd = [...D.kd, ...D.kd2].filter(q => q.b > n), kes = GMK.filter(q => L[q[0]]).map(q => [q[0], L[q[0]]]), Q = [...kes, ...S], al = HedV.alan();
+      return bag + `<h3>İçinde ne olsun?</h3><div class="hdy">${HTR.map(([k, a, i]) => `<button data-a="gmver" data-v="${k}">${ic(i)}<b>${a}</b></button>`).join('')}</div>
+<div class="gmk">${GMK.map(([k, a, ad, en]) => `<div class="${L[k] ? 'on' : ''}"><img alt="" src="${HRS[k]}"><b>${a}<small>${HNE[k] || ''}</small></b><button data-a="gmk" data-v="${k}:-1" aria-label="${a} azalt" ${L[k] ? '' : 'disabled'}>−</button><output>${fmt(L[k] || 0)}</output><button data-a="gmk" data-v="${k}:1" aria-label="${a} artır">+</button></div>`).join('')}</div>
+<h3>Gidecekler <small>${Q.length}</small></h3>${Q.length ? Hed.sinifla(al.c, () => Hed.liste(Q, al.sv, (q, j) => `<button class="btn sec" data-a="${j < kes.length ? 'gmsif' : 'gmsus'}" data-v="${j < kes.length ? q[0] : j - kes.length}" aria-label="${esc(odAd(q))} çıkar">Çıkar</button>`)) : '<p class="note">Yukarıdan bir bölüme dokun. Resmi ve özellikleri görüp seçersin.</p>'}
 <h3>Kime?</h3><div class="sug" role="group"><button data-a="gmu" data-v="" aria-pressed="${!F.u}">Herkese</button>${P.map(([u, a]) => `<button data-a="gmu" data-v="${esc(u + ':' + a)}" aria-pressed="${F.u?.[0] === u}">${esc(a)}</button>`).join('')}</div><input class="gmm" data-g="am" maxlength="60" placeholder="Not (istersen)" aria-label="Armağan notu" value="${esc(F.am || '')}">${gmCip('ag', GMG, F.ag || 7)}<p class="note">Bu süre içinde oyuna giren herkes bir kez alabilir.</p><div class="row"><button class="btn gold" data-a="gmar" ${top ? '' : 'disabled'}>Armağanı gönder</button></div>
 <h3>Ya da kod yap</h3><p class="note">Yukarıda seçtiklerin koda konur. Kodu istediğin yerde paylaş.</p><div class="nform"><input class="gmm" data-g="kd" maxlength="16" placeholder="Örnek: BAHAR27" aria-label="Kod" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(F.kd || '')}"><button class="btn sec" data-a="gmkd" ${top ? '' : 'disabled'}>Kodu aç</button></div>
 ${ar.length || kd.length ? `<h3>Açık armağanlar</h3><div class="gml">${ar.map(q => `<div><span><b>${q.u ? esc(q.n || 'Oyuncu') : 'Herkese'}: ${esc(gmListe(q.L))}</b><small>Bitiş ${gmSaat(q.b)}</small></span><button class="btn sec" data-a="gmsil" data-v="ar:${q.i}">Kaldır</button></div>`).join('')}${kd.map(q => `<div><span><b>${esc(Gm.kodAd(q.i))}: ${esc(gmListe(q.L))}</b><small>Bitiş ${gmSaat(q.b)}</small></span><button class="btn sec" data-a="gmsil" data-v="kd:${q.i}">Kapat</button></div>`).join('')}</div>` : ''}`;
@@ -164,7 +165,7 @@ ${cz.length ? `<h3>Süren cezalar</h3><div class="gml">${cz.map(q => `<div><span
 <h3>Nevruz şenliği</h3>${sg([[0, 'Kapalı'], [1, '1. gün'], [4, '4. gün'], [7, '7. gün'], [11, 'Son gün']].map(([v, t]) => B('nvz', v, t, (Gm.nvz || 0) === v)))}<p class="note">Mart gelmeden denemek için. Yalnız GM kahramanında görünür.</p><h3>Gün</h3>${sg([['', 'Kendi saati'], [.06, 'Sabah'], [.36, 'Öğle'], [.66, 'Akşam'], [.86, 'Gece']].map(([v, t]) => B('gun', v, t, v === '' ? f === undefined : f === v)))}<h3>Hava</h3>${sg([['', 'Kendi hâli'], ['acik', 'Açık'], ...Object.keys(HAVT).map(k => [k, HAVT[k].ad])].map(([v, t]) => B('hava', v, t, (Hava.zor || '') === v)))}` + cik;
   },
   after(U_, b) {
-    for (const e of $$('[data-g]', b)) { if (e.tagName === 'SELECT') e.onchange = () => { const [t, k] = e.value.split(':'); if (k && !Gm.f.S.some(q => q[0] === t && q[1] === k)) Gm.f.S.push([t, k]); UI.redraw(1); }; else e.oninput = () => { Gm.f[e.dataset.g] = e.value; }; }
+    for (const e of $$('[data-g]', b)) { e.oninput = () => { Gm.f[e.dataset.g] = e.value; }; }
     const f = $('.gmform', b); if (f) f.onsubmit = async e => { e.preventDefault(); const v = $('input', f).value; if (!v.trim() || Gm.f.ara) return; Gm.f.ara = 1; Gm.f.hata = ''; UI.redraw(1); await wait(30); Gm.f.hata = await Gm.gir(v); Gm.f.ara = 0; if (!Gm.f.hata) { UI.toast('Hoş geldin, yönetici', 'good'); Snd.fx('rare'); } if (UI.cur === 'gm') UI.open('gm'); };
   }
 };
@@ -175,11 +176,11 @@ Object.assign(ACT, {
   async gmdu() { const m = str(Gm.f.m, 160).trim(); if (m.length < 2) { UI.toast('Önce duyuruyu yaz'); return; } if (await Gm.yaz(D => { D.du.push({ i: gmId(), m, b: Date.now() + (Gm.f.ds || 180) * 6e4 }); if (D.du.length > 12) D.du.shift(); }, 'Duyuru gönderildi')) Gm.f.m = ''; UI.redraw(1); },
   async gmor() { const o = Gm.f.o || { xp: 1 }, k = Gm.f.ok || 2; if (!GMO.some(([q]) => o[q])) { UI.toast('Neyin artacağını seç'); return; } await Gm.yaz(D => { D.or = { i: gmId(), b: Date.now() + (Gm.f.os || 60) * 6e4 }; for (const [q] of GMO) if (o[q]) D.or[q] = k; }, 'Artış başladı'); UI.redraw(1); },
   async gmet() { const k = Gm.f.ek || 'yaris', t = Math.floor(Date.now() / 1000); await Gm.yaz(D => { D.et = { k, t, e: 4e6 + Math.floor(t / 10) % 1e6 }; }, ETUR[k].ad + ' başladı'); UI.redraw(1); },
-  async gmsil(v) { const [k, i] = v.includes(':') ? gmBol(v) : [v]; await Gm.yaz(D => { if (i) D[k] = D[k].filter(q => q.i !== i); else delete D[k]; }, k === 'cz' ? 'Ceza kalktı' : 'Bitirildi'); UI.redraw(1); },
-  gmk(v) { const [k, y] = gmBol(v), q = GMK.find(x => x[0] === k), L = Gm.f.L ||= {}, c = L[k] || 0, ad = c >= q[2] * 10 ? q[2] * 10 : c >= q[2] * 5 ? q[2] * 5 : q[2]; L[k] = clamp(c + (+y > 0 ? ad : -(c > q[2] * 10 ? q[2] * 10 : c > q[2] * 5 ? q[2] * 5 : q[2])), 0, q[3]); UI.redraw(1); }, gmsus(i) { Gm.f.S.splice(+i, 1); UI.redraw(1); },
+  async gmsil(v) { const [k, i] = v.includes(':') ? gmBol(v) : [v]; await Gm.yaz(D => { if (i) for (const z of [k, k + '2']) { if (D[z]) D[z] = D[z].filter(q => q.i !== i); } else delete D[k]; }, k === 'cz' ? 'Ceza kalktı' : 'Bitirildi'); UI.redraw(1); },
+  gmk(v) { const [k, y] = gmBol(v), q = GMK.find(x => x[0] === k), L = Gm.f.L ||= {}, c = L[k] || 0, ad = c >= q[2] * 10 ? q[2] * 10 : c >= q[2] * 5 ? q[2] * 5 : q[2]; L[k] = clamp(c + (+y > 0 ? ad : -(c > q[2] * 10 ? q[2] * 10 : c > q[2] * 5 ? q[2] * 5 : q[2])), 0, q[3]); UI.redraw(1); }, gmsus(i) { Gm.f.S.splice(+i, 1); UI.redraw(UI.cur !== 'gmver'); }, gmsif(k) { delete Gm.f.L[k]; UI.redraw(1); },
   gmu(v) { Gm.f.u = v ? gmBol(v) : null; UI.redraw(1); }, gmarm(v) { Gm.f.u = gmBol(v); UI.open('gm', 'arm'); },
-  async gmar() { const L = gmSepet(); if (!L.length) return; const u = Gm.f.u, m = str(Gm.f.am, 60).trim(); if (await Gm.yaz(D => { D.ar.push({ i: gmId(), L, m, b: Date.now() + (Gm.f.ag || 7) * 864e5, ...(u ? { u: u[0], n: u[1] } : {}) }); }, u ? u[1] + ' için armağan yola çıktı' : 'Armağan herkese gönderildi')) { Gm.f.L = {}; Gm.f.S = []; Gm.f.am = ''; } UI.redraw(1); },
-  async gmkd() { const L = gmSepet(), k = gmTr(Gm.f.kd || ''); if (!L.length) return; if (k.length < 4) { UI.toast('Kod en az 4 harf olsun'); return; } const i = gmId(), h = await Gm.ozet(k); if (await Gm.yaz(D => { D.kd = D.kd.filter(q => q.h !== h); D.kd.push({ i, h, L, b: Date.now() + (Gm.f.ag || 7) * 864e5 }); }, k + ' kodu açıldı')) { try { Gm.ls('gmk', JSON.stringify({ ...JSON.parse(Gm.ls('gmk') || '{}'), [i]: k })); } catch (e) { } Gm.f.L = {}; Gm.f.S = []; Gm.f.kd = ''; } UI.redraw(1); },
+  async gmar() { const L = gmSepet(); if (!L.length) return; const u = Gm.f.u, m = str(Gm.f.am, 60).trim(); if (await Gm.yaz(D => { (L.some(([t]) => HYT.has(t)) ? D.ar2 : D.ar).push({ i: gmId(), L, m, b: Date.now() + (Gm.f.ag || 7) * 864e5, ...(u ? { u: u[0], n: u[1] } : {}) }); }, u ? u[1] + ' için armağan yola çıktı' : 'Armağan herkese gönderildi')) { Gm.f.L = {}; Gm.f.S = []; Gm.f.am = ''; } UI.redraw(1); },
+  async gmkd() { const L = gmSepet(), k = gmTr(Gm.f.kd || ''); if (!L.length) return; if (k.length < 4) { UI.toast('Kod en az 4 harf olsun'); return; } const i = gmId(), h = await Gm.ozet(k); if (await Gm.yaz(D => { for (const z of ['kd', 'kd2']) D[z] = D[z].filter(q => q.h !== h); (L.some(([t]) => HYT.has(t)) ? D.kd2 : D.kd).push({ i, h, L, b: Date.now() + (Gm.f.ag || 7) * 864e5 }); }, k + ' kodu açıldı')) { try { Gm.ls('gmk', JSON.stringify({ ...JSON.parse(Gm.ls('gmk') || '{}'), [i]: k })); } catch (e) { } Gm.f.L = {}; Gm.f.S = []; Gm.f.kd = ''; } UI.redraw(1); },
   async gmdn(k) { await ACT.dunya?.(k); if (UI.cur === 'gm') UI.redraw(1); }, gmp(u) { Gm.f.p = Gm.f.p === u ? '' : u; Gm.f.at = ''; UI.redraw(1); }, gmyan(id) { const o = G.others.get(id); if (!o) { UI.toast('Bu oyuncu az önce ayrıldı'); return; } UI.close(); UI.tp(o.pos.x + 1.8, o.pos.z + 1.8); },
   async gmpm(v) { const [u, n] = gmBol(v), m = str(Gm.f.pm, 120).trim(); if (m.length < 2) { UI.toast('Önce mesajı yaz'); return; } if (await Gm.yaz(D => { D.du.push({ i: gmId(), u, n, m, b: Date.now() + 864e5 }); }, n + ' için mesaj gönderildi')) Gm.f.pm = ''; UI.redraw(1); },
   async gmcz(v) { const [s, r] = gmBol(v), [u, n] = gmBol(r); if (s === 'at' && Gm.f.at !== u) { Gm.f.at = u; UI.redraw(1); return; } Gm.f.at = ''; await Gm.yaz(D => { D.cz = D.cz.filter(q => q.u !== u || q.s !== s); D.cz.push({ i: gmId(), u, n, s, b: Date.now() + (Gm.f.cs || 60) * 6e4 }); }, n + (s === 'at' ? ' dünyadan çıkarıldı' : ' susturuldu')); UI.redraw(1); },

@@ -184,7 +184,7 @@ const Destan = {
   yanQ(S) { const y = this.y; if (!y) { S.ar = null; return null; } const a = clamp(S.ar.a | 0, 0, y.L.length - 1), k = y.id + a; if (this.yk !== k) { const [t, m, n, s] = y.L[a]; this.yk = k; this.yq = { t, m: m || undefined, n, s, ad: y.ad, npc: y.k, nd: y.L[a][4], say: '', sz: 1, yn: 1, no: 1 }; } return this.yq; },
   yanBitti() {
     const S = G.S, y = this.y, a = S.ar.a | 0, sn = a >= y.L.length - 1, l = S.lvl, P = G.pl.pos.clone(); S.qp = 0; S.qs = 0; G.addXp(Math.round(dkXp(l, sn ? 9 : 4))); G.gold((60 + l * 22) * (sn ? 2.4 : 1)); Snd.fx('quest');
-    if (sn) { S.qp = S.ar.mp | 0; S.ar = null; (S.arb ||= []).push(y.id); S.dust += 2; G.drop([0, 30, 48, 20, 2], l, P); Fx.pillar(P, 1.6, 14, '#ffe08a', 1.4); UI.banner(y.ad, 'Yan hikâye tamam · +2 düş tozu'); setTimeout(() => this.fis(y.k, y.son), 900); const q0 = S.q; if (q0 < QUESTS.length && S.lvl >= G.qlv() - 1) setTimeout(() => { if (S.q === q0 && !S.ar && !S.qs) this.fis(QUESTS[q0 - 1]?.npc || 'korkut', 'Güçlendin, yol açık. Sıradaki iş: ' + QUESTS[q0].s + '.'); }, 7600); }
+    if (sn) { S.qp = S.ar.mp | 0; S.ar = null; (S.arb ||= []).push(y.id); S.dust += 2; G.drop([0, 36, 49, 14, 1], l, P); Fx.pillar(P, 1.6, 14, '#ffe08a', 1.4); UI.banner(y.ad, 'Yan hikâye tamam · +2 düş tozu'); setTimeout(() => this.fis(y.k, y.son), 900); const q0 = S.q; if (q0 < QUESTS.length && S.lvl >= G.qlv() - 1) setTimeout(() => { if (S.q === q0 && !S.ar && !S.qs) this.fis(QUESTS[q0 - 1]?.npc || 'korkut', 'Güçlendin, yol açık. Sıradaki iş: ' + QUESTS[q0].s + '.'); }, 7600); }
     else { S.ar.a = a + 1; setTimeout(() => this.fis(y.k, y.L[a + 1][4]), 700); } UI.dirty = 1; G.save(1);
   },
   adim(dt) {

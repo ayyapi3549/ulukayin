@@ -20,6 +20,7 @@ const SYF = [
   { k: 'kanat', b: 'kahraman', ad: 'Kanatlar', ic: 'kanat', r: 3, s: [['dolap', 'kanat', 'Kanatlarım', 'kanat'], ['gelis', 'kanat', 'Geliştir', 'up']], c: () => { const L = Dolap.liste('kanat').filter(q => q.k); return L.filter(q => q.sende).length + ' / ' + L.length + ' sende'; } },
   { k: 'binek', b: 'kahraman', ad: 'Binekler', ic: 'horse', r: 4, s: [['dolap', 'binek', 'Bineklerim', 'horse'], ['gelis', 'binek', 'Besle', 'up'], ['yoldas', 'agil', 'Ağıl', 'cit']], c: () => G.S.mount ? (MOUNTS[G.S.mt || 0] || MOUNTS[0]).ad : 'Tulpar bekliyor' },
   { k: 'yoldas', b: 'kahraman', ad: 'Yoldaşlar', ic: 'paw', r: 5, s: [['yoldas', 'pet', 'Yoldaşlarım', 'paw'], ['yoldas', 'gures', 'Güreş', 'claw']], c: () => { const n = G.S.pets.length; return n ? n + ' yoldaş' : 'Henüz yok'; } },
+  { k: 'yardim', b: 'kahraman', ad: 'Yardımcılar', ic: 'aura', r: 38, s: [['yardim', '']], c: () => { const n = Yar.ust().length; return n ? n + ' yardımcı yanında' : 'Omzunda küçük bir ruh'; } },
   { k: 'unvan', b: 'kahraman', ad: 'Unvanlar', ic: 'unvan', r: 6, s: [['unvan', 'gelisim', 'Gelişim', 'up'], ['unvan', 'savas', 'Savaş', 'kilic'], ['unvan', 'etkin', 'Etkinlik', 'etkin'], ['unvan', 'vip', 'VIP', 'unvan'], ['unvan', 'gizli', 'Gizli', 'ghost']], c: () => Unvan.takili()?.ad || 'Takılı değil' },
   { k: 'yurt', b: 'kahraman', ad: 'Yurdum', ic: 'yurt', r: 7, s: [['yurt', 'yurt', 'Yurdum', 'yurt'], ['yurt', 'ocak', 'Ocak', 'meteor'], ['yurt', 'bahce', 'Bahçe', 'cicek'], ['yurt', 'susle', 'Süsle', 'aura']], c: () => Otag.ozet() },
 
@@ -29,6 +30,7 @@ const SYF = [
   { k: 'kule', b: 'macera', ad: 'Gök Kulesi', ic: 'etkin', r: 11, kl: 'kule', s: [['etkin', 'kule']], c: () => Kule.en ? Kule.en + ' / ' + KAT + ' kat' : 'Birinci kata çık' },
   { k: 'meydan', b: 'macera', ad: 'Er Meydanı', ic: 'arena', r: 12, s: [['arena', '']], c: () => Arena.kalan() + ' dövüş hakkın var' },
   { k: 'balik', b: 'macera', ad: 'Balık', ic: 'fish', r: 13, kl: 'balik', s: [['etkin', 'balik']], c: () => 'Her gölün balığı ayrı' },
+  { k: 'foto', b: 'kahraman', ad: 'Fotoğraf', ic: 'foto', r: 37, s: [['foto', '']], c: () => (G.S.ftn | 0) ? (G.S.ftn | 0) + ' fotoğraf çektin' : 'Manzarada poz ver' },
   { k: 'harita', b: 'macera', ad: 'Harita', ic: 'map', r: 14, s: [['harita', '', 'Harita', 'map'], ['kapi', '', 'Gök Kapıları', 'iz']], c: () => ADA.on ? 'Kızıl Ada' : BIO[biomeAt(G.pl.pos.x, G.pl.pos.z)]?.ad || 'Kökova' },
   { k: 'destan', b: 'macera', ad: 'Destan', ic: 'tomar', r: 15, s: [['destan', '']], c: () => { const q = G.Q; return q ? q.ad : 'Bölümleri oku'; } },
 
@@ -51,12 +53,12 @@ const SYF = [
   { k: 'nar', b: 'arm', ad: 'Nardugan', ic: 'gift', r: 29, z: () => Sen.acik(), s: [['hediye', 'nar']], c: () => 'Tombala kartın ' + Math.min(3, Sen.dolu()) + ' / 3' },
   { k: 'nev', b: 'arm', ad: 'Nevruz', ic: 'cicek', r: 30, z: () => Nvz.acik(), s: [['hediye', 'nev']], c: () => 'Çiçek topla, ağaca as' },
   { k: 'yol', b: 'arm', ad: 'Sezon yolu', ic: 'yol', r: 31, s: [['yol', 'yol']], c: () => sezon().ad + ', ' + Dukkan.bas() + '. basamak' },
-  { k: 'dukkan', b: 'arm', ad: 'Dükkân', ic: 'dukkan', r: 32, s: [['dukkan', 'sus', 'Kuşam', 'dolap'], ['dukkan', 'esya', 'Eşya', 'bag'], ['dukkan', 'vip', 'VIP', 'unvan'], ['dukkan', 'ay', 'Ay Kartı', 'gunes'], ['dukkan', 'akce', 'Akçe', 'akce']], c: () => 'VIP ' + Dukkan.vip },
+  { k: 'dukkan', b: 'arm', ad: 'Dükkân', ic: 'dukkan', r: 32, s: [['dukkan', 'sus', 'Kuşam', 'dolap'], ['dukkan', 'esya', 'Eşya', 'bag'], ['dukkan', 'yar', 'Yardımcı', 'paw'], ['dukkan', 'vip', 'VIP', 'unvan'], ['dukkan', 'ay', 'Ay Kartı', 'gunes'], ['dukkan', 'akce', 'Akçe', 'akce']], c: () => 'VIP ' + Dukkan.vip },
   { k: 'yeni', b: 'arm', ad: 'Yenilikler', ic: 'goz', r: 33, s: [['yeni', '']], c: () => SURUM + ' ile gelenler' },
   { k: 'ayar', b: 'arm', ad: 'Ayarlar', ic: 'gear', r: 34, s: [['ayar', '']], c: () => 'Görüntü, ses, kahraman' }
 ];
 /** bölümü olmayan küçük sayfalar hangi rengi alır ve geri oku nereye döner */
-const BOLD = { umay: 'kahraman', tacir: 'arm', korkut: 'dost', armagan: 'dost', tasi: 'arm', tamek: 'arm', guncel: 'arm', gm: 'arm' };
+const BOLD = { umay: 'kahraman', tacir: 'arm', korkut: 'dost', armagan: 'dost', tasi: 'arm', tamek: 'arm', guncel: 'arm', gm: 'arm', gmver: 'arm' };
 const GERI = { umay: 'yoldas', tasi: 'ayar', tamek: 'ayar', guncel: 'ayar', gm: 'ayar', armagan: 'dost' };
 /** eski yerinden taşınan sekmeler */
 const TASIN = { 'bugun:takvim': ['takvim', 'yol'], 'yoldas:binek': ['dolap', 'binek'] };
