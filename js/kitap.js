@@ -23,13 +23,13 @@ const Kitap = {
   sayfalar(g) {
     const d = this.d, S = G.S, L = [];
     if (!g || g === 'yaratik') for (const k in MOB) { const n = d.k[k] || 0, b = this.basamak(n, KTAV); L.push({ k: 'k:' + k, ad: MOB[k].ad, b, n: 4, v: n, h: KTAV[Math.min(3, b)], s: n ? KTS[k] : BIO[MOB[k].bi].ad + '’nda yaşar', im: () => Icon.mob(k), ek: b ? 'Hasar +%' + KTHS[b] : '', lv: MOB[k].lv }); }
-    if (!g || g === 'boss') { for (const k in BOSS) { const n = d.b[k] || 0, b = this.basamak(n, KTBS); L.push({ k: 'b:' + k, ad: BOSS[k].ad, b, n: 3, v: n, h: KTBS[Math.min(2, b)], s: n ? KTS[k] : 'Dünya bossu. ' + BIO[BOSS[k].bi].ad, im: () => Icon.mob(k) }); } for (const q of ADAB) { const n = d.b[q.k] || 0, b = this.basamak(n, KTBS); L.push({ k: 'b:' + q.k, ad: q.ad, b, n: 3, v: n, h: KTBS[Math.min(2, b)], s: q.un, im: () => Icon.mob(q.m), lv: q.lv }); } }
+    if (!g || g === 'boss') { for (const k in BOSS) { const n = d.b[k] || 0, b = this.basamak(n, KTBS); L.push({ k: 'b:' + k, ad: BOSS[k].ad, b, n: 3, v: n, h: KTBS[Math.min(2, b)], s: n ? KTS[k] : 'Öte Âlem’in bossu', im: () => Icon.mob(k) }); } for (const q of ADAB) { const n = d.b[q.k] || 0, b = this.basamak(n, KTBS); L.push({ k: 'b:' + q.k, ad: q.ad, b, n: 3, v: n, h: KTBS[Math.min(2, b)], s: q.un, im: () => Icon.mob(q.m), lv: q.lv }); } }
     if (!g || g === 'esya') for (const s in SLOT) for (let r = 0; r < 6; r++) { const v = (d.e[s] | 0) >> r & 1; L.push({ k: 'e:' + s + r, ad: RAR[r].ad + ' ' + SLOT[s].toLocaleLowerCase('tr'), b: v, n: 1, s: r === 5 ? 'Üç göksel eşyadan doğar' : '', c: RAR[r].c, im: () => Icon.item({ s, ra: r, lv: 10, up: 0, id: r * 7 + 3, n: '' }, S.cls), it: 1 }); }
     if (!g || g === 'yoldas') { MOUNTS.slice(0, YILB).forEach((m, i) => { const v = (S.mount && (S.mts || [0]).includes(i)) || Dukkan.var_('binek', SUS.binek.find(x => x.i === i)?.k); L.push({ k: 'm:' + i, ad: m.ad, b: v ? 1 : 0, n: 1, s: 'Binek', im: () => Icon.mob(m.k) }); }); DON.forEach((m, i) => L.push({ k: 'a:' + i, ad: m.ad + ' at', b: (S.yk?.m || 0) >> i & 1, n: 1, s: 'Yılkıdan tut ya da tay doğsun', c: RAR[m.n].c, im: () => Icon.mob('yb' + i) })); [1, 3, 6, 10, 15].forEach(n => L.push({ k: 'p:' + n, ad: n + ' yoldaş', b: S.pets.length >= n ? 1 : 0, n: 1, v: S.pets.length, h: n, s: 'Umay’a düş anlat', ic: 'paw' })); [1, 4, 8, 12].forEach(n => L.push({ k: 'f:' + n, ad: n + ' tür balık', b: (Balik.tur?.() || 0) >= n ? 1 : 0, n: 1, v: Balik.tur?.() || 0, h: n, s: 'Göl kıyısında olta at', ic: 'balik' })); }
     if (!g || g === 'yer') for (const y of this.yerler()) L.push({ k: 'y:' + y[0], ad: y[1], b: d.y[y[0]] ? 1 : 0, n: 1, s: y[2], ic: y[3] || 'map' });
     return L;
   },
-  yerler: () => [...BIO.map(b => [b.id, b.ad, b.alt]), ['yuva', 'Ulu ağacın tepesi', 'Dalların bittiği yuva', 'rib'], ['kule', 'Dokuz Gök Kulesi', 'Göğe asılı meydan', 'etkin'], ['ada', 'Kızıl Ada', 'Sekiz bossun yurdu', 'ada'], ['zindan', 'Yeraltı Zindanları', 'Üç odalı eski kuyular', 'zindan'], ['goz', 'Dünyanın gözü', 'Güney ucunda, bulutların altında', 'kitap'], ['ustu', 'Bulutların üstü', 'Yüz kırk metre yükseğe uç', 'up']],
+  yerler: () => [...BIO.map(b => [b.id, b.ad, b.alt]), ['yuva', 'Ulu ağacın tepesi', 'Dalların bittiği yuva', 'rib'], ['kule', 'Dokuz Gök Kulesi', 'Göğe asılı meydan', 'etkin'], ['ada', 'Kızıl Ada', 'Sekiz bossun yurdu', 'ada'], ['ote', 'Öte Âlem', 'Efsanevi bossların boyutu', 'boss'], ['zindan', 'Yeraltı Zindanları', 'Üç odalı eski kuyular', 'zindan'], ['goz', 'Dünyanın gözü', 'Güney ucunda, bulutların altında', 'kitap'], ['ustu', 'Bulutların üstü', 'Yüz kırk metre yükseğe uç', 'up']],
   /** kazanılmış ama kitaba işlenmemiş basamaklar */
   bekleyen() { const a = this.d.a; return this.sayfalar().filter(p => p.b > (a[p.k] | 0)); },
   puan() { let n = 0; for (const k in this.d.a) n += this.d.a[k] | 0; return n; },
@@ -39,7 +39,7 @@ const Kitap = {
   isik() { return this.yeni > 0; },
   adim(dt) {
     if ((this.t -= dt) > 0) return; this.t = 2; const P = G.pl.pos, d = this.d, r = Math.hypot(P.x, P.z), y = k => { if (d.y[k]) return; d.y[k] = Date.now(); const q = this.yerler().find(q => q[0] === k); if (this.hz) UI.toast('Kitaba yazıldı: ' + q[1], 'good'); };
-    if (KULE.on) { if (Kule.on) y('kule'); } else if (ZIN.on) y('zindan'); else if (ADA.on) y('ada'); else if (r < W.R - 6) { y(BIO[biomeAt(P.x, P.z)].id); if (r < 26 && P.y > 62) y('yuva'); if (P.y > 140) y('ustu'); } if (G.S.ach?.kaplumbaga) y('goz'); if (G.S.ach?.dalis) y('yuva'); this.hz = 1; const n = this.bekleyen().length; if (n !== this.yeni) { this.yeni = n; UI.dirty = 1; }
+    if (KULE.on) { if (Kule.on) y('kule'); } else if (ZIN.on) y('zindan'); else if (ADA.on) y(OTE.on ? 'ote' : 'ada'); else if (r < W.R - 6) { y(BIO[biomeAt(P.x, P.z)].id); if (r < 26 && P.y > 62) y('yuva'); if (P.y > 140) y('ustu'); } if (G.S.ach?.kaplumbaga) y('goz'); if (G.S.ach?.dalis) y('yuva'); this.hz = 1; const n = this.bekleyen().length; if (n !== this.yeni) { this.yeni = n; UI.dirty = 1; }
   }
 };
 {

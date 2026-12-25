@@ -47,7 +47,7 @@ const Gan = {
   /* ---------- takım ---------- */
   T_: c => TKM[c || G.S.cls], U_: c => ULU[c || G.S.cls],
   sayim(eq = G.S.eq) { const n = { b: 0, z: 0 }; for (const k in eq) if (n[eq[k]?.tk] !== undefined) n[eq[k].tk]++; return n; },
-  parcaAd(t, slot) { const x = iad(slot, G.S.cls)[t === 'b' ? 0 : 1]; return this.T_()[t].ad + ' ' + (IYE[x] || x); },
+  parcaAd(t, slot) { const x = iad(slot, G.S.cls, 1)[t === 'b' ? 0 : 1]; return this.T_()[t].ad + ' ' + (IYE[x] || x); },
   /** o yerde sahip olunan en iyi parça */
   parca(t, slot) { const S = G.S, e = S.eq[slot]; let b = e?.tk === t ? e : null; for (const i of S.items) if (i.tk === t && i.s === slot && (!b || itemPow(i) > itemPow(b))) b = i; return b; },
   /** eksik yerden başlar; hepsi varsa en zayıfını yeniler */

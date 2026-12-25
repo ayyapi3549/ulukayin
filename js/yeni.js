@@ -1,8 +1,17 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.1';
+const SURUM = '3.2';
 const YENI = [
+  ['3.2 ile gelenler', [
+    ['map', 'Dünya büyüdü', 'Diyarlar birbirinden uzaklaştı. Ateşten buza doğrudan yol yok, oraya Kökova üzerinden gidilir.', 'gucac', 'harita'],
+    ['claw', 'Kolaydan zora yürü', 'Her diyarda yaratıklar gruplara ayrıldı. Girişte zayıflar, içerilerde güçlüler bekler, aralarını taş bekçili geçitler bağlar.', 'gucac', 'harita'],
+    ['boss', 'Her diyarın kendi bossları', 'Beş diyarda on beş boss. En içteki meydanda diyarın hükümdarı oturur: Ateş Kralı, Buz Kraliçesi ve ötekiler. Para, taş ve eşya düşürürler.', 'tkac', 'ada:dyr', 'ada'],
+    ['yildizt', 'Öte Âlem', 'Efsanevi bosslar artık kendi boyutunda yaşar. Kökova’daki yarıktan geç, göğün ortasındaki adalarda onlarla savaş.', 'tkac', 'ada:saat', 'ada'],
+    ['zindan', 'Üç özel zindan', 'Ejder Hazinesi yalnız altın, Billur Ocağı yalnız taş, Efsane Mahzeni yalnız efsanevi eşya verir.', 'gucac', 'zindan'],
+    ['shield', 'Sınıfına özel kuşam', 'Silah, başlık ve zırh yalnız kendi sınıfınındır. Çizmeleri ve takıları bütün sınıflar giyer. Kimin giyebileceği eşyanın üstünde yazar.', 'gucac', 'canta'],
+    ['dukkan', 'Derli toplu dükkân', 'Beş sekme, resimli ve gruplu raflar. Sende olanlar ayrı durur, fiyatlar ucuzdan pahalıya dizilir.', 'gucac', 'dukkan']
+  ]],
   ['3.1 ile gelenler', [
     ['horse', 'Binekler yere yakın', 'Binekler yerde koşar, üstündeyken zıplama tuşuyla yerden bir buçuk metre süzülür. Yüksekte uçup yaratıkların üstünden geçmek yok.', 'gucac', 'yoldas'],
     ['etkin', 'Gök Yeli', 'Ulu Kayın’ın dibinde bir yel döner. İçine gir, seni ağacın tepesindeki yuvaya çıkarır, istersen geri indirir.', 'gucac', 'harita'],

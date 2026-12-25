@@ -11,7 +11,7 @@ class Kervan {
     for (const x of [-1, 1]) { const b = new Beast('sigin', .82); b.yan = x * .92; this.D.push(b); this.g.add(b.root); } for (const x of [0, 1]) { const b = new Beast('hy_kervan', 1 - x * .04); b.yan = x ? .5 : -.35; b.geri = 5.2 + x * 4.6; this.D.push(b); this.g.add(b.root); } this.lm = new THREE.PointLight(0xff9a40, 0, 14, 1.6); this.lm.position.set(0, 2.6, -2.6); this.go.add(this.lm); G.scene.add(this.g); this.koy(0);
     while (this.canli && this.dal < this.n && this.R < this.esik(this.dal)) { this.dal++; this.gec = (this.gec || 0) + 1; } const a = Math.atan2(this.pos.z, this.pos.x), R = Math.max(90, this.R - 9); UI.tp(Math.cos(a + 5 / R) * R, Math.sin(a + 5 / R) * R);
   }
-  static aci(b, r) { return BIO[b].a + Math.sin(r * .021 + b) * .085 * sstep(60, 160, r); }
+  static aci(b, r) { return BIO[b].a + yolSap(r, b); }
   static geo() {
     if (this.g) return this.g; const b = new GB(), wd = [LAY.ahsap, 0, .6], ah = K(.95, .72, .5);
     /* ok ve boyunduruk */

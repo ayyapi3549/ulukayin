@@ -109,8 +109,13 @@ const YarS = {
     const dug = var_ ? `<button class="btn ${us ? 'sec' : 'gold'}" data-a="yrtak" data-v="${x.k}">${us ? 'Dinlendir' : 'Yanına al'}</button>` : kl ? `<button class="btn sec" data-a="yrvip">VIP ${kl} olunca açılır</button>` : `<button class="btn gold" data-a="yral" data-v="${x.k}">Al ${akce(x.f)}</button>`;
     const sat = q => { const s = d.a.includes(q.k), u = U.includes(q.k), kk = Yar.kilit(q); return `<div class="${q === x ? 'sel' : ''} ${u ? 'on' : ''} ${s ? '' : 'yok'}" style="--rc:${q.c}"><button class="gpb" data-a="yrsec" data-v="${q.k}" aria-pressed="${q === x}"><img alt="" src="${Icon.yar(q.k)}"><span><b>${q.ad}</b><small>${Guc.kisa(q.o, 3)}</small></span><span class="gps yrs">${u ? '<b>Yanında</b>' : s ? '<b>Senin</b>' : kk ? `<b class="vk">VIP ${kk}</b>` : akce(q.f)}</span></button></div>`; };
     return `<p class="note">Bir kez alırsın, hep senin kalır. Aynı anda <b>${Yar.yer()}</b> yardımcı yanında durur${v < 5 ? ', VIP 5’te 3 olur' : ''}. Yanında: ${U.length} / ${Yar.yer()}</p>
-<div class="det yrd" style="--c:${x.c}"><h4>${x.ad} <small class="note">${x.un}</small></h4>${Guc.sat(x.o)}<p><b>${x.is[0]}:</b> ${x.is[1]}</p>${us ? '' : `<p class="note">Yanına gelince SG <b class="up">+${Sg.kisa(Math.max(0, g))}</b></p>`}<div class="row">${dug}</div>${x.k === 'altin' && var_ ? `<div class="row"><button class="btn sec" data-a="yrer" aria-pressed="${!!d.er}">Ayıklama: ${d.er ? 'açık' : 'kapalı'}</button></div>` : ''}</div>
-<h3>Gök Akçe ile <small class="note">${akce(Dukkan.d.av)}</small></h3><div class="gpl">${YRD.filter(q => !q.vip).map(sat).join('')}</div><h3>VIP yardımcıları <small class="note">sen VIP ${v}</small></h3><div class="gpl">${YRD.filter(q => q.vip).map(sat).join('')}</div>`;
+<div class="det yrd" style="--c:${x.c}"><h4>${x.ad} <small class="note">${x.un}</small></h4>${Guc.sat(x.o)}<p><b>${x.is[0]}:</b> ${x.is[1]}</p>${us ? '' : `<p class="note">Yanına gelince SG <b class="up">+${Sg.kisa(Math.max(0, g))}</b></p>`}<div class="row yrb">${dug}</div>${x.k === 'altin' && var_ ? `<div class="row"><button class="btn sec" data-a="yrer" aria-pressed="${!!d.er}">Ayıklama: ${d.er ? 'açık' : 'kapalı'}</button></div>` : ''}</div>
+<h3>Gök Akçe ile</h3><div class="gpl">${YRD.filter(q => !q.vip).map(sat).join('')}</div><h3>VIP yardımcıları <small class="note">sen VIP ${v}</small></h3><div class="gpl">${YRD.filter(q => q.vip).map(sat).join('')}</div>`;
+  },
+  /** dükkândaki hazır resimli vitrin */
+  resim(U_) {
+    const x = this.sec(U_), var_ = Yar.d.a.includes(x.k), us = Yar.ust().includes(x.k), kl = Yar.kilit(x), yt = Dukkan.d.av >= x.f, r = Icon.yar(x.k); if (!r.startsWith('assets')) return '';
+    return `<div class="vit dkv t_yar" style="--k:${x.c}"><i class="isn"></i><img alt="" src="${r}"><div class="vy"><b>${x.ad}</b><p>${Guc.kisa(x.o, 3).split(', ').map(q => `<q>${q}</q>`).join('')}</p><div class="alt"><button class="btn sec" data-a="dkdene">Yakından bak</button>${var_ ? `<button class="btn ${us ? 'sec' : 'gold'}" data-a="yrtak" data-v="${x.k}">${us ? 'Dinlendir' : 'Yanına al'}</button>` : kl ? `<button class="btn sec" data-a="yrvip">VIP ${kl} olunca</button>` : yt ? `<button class="btn gold" data-a="yral" data-v="${x.k}">Al: ${fmt(x.f)} Gök Akçe</button>` : `<button class="btn sec eks" data-a="dsek" data-v="akce">${fmt(x.f)} akçe gerekiyor</button>`}</div></div></div>`;
   },
   stage(U_) {
     const x = this.sec(U_), o = Yar.yap(x.k, 1), g = new THREE.Group(), h = o.H; g.add(o.b.root); o.h.position.set(0, h * .72, -.5); o.h.scale.setScalar(h * 1.75); g.add(o.h); let t = 0, n = 3;
@@ -119,7 +124,7 @@ const YarS = {
 };
 PAN.yardim = { ad: 'Yardımcılar', st: 1, body: U_ => YarS.body(U_), stage: U_ => YarS.stage(U_) };
 {
-  const D = PAN.dukkan, b = D.body, s = D.stage; D.tabs.splice(2, 0, ['yar', 'Yardımcı']); D.body = function (U_) { return U_.tab === 'yar' ? YarS.body(U_) : b.call(this, U_); }; D.stage = function (U_) { return U_.tab === 'yar' ? YarS.stage(U_) : s.call(this, U_); };
+  const D = PAN.dukkan, b = D.body, s = D.stage; D.tabs.splice(2, 0, ['yar', 'Yardımcı']); D.body = function (U_) { return U_.tab === 'yar' ? this.kasa() + YarS.body(U_) : b.call(this, U_); }; const rs = D.resim; D.resim = function (U_) { return U_.tab === 'yar' ? U_.st.cn ? '' : YarS.resim(U_) : rs.call(this, U_); }; D.stage = function (U_) { return U_.tab === 'yar' ? YarS.stage(U_) : s.call(this, U_); };
 }
 Object.assign(ACT, {
   yrsec(v, U_) { U_.st.yk = v; Snd.fx('ui'); UI.redraw(1); $('.pb').scrollTop = 0; }, yral(v) { if (Yar.al(v)) UI.redraw(1); }, yrtak(v) { Yar.tak(v); UI.redraw(); },

@@ -47,7 +47,7 @@ const ELN = 10, El = {
 {
   const bd = G.bossDown; G.bossDown = function (b) { const v = b.mineF > 0, r = bd.call(this, b); if (v) El.odul(); return r; };
   const ad = Ada.dustu; Ada.dustu = function (b) { const v = b.mineF >= .02, r = ad.call(this, b); if (v) El.odul(); return r; };
-  const zb = Zindan.bitti; Zindan.bitti = function () { const v = this.R && !this.R.son && this.kalan() > 0, r = zb.call(this); if (v) El.odul(); return r; };
+  const zb = Zindan.bitti; Zindan.bitti = function () { const v = this.R && !this.R.son && !this.R.B.oz && this.kalan() > 0, r = zb.call(this); if (v) El.odul(); return r; };
   const ab = Arena.bitti; Arena.bitti = function (v, ne) { const o = v && !this.son && this.on && this.tur === 'golge', r = ab.call(this, v, ne); if (o) El.odul(); return r; };
   const oo = Oba.olay; Oba.olay = function (k, n = 1) { if ('kill stone elite ada zindan etkin kat arena'.split(' ').includes(k)) Dukkan.hftOlay(k, n); return oo.call(this, k, n); };
   UNV.push({ k: 'el1', g: 'savas', r: 2, ad: 'Kendi Elinle', s: 'Otoya güvenmeden 25 büyük zafer kazan', n: 25, h: S => S.stat?.el || 0, o: { atk: 3, crit: 1 } }, { k: 'avs1', g: 'gelisim', r: 1, ad: 'Sandık Bekçisi', s: 'Avcı Sandığını 20 kez boşalt', n: 20, h: S => S.avs?.n || 0, o: { hp: 2, au: 5 } });

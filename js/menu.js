@@ -54,7 +54,7 @@ const SYF = [
   { k: 'nar', b: 'arm', ad: 'Nardugan', ic: 'gift', r: 29, z: () => Sen.acik(), s: [['hediye', 'nar']], c: () => 'Tombala kartın ' + Math.min(3, Sen.dolu()) + ' / 3' },
   { k: 'nev', b: 'arm', ad: 'Nevruz', ic: 'cicek', r: 30, z: () => Nvz.acik(), s: [['hediye', 'nev']], c: () => 'Çiçek topla, ağaca as' },
   { k: 'yol', b: 'arm', ad: 'Sezon yolu', ic: 'yol', r: 31, s: [['yol', 'yol']], c: () => sezon().ad + ', ' + Dukkan.bas() + '. basamak' },
-  { k: 'dukkan', b: 'arm', ad: 'Dükkân', ic: 'dukkan', r: 32, s: [['dukkan', 'sus', 'Kuşam', 'dolap'], ['dukkan', 'esya', 'Eşya', 'bag'], ['dukkan', 'yar', 'Yardımcı', 'paw'], ['dukkan', 'vip', 'VIP', 'unvan'], ['dukkan', 'ay', 'Ay Kartı', 'gunes'], ['dukkan', 'akce', 'Akçe', 'akce']], c: () => 'VIP ' + Dukkan.vip },
+  { k: 'dukkan', b: 'arm', ad: 'Dükkân', ic: 'dukkan', r: 32, s: [['dukkan', 'sus', 'Kuşam', 'dolap'], ['dukkan', 'esya', 'Eşya', 'bag'], ['dukkan', 'yar', 'Yardımcı', 'paw'], ['dukkan', 'vip', 'VIP', 'unvan'], ['dukkan', 'akce', 'Akçe', 'akce']], c: () => 'VIP ' + Dukkan.vip },
   { k: 'yeni', b: 'arm', ad: 'Yenilikler', ic: 'goz', r: 33, s: [['yeni', '']], c: () => SURUM + ' ile gelenler' },
   { k: 'ayar', b: 'arm', ad: 'Ayarlar', ic: 'gear', r: 34, s: [['ayar', '']], c: () => 'Görüntü, ses, kahraman' }
 ];
@@ -138,7 +138,7 @@ const Menu = {
     bugun: () => { const L = []; if (Bugun.bek().length) L.push(['Günlük puan armağanın hazır', 'is', '[data-a=pktop]']); if (Avs.dolu()) L.push(['Avcı Sandığın doldu', 'is', '[data-a=avsal]']); return L; },
     hediye: () => { const A = Arma, L = [], n = A.svVar().length; if (A.hosVar()) L.push(['Hoş geldin bohçan seni bekliyor', 'arma', '[data-a=pkhos]']); if (A.girVar()) L.push(['Bugünün giriş armağanı hazır', 'giris', '[data-a=gir]']); if (n) L.push([n > 1 ? n + ' seviye sandığın hazır' : 'Seviye sandığın hazır', 'arma', '[data-a=pksv]']); if (A.ilkDur() === 1) L.push(['İlk yükleme armağanın hazır', 'ilk', '[data-a=pkilk]']); if (Sen.isik()) L.push(['Nardugan armağanın hazır', 'nar', '[data-a=senal]']); if (Nvz.isik()) L.push(['Nevruz armağanın hazır', 'nev', '[data-a=nval], [data-a=nvas]']); return L; },
     yol: () => { const D = Dukkan, y = D.yol, b = D.bas(), L = []; let n = 0; for (let i = 1; i <= b; i++) n += (y.a[i] ? 0 : 1) + (y.pr && !y.b[i] ? 1 : 0); if (D.gunVar()) L.push(['Günlük iş ödülün hazır', 'gun', '[data-a=gunal]']); if (D.hftSay()) L.push(['Haftalık iş ödülün hazır', 'hafta', '[data-a=hftal]']); if (n) L.push([n + ' sezon yolu ödülün hazır', 'yol', '[data-a=yolal]']); return L; },
-    dukkan: () => { const L = []; if (Dukkan.vipVar()) L.push(['VIP armağanın hazır', 'vip', '[data-a=vipal]']); if (Dukkan.ayVar()) L.push(['Ay Kartı payın hazır', 'ay', '[data-a=ayal]']); return L; }
+    dukkan: () => { const L = []; if (Dukkan.vipVar()) L.push(['VIP armağanın hazır', 'vip', '[data-a=vipal]']); if (Dukkan.ayVar()) L.push(['Ay Kartı payın hazır', 'akce', '[data-a=ayal]']); return L; }
   },
   isler(k) { const f = this.is[k]; if (!f || !G.S || !Rehber.acik(k)) return []; try { return f(); } catch (e) { return []; } },
   /** bölümün bekleyen işleri: {k: sayfa, i: sırası, q: iş} */

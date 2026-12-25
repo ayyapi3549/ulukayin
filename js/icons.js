@@ -84,7 +84,7 @@ const Icon = {
   item(it, cls) {
     if (it.ul) return resY('es_u_' + it.ul); if (it.tk && it.s === 'silah') return resY('es_t_' + TKR[cls][it.tk]);
     if (it.s === 'silah') return this.weapon(it.g ? cleanW(it.g, cls) : wGenome(cls, it.ra, it.up));
-    return resY('es_' + (it.s === 'tilsim' ? '' : (TKR[cls] ? cls : 'alp') + '_') + it.s + '_' + it.ra);
+    { const c = it.s === 'cizme' ? cizC(it.n, cls) : it.c || cls; return resY('es_' + (it.s === 'tilsim' ? '' : (TKR[c] ? c : 'alp') + '_') + it.s + '_' + it.ra); }
   }
 };
 

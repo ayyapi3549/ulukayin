@@ -17,7 +17,7 @@ const CLS = {
     { ad: 'Uluma', ic: 'howl', cd: 18, mp: 24, k: 0, r: 0, d: 'İki kurt çağırır; 8 sn hızlanır, vurdukça iyileşirsin.' }, { ad: 'Bozkurt', ic: 'wolf', cd: 36, mp: 45, k: 5, r: 6, ult: 1, d: '12 sn dev bir bozkurda dönüşürsün.' }] }
 };
 const RAR = [{ ad: 'Sıradan', c: '#d9d2c4' }, { ad: 'Nadir', c: '#4fc3b8' }, { ad: 'Destansı', c: '#d28bff' }, { ad: 'Efsanevi', c: '#ffb23e' }, { ad: 'Göksel', c: '#7db0ff' }, { ad: 'Kızıl', c: '#ff3b30' }];
-const SLOT = { silah: 'Silah', baslik: 'Başlık', zirh: 'Zırh', cizme: 'Çizme', tilsim: 'Tılsım' };
+const SLOT = { silah: 'Silah', baslik: 'Başlık', zirh: 'Zırh', cizme: 'Çizme', tilsim: 'Takı' };
 const INAME = {
   silah: { alp: ['Kılıç', 'Pala', 'Eğri Kılıç', 'Gaddare'], yayci: ['Yay', 'Boynuz Yay', 'Av Yayı', 'Kiriş'], kam: ['Asa', 'Ruh Asası', 'Tokmak', 'Değnek'], boru: ['Yatağan', 'Kurt Dişi', 'Hançer', 'Kama'] },
   baslik: { alp: ['Tolga', 'Miğfer', 'Zincir Börk', 'Tuğlu Tolga'], yayci: ['Kalpak', 'Avcı Börkü', 'Tüylü Başlık', 'Kürklü Börk'], kam: ['Boynuzlu Başlık', 'Kam Börkü', 'Taç', 'Tüy Taç'], boru: ['Post Başlık', 'Kurt Maskesi', 'Diş Taç', 'Kemik Miğfer'] },
@@ -25,8 +25,14 @@ const INAME = {
   cizme: { alp: ['Demir Çizme', 'Dizlik', 'Baldırlık', 'Süvari Çizmesi'], yayci: ['Edik', 'Çarık', 'Yumuşak Edik', 'Av Çizmesi'], kam: ['Keçe Çizme', 'Mest', 'Ruh Çarığı', 'Keçe Edik'], boru: ['Pençe Çizme', 'Post Çarık', 'Kürklü Edik', 'Sessiz Çarık'] },
   tilsim: ['Muska', 'Göz Boncuğu', 'Kemik Tılsım', 'Yüzük']
 };
-/** sınıfın o yere takabileceği eşya adları; tılsım ortaktır */
-const iad = (slot, cls) => INAME[slot][cls] || INAME[slot];
+/** silah, başlık ve zırh sınıfa özeldir; çizme ve takı bütün sınıflara ortaktır */
+const OZEL = { silah: 1, baslik: 1, zirh: 1 }, CIZ = Object.values(INAME.cizme).flat();
+/** o yere takılabilecek eşya adları; kendi: ortak eşyada da yalnız o sınıfın adları (takım parçaları) */
+const iad = (slot, cls, kendi) => slot === 'cizme' && !kendi ? CIZ : INAME[slot][cls] || INAME[slot];
+/** çizmenin resmi adından gelir: demir çizme, edik, keçe çizme, pençe çizme */
+const cizC = (n, cls) => { let b = cls, u = 0; for (const c in INAME.cizme) for (const a of INAME.cizme[c]) for (const x of [a, IYE[a]]) if (x && x.length > u && String(n || '').endsWith(x)) { u = x.length; b = c; } return b; };
+/** eşyanın sınıfı; boşsa ortak eşyadır. Eski kayıtlardaki eşya kahramanın kendi sınıfınındır */
+const itC = it => OZEL[it.s] || it.ul || it.tk ? it.c || G.S.cls : '', itCy = it => { const c = itC(it); return c ? 'Yalnız ' + CLS[c].ad : 'Bütün sınıflar'; };
 const IPRE = [['Yıpranmış', 'Yalın', 'Çoban işi', 'Eski'], ['Bozkır', 'Yel', 'Turna', 'Çelik'], ['Alaca', 'Şahin', 'Ay Işığı', 'Alaz'], ['Tulpar', 'Oğuz', 'Asena', 'Ergenekon'], ['Ülgen’in', 'Dokuz Gök', 'Umay’ın', 'Gök Tanrı'], ['Kızıl Tan', 'Al Alaz', 'Kor Yürek', 'Od Ana’nın']];
 
 /* ön ad iyelik istiyorsa eşyanın adı ona uyar: Ülgen’in Kılıcı, Bozkır Kılıç */

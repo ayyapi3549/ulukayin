@@ -37,7 +37,7 @@ const Saat = {
   },
   /** beş dakika kala ve uyanınca haber verir */
   adim(dt) {
-    if ((this.t = (this.t || 0) - dt) > 0) return; this.t = 1; const T = G.bossT; if (!T || G.S.q < 3 || Arena.on || Kule.on || Zindan.on) return; const e = this.ep() + 1; if (T <= 300 && T > 240 && this.hb !== e && this.hak()) { this.hb = e; UI.toast(BOSS[this.k(e)].ad + ' beş dakika sonra ' + BIO[BOSS[this.k(e)].bi].ad + ' bölgesinde uyanıyor', 'warn'); }
+    if ((this.t = (this.t || 0) - dt) > 0) return; this.t = 1; const T = G.bossT; if (!T || G.S.q < 3 || Arena.on || Kule.on || Zindan.on) return; const e = this.ep() + 1; if (T <= 300 && T > 240 && this.hb !== e && this.hak()) { this.hb = e; UI.toast(BOSS[this.k(e)].ad + ' beş dakika sonra Öte Âlem’de uyanıyor', 'warn'); }
   },
   canli: () => !G.bossT && !!G.bossK,
   isik() { return this.canli() && this.hak() > 0; }
@@ -86,7 +86,7 @@ const Tek = {
 Otag.once(Tek, 'gir'); /* yurttayken önce dünyaya dönülür */
 {
   /* saat bossunun yanında Oto'ya basan onunla savaşmak istiyordur; Oto başka işe gitmesin */
-  const ot = UI.auto; UI.auto = function (v, ...x) { const r = ot.call(this, v, ...x), b = G.boss; if (G.auto && b?.alive && G.pl && !(Arena.on || KULE.on || ZIN.on || ADA.on) && dist2(G.pl.pos.x, G.pl.pos.z, b.pos.x, b.pos.z) < 34) G.bosIs = b.ep; return r; };
+  const ot = UI.auto; UI.auto = function (v, ...x) { const r = ot.call(this, v, ...x), b = G.boss; if (G.auto && b?.alive && G.pl && !(Arena.on || KULE.on || ZIN.on || ADA.on === 1) && dist2(G.pl.pos.x, G.pl.pos.z, b.pos.x, b.pos.z) < 34) G.bosIs = b.ep; return r; };
   const bs = G.bos; G.bos = function (r) { return Arena.on && Arena.tur === 'tek' ? (Arena.r?.alive ? Arena.r : null) : bs.call(this, r); };
   const st = G.step; G.step = function (dt) { const r = st.call(this, dt); if (this.started) Saat.adim(dt); return r; };
 }
@@ -100,10 +100,10 @@ Otag.once(Tek, 'gir'); /* yurttayken önce dünyaya dönülür */
     saat: {
       body() {
         const e = Saat.ep(), cn = Saat.canli(), k = Saat.k(cn ? e : e + 1), B = BOSS[k], d = Saat.d, h = Saat.hak();
-        return `<div class="det etk" style="--c:${k === 'sahmeran' ? '#4aff9a' : '#ff8a4a'}"><h4>${B.ad} <small class="note">${BIO[B.bi].ad}</small></h4><p>${B.un}. Dünyadaki herkes aynı cana vurur, en az %3 hasar veren ödül alır.</p><p class="note"><b class="sbs"></b></p><div class="row">${cn ? '<button class="btn gold" data-a="bossa">Kapıdan yanına geç</button>' : ''}${ADA.on ? '<button class="btn sec" data-a="sehre">Kökova’ya dön</button>' : ''}</div></div>
+        return `<div class="det etk" style="--c:${k === 'sahmeran' ? '#4aff9a' : '#ff8a4a'}"><h4>${B.ad} <small class="note">Öte Âlem</small></h4><p>${B.un}. Efsanevi bosslar kendi boyutunda yaşar, oraya Kökova’daki yarıktan geçilir. Dünyadaki herkes aynı cana vurur, en az %3 hasar veren ödül alır.</p><p class="note"><b class="sbs"></b></p><div class="row">${cn ? '<button class="btn gold" data-a="bossa">Yarıktan yanına geç</button>' : OTE.on ? '' : '<button class="btn gold" data-a="oteye">Öte Âlem’e geç</button>'}${ADA.on ? '<button class="btn sec" data-a="sehre">Kökova’ya dön</button>' : ''}</div></div>
 <div class="unust"><span><b>Bugünkü değerli ödülün</b><small>${h ? h + ' yeniş daha değerli ödül getirir' : 'Üçünü de aldın. Yenişlerin yarına dek küçük ödül getirir'}</small></span>${pip(d.n, SBG)}</div>
 <h3>Değerli ödül</h3>${oran(SBO, 2)}<p class="note">Üstüne bir muska, 3 düş tozu, taş ve bol deneyim gelir; ikinci eşya %40 olasılıkla düşer. Efsanevi en geç <b>${SBKES - d.s}</b>, göksel en geç <b>${SBULU - d.u}</b> yenişte kesindir. Sınıf takımı parçası ${yuz(TKO.d)}, ulu eşya ${yuz(ULO.d)}.</p>
-<h3>Sıradaki saatler</h3><div class="li sbl">${Array.from({ length: 6 }, (_, i) => { const q = (cn ? e : e + 1) + i, b = BOSS[Saat.k(q)]; return `<div><img alt="" src="${Icon.mob(Saat.k(q))}"><span><b>${b.ad}</b><small>${BIO[b.bi].ad}</small></span><span class="k">${!i && cn ? 'Şimdi' : sa(Saat.bas(q))}</span></div>`; }).join('')}</div>`;
+<h3>Sıradaki saatler</h3><div class="li sbl">${Array.from({ length: 6 }, (_, i) => { const q = (cn ? e : e + 1) + i, b = BOSS[Saat.k(q)]; return `<div><img alt="" src="${Icon.mob(Saat.k(q))}"><span><b>${b.ad}</b><small>${b.un}</small></span><span class="k">${!i && cn ? 'Şimdi' : sa(Saat.bas(q))}</span></div>`; }).join('')}</div>`;
       },
       after(U_, b) { const y = () => { const e = $('.sbs', b); if (!e) return; const cn = Saat.canli(), t = Date.now() / 1000, s = cn ? 'Uyandı, ' + esur(BLEN - t % BP) + ' daha burada' : esur(BP - t % BP) + ' sonra uyanır'; if (e.textContent !== s) e.textContent = s; if (this.cn !== undefined && this.cn !== cn) UI.redraw(1); this.cn = cn; }; this.cn = undefined; y(); const t = setInterval(() => { if (UI.cur !== 'ada' || sek(UI.U_) !== 'saat' || !b.isConnected) { clearInterval(t); return; } y(); }, 1000); },
       alt() { const cn = Saat.canli(); return cn ? `<div class="alt"><small>Değerli ödül ${Saat.d.n} / ${SBG}</small><button class="btn gold" data-a="bossa">Yanına geç</button></div>` : ''; },

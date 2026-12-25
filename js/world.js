@@ -1,6 +1,10 @@
 'use strict';
 /* ==================== DÜNYA ==================== */
-const W = { R: 510, S: 1176, N: 392, city: 74, cityY: 6, lakes: [{ x: 74, z: 236, r: 44, y: 1.4 }, { x: -178, z: -238, r: 40, y: 9.5, ice: 1 }] };
+const W = { R: 636, S: 1428, N: 476, city: 74, cityY: 6, lakes: [{ x: 104, z: 322, r: 44, y: 1.4 }, { x: -212, z: -284, r: 40, y: 9.5, ice: 1 }] };
+/* 3.2: harita büyüdü. Eski çizimdeki merkeze uzaklık yenisine böyle taşınır, şehir çevresi yerinde kalır */
+/** ana yolun bölge ekseninden sapması; sona doğru düzelir, yol diyar bossunun meydanında biter */
+const yolSap = (r, i) => Math.sin(r * .021 + i) * .085 * sstep(60, 160, r) * (1 - sstep(440, 535, r));
+const uzr = r => r < 120 ? r : 120 + (r - 120) * (W.R - 120) / 390;
 const BIO = [
   { id: 'sehir', ad: 'Kökova', alt: 'Ulukayın’ın kökleri', lv: [1, 60] },
   { id: 'bozkir', ad: 'Ötüken Bozkırı', alt: 'Rüzgârın yurdu', lv: [1, 7], a: 90 },
@@ -11,8 +15,10 @@ const BIO = [
 ];
 BIO.forEach(b => { if (b.a !== undefined) { b.a = b.a * PI / 180; b.x = Math.cos(b.a); b.z = Math.sin(b.a); } });
 const _bw = new Float32Array(6);
+/** bölge sınırının kıvrımı; sınır dağları da aynı kıvrımı izler */
+const biSap = (x, z, r) => Noise.n2(x * .0055, z * .0055) * .2 * sstep(80, 230, r);
 function biomeW(x, z, out = _bw) {
-  const r = Math.hypot(x, z), a = Math.atan2(z, x) + Noise.n2(x * .0075, z * .0075) * .34 * sstep(80, 230, r), c = 1 - sstep(W.city, W.city + 34, r);
+  const r = Math.sqrt(x * x + z * z), a = Math.atan2(z, x) + biSap(x, z, r), c = 1 - sstep(W.city, W.city + 34, r);
   out[0] = c;
   for (let i = 1; i < 6; i++) out[i] = (1 - sstep(.628 - .13, .628 + .13, Math.abs(angDiff(a, BIO[i].a)))) * (1 - c);
   return out;
@@ -20,12 +26,12 @@ function biomeW(x, z, out = _bw) {
 function biomeAt(x, z) { const w = biomeW(x, z); let b = 0; for (let i = 1; i < 6; i++) if (w[i] > w[b]) b = i; return b; }
 /** şehirden bölgelere giden yolun yakınlığı 0..1 */
 function roadAt(x, z) {
-  const r = Math.hypot(x, z); if (r < 40 || r > W.R - 58) return 0; let m = 0; const a = Math.atan2(z, x);
-  for (let i = 1; i < 6; i++) { const d = angDiff(a, BIO[i].a + Math.sin(r * .021 + i) * .085 * sstep(60, 160, r)); if (Math.abs(d) < 1) m = Math.max(m, 1 - sstep(1.6, 4.2, Math.abs(d) * r)); }
+  const r = Math.sqrt(x * x + z * z); if (r < 40 || r > W.R - 58) return 0; let m = 0; const a = Math.atan2(z, x);
+  for (let i = 1; i < 6; i++) { const d = angDiff(a, BIO[i].a + yolSap(r, i)); if (Math.abs(d) < 1) m = Math.max(m, 1 - sstep(1.6, 4.2, Math.abs(d) * r)); }
   return m;
 }
 function genHeight(x, z) {
-  const w = biomeW(x, z), r = Math.hypot(x, z), out = sstep(90, 330, r); let h = w[0] * W.cityY;
+  const r = Math.sqrt(x * x + z * z); if (r > W.R + 64) { DAG.v = -30; return -86; } const w = biomeW(x, z), out = sstep(90, 330, r); let h = w[0] * W.cityY;
   if (w[1] > 0) h += w[1] * (6 + Noise.fbm(x * .0085, z * .0085, 4) * 9 + Noise.fbm(x * .03, z * .03, 2) * 1.2);
   if (w[2] > 0) h += w[2] * (8 + Noise.fbm(x * .0125 + 40, z * .0125, 4) * 19);
   if (w[3] > 0) { const n = Noise.fbm(x * .011 - 20, z * .011, 4) * .95 + .5, t = n * 5, f = Math.floor(t); h += w[3] * (7 + (f + sstep(.55, .95, t - f)) * 4.6); }
@@ -41,10 +47,12 @@ function genHeight(x, z) {
 }
 /* dünya bosslarının meydanları */
 const ARENAS = [
-  { k: 'tepegoz', x: BIO[1].x * 318 - 60, z: BIO[1].z * 318, r: 30, y: 7 },
-  { k: 'sahmeran', x: BIO[3].x * 318, z: BIO[3].z * 318, r: 30, y: 14 },
-  { k: 'erlik', x: BIO[5].x * 322, z: BIO[5].z * 322, r: 34, y: 6 },
-  { k: 'kizilbey', x: 283.2, z: 288.1, r: 30, y: 8.6 }
+  { k: 'tepegoz', x: -76, z: 338, r: 30, y: 7 },
+  { k: 'sahmeran', x: BIO[3].x * 345, z: BIO[3].z * 345, r: 30, y: 14 },
+  { k: 'erlik', x: BIO[5].x * 400, z: BIO[5].z * 400, r: 34, y: 6 },
+  { k: 'kizilbey', x: 279, z: 203, r: 30, y: 8.6 },
+  /* diyar bosslarının meydanları: ana yolun bittiği yer */
+  ...[1, 2, 3, 4, 5].map(i => ({ k: 'dyr' + i, dy: i, x: BIO[i].x * 560, z: BIO[i].z * 560, r: 25, y: [0, 9, 12, 14, 13, 8][i] }))
 ];
 const HT = { h: null }, ROOT = new Float32Array(90000).fill(-99);
 function rootH(x, z) { x = x * 2 + 150; z = z * 2 + 150; const i = Math.floor(x), j = Math.floor(z); if (i < 0 || j < 0 || i > 298 || j > 298) return -99; const u = x - i, v = z - j, k = j * 300 + i, a = ROOT[k], b = ROOT[k + 1], c = ROOT[k + 300], d = ROOT[k + 301]; return Math.min(a, b, c, d) < -50 ? Math.max(a, b, c, d) - (Math.min(a, b, c, d) < -50 ? .9 : 0) : lerp(lerp(a, b, u), lerp(c, d, u), v); }
@@ -55,10 +63,10 @@ function groundH(x, z) {
 }
 const slopeAt = (x, z) => { const e = 1.5; return Math.hypot(groundH(x + e, z) - groundH(x - e, z), groundH(x, z + e) - groundH(x, z - e)) / (2 * e); };
 /* dünyanın dışında, göğe asılı kule meydanı */
-const KULE = { x: 640, y: 120, z: -520, r: 24, on: 0 };
+const KULE = { x: 738, y: 120, z: -600, r: 24, on: 0 };
 /* göğün batısında asılı boss adası: ortada bir meydan, çevresinde sekiz dövüş yeri */
 const ADA = {
-  x: -620, y: 64, z: 430, r: 88, R: 59, ar: 16, n: 8, on: 0, H: null,
+  x: -723, y: 64, z: 502, r: 88, R: 59, ar: 16, n: 8, on: 0, H: null,
   yer(i) { const a = i / this.n * TAU - 1.18; return [this.x + Math.cos(a) * this.R, this.z + Math.sin(a) * this.R, a]; },
   kot: i => i * .6 - .6,
   ic(x, z, k = 0) { return Math.hypot(x - this.x, z - this.z) < this.r + k; },
@@ -81,7 +89,7 @@ const ADA = {
 };
 /* yeraltı: art arda üç oda, aralarında inen iki geçit */
 const ZIN = {
-  x: 640, y: 120, z: 520, on: 0, ODA: [{ x: 640, y: 120, z: 520, r: 17 }, { x: 640, y: 118, z: 474, r: 17 }, { x: 640, y: 116, z: 424, r: 21 }],
+  x: 738, y: 120, z: 600, on: 0, ODA: [{ x: 738, y: 120, z: 600, r: 17 }, { x: 738, y: 118, z: 554, r: 17 }, { x: 738, y: 116, z: 504, r: 21 }],
   ic(x, z) { return Math.abs(x - this.x) < 34 && z < this.z + 24 && z > this.z - 126; },
   h(x, z) { const O = this.ODA; for (const o of O) if (dist2(x, z, o.x, o.z) < o.r + .5) return o.y; for (let n = 0; n < 2; n++) { const a = O[n].z - O[n].r, b = O[n + 1].z + O[n + 1].r; if (z > b && z < a) return lerp(O[n].y, O[n + 1].y, sstep(a, b, z)); } let y = O[0].y, d = 1e9; for (const o of O) { const q = dist2(x, z, o.x, o.z) - o.r; if (q < d) { d = q; y = o.y; } } return y; },
   /** kamera için: nokta bir odanın ya da geçidin içinde mi */
@@ -93,7 +101,7 @@ const ZIN = {
 };
 /* her oyuncunun kendi yurdu: gökte küçük bir çayır. Hepsi aynı yerdedir, kimin yurdunda olduğunu `kim` söyler (otag.js) */
 const OTG = {
-  x: -590, y: 120, z: -590, r: 35, on: 0, o: [0, -10], or: 7.4, ag: [17.5, 4], bh: [-17, 3.5], kp: [0, 28], gl: [14.2, 20.2, 3.7],
+  x: -680, y: 120, z: -680, r: 35, on: 0, o: [0, -10], or: 7.4, ag: [17.5, 4], bh: [-17, 3.5], kp: [0, 28], gl: [14.2, 20.2, 3.7],
   ic(x, z, k = 0) { return Math.hypot(x - this.x, z - this.z) < this.r + k; },
   ham(x, z) {
     const X = x - this.x, Z = z - this.z, r = Math.hypot(X, Z), n = Noise.fbm(x * .05 + 3, z * .05, 3); let h = .5 + n * 3.4 + sstep(26, 34, r) * (1.1 + n * 4); const du = (q, a, b) => { h *= sstep(a, b, dist2(X, Z, q[0], q[1])); };
@@ -113,9 +121,27 @@ const OTG = {
     ser(12, 24, 33, 1.2, (x, z, y) => put('kaya' + (1 + (r() * 3 | 0)), x, z, .35 + r() ** 2 * 1.1, { tilt: .35, sink: .15, y })); ser(16, 14, 33, 1, (x, z, y) => put('cali', x, z, .55 + r() * .5, { y })); ser(170, 4, 33.4, .1, (x, z, y) => put(pick(r, ['cicek', 'cicek2', 'yaprakli', 'yonca', 'bitki', 'cicek']), x, z, .65 + r() * .6, { y, nc: 1 }));
   }
 };
+/* Öte Âlem: efsanevi bossların boyutu. Boşlukta asılı bir meydan ve dört boss adası, aralarında taş yollar (ote.js) */
+const OTE = {
+  x: 0, y: 300, z: -802, r: 100, on: 0, hr: 21, ar: 22, bw: 3.3,
+  /** t: kuzeyden sapma, R: uzaklık, y: yükseklik. Sıra BOSS_ORDER ile aynı */
+  A: [{ t: -1.23, R: 66, y: 1.6 }, { t: -.41, R: 66, y: 3.4 }, { t: 1.23, R: 66, y: 1.6 }, { t: .41, R: 66, y: 3.4 }],
+  yer(i) { const A = this.A[i]; return [this.x + Math.sin(A.t) * A.R, this.z - Math.cos(A.t) * A.R, A.t, this.y + A.y]; },
+  ic(x, z, k = 0) { return z < -680 && Math.hypot(x - this.x, z - this.z) < this.r + k; },
+  /** en yakın parça: d kenara uzaklık (içeride eksi), itme yönü, yükseklik, bölge (-1 meydan, 0-3 ada, 10-13 yol) */
+  par(x, z) {
+    const X = x - this.x, Z = z - this.z, r = Math.hypot(X, Z), q = r || 1; let e = { d: r - this.hr, nx: X / q, nz: Z / q, h: 0, b: -1 };
+    for (let i = 0; i < 4; i++) {
+      const A = this.A[i], s = Math.sin(A.t), c = -Math.cos(A.t), dx = X - s * A.R, dz = Z - c * A.R, l = Math.hypot(dx, dz) || 1; if (l - this.ar < e.d) e = { d: l - this.ar, nx: dx / l, nz: dz / l, h: A.y, b: i };
+      const f = X * s + Z * c, a0 = this.hr - 1.5, a1 = A.R - this.ar + 1.5; if (f > a0 && f < a1) { const y = X * c - Z * s, d = Math.abs(y) - this.bw; if (d < e.d) { const k = y < 0 ? -1 : 1, u = (f - a0) / (a1 - a0); e = { d, nx: c * k, nz: -s * k, h: A.y * u * u * (3 - 2 * u), b: 10 + i }; } }
+    } return e;
+  },
+  h(x, z) { return this.y + this.par(x, z).h; },
+  kis(P, r = .5) { const e = this.par(P.x, P.z), d = e.d + r; if (d <= 0) return 0; P.x -= e.nx * d; P.z -= e.nz * d; return 1; }
+};
 /** yürünecek yüzey: zemin, göl buzu; adanın dışında -Infinity */
 function walkH(x, z) {
-  if (x < -500 && ADA.ic(x, z)) return ADA.h(x, z);
+  if (x < -500 && ADA.ic(x, z)) return ADA.h(x, z); if (z < -680 && OTE.ic(x, z)) return OTE.h(x, z);
   if (KULE.on && dist2(x, z, KULE.x, KULE.z) < KULE.r + .8) return KULE.y;
   if (ZIN.on && ZIN.ic(x, z)) return ZIN.h(x, z);
   if (OTG.on && OTG.ic(x, z)) return OTG.h(x, z);
@@ -274,7 +300,7 @@ const World = {
       C.lerp(D, rock); gd *= 1 - sstep(.05, .16, sl); const r = Math.hypot(x, z);
       if (rd) { C.lerp(w[4] > .5 ? D.set('#c3cfdd') : w[5] > .5 ? D.set('#51383a') : P.road, rd * .85); gd *= 1 - rd; }
       for (const L of W.lakes) { const d = dist2(x, z, L.x, L.z); if (d < L.r * 1.3) { const s = 1 - sstep(L.r * .95, L.r * 1.28, d); C.lerp(L.ice ? D.set('#8fc3e0') : D.set('#dcc68c'), s * .8); gd *= 1 - s; } }
-      for (const A of ARENAS) { const d = dist2(x, z, A.x, A.z), s = 1 - sstep(A.r * .75, A.r * 1.25, d); if (s > 0) { C.lerp(D.set(A.k === 'erlik' ? '#1c1013' : A.k === 'sahmeran' ? '#b98a63' : A.k === 'kizilbey' ? '#8a4f3a' : '#a3915c'), s * .75); gd *= 1 - s; } }
+      for (const A of ARENAS) { const d = dist2(x, z, A.x, A.z), s = 1 - sstep(A.r * .75, A.r * 1.25, d); if (s > 0) { C.lerp(D.set(A.k === 'erlik' ? '#1c1013' : A.k === 'sahmeran' ? '#b98a63' : A.k === 'kizilbey' ? '#8a4f3a' : A.dy === 5 ? '#241417' : A.dy === 4 ? '#b9cde2' : A.dy === 3 ? '#c39068' : A.dy === 2 ? '#7a6a3e' : '#a3915c'), s * .75); gd *= 1 - s; } }
       const oz = Otlak.iz(x, z); if (oz > 0) { C.lerp(D.set(w[4] > .5 ? '#b4c9de' : w[5] > .5 ? '#2a1a1c' : w[3] > .5 ? '#c08a5e' : w[2] > .5 ? '#8a5c36' : '#a08a56'), oz * .8); gd *= 1 - oz * .82; }
       if (h < 0) C.lerp(w[5] > .5 ? D.set('#ff5a12') : w[4] > .5 && r < W.R - 20 ? D.set('#1d5f8f') : P.cliff, sstep(0, -3, h) * (w[5] > .5 && r < W.R - 20 ? .6 : 1)); if (r > W.R - 14) { gd *= 1 - sstep(W.R - 14, W.R - 2, r); C.lerp(P.cliff, sstep(W.R - 4, W.R + 10, r)); }
       if (r < 36) gd *= sstep(33, 37, r);
@@ -288,7 +314,7 @@ const World = {
       if (w[4]) add(4, w[4], .70, .75, .82); if (w[5]) { /* kor çatlaklar öbek öbek, arası kül ve kömür */ const ku = clamp(sstep(.34, .66, n3) * .75 + .12, 0, .85); add(5, w[5] * (1 - ku), 1.0, .92, .98); add(2, w[5] * ku, .25, .29, .46); }
       if (rd > 0) { const q = Math.min(1, rd * 1.1), inC = w[0]; for (let i = 0; i < 8; i++) LW[i] *= 1 - q; for (let i = 0; i < 3; i++) T3[i] *= 1 - q; add(7, q * inC, 1, .97, .9); const t = w[4] > .5 ? [1.1, 1.25, 1.6] : w[5] > .5 ? [.42, .34, .42] : w[3] > .5 ? [1.5, 1.4, 1.35] : [1.12, 1.08, 1]; add(2, q * (1 - inC), ...t); }
       for (const L of W.lakes) { const d = dist2(x, z, L.x, L.z); if (d < L.r * 1.3) { const q = (1 - sstep(L.r * .98, L.r * 1.26, d)) * .95; for (let i = 0; i < 8; i++) LW[i] *= 1 - q; for (let i = 0; i < 3; i++) T3[i] *= 1 - q; L.ice ? add(4, q, .7, .9, 1.1) : add(2, q, 1.25, 1.2, 1.05); } }
-      for (const A of ARENAS) { const d = dist2(x, z, A.x, A.z), q = 1 - sstep(A.r * .7, A.r * 1.15, d); if (q > 0) { for (let i = 0; i < 8; i++) LW[i] *= 1 - q; for (let i = 0; i < 3; i++) T3[i] *= 1 - q; A.k === 'erlik' ? (add(7, q * .74, .34, .25, .29), add(5, q * .26, .8, .7, .8)) : A.k === 'sahmeran' ? add(7, q, 1.5, 1.1, .85) : add(2, q, 1.1, 1.05, .9); } }
+      for (const A of ARENAS) { const d = dist2(x, z, A.x, A.z), q = 1 - sstep(A.r * .7, A.r * 1.15, d); if (q > 0) { for (let i = 0; i < 8; i++) LW[i] *= 1 - q; for (let i = 0; i < 3; i++) T3[i] *= 1 - q; A.k === 'erlik' ? (add(7, q * .74, .34, .25, .29), add(5, q * .26, .8, .7, .8)) : A.k === 'sahmeran' ? add(7, q, 1.5, 1.1, .85) : A.dy === 5 ? (add(7, q * .7, .36, .26, .30), add(5, q * .3, .8, .7, .8)) : A.dy === 4 ? (add(7, q * .55, .92, 1.06, 1.3), add(4, q * .45, .8, .9, 1.04)) : A.dy === 3 ? add(7, q, 1.42, 1.08, .86) : A.dy ? add(7, q, 1.02, 1.0, .84) : add(2, q, 1.1, 1.05, .9); } }
       if (oz > 0) { const q = oz * .94; for (let i = 0; i < 8; i++) LW[i] *= 1 - q; for (let i = 0; i < 3; i++) T3[i] *= 1 - q; w[4] > .5 ? (add(2, q * .3, 1.0, 1.16, 1.5), add(4, q * .7, .70, .79, .92)) : w[5] > .5 ? (add(2, q * .8, .30, .25, .28), add(5, q * .2, .62, .52, .56)) : w[3] > .5 ? add(2, q, 1.42, 1.16, .98) : w[2] > .5 ? add(2, q, .98, .80, .66) : add(2, q, 1.06, .98, .84); }
       const rk = Math.max(sstep(lerp(.10, .24, w[4]), lerp(.26, .46, w[4]), sl) * (w[4] > .5 ? .94 : 1), r > W.R - 6 ? sstep(W.R - 6, W.R + 6, r) : 0, sstep(0, -3, h)); if (rk > 0) { for (let i = 0; i < 8; i++) LW[i] *= 1 - rk; for (let i = 0; i < 3; i++) T3[i] *= 1 - rk; const e = w[5], y = w[4], p = w[3]; add(6, rk, 1.25 + p * 1.9 - e * .85 + y * .3, 1.2 + p * .55 - e * .88 + y * .55, 1.1 + p * .1 - e * .74 + y * 1.1); }
       { let q = 0; for (let i = 0; i < 8; i++) q += LW[i]; q = q || 1; for (let i = 0; i < 4; i++) { la[k * 4 + i] = LW[i] / q * 255; lb[k * 4 + i] = LW[i + 4] / q * 255; } const v = .94 + .12 * hash2(i, j); for (let i = 0; i < 3; i++) cc[k * 3 + i] = T3[i] / q * v; const f = w[2] > .4 ? .55 + n3 * .3 : 1; D.setRGB(.178 * lerp(1, 2.05, gold * w[1]) * (1 + w[2] * .9 + w[3] * 1.3 + w[0] * .25), .225 * lerp(1, 1.42, gold * w[1]) * (1 + w[3] * .45 + w[0] * .08), .062 * (1 + w[3] * .4)).convertLinearToSRGB(); gc[k * 4] = clamp(D.r, 0, 1) * 255; gc[k * 4 + 1] = clamp(D.g, 0, 1) * 255; gc[k * 4 + 2] = clamp(D.b, 0, 1) * 255; gc[k * 4 + 3] = clamp(gd * f, 0, 1) * 255; }
@@ -472,7 +498,7 @@ gl_FragColor=vec4(c,1.);}` });
       const y = (o.y ?? groundH(x, z)) - (o.sink ?? T[k].sk ?? .1), m = new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler((o.tilt || 0) * (r() - .5), o.a ?? r() * TAU, (o.tilt || 0) * (r() - .5))), V3(s, s * (o.sy || 1), s)); (cells.get(k) || cells.set(k, []).get(k)).push(m); const q = T[k]; if (q.cr && !o.nc) { if (q.hh === undefined) q.hh = Math.max(...['t', 'l', 'b'].map(e => { if (!q[e]) return 0; q[e].computeBoundingBox(); return q[e].boundingBox.max.y; })); if (q.km !== undefined) { const yz = kayaYuz(q, m); COL.add(x, z, q.cr * s, y + q.hh * s, yz, q.rr * s * 1.1); } else COL.add(x, z, q.cr * s, y + q.hh * s * (o.sy || 1)); }
     };
     const ok = (x, z, sl = .5, rd = .05) => { const R = Math.hypot(x, z); if (R < 84 || R > W.R - 16) return false; if (roadAt(x, z) > rd || slopeAt(x, z) > sl || !DAG.bos(x, z, 2)) return false; for (const L of W.lakes) if (dist2(x, z, L.x, L.z) < L.r * 1.12) return false; for (const A of ARENAS) if (dist2(x, z, A.x, A.z) < A.r * 1.35) return false; for (const T of Tug.yerler()) if (dist2(x, z, T.x, T.z) < 8.5) return false; return !Otlak.ic(x, z, 2.4) && Gizli.bos(x, z); };
-    const sow = (n, bi, f) => { let c = 0; for (let t = 0; t < n * 14 && c < n; t++) { const a = BIO[bi].a + (r() - .5) * 1.5, R = 84 + Math.sqrt(r()) * (W.R - 98), x = Math.cos(a) * R, z = Math.sin(a) * R; if (biomeAt(x, z) !== bi) continue; if (f(x, z)) c++; } }, grp = (x, z, s = .02) => Noise.n2(x * s + 50, z * s);
+    const AK = this.q.shadow > 0 ? 1.5 : 1.3 /* harita büyüdü, sıklık aynı kalsın */, sow = (n, bi, f) => { let c = 0; n = Math.round(n * AK); for (let t = 0; t < n * 14 && c < n; t++) { const a = BIO[bi].a + (r() - .5) * 1.5, R = 84 + Math.sqrt(r()) * (W.R - 98), x = Math.cos(a) * R, z = Math.sin(a) * R; if (biomeAt(x, z) !== bi) continue; if (f(x, z)) c++; } }, grp = (x, z, s = .02) => Noise.n2(x * s + 50, z * s);
     const kaya = (n, x, z, s) => put(n + (1 + (r() * 3 | 0)), x, z, s, { tilt: .35, sink: .15 * s }), far = this.q.shadow > 0 ? 1 : .55, top = (n, bi, f) => sow(n * far | 0, bi, f), near = (n, x, z, k, s, d) => { for (let i = 0; i < n; i++) { const a = r() * TAU, q = d * (.4 + r() * .9), X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (ok(X, Z, .8)) put(pick(r, k), X, Z, s * (.7 + r() * .7), { tilt: .25, nc: 1 }); } };
     sow(170, 1, (x, z) => ok(x, z) && grp(x, z) > .10 && (put(r() < .62 ? 'kayin1' : 'kayin2', x, z, .72 + r() * .55, { tilt: .12 }), near(2, x, z, ['cali', 'bitki', 'cicek', 'egrelti'], .9, 2.2), 1)); sow(26, 1, (x, z) => ok(x, z) && (put(r() < .5 ? 'bozkir_kayin1' : 'bozkir_kayin2', x, z, .85 + r() * .45), 1)); sow(40, 1, (x, z) => ok(x, z) && (put(r() < .6 ? 'bozkir_kaya1' : 'bozkir_kaya2', x, z, .8 + r() ** 2 * 2.6, { sink: .3 }), near(2, x, z, ['bitki', 'yonca'], 1, 2), 1)); sow(34, 1, (x, z) => ok(x, z) && (put('bozkir_cali', x, z, 1 + r() * .8, { nc: 1 }), 1)); sow(40, 1, (x, z) => ok(x, z) && (kaya('kaya', x, z, .3 + r() ** 2 * 1.5), near(2, x, z, ['bitki', 'yonca', 'cicek2'], 1, 1.8), 1)); sow(130, 1, (x, z) => ok(x, z) && (put('cali', x, z, .7 + r() * .8), 1)); top(260, 1, (x, z) => ok(x, z) && grp(x, z, .05) > .1 && (put(pick(r, ['cicek', 'cicek2', 'cicek', 'yaprakli', 'yonca']), x, z, .8 + r() * .6), 1)); sow(26, 1, (x, z) => ok(x, z) && (put(pick(r, ['anit_balbal1', 'anit_balbal2', 'anit_balbal3']), x, z, 2.1 + r() * .8, { tilt: .2, a: PI + (r() - .5) }), 1));
     sow(430, 2, (x, z) => ok(x, z, .7) && grp(x, z, .03) > -.3 && (put(pick(r, ['guz1', 'guz2', 'guz2', 'guz3', 'guz1', 'kayin2']), x, z, .8 + r() * .75, { tilt: .12 }), 1)); sow(130, 2, (x, z) => ok(x, z) && (put('caliG', x, z, .7 + r()), 1)); top(420, 2, (x, z) => ok(x, z) && (put(pick(r, ['egreltiG', 'egreltiG', 'egrelti', 'bitki']), x, z, .8 + r() * .8), 1)); sow(60, 2, (x, z) => ok(x, z, .7) && (put(pick(r, ['orman_agac1', 'orman_agac2', 'orman_agac3']), x, z, .95 + r() * .65), 1)); sow(40, 2, (x, z) => ok(x, z) && (put('orman_egrelti', x, z, .8 + r() * .7, { nc: 1 }), 1)); sow(34, 2, (x, z) => ok(x, z) && (put('orman_kaya', x, z, .9 + r() ** 2 * 2.4, { sink: .3 }), 1)); sow(22, 2, (x, z) => ok(x, z) && (put('orman_kutuk', x, z, 1 + r() * .5, { nc: 1 }), near(3, x, z, ['mantar', 'mantarK', 'orman_egrelti'], .9, 2.4), 1)); sow(150, 2, (x, z) => ok(x, z) && (put(r() < .7 ? 'mantar' : 'mantarK', x, z, .7 + r() * 1.3), 1)); sow(26, 2, (x, z) => ok(x, z) && (r() < .55 ? put('orman_mantar', x, z, 2 + r() * 2.4) : put('mantarB', x, z, .55 + r() * .75, { tilt: .2 }), near(3, x, z, ['mantar'], 2.2, 2.6), 1)); sow(50, 2, (x, z) => ok(x, z) && (kaya('kaya', x, z, .4 + r()), 1));
@@ -481,8 +507,8 @@ gl_FragColor=vec4(c,1.);}` });
     sow(110, 5, (x, z) => ok(x, z, .9) && groundH(x, z) > 1.5 && (r() < .5 ? put('diken', x, z, .45 + r() * .75, { tilt: .2 }) : put('esik_kule1', x, z, 5 + r() * 9, { sink: .5 }), 1)); sow(60, 5, (x, z) => ok(x, z) && groundH(x, z) > 1.5 && (put(r() < .5 ? 'olu' : 'olu2', x, z, .8 + r() * .7, { tilt: .2 }), 1)); sow(44, 5, (x, z) => ok(x, z) && groundH(x, z) > 1.5 && (put('esik_agac', x, z, 5 + r() * 4), 1)); sow(34, 5, (x, z) => ok(x, z, .9) && groundH(x, z) > 1 && (put('kor', x, z, .5 + r() * 1.1), 1)); sow(46, 5, (x, z) => ok(x, z, .9) && groundH(x, z) > 1 && (put('esik_kristal', x, z, 1.2 + r() ** 2 * 3), 1)); sow(44, 5, (x, z) => ok(x, z, .8) && groundH(x, z) > .8 && (put('esik_kaya', x, z, .9 + r() ** 2 * 2.6, { sink: .3 }), 1)); sow(9, 5, (x, z) => ok(x, z, .4) && groundH(x, z) > 1 && (put('esik_kafatasi', x, z, 1.8 + r() * 1.8, { sink: .25 }), 1)); sow(16, 5, (x, z) => ok(x, z, .4) && groundH(x, z) > 1 && (put(r() < .5 ? 'esik_mangal' : 'esik_zincir', x, z, r() < .5 ? 1.6 : 3), 1)); sow(46, 5, (x, z) => ok(x, z, .9) && groundH(x, z) > .5 && (kaya('kayaE', x, z, .6 + r() ** 2 * 2.4), 1));
     ADA.ek(put, kaya, r); DAG.suz(put, r, ok, far); Otlak.suz(put);
     // büyük işaretler
-    const bz = BIO[1], sx = bz.x * 205 - 70, sz = bz.z * 205; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; put(['anit_balbal1', 'anit_balbal2', 'anit_balbal3'][i % 3], sx + Math.cos(a) * 15, sz + Math.sin(a) * 15, 5.2, { a: -a - PI / 2 }); } W.circle = { x: sx, z: sz };
-    const eb = BIO[5]; put('dunya_iskelet', eb.x * 215 - 14, eb.z * 215 + 14, 15, { a: eb.a + .8, cr: .3 }); put('kaburga', eb.x * 285 + 26, eb.z * 285 + 44, 1.1, { a: 2, nc: 1 });
+    const bz = BIO[1], sx = bz.x * 205 - 74, sz = bz.z * 205; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; put(['anit_balbal1', 'anit_balbal2', 'anit_balbal3'][i % 3], sx + Math.cos(a) * 15, sz + Math.sin(a) * 15, 5.2, { a: -a - PI / 2 }); } W.circle = { x: sx, z: sz };
+    const eb = BIO[5]; put('dunya_iskelet', eb.x * 250 - 14, eb.z * 250 + 14, 15, { a: eb.a + .8, cr: .3 }); put('kaburga', eb.x * 352 + 26, eb.z * 352 + 52, 1.1, { a: 2, nc: 1 });
     { // az sayıda büyük yapı: geniş, düz yerlere, birbirinden uzağa
       const YR = [], bul = (bi, r0, eg) => { for (let t = 0; t < 900; t++) { const a = BIO[bi].a + (r() - .5) * 1.15, R = 100 + Math.sqrt(r()) * (W.R - 140), x = Math.cos(a) * R, z = Math.sin(a) * R; if (biomeAt(x, z) !== bi || !ok(x, z, eg, .01) || groundH(x, z) < 1) continue; let k = 1, lo = 1e9, hi = -1e9; for (let i = 0; i < 8 && k; i++) { const X = x + Math.cos(i * PI / 4) * r0, Z = z + Math.sin(i * PI / 4) * r0, h = groundH(X, Z); lo = Math.min(lo, h); hi = Math.max(hi, h); if (!ok(X, Z, eg + .2, .02)) k = 0; } if (!k || hi - lo > r0 * .55 || YR.some(q => dist2(q[0], q[1], x, z) < 38)) continue; YR.push([x, z]); return [x, z, lo]; } return null; };
       for (const [n, bi, c, s, r0, o] of [['bozkir_kurgan', 1, 3, 5.6, 5, {}], ['bozkir_obo', 1, 3, 4.2, 3, {}], ['bozkir_otag', 1, 4, 4.6, 5, { kutu: .9 }], ['orman_tapinak', 2, 3, 5.4, 4, {}], ['dunya_kok', 2, 3, 11, 6, { kemer: .62, kr: .16 }], ['vadi_kemer', 3, 4, 12, 6, { kemer: .76, kr: .15 }], ['vadi_peri3', 3, 4, 8.5, 6, { kutu: 1 }], ['ayaz_igdir', 4, 3, 11, 6, { kemer: .78, kr: .16 }], ['ayaz_gemi', 4, 2, 6.4, 7, { kutu: .5 }], ['esik_kapi', 5, 3, 9.5, 7, { kemer: .68, kr: .22 }]]) for (let i = 0; i < c; i++) { const q = bul(bi, r0, .34); if (!q) continue; const a = r() * TAU; put(n, q[0], q[1], s * (.9 + r() * .2), { a, y: q[2], sink: .25, nc: 1 }); Yapi.engel(n, q[0], q[2] - .25, q[1], s, a, o); (this.buyuk ||= []).push([n, q[0], q[1]]); } }

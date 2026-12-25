@@ -9,7 +9,7 @@ const sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * 
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 const angDamp = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
-const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+const dist2 = (ax, az, bx, bz) => { const x = ax - bx, z = az - bz; return Math.sqrt(x * x + z * z); };
 const pick = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const rnd = Math.random;
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);

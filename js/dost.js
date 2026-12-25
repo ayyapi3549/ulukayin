@@ -29,13 +29,13 @@ const Dost = {
   keseVar(o) { const d = this.gun(); return !!o?.p.di && d.v.length < DKES && !d.v.includes(o.p.di); },
   kese(id) { const o = G.others.get(id), d = this.gun(); if (!o || !this.keseVar(o)) return; d.v.push(o.p.di); d.n++; Net.ev('Dk', id); this.art(o, 1); UI.toast(o.name + ' keseni aldı, dostluğunuz arttı', 'good'); Snd.fx('coin'); Fx.burst(o.pos, 22, '#ffd23a', { v: 4, y: 1.2 }); G.pl.play('wave', 1.6); G.save(1); },
   /* ---- eşya ---- */
-  uygun(it, o) { const lv = o ? o.lv : 0; return !it || it.ra > 4 ? 'Kızıl eşya elden çıkmaz' : it.g || it.eg || it.tk || it.ul ? 'Bu eşya sana bağlı' : lv && it.lv > lv + DSEV ? 'Dostunun seviyesi yetmiyor' : ''; },
+  uygun(it, o) { const lv = o ? o.lv : 0; return !it || it.ra > 4 ? 'Kızıl eşya elden çıkmaz' : it.g || it.eg || it.tk || it.ul ? 'Bu eşya sana bağlı' : o?.p?.c && itC(it) && itC(it) !== o.p.c ? 'Bunu yalnız ' + CLS[itC(it)].ad + ' giyebilir' : lv && it.lv > lv + DSEV ? 'Dostunun seviyesi yetmiyor' : ''; },
   ver(id, eid) {
     const o = G.others.get(id), d = this.gun(), S = G.S, it = S.items.find(i => i.id === eid); if (!o || !it || d.e >= DESY || d.yol.length || this.uygun(it, o)) return false; S.items = S.items.filter(i => i !== it); const y = { n: this.no = (this.no + 1 + (rnd() * 1e6 | 0)) % 1e9, it, id, t: G.now }; d.yol.push(y); d.e++;
     Net.ev('De', id, y.n, { s: it.s, n: it.n, ra: it.ra, lv: it.lv, up: it.up || 0, sy: Gelis.soy(it), ...(it.bs ? { bs: it.bs } : {}) }); UI.toast(it.n + ' yolda'); UI.dirty = 1; G.save(1); return true;
   },
   /** gelen eşyayı kendi kurallarımızla yeniden kur */
-  kur(q) { if (!q || typeof q !== 'object' || !Object.hasOwn(SLOT, q.s)) return null; const ra = num(q.ra, 0, 4, 0) | 0, S = G.S; let n = str(q.n, 40).trim(); if (!iad(q.s, S.cls).some(a => n.endsWith(a) || n.endsWith(IYE[a] || a)) || n.length < 3) n = adla(pick(rnd, IPRE[ra]), pick(rnd, iad(q.s, S.cls))); return { id: S.id++, s: q.s, n, ra, lv: num(q.lv, 1, LVEN + 5, 1) | 0, up: num(q.up, 0, 9, 0) | 0, ...(ra && q.sy >= 0 && q.sy < 4 ? { sy: q.sy | 0 } : {}), ...(typeof q.bs === 'string' && Ada.B.some(b => b.k === q.bs) ? { bs: q.bs } : {}) }; },
+  kur(q) { if (!q || typeof q !== 'object' || !Object.hasOwn(SLOT, q.s)) return null; const ra = num(q.ra, 0, 4, 0) | 0, S = G.S; let n = str(q.n, 40).trim(); if (!iad(q.s, S.cls).some(a => n.endsWith(a) || n.endsWith(IYE[a] || a)) || n.length < 3) n = adla(pick(rnd, IPRE[ra]), pick(rnd, iad(q.s, S.cls))); return { id: S.id++, s: q.s, ...(OZEL[q.s] ? { c: S.cls } : {}), n, ra, lv: num(q.lv, 1, LVEN + 5, 1) | 0, up: num(q.up, 0, 9, 0) | 0, ...(ra && q.sy >= 0 && q.sy < 4 ? { sy: q.sy | 0 } : {}), ...(typeof q.bs === 'string' && Ada.B.some(b => b.k === q.bs) ? { bs: q.bs } : {}) }; },
   don(y, m) { const d = this.d, i = d.yol.indexOf(y); if (i < 0) return; d.yol.splice(i, 1); d.e = Math.max(0, d.e - 1); G.S.items.push(y.it); (this.eski ||= []).push(y); UI.toast(m, 'warn'); UI.dirty = 1; G.save(1); if (UI.cur === 'armagan') UI.redraw(); },
   /* ---- ant ---- */
   antVar(o) { const q = this.d.L[o?.p.di]; return !!q && !q.k && q.p >= DANT && this.kar().length < DKAR; },

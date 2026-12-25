@@ -417,3 +417,19 @@ body:not(.pan) #ust #toasts { gap: 4px; } body:not(.pan) #ust .to { font-size: 1
 [data-p=ev] .isl { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; align-items: center; margin: 8px -12px 0; padding: 0 12px 2px; border-radius: 0; background: none; box-shadow: none; } [data-p=ev] .isl p { display: none; } [data-p=ev] .isl button { flex: none; min-height: 44px; padding: 5px 13px 5px 9px; background: linear-gradient(rgba(214, 44, 40, .5), rgba(130, 18, 28, .5)); box-shadow: inset 0 0 0 1.5px rgba(255, 128, 108, .5); } [data-p=ev] .isl small { display: none; }
 [data-p=ev] .grpl.kc { gap: 7px; margin-top: 7px; } [data-p=ev] .grpl.kc h3 { font-size: 16px; margin-bottom: 4px; } [data-p=ev] .gkc .rs { height: 56px; } [data-p=ev] .sgs { padding-block: 7px; }
 @media (max-width: 699px) and (orientation: portrait) { [data-p=ev] .pc { grid-template-rows: minmax(210px, 1fr) auto; } [data-p=ev] .pb { max-height: 54dvh; padding-bottom: 10px; } }
+
+/* ---------- diyar bossları ---------- */
+.dyd { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 2px 0 10px; }
+.dyd button { min-height: 54px; padding: 6px 3px; border-radius: 12px; display: grid; align-content: center; justify-items: center; gap: 1px; background: color-mix(in srgb, var(--b) 72%, #000); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+.dyd b { font-weight: 500; font-size: 13px; line-height: 1.12; text-align: center; text-wrap: balance; } .dyd small { font-size: 12.5px; opacity: .82; font-variant-numeric: tabular-nums; } .dyd .sel { box-shadow: 0 0 0 2.5px #ffd97a; }
+.pw .dyl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pw .dyl button { min-height: 148px; } .dyl img { width: min(92px, 92%); }
+.dyo { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .dyo li { display: flex; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 10px; background: rgba(0, 0, 0, .24); } .dyo b { font-weight: 500; } .dyo span { opacity: .86; }
+
+/* ---------- dükkân: beş sekme, gruplu listeler ---------- */
+.dke > div { min-height: 68px; } .dkr { flex: none; width: 50px; height: 50px; border-radius: 13px; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, rgba(255, 214, 130, .3), rgba(0, 0, 0, .35)); box-shadow: inset 0 0 0 1px rgba(255, 214, 130, .28); } .dkr .smr { width: 40px; height: 40px; }
+.pw .dkh { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; } .pw .dkh > button { min-height: 0; padding: 8px 2px 9px; } .pw .dkh img { width: 54px; height: 54px; } .pw .dkh b { font: 700 13.5px/1.1 var(--f); }
+.dkd { display: flex; align-items: center; gap: 12px; } .dkd p { flex: 1; min-width: 0; margin: 0; } .dkd .btn { flex: none; }
+.pw .aykart { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 14px; } .pw .aykart .ay { width: 80px; height: 80px; } .pw .aykart p { margin: 0 0 10px; }
+.pw[data-p=dukkan]:has(.ps.rsm) .yrb { display: none; } .snf { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font: 700 14px/1.2 var(--f); color: #9fe6dc; } .snf.oz { color: #ffd98a; } .snf .g { width: 17px; height: 17px; }
+.btn:has(> .ak):not(.adt .btn) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; } @media (max-width: 699px) and (orientation: portrait) { .pw .vit.dkv.t_yar > img { height: 70%; left: 69%; top: 2%; max-width: 62%; } }
+.ps > .cap { z-index: 2; }

@@ -9,7 +9,13 @@ const rsm = k => { if (!RSM.has(k)) { const m = k.replace(/_f$/, '_m'); if (m ==
 {
   const T = { kilic: 'alp', yay: 'yayci', asa: 'kam', pence: 'boru' }, w0 = Icon.weapon, m0 = Icon.mob, p0 = Icon.pet;
   Icon.weapon = function (g) { const c = T[g.t]; if (!c) return w0.call(this, g); if (g.sm && !g.sk) return resY('es_' + g.sm); return (g.sk ? rsm('s_' + g.sk + '_' + c) : g.m >= 0 && TIERC[g.m]?.[0] === g.c1 && TIERC[g.m][1] === g.c2 ? rsm('w_' + c + '_' + g.m) : '') || w0.call(this, g); };
-  Icon.mob = function (k) { return rsm('m_' + String(k).replace(/^y(\d)$/, 'yb$1')) || m0.call(this, k); };
+  /* özel zindan beyleri: var olan resmin renkleri, gövdenin renk sırasıyla değiştirilir */
+  const REN = { hazine: 'yutpa', billur: 'yerkagan', golge: 'karas' }, reN = k => {
+    const key = 'r' + k; if (Icon.c.has(key)) return Icon.c.get(key); const id = 'b' + hashStr(key), src = rsm('m_' + REN[k]); if (!src) return '';
+    if (!reN[k]) { reN[k] = 1; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = im.naturalWidth, x = c.getContext('2d'); x.drawImage(im, 0, 0); let u = src; try { const D = x.getImageData(0, 0, n, n), d = D.data, R = KND[k].ren.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16))); for (let i = 0; i < d.length; i += 4) { const l = Math.min(1, (d[i] * .34 + d[i + 1] * .5 + d[i + 2] * .16) / 190), a = l < .5 ? 0 : 1, f = l * 2 - a; for (let j = 0; j < 3; j++) d[i + j] = R[a][j] + (R[a + 1][j] - R[a][j]) * f; } x.putImageData(D, 0, 0); u = c.toDataURL(); } catch { } Icon.c.set(key, u); document.querySelectorAll(`img[src$="#${id}"]`).forEach(i => i.src = u); }; im.onerror = () => { reN[k] = 0; }; im.src = src; }
+    return YERT + '#' + id;
+  };
+  Icon.mob = function (k) { return REN[k] ? reN(k) : rsm('m_' + String(k).replace(/^y(\d)$/, 'yb$1')) || m0.call(this, k); };
   Icon.pet = function (g) { const u = petUlu(g), t = u ? u + '_u' : PTM[g.plan + g.c1]; return (t && rsm('p_' + t)) || p0.call(this, g); };
 }
 /** süsün resmi; silah izi renkli bir yay çizgisidir */
