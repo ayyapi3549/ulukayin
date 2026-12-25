@@ -2,16 +2,16 @@
 /* ==================== ÇEHRE: yüz, saç ve boya düzenleyicisi ==================== */
 /* Aynı düzenleyici iki yerde çalışır: yeni kahraman yaparken (Title) ve oyunda Ayna sayfasında (PAN.ayna).
    Görünüş tek kısa koddur (Yuz.yaz / Yuz.oku). Kayıtta S.yz, ağda profilin yz alanı olarak durur. */
-const YHAZ = [[ // hazır erkek yüzleri
-  ['Tunga', { tn: 3, gr: 1, s1: 1, sm: 7, ks: 3, sk: 1 }], ['Ayaz', { tn: 1, gr: 10, s1: 11, sm: 8, ks: 0, sk: 0, _cg: 8, _ek: 13, _gc: 12, dv: 5, dq: 10 }],
-  ['Boran', { tn: 6, gr: 3, s1: 0, sm: 11, ks: 6, sk: 5, kk: 6, _cg: 14, _yd: 12, _bg: 12 }], ['Gece', { tn: 0, gr: 12, s1: 0, s3: 16, sm: 1, ks: 5, sk: 0, el: 2, fr: 8, fy: 3, _cg: 7, _gb: 12, _gc: 13 }],
-  ['Alp Er', { tn: 4, gr: 5, s1: 4, sm: 2, ks: 1, sk: 3, _ek: 13, _cu: 12 }], ['Kor', { tn: 2, gr: 15, gp: 1, s1: 6, s2: 7, sm: 7, ks: 7, sk: 0, dv: 7, dq: 3, _ks: 14, _gc: 14 }],
-  ['Gümüş', { tn: 1, gr: 16, s1: 10, sm: 4, ks: 4, sk: 4, _ek: 14, _yg: 9 }], ['Bozkır', { tn: 7, gr: 2, s1: 0, sm: 0, ks: 3, sk: 5, dv: 1, dq: 3, _cg: 13 }]
+const YHAZ = [[ // hazır erkek yüzleri: her biri tek bir hava, saç, göz ve boya birbirine uyan bir takım
+  ['Tunga', { tn: 3, gr: 1, s1: 1, sm: 7, ks: 3, kk: 6, sk: 1, _cg: 11 }], ['Ayaz', { tn: 0, gr: 10, s1: 11, s2: 20, sm: 8, ks: 0, sk: 0, _cg: 8, _ek: 13, _gc: 12, dv: 5, dq: 10 }],
+  ['Boran', { tn: 6, gr: 3, s1: 0, sm: 11, ks: 6, sk: 5, kk: 7, _cg: 13, _yd: 11, _bg: 12 }], ['Gece', { tn: 0, gr: 12, s1: 0, s3: 16, sm: 1, ks: 5, sk: 0, el: 1, fr: 5, fy: 2, _cg: 7, _gb: 11, _gc: 13 }],
+  ['Alp Er', { tn: 2, gr: 8, s1: 4, sm: 14, ks: 1, sk: 5, kk: 5, _ek: 12, _cu: 12 }], ['Kor', { tn: 4, gr: 15, s1: 5, s2: 7, sm: 10, ks: 7, sk: 1, dv: 7, dq: 3, _gc: 13 }],
+  ['Gümüş', { tn: 1, gr: 11, s1: 10, sm: 4, ks: 4, sk: 4, _ek: 14, _yg: 9 }], ['Bozkır', { tn: 7, gr: 2, s1: 0, sm: 15, ks: 3, kk: 6, sk: 1, _cg: 12 }]
 ], [ // hazır kadın yüzleri
-  ['Umay', { tn: 1, gr: 2, s1: 2, sm: 1, dr: 0, _gb: 12 }], ['Aysu', { tn: 0, gr: 10, s1: 11, s2: 20, sm: 9, fr: 10, fy: 6, dr: 6, dy: 6, el: 2, kp: 4, dv: 5, dq: 10, _gb: 13, _ks: 12 }],
-  ['Alev', { tn: 2, gr: 6, s1: 6, s2: 8, sm: 2, fr: 14, fy: 6, dr: 3, dy: 8, dp: 7, el: 3, kp: 4, ci: 1, _gc: 13, _au: 12 }], ['Gece', { tn: 0, gr: 14, gp: 1, s1: 0, s3: 6, sm: 1, fr: 17, fy: 8, dr: 4, dy: 9, dp: 6, el: 3, kp: 5, bn: 5, _gc: 14, _cg: 8, _al: 12 }],
-  ['Lale', { tn: 1, gr: 7, s1: 14, s2: 17, sm: 3, fr: 6, fy: 6, dr: 6, dy: 7, el: 2, kp: 3, bn: 1, _gb: 13, _yd: 11 }], ['Peri', { tn: 0, gr: 12, g2: 9, s1: 16, s2: 14, sm: 6, fr: 8, fy: 5, dr: 6, dy: 5, dp: 8, el: 1, kp: 3, dv: 8, dq: 16, _gb: 14, _ks: 18 }],
-  ['Bala', { tn: 5, gr: 3, s1: 0, sm: 5, fr: 13, fy: 5, dr: 1, dy: 6, el: 1, kp: 3, dv: 2, dq: 13, _au: 13, _al: 13 }], ['Yeşim', { tn: 3, gr: 6, s1: 22, s2: 24, sm: 10, fr: 12, fy: 6, dr: 0, dy: 6, el: 4, kp: 3, dv: 10, dq: 13, _ek: 12 }]
+  ['Umay', { tn: 3, gr: 2, s1: 2, s2: 5, sm: 2, dr: 0, dy: 4, dp: 5, fr: 15, fy: 3, el: 1, kp: 2 }], ['Aysu', { tn: 1, gr: 10, s1: 11, s2: 20, sm: 9, ks: 2, kr: 11, fr: 16, fy: 4, dr: 0, dy: 4, dp: 7, lr: 6, ly: 3, el: 1, kp: 4, dv: 5, dq: 10, _gb: 12 }],
+  ['Alev', { tn: 2, gr: 6, s1: 5, s2: 7, sm: 12, fr: 14, fy: 5, dr: 3, dy: 6, dp: 6, el: 2, kp: 4, ci: 2, _gc: 12, _au: 11 }], ['Gece', { tn: 1, gr: 12, s1: 0, s3: 16, sm: 6, ks: 4, fr: 17, fy: 6, dr: 4, dy: 8, dp: 7, el: 3, kp: 5, bn: 5, ly: 2, _gc: 13, _cg: 8 }],
+  ['Lale', { tn: 2, gr: 1, s1: 14, s2: 10, sm: 3, kr: 4, fr: 0, fy: 4, dr: 6, dy: 5, dp: 8, lr: 6, ly: 4, el: 2, kp: 3, bn: 1, _gb: 12 }], ['Peri', { tn: 1, gr: 12, s1: 9, s2: 17, sm: 1, fr: 8, fy: 3, dr: 0, dy: 4, dp: 8, lr: 6, ly: 3, el: 1, kp: 3, dv: 8, dq: 16, _gb: 13, _ks: 18 }],
+  ['Bala', { tn: 5, gr: 3, s1: 1, s2: 8, sm: 5, fr: 14, fy: 4, dr: 14, dy: 5, dp: 5, el: 2, kp: 3, dv: 2, dq: 13, _au: 12, _al: 12 }], ['Yeşim', { tn: 3, gr: 6, s1: 0, s2: 21, sm: 4, fr: 12, fy: 4, dr: 4, dy: 5, dp: 5, el: 3, kp: 3, dv: 10, dq: 13, _ek: 12 }]
 ]];
 /** çift taraflı kaydırıcı adları */
 const YADK = { yg: 'Yüz genişliği', yd: 'Dolgunluk', ya: 'Yanaklar', ek: 'Elmacık kemiği', cg: 'Çene genişliği', cu: 'Çene uzunluğu', cp: 'Çene çıkıklığı', gb: 'Göz büyüklüğü', gc: 'Göz çekikliği', ga: 'Gözlerin arası', gy: 'Göz açıklığı', gk: 'Göz kapağı', bg: 'Burun genişliği', bu: 'Burun uzunluğu', bk: 'Burun kemeri', bc: 'Burun ucu', bh: 'Burun dolgunluğu', ag: 'Ağız genişliği', au: 'Üst dudak', al: 'Alt dudak', ak: 'Dudak kenarları', ay: 'Ağız yeri', ky: 'Kaş yüksekliği', kb: 'Kulak büyüklüğü', ks: 'Kulak ucu' },
@@ -21,7 +21,7 @@ const YSEK = [['hazir', 'Yüzler', 'yuzler'], ['yuz', 'Yüz', 'yuzg'], ['goz', '
 
 const Cehre = {
   y: null, g: 0, on: null,
-  SAD: ['Saçsız', 'Uzun açık', 'Dalgalı', 'At kuyruğu', 'Yarım topuz', 'İki örgü', 'Küt', 'Dağınık', 'Geriye taralı', 'Prenses', 'Yandan dökük', 'Sıkı örgü'],
+  SAD: ['Saçsız', 'Uzun açık', 'Dalgalı', 'At kuyruğu', 'Yarım topuz', 'İki örgü', 'Küt', 'Dağınık', 'Geriye taralı', 'Prenses', 'Yandan dökük', 'Sıkı örgü', 'Yan örgü', 'Asimetrik küt', 'Kısa', 'Kıvırcık'],
   /** eski kayıtta görünüş kodu yoksa ten ve saç renginden kurulur */
   kod(S) { if (S.yz && Yuz.oku(S.yz, S.body)) return S.yz; const b = S.body ? 1 : 0, y = Yuz.yeni(b, { tn: [1, 2, 4, 6][S.skin | 0] ?? 1, s1: [0, 3, 8, 10, 5][S.hair | 0] ?? 1, sm: b ? { alp: 2, yayci: 3, kam: 5, boru: 7 }[S.cls] || 1 : { alp: 8, yayci: 4, kam: 1, boru: 7 }[S.cls] || 7 }); return Yuz.yaz(y); },
   /** ağdan gelen kod: yalnız geçerli değerler geçer */
@@ -29,13 +29,13 @@ const Cehre = {
   hazir(g, i) { const [, o] = YHAZ[g ? 1 : 0][i]; return Yuz.yeni(g, o); },
   /** rastgele ama yakışan bir yüz: ölçüler ortaya yakın, saç renkleri çoğunlukla doğal */
   rast(g, r = Math.random) {
-    const n = (a, b) => a + Math.floor(r() * (b - a + 1)), o = {}; for (const k of YKAY) o['_' + k] = clamp(Math.round(10 + (r() + r() + r() - 1.5) * 7), 3, 17); o._ks = r() < .15 ? n(8, 20) : 0; o.tn = r() < .82 ? n(0, 8) : n(9, 15); o.gr = n(0, 17); if (r() < .07) o.g2 = n(1, 18); o.gp = r() < .85 ? 0 : n(1, 3); o.s1 = r() < .62 ? n(0, 9) : n(10, 23); if (r() < .3) o.s2 = n(1, 24); if (r() < .2) o.s3 = n(1, 24); o.sm = g ? n(1, 11) : r() < .08 ? 0 : n(1, 11); o.ks = n(0, 7); o.kk = n(3, 7); o.bn = r() < .75 ? 0 : n(1, 5); o.ci = r() < .8 ? 0 : n(1, 3); if (r() < .24) { o.dv = n(1, 11); o.dq = n(0, 17); }
+    const n = (a, b) => a + Math.floor(r() * (b - a + 1)), o = {}; for (const k of YKAY) o['_' + k] = clamp(Math.round(10 + (r() + r() + r() - 1.5) * 7), 3, 17); o._ks = r() < .15 ? n(8, 20) : 0; o.tn = r() < .82 ? n(0, 8) : n(9, 15); o.gr = n(0, 17); if (r() < .07) o.g2 = n(1, 18); o.gp = r() < .85 ? 0 : n(1, 3); o.s1 = r() < .62 ? n(0, 9) : n(10, 23); if (r() < .3) o.s2 = n(1, 24); if (r() < .2) o.s3 = n(1, 24); { const L = g ? [1, 1, 2, 2, 3, 4, 5, 6, 9, 10, 12, 12, 13, 15] : [7, 7, 8, 8, 14, 14, 10, 15, 11, 1, 2, 4]; o.sm = !g && r() < .06 ? 0 : L[n(0, L.length - 1)]; } o.ks = n(0, 7); o.kk = n(3, 7); o.bn = r() < .75 ? 0 : n(1, 5); o.ci = r() < .8 ? 0 : n(1, 3); if (r() < .24) { o.dv = n(1, 11); o.dq = n(0, 17); }
     if (g) { o.kp = n(2, 5); o.el = n(0, 4); o.fr = n(0, 17); o.fy = n(1, 8); o.lr = n(0, 2); o.ly = n(2, 5); o.dr = n(0, 7); o.dy = n(3, 9); o.dp = n(3, 9); } else { o.sk = r() < .45 ? 0 : n(1, 5); if (r() < .15) { o.el = n(1, 3); o.fr = n(8, 17); o.fy = n(2, 6); } } return Yuz.yeni(g, o);
   },
   /** başkalarının (yapay yolcuların) yüzü adından türer: her girişte aynı kalır */
   ad(ad, g) { return Yuz.yaz(this.rast(g, mulberry(hashStr('yüz' + ad)))); },
   /* ---------- çizim ---------- */
-  resim(i) { return `background-position:${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 4 * 100}%`; },
+  resim(i) { return `background-position:${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 5 * 100}%`; },
   renkler(ad, k, L, on) { const v = this.y[k], b = on ? 1 : 0; return `<h4>${ad}</h4><div class="yrk" role="group" aria-label="${ad}">${on ? `<button type="button" class="ayn" data-y="${k}" data-v="0" aria-pressed="${!v}">${on}</button>` : ''}${L.map((q, i) => `<button type="button" class="sw" style="--c:${q[1]}" data-y="${k}" data-v="${i + b}" aria-label="${q[0]}" title="${q[0]}" aria-pressed="${v === i + b}"></button>`).join('')}</div>`; },
   secim(ad, k, L) { return `<h4>${ad}</h4><div class="yse" role="group" aria-label="${ad}">${L.map((q, i) => `<button type="button" data-y="${k}" data-v="${i}" aria-pressed="${this.y[k] === i}">${q}</button>`).join('')}</div>`; },
   kay(L) { return `<div class="ykay">${L.map(k => { const s = k in YADS, n = s ? 10 : 20, v = this.y[s ? k : '_' + k] ?? 10; return `<label><span>${s ? YADS[k] : YADK[k]}</span><input type="range" min="0" max="${n}" step="1" value="${v}" data-y="${s ? k : '_' + k}" style="--v:${v / n * 100}%"></label>`; }).join('')}</div>`; },
@@ -50,7 +50,7 @@ const Cehre = {
     if (t === 'kas') return `<h4>Kaş biçimi</h4><div class="yse ks" role="group" aria-label="Kaş biçimi">${KASB.map((q, i) => `<button type="button" data-y="ks" data-v="${i}" aria-pressed="${y.ks === i}">${this.kasSim(i)}</button>`).join('')}</div>` + this.kay(['kk', 'ky']) + this.renkler('Kaş rengi', 'kr', SACR, 'Saçla aynı') + this.secim('Kirpik', 'kp', ['Kısa', 'Doğal', 'Uzun', 'Dolgun', 'Kıvrık', 'Yelpaze']) + this.renkler('Kirpik rengi', 'kq', BOYR, 'Kara');
     if (t === 'agiz') return this.kay(['bg', 'bu', 'bk', 'bc', 'bh', 'ag', 'au', 'al', 'ak', 'ay']);
     if (t === 'makyaj') return this.renkler('Ruj', 'dr', BOYR) + this.kay(['dy', 'dp']) + this.renkler('Far', 'fr', BOYR) + this.kay(['fy']) + this.secim('Göz kalemi', 'el', ['Doğal', 'İnce', 'Kuyruklu', 'Keskin', 'Kedi gözü']) + this.renkler('Kalem rengi', 'eq', BOYR) + this.renkler('Allık', 'lr', BOYR) + this.kay(['ly']);
-    if (t === 'sac') return `<div class="yizg">${this.SAD.map((q, i) => kar(16 + g * 12 + i, q, 'sc', i, y.sm === i)).join('')}</div>` + this.renkler('Saç rengi', 's1', SACR) + this.renkler('Uçların rengi', 's2', SACR, 'Aynı') + this.renkler('Meç', 's3', SACR, 'Yok');
+    if (t === 'sac') return `<div class="yizg">${this.SAD.map((q, i) => kar(16 + g * 16 + i, q, 'sc', i, y.sm === i)).join('')}</div>` + this.renkler('Saç rengi', 's1', SACR) + this.renkler('Uçların rengi', 's2', SACR, 'Aynı') + this.renkler('Meç', 's3', SACR, 'Yok');
     return `<div class="yizg dv">${Array.from({ length: YDOV.length + 1 }, (_, i) => `<button type="button" class="yr" data-y="dv" data-v="${i}" aria-pressed="${y.dv === i}">${this.dovSim(i)}</button>`).join('')}</div>` + this.renkler('Boyanın rengi', 'dq', BOYR);
   },
   /** düzenleyiciyi e kutusuna bağlar; f(kod) her değişiklikte çalışır, ciz() seçili bölümü yeniler */

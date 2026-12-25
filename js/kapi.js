@@ -68,18 +68,18 @@ vec3 c=mix(c1*.09,c1*1.05,s*.62+n*.14)+c2*w*.62+mix(c2,vec3(1.),.6)*exp(-q*4.6)*
     const p = G.pl, P = p.pos, q = this.q, o = this.o; this.t += dt; this.T += dt; p.inv = Math.max(p.inv, .5); if (!p.alive) { this.bit(); return; }
     if (this.st === 'ac') { const a = Math.atan2(q.pos.x - P.x, q.pos.z - P.z); p.ry = angDamp(p.ry, a, 7, dt); this.yon = null; if (this.t > (q.gec ? .62 : .12)) { this.st = 'kos'; this.t = 0; } return; }
     if (this.st === 'kos') {
-      const dx = q.pos.x - P.x, dz = q.pos.z - P.z, d = Math.hypot(dx, dz); this.yon = { x: dx / (d || 1), z: dz / (d || 1) }; if (d < 2.7 || this.t > 3) { this.sy = this.yon; this.st = 'gir'; this.t = 0; this.v0 = P.clone(); Snd.fx('gecit'); if (o.kendi) { this.kb = 0; this.is(); } else Rn.black_ = 1; } return;
+      const dx = q.pos.x - P.x, dz = q.pos.z - P.z, d = Math.hypot(dx, dz); this.yon = { x: dx / (d || 1), z: dz / (d || 1) }; if (d < 2.7 || this.t > 3) { this.sy = this.yon; this.st = 'gir'; this.t = 0; this.v0 = P.clone(); Snd.fx('gecit'); if (o.kendi) { this.kb = 0; try { this.is(); } catch (e) { console.error(e); this.bit(); } } else Rn.black_ = 1; } return;
     }
     if (this.st === 'gir') {
       this.yon = this.sy; if (o.kendi) { if (Rn.black_) this.kb = 1; if (this.kb ? !Rn.black_ : this.t > 1) { if (q.gec) { q.bk = 0; q.g.visible = false; } if (this.kb && P.distanceTo(this.v0) > 6) this.cikis(p.ry); else this.bit(); } else if (this.t > 3) this.bit(); return; }
-      if (this.t > (o.sure || .38)) { if (q.gec) { q.bk = 0; q.g.visible = false; } const G_ = o.cik === undefined ? null : this.L[o.cik]; if (G_) { this.koy(G_.pos.x + G_.dx * .5, G_.pos.z + G_.dz * .5, G_.ry); G_.g.visible = true; G_.d = 1; } this.is?.(G_); this.uz = 0; Rn.black_ = 0; this.cikis(G_ ? G_.ry : p.ry, G_); } return;
+      if (this.t > (o.sure || .38)) { if (q.gec) { q.bk = 0; q.g.visible = false; } const G_ = o.cik === undefined ? null : this.L[o.cik]; if (G_) { this.koy(G_.pos.x + G_.dx * .5, G_.pos.z + G_.dz * .5, G_.ry); G_.g.visible = true; G_.d = 1; } try { this.is?.(G_); } catch (e) { console.error(e); /* geçiş yarım kalmasın */ } this.uz = 0; Rn.black_ = 0; this.cikis(G_ ? G_.ry : p.ry, G_); } return;
     }
     if (this.st === 'cik') { if (this.t > (this.cm ? 1.05 : .62)) this.bit(); }
   },
   bit() { const o = this.o; this.cm = null; this.on = 0; this.st = ''; this.yon = null; this.kpl = 1; if (this.gc[1].bk) setTimeout(() => { if (this.gc[1].bk === 1) this.gc[1].bk = 2; }, 700); if (this.gc[0].bk === 1) this.gc[0].bk = 2; this.o = null; o?.son?.(); },
 
   /* ---------- duran kapılar arası yol ---------- */
-  engel() { return Kule.on || Arena.on || Zindan.on ? 'Önce buradan çık' : G.combat > 2.5 ? 'Savaşırken kapı açılmaz' : ''; },
+  engel() { return Kule.on || Arena.on || Zindan.on ? 'Önce buradan çık' : ''; },
   git(i, son) {
     const e = this.engel(); if (e) { UI.toast(e, 'warn'); return false; } if (!this.acik(i)) { UI.toast(KAPL[i].ad + ' kapısı uyuyor. ' + sev(this.sv(i)) + '. seviyede uyanır ya da yanına yürüyüp uyandırırsın', 'warn'); return false; }
     const P = G.pl.pos, h = this.L[i]; if (dist2(P.x, P.z, h.pos.x, h.pos.z) < 14) { UI.toast('Zaten ' + KAPL[i].ad + ' kapısının yanındasın'); return false; } Etk.birak(); Balik.bitir(); if (i === 6) Ada.kur(); UI.auto(0); G.way = null; return this.gec(null, { g: this.yakin(13), c: KAPL[i].c, cik: i, son });
@@ -99,14 +99,14 @@ vec3 c=mix(c1*.09,c1*1.05,s*.62+n*.14)+c2*w*.62+mix(c2,vec3(1.),.6)*exp(-q*4.6)*
   };
   /* ışınlanmanın yerini kapı alır */
   UI.tp = function (x, z, o = {}) {
-    const p = G.pl; if (!p.alive) return false; if (G.combat > 2.5) { this.toast('Savaşırken kapı açılmaz', 'warn'); return false; } const ry = o.ry ?? Math.atan2(-x, -z) + (Math.hypot(x, z) > 90 ? PI : 0), is = () => { const s = Math.sin(ry), c = Math.cos(ry); let k = 2.4; while (k > 0 && (!COL.free(x - s * k, z - c * k, .5) || Math.abs(walkH(x - s * k, z - c * k) - walkH(x, z)) > 1)) k -= .8; k = Math.max(0, k); Kapi.koy(x - s * k, z - c * k, ry); };
+    const p = G.pl; if (!p.alive) return false; if (!Isin.gec(() => UI.tp(x, z, o))) return false; const ry = o.ry ?? Math.atan2(-x, -z) + (Math.hypot(x, z) > 90 ? PI : 0), is = () => { const s = Math.sin(ry), c = Math.cos(ry); let k = 2.4; while (k > 0 && (!COL.free(x - s * k, z - c * k, .5) || Math.abs(walkH(x - s * k, z - c * k) - walkH(x, z)) > 1)) k -= .8; k = Math.max(0, k); Kapi.koy(x - s * k, z - c * k, ry); };
     if (Kapi.on && Kapi.st === 'gir') { Rn.black_ = 1; setTimeout(() => { is(); o.son?.(); Rn.black_ = 0; }, 380); return true; } G.way = null; this.auto(0); return Kapi.gec(is, { c: o.c || Kapi.renkAt(x, z), son: o.son, g: Kapi.yakin(10) });
   };
   Kapi.renkAt = (x, z) => (Math.hypot(x - ADA.x, z - ADA.z) < 120 ? KAPL[6] : KAPL[clamp(biomeAt(x, z), 0, 5)]).c;
   /* kule, er meydanı, zindan ve etkinlikler de kapıdan girilir */
-  const sar = (o, n, c, uy) => { const f = o[n]; o[n] = function (...a) { if (Kapi.on || !G.pl.alive || G.combat > 2.5 || Kule.on || Arena.on || Zindan.on || (uy && !uy.apply(this, a))) return f.apply(this, a); UI.auto(0); G.way = null; Kapi.gec(() => f.apply(this, a), { kendi: 1, c }); }; };
+  const sar = (o, n, c, uy) => { const f = o[n]; o[n] = function (...a) { if (G.pl.alive && !Isin.gec(() => o[n](...a))) return; if (Kapi.on || !G.pl.alive || Kule.on || Arena.on || Zindan.on || (uy && !uy.apply(this, a))) return f.apply(this, a); UI.auto(0); G.way = null; Kapi.gec(() => f.apply(this, a), { kendi: 1, c }); }; };
   sar(Kule, 'gir', ['#4a8af0', '#fff0c0'], function () { return this.en < KAT; }); sar(Arena, 'gir', ['#d8641e', '#ffd98a']); sar(Zindan, 'git', ['#6a2ac0', '#ffb070'], (i, k) => ZINB[i] && ZINK[k]);
-  const kt = Etk.katil; Etk.katil = function (k, e) { if (Kapi.on || !G.pl.alive || G.combat > 2.5 || Kule.on || Zindan.on || Arena.on) return kt.call(this, k, e); if (this.on) this.birak(); UI.auto(0); G.way = null; Kapi.gec(() => kt.call(this, k, e), { kendi: 1, c: ['#2a9ac8', '#ffe9a0'] }); };
+  const kt = Etk.katil; Etk.katil = function (k, e) { if (G.pl.alive && !Isin.gec(() => Etk.katil(k, e))) return; if (Kapi.on || !G.pl.alive || Kule.on || Zindan.on || Arena.on) return kt.call(this, k, e); if (this.on) this.birak(); UI.auto(0); G.way = null; Kapi.gec(() => kt.call(this, k, e), { kendi: 1, c: ['#2a9ac8', '#ffe9a0'] }); };
   for (const [o, n] of [[Kule, 'in_'], [Arena, 'cik'], [Zindan, 'cik']]) { const f = o[n]; o[n] = function (...a) { const v = this.on || this.R; const r = f.apply(this, a); if (v && !(n === 'in_' && a[1])) Kapi.dns = 9; return r; }; }
   { const ad = Kapi.adim; Kapi.adim = function (dt) { if (this.dns > 0) { this.dns -= dt; if (Rn.black_) this.dk = 1; else if (this.dk) { this.dk = 0; this.dns = 0; const p = G.pl; if (!this.on && p.alive && !Main.calm && !KULE.on && !ZIN.on) { this.o = null; this.cikis(p.ry); } } } else this.dk = 0; return ad.call(this, dt); }; }
   const sh = World.cityBuild; World.cityBuild = function (...r) { const v = sh.apply(this, r); Kapi.kur(this.scene); return v; };

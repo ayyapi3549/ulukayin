@@ -105,7 +105,7 @@ const Otag = {
   },
 
   /* ---------- giriş ve çıkış ---------- */
-  engel() { return Kule.on || Arena.on || Zindan.on ? 'Önce buradan çık' : G.combat > 2.5 ? 'Savaşırken gidilmez' : !G.pl.alive ? 'Önce ayağa kalk' : Kapi.on ? 'Kapı zaten açık' : ''; },
+  engel() { return Kule.on || Arena.on || Zindan.on ? 'Önce buradan çık' : !G.pl.alive ? 'Önce ayağa kalk' : Kapi.on ? 'Kapı zaten açık' : ''; },
   gir(kim, veri) {
     if (OTG.on) return false; const e = this.engel(), p = G.pl; if (e) { UI.toast(e, 'warn'); return false; } if (!Rehber.acik('yurt') && !kim) { UI.toast('Yurdun ' + sev(RHA.yurt) + '. seviyede kurulur'); return false; } const P = p.pos; Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; this.ev = Math.hypot(P.x, P.z) > W.R - 10 ? { x: 6, z: 58 } : { x: P.x, z: P.z }; const son = () => { const v = this.v; UI.banner(this.ben ? 'Yurdun' : v.ad + ' yurdu', this.ben ? this.kalan() ? 'Bugün ' + this.kalan() + ' iş seni bekliyor' : 'Bugünkü işlerin bitti, ocağın başında dinlen' : 'Ocağın başında selam ver'); };
     return Kapi.gec(() => { this.kim = kim || Dost.iz(); this.ben = !kim; this.v = this.sagla(kim ? veri : this.veri()); this.kur(); OTG.on = 1; Arena.on = 1; Arena.tur = 'otag'; Arena.r = null; if (p.ride) p.setRide(0); p.setWolf(0); p.wfT = 0; p.hp = p.max; p.mp = p.mpm; G.scene.add(this.g); this.canlilar(); Net.set({ yu: this.kim }); Kapi.koy(OTG.x + OTG.kp[0], OTG.z + OTG.kp[1] - 1.6, PI); const pb = $('#yrb') || this.cubuk(); pb.hidden = false; $('b', pb).textContent = this.ben ? 'Yurdum' : this.v.ad + ' yurdu'; $('[data-a=gucac]', pb).hidden = !this.ben; }, { c: ['#3fae6a', '#ffe9a0'], son });

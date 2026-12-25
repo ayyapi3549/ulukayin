@@ -56,6 +56,17 @@ const Davet = {
   }
 };
 
+/* ---------- ışınlanma: savaş engel olmaz ---------- */
+const Isin = {
+  bk: 0,
+  /** 1: hemen git. Yaratıklarla dövüşürken dövüş bırakılıp gidilir. Boss dövüşünden üç saniyede çıkılır, sonra fn yeniden çağrılır */
+  gec(fn) {
+    if (!(G.combat > 2.5) || Kule.on || Arena.on || Zindan.on) return 1; const p = G.pl, b = Davet.boss(); UI.auto(0); p.eng = false; p.target = null; if (!b) { G.combat = 0; return 1; }
+    if (this.bk || !fn) { if (!fn) UI.toast('Önce boss dövüşünden uzaklaş'); return 0; } this.bk = 1; UI.close(); UI.toast('Boss dövüşünden çıkıyorsun, üç saniye dayan', 'warn'); Fx.pillar(p.pos, 1.4, 9, '#8ff0e0', 3); Snd.fx('quest', .6);
+    setTimeout(() => { this.bk = 0; if (!G.started || !G.pl.alive) return; G.combat = 0; fn(); }, 3000); return 0;
+  }
+};
+
 /* ---------- grup ---------- */
 const Grup = {
   /** {id, s: sıram, a: herkese açık mı, l: tanıdığım lider}. Bu bilgi herkese açık yazılır, yabancı biri "lider benim" diyebilir;

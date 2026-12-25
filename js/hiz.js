@@ -3,7 +3,9 @@
 
 /* ---------- donanım karşılaştırmalı yumuşak gölge: 25 okuma yerine 4 ---------- */
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('uniform sampler2D directionalShadowMap[', 'uniform highp sampler2DShadow directionalShadowMap[').replace('float getShadow( sampler2D shadowMap', `float getShadow( highp sampler2DShadow sm_, vec2 sz_, float bias_, float rad_, vec4 c_ ) {
- vec3 q_ = c_.xyz / c_.w; q_.z += bias_; if ( q_.z > 1. ) return 1.; vec2 e_ = abs( q_.xy - .5 ); float k_ = smoothstep( .5, .43, max( e_.x, e_.y ) ); if ( k_ <= 0. ) return 1.; vec2 o_ = vec2( .9, .38 ) / sz_;
+ vec3 q_ = c_.xyz / c_.w; q_.z += bias_; if ( q_.z > 1. ) return 1.; vec2 e_ = abs( q_.xy - .5 ); float k_ = smoothstep( .5, .43, max( e_.x, e_.y ) ); if ( k_ <= 0. ) return 1.;
+ if ( rad_ > 1.5 ) { /* portre: geniş ve yumuşak gölge kenarı */ float a_ = 6.2832 * fract( 52.9829 * fract( dot( gl_FragCoord.xy, vec2( .06711, .00584 ) ) ) ), t_ = 0.; for ( int i = 0; i < 12; i ++ ) { float r_ = sqrt( ( float( i ) + .5 ) / 12. ), b_ = a_ + float( i ) * 2.39996; t_ += texture( sm_, vec3( q_.xy + vec2( cos( b_ ), sin( b_ ) ) * r_ * rad_ / sz_, q_.z ) ); } return mix( 1., t_ / 12., k_ ); }
+ vec2 o_ = vec2( .9, .38 ) / sz_;
  float s_ = .25 * ( texture( sm_, vec3( q_.xy + o_, q_.z ) ) + texture( sm_, vec3( q_.xy - o_, q_.z ) ) + texture( sm_, vec3( q_.xy + vec2( - o_.y, o_.x ), q_.z ) ) + texture( sm_, vec3( q_.xy + vec2( o_.y, - o_.x ), q_.z ) ) ); return mix( 1., s_, k_ ); }
 float getShadow( sampler2D shadowMap`);
 /** renk + derinlik hedefi; ışıklar derinliği okur, gölge geçişi renge yazar */

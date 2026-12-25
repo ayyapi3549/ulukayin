@@ -31,7 +31,7 @@ const Kule = {
     g.position.set(K.x, K.y, K.z);
   },
   gir() {
-    const p = G.pl; if (this.on || Zindan.on || !p.alive) return; if (G.combat > 2.5) { UI.toast('Savaşırken kuleye çıkamazsın'); return; } if (this.en >= KAT) { UI.toast('Dokuz göğün hepsini geçtin. Günlük payını almayı unutma'); return; } Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; this.kur(); const P = p.pos; this.ev = { x: P.x, z: P.z }; if (Math.hypot(P.x, P.z) > W.R - 10) this.ev = { x: 6, z: 58 }; this.on = 1; this.olu = 0; Rn.black_ = 1; Snd.fx('quest'); Fx.pillar(P, 1.8, 18, '#ffffff', 1);
+    const p = G.pl; if (this.on || Zindan.on || !p.alive) return; if (!Isin.gec(() => this.gir())) return; if (this.en >= KAT) { UI.toast('Dokuz göğün hepsini geçtin. Günlük payını almayı unutma'); return; } Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; this.kur(); const P = p.pos; this.ev = { x: P.x, z: P.z }; if (Math.hypot(P.x, P.z) > W.R - 10) this.ev = { x: 6, z: 58 }; this.on = 1; this.olu = 0; Rn.black_ = 1; Snd.fx('quest'); Fx.pillar(P, 1.8, 18, '#ffffff', 1);
     setTimeout(() => { if (!this.on) return; KULE.on = 1; this.gs.visible = true; this.as.visible = false; G.scene.add(this.g); if (p.ride) p.setRide(0); p.setWolf(0); this.koy(); Rn.black_ = 0; Etk.kut(1); this.kat(this.en + 1, 2.2); }, 420);
   },
   koy() { const p = G.pl; p.pos.set(KULE.x, KULE.y, KULE.z + 9); p.vel.set(0, 0, 0); p.vy = 0; p.gr = 1; p.air = 0; p.ry = PI; p.target = null; p.eng = false; if (p.pet) p.pet.pos.copy(p.pos); G.cam.snap = 1; G.cam.yaw = PI; },

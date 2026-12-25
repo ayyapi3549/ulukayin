@@ -106,7 +106,7 @@ const Dyr = {
   },
 
   /* ---------- gidiş ---------- */
-  git(i) { const y = this.yer(i), B = DYRB[i]; if (!Kapi.acik(B.bi)) { UI.toast(BIO[B.bi].ad + ' kapısı daha uyanmadı. ' + sev(Kapi.sv(B.bi)) + '. seviyede açılır, yürüyerek de gidebilirsin', 'warn'); } else if (G.combat > 2.5) { UI.toast('Savaşırken ışınlanamazsın'); return; } this.is = i; const r = Math.hypot(y.x, y.z), k = (r - y.r - 7) / r; UI.close(); if (Kapi.acik(B.bi)) UI.tp(y.x * k, y.z * k); else { UI.auto(0); G.way = { x: y.x * k, z: y.z * k }; } },
+  git(i) { const y = this.yer(i), B = DYRB[i]; if (!Kapi.acik(B.bi)) { UI.toast(BIO[B.bi].ad + ' kapısı daha uyanmadı. ' + sev(Kapi.sv(B.bi)) + '. seviyede açılır, yürüyerek de gidebilirsin', 'warn'); } else if (!Isin.gec(() => this.git(i))) return; this.is = i; const r = Math.hypot(y.x, y.z), k = (r - y.r - 7) / r; UI.close(); if (Kapi.acik(B.bi)) UI.tp(y.x * k, y.z * k); else { UI.auto(0); G.way = { x: y.x * k, z: y.z * k }; } },
   harita(g, f, sc, big) {
     if (ADA.on || ZIN.on || KULE.on) return; g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < DYRB.length; i++) { const B = DYRB[i], y = this.yer(i); if (!big && dist2(y.x, y.z, G.pl.pos.x, G.pl.pos.z) > 96) continue; const [x, Y] = f(y.x, y.z), r = (big ? B.h ? 6.6 : 4.4 : B.h ? 5 : 3.6) * sc, ol = this.olu(i); g.beginPath(); for (let k = 0; k < 10; k++) { const a = -PI / 2 + k * PI / 5, q = k % 2 ? r * .52 : r; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, Y + Math.sin(a) * q); } g.closePath(); g.lineWidth = 1.1 * sc; g.strokeStyle = 'rgba(40,6,14,.92)'; g.fillStyle = ol ? 'rgba(200,190,180,.55)' : B.h ? '#ff3a2a' : '#ff9a3a'; g.stroke(); g.fill(); } g.restore();
   },

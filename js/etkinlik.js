@@ -35,7 +35,7 @@ const Etk = {
   pay(k) { const s = this.s, d = gunK(); if (s.gd !== d) { s.gd = d; s.gn = {}; } const n = s.gn[k] = (s.gn[k] || 0) + 1; return n <= 3 ? 1 : .5; },
   odul(k, t, xp, au, d) { const p = this.pay(k); G.addXp(Math.round(mobXp(G.S.lvl) * xp * p * 5)); G.gold(Math.round((14 + G.S.lvl * 6) * au * p)); if (d) { G.S.dust += d; UI.toast('+' + d + ' düş tozu', 'dust'); } this.ver(Math.max(1, Math.round(t * p)), p < 1 ? 'bugünkü dördüncüden sonra yarısı' : ''); this.s.top = (this.s.top || 0) + 1; G.save(1); },
   katil(k, e) {
-    const p = G.pl; if (!p.alive) return; if (Kule.on || Zindan.on) { UI.toast(Zindan.on ? 'Önce zindandan çık' : 'Önce kuleden in'); return; } if (G.combat > 2.5) { UI.toast('Savaşırken katılamazsın'); return; } if (this.on) this.birak(); UI.close(); UI.auto(0); G.way = null; const a = this.an(); e = e ?? (a.canli && a.k === k ? a.e : a.e - ESIRA.length);
+    const p = G.pl; if (!p.alive) return; if (Kule.on || Zindan.on) { UI.toast(Zindan.on ? 'Önce zindandan çık' : 'Önce kuleden in'); return; } if (!Isin.gec(() => this.katil(k, e))) return; if (this.on) this.birak(); UI.close(); UI.auto(0); G.way = null; const a = this.an(); e = e ?? (a.canli && a.k === k ? a.e : a.e - ESIRA.length);
     const O = { yaris: Yaris, yildiz: Yildiz, ocak: Ocak, geyik: Geyik, kervan: Kervan, sandik: Sandik, bilgi: Bilgi, ulu: Ulu, ates: ObaAtes }[k]; this.on = new O(e, a.canli && a.k === k && a.e === e); this.kut(1); Snd.fx('quest');
   },
   birak(m) { const o = this.on; if (!o) return; this.on = null; o.bitir?.(); this.kut(0); if (m) UI.toast(m); },

@@ -1,4 +1,6 @@
 'use strict';
+/** deri ağırlıkları köşe başına tam 255 etmeli: eksik ya da fazla kalan pay, köşeyi yerinden oynatır (1,7 m yükseklikte 1 birim = 7 mm). Fark en büyük ağırlığa eklenir */
+function tamla(W) { for (let i = 0; i < W.length; i += 4) { const f = 255 - W[i] - W[i + 1] - W[i + 2] - W[i + 3]; if (f) { let b = i; for (let q = 1; q < 4; q++) if (W[i + q] > W[b]) b = i + q; W[b] += f; } } return W; }
 /* ==================== PİŞMİŞ MODELLER ==================== */
 /* İnsan gövdeleri CC0 Quaternius Universal Base Characters tabanından; kostüm, doku ve ağırlıklar bu oyun için üretildi (assets/). */
 /** gövdesi başka bir modelden gelen, yalnız dokusu ayrı kostümler */
@@ -16,7 +18,7 @@ const Mdl = {
   /** {baslik, ham}: köşe düzeni başlıkta, sayılar tek parça veride */
   parse(n, j, tx) {
     const h = j.baslik, b = j.ham, o = 0, N = h.n, at = (T, k, c) => new T(b, o + h.o[k], c), V = at(Int16Array, 'p', N * 4), A = {};
-    const kd = new Uint8Array(N); for (let i = 0; i < N; i++) { kd[i] = V[i * 4 + 3]; } const ib = new THREE.InterleavedBuffer(V, 4); A.position = new THREE.InterleavedBufferAttribute(ib, 3, 0, true); A.normal = new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(at(Int8Array, 'n', N * 4), 4), 3, 0, true); A.uv = new THREE.BufferAttribute(at(Uint16Array, 'u', N * 2), 2, true); A.skinIndex = new THREE.BufferAttribute(at(h.si2 ? Uint16Array : Uint8Array, 'si', N * 4), 4); A.skinWeight = new THREE.BufferAttribute(at(Uint8Array, 'sw', N * 4), 4, true); A.kd = new THREE.BufferAttribute(kd, 1);
+    const kd = new Uint8Array(N); for (let i = 0; i < N; i++) { kd[i] = V[i * 4 + 3]; } const ib = new THREE.InterleavedBuffer(V, 4); A.position = new THREE.InterleavedBufferAttribute(ib, 3, 0, true); A.normal = new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(at(Int8Array, 'n', N * 4), 4), 3, 0, true); A.uv = new THREE.BufferAttribute(at(Uint16Array, 'u', N * 2), 2, true); A.skinIndex = new THREE.BufferAttribute(at(h.si2 ? Uint16Array : Uint8Array, 'si', N * 4), 4); A.skinWeight = new THREE.BufferAttribute(tamla(at(Uint8Array, 'sw', N * 4)), 4, true); A.kd = new THREE.BufferAttribute(kd, 1);
     const lods = h.c.map((c, i) => { const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(new THREE.BufferAttribute(at(h.w === 4 ? Uint32Array : Uint16Array, 'x' + i, c[c.length - 1]), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5 / h.s, 0), 1.5); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1, -.2, -1), new THREE.Vector3(1, 1, 1)); return g; });
     return { n, h, lods, tx, s: h.s, tiers: h.c };
   }

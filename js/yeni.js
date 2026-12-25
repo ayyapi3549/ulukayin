@@ -1,8 +1,15 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.3';
+const SURUM = '3.4';
 const YENI = [
+  ['3.4 ile gelenler', [
+    ['yuzg', 'Yüzler ve saçlar baştan', 'Yüz, göz, kaş, kirpik, dudak, ten ve saç baştan yapıldı. Saçlar artık tel tel, kahraman aynada yüzüne bakar. Yeni yüzleri denemek ücretsiz.', 'gucac', 'ayna:hazir', 'ayna'],
+    ['kilic', 'Sınıfların tanıtım filmi', 'Yeni kahraman açarken her sınıf dört becerisini sahnede gösterir: kim yakından vurur, kim uzaktan, kim iyileştirir, izleyip seçersin.', 'gucac', 'kisi:bec', 'kisi'],
+    ['iz', 'Dövüşürken de ışınlan', 'Yaratıkla savaşırken hemen gidersin. Boss dövüşünden çıkmak üç saniye sürer.', 'gucac', 'kapi'],
+    ['wolf', 'Altı yaratık yenilendi', 'Taş Çakal’ın fazladan görünen bacağı gitti. Evren’in ikinci kuyruğu gitti. Karakoncolos, Kütükayak, Alabaş ve Tepegöz de daha ayrıntılı.', 'gucac', 'harita'],
+    ['gear', 'Düzelenler', 'Sürüde adlar üst üste binmez, dövüşte kendi unvanın gizlenir, yavrun kayaların içine girmez, havada süzülürken ayaklar düşer gibi sallanmaz, zırh yakaları düzgün biter.', 'gucac', 'ayar']
+  ]],
   ['3.3 ile gelenler', [
     ['akin', 'Grup kur, güçlü bossa gir', 'En çok beş kişilik grup kurup beş yeni grup bossuna girersin: Tepegöz, Ayaz Kraliçesi, Kor Hükümdarı, Şahmeran, Erlik Han. Yalnızsan üç gezgin yanına katılır.', 'gucac', 'akin'],
     ['yildizt', 'Hasar sıralaması', 'Bossa kim ne kadar vurdu, dövüşürken görürsün. En çok vuranın eşya düşme oranı 1,5 katına, ikincininki 1,25, üçüncününki 1,1 katına çıkar. Arada %3’ten az fark varsa ikiniz de üst sırayı alırsınız.', 'gucac', 'akin'],
@@ -82,7 +89,7 @@ const YENI = [
     ['bag', 'Eşyaya dokun, seçeneklerini gör', 'Giy, Birleştir, Sentezle, Ayrıştır tek kartta. Bulduğun iyi eşyayı artık sen giyersin.', 'gucac', 'canta'],
     ['boss', 'Bosslar can yakıyor', 'Büyük saldırıların arasında da vururlar, çabuk bitmezler. Son vuruş ağır çekimle gelir.', 'gucac', 'b_macera'],
     ['goz', 'Daha geniş görüş', 'Kamera uzaklaştı. Hasar, eşya ve güç yazıları küçüldü, kenara çekildi, süresi dolunca gider.', 'gucac', 'ayar'],
-    ['guclen', 'Bütün beceriler yenilendi', 'Her sınıfın becerisi daha net ve parlak. Kurt hâlindeki vuruşlar güçlendi, çağırdığın kurtlar gerçekten vurur.', 'gucac', 'beceri'],
+    ['guclen', 'Bütün beceriler yenilendi', 'Her sınıfın becerisi daha net ve parlak. Kurt hâlindeki vuruşlar güçlendi, çağırdığın kurtlar gerçekten vurur.', 'gucac', 'kisi:bec', 'kisi'],
     ['man', 'Karakter seçimi', 'Oyundan çıkınca karakter seçimine dönersin. Dört kahramanın yan yana durur.', 'gucac', 'ayar'],
     ['dolap', 'Kızıl kanat baştan', 'Erlik Kanadı altın işlemeli, rüzgârla oynayan bir kanat oldu. Uçarken bineğin ayak sallamaz.', 'gucac', 'dolap']
   ]],
