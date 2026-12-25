@@ -1,8 +1,14 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.5';
+const SURUM = '3.6';
 const YENI = [
+  ['3.6 ile gelenler', [
+    ['wolf', _t('au3z21c', 'Hayvanların bacakları düzeldi'), _t('l4b0u5g', 'Bütün binek, yaratık ve yoldaşların bacakları, patileri ve başları baştan düzeltildi. Ön ayaklar içe dönmez, ayaklar toprağa gömülmez.'), 'gucac', 'binek'],
+    ['paw', _t('e0azlct', 'Yılan yılana, domuz domuza benziyor'), _t('2n5zm7i', 'Yılan artık çöreklenip başını kaldırır, domuzun sırtı ve burnu yenilendi, geyiğin başı doğruldu, ayının ayakları yere basar.'), 'gucac', 'yildiz'],
+    ['horse', _t('msun5xf', 'Börü ve Karayel'), _t('wcnk8iw', 'Börü kurda dönüşünce ön ayakları düz basar. Karayel ile Tulpar dururken kanadını gövdesine toplar, arka ayakları açıkta kalır.'), 'gucac', 'binek'],
+    ['gear', _t('lsqlgls', 'Düzenli hayvan sayfaları'), _t('j2k6pi3', 'On İki Hayvan sayfasında hiçbir hayvan kesilmez, adlar ayakların üstüne binmez. Küçük resimler de yenilendi.'), 'gucac', 'yildiz']
+  ]],
   ['3.5 ile gelenler', [
     ['dunya', _t('yfkaiuy', 'Oyun beş dilde'), _t('69v0r0t', 'Türkçe, İngilizce, Almanca, Rusça ve İspanyolca. Oyun telefonunun diliyle açılır. Başlıktaki düğmeden ya da Ayarlar’dan değiştirebilirsin.'), 'gucac', 'ayar'],
     ['chat', _t('bskdiwa', 'Herkes kendi dilinde görür'), _t('zzcpclu', 'Eşya adları, haberler ve hazır sözler karşıdaki oyuncunun dilinde görünür. Arkadaşın başka ülkede olsa da birlikte oynarsınız.'), 'gucac', 'bugun'],
