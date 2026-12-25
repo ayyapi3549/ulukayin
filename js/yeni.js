@@ -1,11 +1,14 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.6';
+const SURUM = '3.6.1';
 const YENI = [
+  ['3.6.1 ile gelenler', [
+    ['paw', _t('qihpbj9', 'Yaban domuzu baştan yapıldı'), _t('yb1h4o2', 'Başı, burnu, dişleri ve sırtı gerçek yaban domuzu gibi. Bütün vücudu kıllı, gözleri canlı; yürürken burnu bükülmez.'), 'gucac', 'yildiz']
+  ]],
   ['3.6 ile gelenler', [
     ['wolf', _t('au3z21c', 'Hayvanların bacakları düzeldi'), _t('l4b0u5g', 'Bütün binek, yaratık ve yoldaşların bacakları, patileri ve başları baştan düzeltildi. Ön ayaklar içe dönmez, ayaklar toprağa gömülmez.'), 'gucac', 'binek'],
-    ['paw', _t('e0azlct', 'Yılan yılana, domuz domuza benziyor'), _t('2n5zm7i', 'Yılan artık çöreklenip başını kaldırır, domuzun sırtı ve burnu yenilendi, geyiğin başı doğruldu, ayının ayakları yere basar.'), 'gucac', 'yildiz'],
+    ['paw', _t('3pbxczs', 'Yılan yılana benziyor'), _t('rs8ghsx', 'Yılan artık çöreklenip başını kaldırır, geyiğin başı doğruldu, ayının ayakları yere basar.'), 'gucac', 'yildiz'],
     ['horse', _t('msun5xf', 'Börü ve Karayel'), _t('wcnk8iw', 'Börü kurda dönüşünce ön ayakları düz basar. Karayel ile Tulpar dururken kanadını gövdesine toplar, arka ayakları açıkta kalır.'), 'gucac', 'binek'],
     ['gear', _t('lsqlgls', 'Düzenli hayvan sayfaları'), _t('j2k6pi3', 'On İki Hayvan sayfasında hiçbir hayvan kesilmez, adlar ayakların üstüne binmez. Küçük resimler de yenilendi.'), 'gucac', 'yildiz']
   ]],
