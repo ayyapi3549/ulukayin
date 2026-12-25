@@ -52,7 +52,7 @@ const Dyr = {
   gun(i) { return Math.max(0, DYHAK - (this.d.gn[i] | 0)); },
   olu(i) { const ep = this.ep(i); if (this.d.o[i] === ep) return true; const b = this.L[i], F = [b?.alive && b.ep === ep ? b.mineF : 0]; for (const p of Net.peers.values()) F.push(Ada.pay(p, i + DYAG, ep)); return payTop(F) >= 1; },
   oner: i => Math.round(Sg.seviye(DYRB[i].lv * .98) * (DYRB[i].h ? .6 : .5)),
-  oran(i) { const k = this.gun(i) ? 1 : 1 / 3, O = DYO[DYRB[i].h ? 1 : 0].map(v => +(v * k).toFixed(1)); return O; },
+  oran(i) { const k = this.gun(i) ? 1 : 1 / 3, O = DYO[DYRB[i].h ? 1 : 0].map(v => +(v * k).toFixed(1)); return Sira.kat(O); },
   yer(i) { const B = DYRB[i]; if (B.h) return ARENAS.find(a => a.k === B.k); return DYRY[B.k] || (this.Y ||= {})[B.k] || (this.Y[B.k] = this.ara(i)); },
   /** beyin düzlüğü: kendi diyarında, seviyesine yakışan uzaklıkta en düz ve en açık yer */
   ara(i) {
@@ -99,9 +99,9 @@ const Dyr = {
   /* ---------- ödül ---------- */
   dustu(b) {
     const i = b.i, B = b.B, D = this.d, S = G.S, P = b.pos.clone(); (this.sonP ||= {})[i] = [i + DYAG, b.ep, +b.mineF.toFixed(4)]; D.o[i] = b.ep; this.kir = 1; Fx.boom(P, 9, B.c); if (b.mineF < .02) { if (b.mineF > 0) UI.toast(B.ad + ' devrildi. Ödül için en az %2 hasar gerekir'); return; }
-    const tam = this.gun(i) > 0, lv = Math.min(b.lv, S.lvl + 3), az = clamp(1 - Math.max(0, S.lvl - b.lv - 8) * .06, .3, 1), ilk = !D.y[i]; D.y[i] = (D.y[i] | 0) + 1; D.gn[i] = (D.gn[i] | 0) + 1; S.stat.dyr = (S.stat.dyr | 0) + 1; if (B.h) S.stat.dyh = (S.stat.dyh | 0) + 1;
+    const O = this.oran(i), tam = this.gun(i) > 0, lv = Math.min(b.lv, S.lvl + 3), az = clamp(1 - Math.max(0, S.lvl - b.lv - 8) * .06, .3, 1), ilk = !D.y[i]; D.y[i] = (D.y[i] | 0) + 1; D.gn[i] = (D.gn[i] | 0) + 1; S.stat.dyr = (S.stat.dyr | 0) + 1; if (B.h) S.stat.dyh = (S.stat.dyh | 0) + 1;
     UI.banner(B.ad + ' yenildi', ilk ? 'İlk yenişin. ' + BIO[B.bi].ad + ' adını öğrendi' : D.y[i] + '. yenişin', 'boss'); Muz.zafer(); G.addXp(dkXp(lv, (B.h ? 6 : 3.5) * (tam ? 1 : .3)) * az); G.gold((90 + b.lv * 30) * (B.h ? 3.2 : 1.8) * (tam ? 1 : .3), P); if (tam) { S.dust += B.h ? 2 : 1; Gelis.dus(B.h ? 3 : 1, B.h ? 1 : 0); Gelis.mal(B.h ? 8 : 4, B.h ? 7 : 3); if (B.h || rnd() < .35) Dukkan.ver('mus', 1, 1); }
-    const O = this.oran(i), w = [Math.max(0, 100 - O.reduce((x, y) => x + y, 0)), ...O]; let r = rnd() * 100, c = 0; while (c < 3 && r > w[c]) r -= w[c++]; if (c && (tam || rnd() < .5)) setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), Math.max(1, lv), c - 1); it.n = adla(B.nin, pick(rnd, iad(it.s, S.cls))); it.bs = B.k; G.give(it, P); G.save(1); }, 1300);
+    const w = [Math.max(0, 100 - O.reduce((x, y) => x + y, 0)), ...O]; let r = rnd() * 100, c = 0; while (c < 3 && r > w[c]) r -= w[c++]; if (c && (tam || rnd() < .5)) setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), Math.max(1, lv), c - 1); it.n = adla(B.nin, pick(rnd, iad(it.s, S.cls))); it.bs = B.k; G.give(it, P); G.save(1); }, 1300);
     G.prog('dyr', B.k); G.saveLB(); G.save(1); UI.dirty = 1;
   },
 

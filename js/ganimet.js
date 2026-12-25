@@ -74,9 +74,9 @@ const Gan = {
   say(k) { return Math.min(KANK[k].n, this.d.tl[k] | 0); },
   /** tam şanslı hak: her gün beş, kaçan günler yirmiye dek birikir */
   hak(k) { const h = this.d.hk[k] ||= { g: 0, n: 0 }, g = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); if (h.g !== g) { h.n = Math.min(KBIR, (h.n | 0) + KHAK * Math.max(1, h.g ? g - h.g : 1)); h.g = g; } return h; },
-  telek(k) {
+  telek(k, m = 1) {
     if (Dukkan.var_('kanat', k)) { Gelis.mal(0, 2); return; } const K = KANK[k], d = this.d, h = this.hak(k), tam = h.n > 0, ad = susOf('kanat', k).ad; if (tam) { h.n--; d.tl[k] = (d.tl[k] | 0) + 1; }
-    if (rnd() * 100 < K.o * (tam ? 1 : 1 / 3) || d.tl[k] >= K.n) { d.kz[k] = [Date.now(), d.tl[k] | 0]; delete d.tl[k]; Dukkan.ver('kanat', k, 1); G.look(); setTimeout(() => { UI.banner(ad, 'Bu kanat artık senin'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2.6, 24, susOf('kanat', k).c[0], 2.6); Fx.burst(G.pl.pos, 70, susOf('kanat', k).c[0], { v: 7, y: 1.2, r: 1.2 }); }, 2600); G.save(1); }
+    if (rnd() * 100 < K.o * m * (tam ? 1 : 1 / 3) || d.tl[k] >= K.n) { d.kz[k] = [Date.now(), d.tl[k] | 0]; delete d.tl[k]; Dukkan.ver('kanat', k, 1); G.look(); setTimeout(() => { UI.banner(ad, 'Bu kanat artık senin'); Snd.fx('win'); Fx.pillar(G.pl.pos, 2.6, 24, susOf('kanat', k).c[0], 2.6); Fx.burst(G.pl.pos, 70, susOf('kanat', k).c[0], { v: 7, y: 1.2, r: 1.2 }); }, 2600); G.save(1); }
     else if (tam) setTimeout(() => UI.toast('+1 ' + ad + ' teleği, ' + d.tl[k] + ' / ' + K.n, 'dust'), 1800);
   },
   yol(k) { const K = KANK[k]; return [K.y[0].toLocaleUpperCase('tr') + K.y.slice(1) + ', ' + yuz(K.o) + ' olasılık', 'Her seferinde bir telek gelir, ' + K.n + ' telekte kanat kesin senindir', 'Satılmaz']; },
@@ -86,9 +86,9 @@ const Gan = {
   },
 
   /* ---------- ganimet yerleri ---------- */
-  ada(i, lv, P, tam) { if (tam) { if (this.dene('b', TKO.b, 1, lv, P)) { /* parça kendini duyurur */ } if (i > 1) setTimeout(() => this.uluDene(ULO.a, 1), 3200); } if (i > 5) this.telek('karask'); },
-  dunya(b) { setTimeout(() => { this.dene('b', TKO.d, 3, G.S.lvl, b.pos); this.uluDene(ULO.d, 2); this.telek(b.k === 'erlik' ? 'erlikk' : 'gokk'); }, 3400); },
-  zindan(k, lv) { this.dene('z', TKO.z[k], 1, lv, G.pl.pos); if (k === 2) { this.uluDene(ULO.a, 1); this.telek('kork'); } },
+  ada(i, lv, P, tam) { const m = Sira.m; if (tam) { if (this.dene('b', TKO.b * m, 1, lv, P)) { /* parça kendini duyurur */ } if (i > 1) setTimeout(() => this.uluDene(ULO.a * m, 1), 3200); } if (i > 5) this.telek('karask', m); },
+  dunya(b) { const m = Sira.m; setTimeout(() => { this.dene('b', TKO.d * m, 3, G.S.lvl, b.pos); this.uluDene(ULO.d * m, 2); this.telek(b.k === 'erlik' ? 'erlikk' : 'gokk', m); }, 3400); },
+  zindan(k, lv, m = 1) { this.dene('z', TKO.z[k] * m, 1, lv, G.pl.pos); if (k === 2) { this.uluDene(ULO.a * m, 1); this.telek('kork', m); } },
   adaKart(i) { const c = this.T_().b, n = TKN.b - (this.d.t.b | 0); return `<div class="det"><h4>Sana özel ganimet</h4><ul><li><b>${c.ad} takımı</b> parçası: ${yuz(TKO.b)}, en geç ${n} yenişte kesin</li>${i > 1 ? `<li><b>${this.U_().map(u => u.ad).join('</b> ya da <b>')}</b>: ${yuz(ULO.a)}, en geç ${ULUN - this.d.us} yenişte kesin</li>` : ''}${i > 5 ? `<li><b>Karanlık Lord kanadı</b>: ${Dukkan.var_('kanat', 'karask') ? 'senin' : yuz(KANK.karask.o) + ', ' + this.say('karask') + ' / ' + KANK.karask.n + ' telek'}</li>` : ''}</ul><div class="row"><button class="btn sec" data-a="takima">Sınıf eşyaların</button></div></div>`; },
 
   /* ---------- çanta kartı ---------- */

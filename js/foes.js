@@ -80,7 +80,8 @@ class Stone {
 /* Can, herkesin verdiği hasar oranlarının toplamından hesaplanır: sunucu gerekmez, çakışma olmaz. */
 /** saat bossu: her saat başı uyanır, yirmi dakika kalır */
 const BP = 3600, BLEN = 1200;
-const BSVK = .036, BSTAB = .5, BSDAY = .62;
+/* BSVK: ara vermeden gelen vuruş, BSTAB: çok güçlü yolcunun bile hissettiği pay, BSDAY: canın güce göre artışı, BSGUC: bütün boss vuruşlarının çarpanı */
+const BSVK = .050, BSTAB = .74, BSDAY = .62, BSGUC = 1.38;
 class Boss {
   /** o: {B: tanım, A: dövüş yeri} — verilmezse dünya bossu */
   constructor(k, ep, solo, o) { const B = this.B = o?.B || BOSS[k], A = this.A = o?.A || ARENAS.find(a => a.k === k); this.k = k; this.ep = ep; this.solo = solo; this.name = B.ad; this.pos = V3(A.x, walkH(A.x, A.z), A.z); this.alive = true; this.b = B.g ? new Hukum(B) : new Beast(B.m || k, B.sc); this.h = this.b.h; this.r = B.r || B.sc * (KND[B.m || k].plan === 'snake' ? .55 : .5); this.fr = 1; this.mineF = 0; this.lv = solo ? 40 : G.pl.lv; this.ry = Math.atan2(-A.x, -A.z); this.t = 0; this.cd = 3.5; this.n = 0; this.b.u.uDis.value = 1; G.scene.add(this.b.root); this.b.root.position.copy(this.pos); this.max = 1; this.poi = 0; this.stag = 0; this.gor = 46; this.don = 60; this.gez = 14; this.col = B.c || (k === 'sahmeran' ? '#4aff9a' : '#ff4a22'); this.sira = B.sira || ['vur', 'yagmur', 'cizgi', 'vur', 'yavru']; }
@@ -95,9 +96,12 @@ class Boss {
   dustu() { G.bossDown(this); }
   hurt(d, o = {}) { if (!this.alive || this.t < 1.5) return; if (this.kor > 0) d *= .2; if (o.bot) this.botF = Math.min(.12, (this.botF || 0) + .00008); else { this.mineF += d / this.soloHp(); this.vt = G.now; this.bildir(); } this.b.flash(.4, '#ffd8b0'); }
   /** uzun dövüş: saat bossunun tek vuruşu öldürmez, üst üste yenen vuruş öldürür */
-  atkPl(k) { G.hurtPl(G.pl.max * k * (this.solo ? .85 : .7), this, 1); }
+  atkPl(k) { G.hurtPl(G.pl.max * k * (this.solo ? .78 : 1), this, 1); }
   /** seviyesi belli bossların vuruşu: aynı seviyedeki yolcunun canına oranla; çok güçlü yolcu da canının en az BSTAB kadarını hisseder */
-  vurL(k, c) { const l = this.lv, p = G.pl, h = baseHp(l) + (5 + l * 2.3) * 10, d = baseDef(l) + (5 + l * 2.3) * 1.4; G.hurtPl(Math.max(h * k * c * (100 + d * 1.15) / (100 + p.def * 1.15), p.max * k * BSTAB), this, 1); }
+  vurH(k, c) { const l = this.lv, p = G.pl, h = baseHp(l) + (5 + l * 2.3) * 10, d = baseDef(l) + (5 + l * 2.3) * 1.4; return Math.max(h * k * c * BSGUC * (100 + d * 1.15) / (100 + p.def * 1.15), p.max * k * BSTAB); }
+  vurL(k, c) { this.vc_ = c; if (!this.olc) G.hurtPl(this.vurH(k, c), this, 1); }
+  /** en ağır vuruşu oyuncunun canının yüzde kaçı: bilgi kartı için, vurmadan ölçer */
+  agir() { this.olc = 1; this.vc_ = 0; const h = G.hurtPl; let v = 0; G.hurtPl = d => { v = d; }; try { this.atkPl(.3); } finally { G.hurtPl = h; this.olc = 0; } if (this.vc_) v = this.vurH(.3, this.vc_); return v / G.pl.max; }
   /** seviyesi belli bossların canı: güçlü yolcu yine çabuk devirir ama göz açıp kapayıncaya kadar değil */
   canL(n) { const l = this.lv, b = bosDps(l), g = G.pl.atk * vurK(l); return b * n * Math.pow(Math.max(1, g / b), BSDAY); }
   near(x, z, r, k, kb, ic = 0) { const p = G.pl, d = dist2(x, z, p.pos.x, p.pos.z); if (p.alive && d < r && d >= ic && p.pos.y - walkH(p.pos.x, p.pos.z) < 3.5) { this.atkPl(k); if (kb) { const a = Math.atan2(p.pos.x - x, p.pos.z - z); p.dash = { x: Math.sin(a) * kb, z: Math.cos(a) * kb, t: .3 }; } } }

@@ -308,7 +308,7 @@ ${m ? `<h3>Üstündeki yemek</h3><div class="yrm">${ic('kazan')}<span><b>${YMK[m
   s_ocak(U_) {
     const d = this.d, s = U_.st, m = this.yemek(), L = Object.keys(YMK), sk = s.yk && d.st[s.yk] > 0 ? s.yk : L.find(k => d.st[k] > 0), ev = OTG.on && this.ben, ot = !!s.ot && d.ot > 0;
     return `<p>Göllerde tuttuğun balık burada pişer. Aynı anda bir yemeğin etkisi sürer; yenisi eskisinin yerine geçer.</p>${m ? `<div class="yrm">${ic('kazan')}<span><b>${YMK[m.k][0]}</b><small>${ozList(this.etki(m.k, m.b))}</small></span><em>${this.sr(m.e - Date.now())}</em></div>` : ''}
-<div class="yry">${L.map(k => { const f = BALIK.find(b => b.k === k), n = d.st[k] | 0; return `<button data-a="yrsec" data-v="${k}" class="${k === sk ? 'sel' : ''} ${n ? '' : 'yok'}" aria-pressed="${k === sk}" style="--rc:${RAR[f.r].c}">${Balik.sim(f, 62)}<b>${YMK[k][0]}</b><small>${ozList(this.etki(k, ot))}</small><em>${n ? n + ' balık' : f.ad + ' gerek'}</em></button>`; }).join('')}</div>
+<div class="yry">${L.map(k => { const f = BALIK.find(b => b.k === k), n = d.st[k] | 0; return `<button data-a="yrbal" data-v="${k}" class="${k === sk ? 'sel' : ''} ${n ? '' : 'yok'}" aria-pressed="${k === sk}" style="--rc:${RAR[f.r].c}">${Balik.sim(f, 62)}<b>${YMK[k][0]}</b><small>${ozList(this.etki(k, ot))}</small><em>${n ? n + ' balık' : f.ad + ' gerek'}</em></button>`; }).join('')}</div>
 ${sk ? `<div class="yrp"><button class="btn ${ot ? 'gold' : 'sec'}" data-a="yrot" aria-pressed="${ot}" ${d.ot ? '' : 'disabled'}>${ot ? 'Kekik katılıyor' : 'Kekik kat'} (${d.ot})</button><button class="btn gold" data-a="${ev ? 'yrpis' : 'yrgit'}" data-v="${sk}">${ev ? YMK[sk][0] + ' pişir' : 'Pişirmek için yurduna git'}</button></div>` : `<div class="yrp"><button class="btn gold" data-a="tkac" data-v="etkin:balik">Balığa git</button></div>`}<p class="note">Pişirirken kaşık yeşile gelince dokun. Yemek 30 dakika sürer, her tam vuruş 10 dakika ekler. Kekik etkiyi beşte iki artırır.</p>`;
   },
   s_bahce(U_) {
@@ -324,7 +324,7 @@ ${sk ? `<div class="yrp"><button class="btn ${ot ? 'gold' : 'sec'}" data-a="yrot
   resH(i) { const C = this.hr ||= []; if (C[i]) return C[i]; const c = document.createElement('canvas'); c.width = c.height = 160; haliCiz(i)(c.getContext('2d'), 160); return C[i] = c.toDataURL(); }
 });
 Object.assign(ACT, {
-  yrgit() { Otag.gir(); }, yrcik() { UI.close(); Otag.cik(); }, yrkon(v) { UI.close(); Otag.konuk(v); }, yrkp(v) { Otag.d.kp = num(+v, 0, 2, 0) | 0; G.save(1); G.look?.(); UI.redraw(); }, yrsec(v, U_) { if (!(Otag.d.st[v] > 0)) { UI.toast(BALIK.find(b => b.k === v).ad + ' tutman gerek'); return; } U_.st.yk = v; UI.redraw(); }, yrot(v, U_) { U_.st.ot = U_.st.ot ? 0 : 1; UI.redraw(); }, yrpis(v, U_) { Otag.pisir(v, U_.st.ot); },
+  yrgit() { Otag.gir(); }, yrcik() { UI.close(); Otag.cik(); }, yrkon(v) { UI.close(); Otag.konuk(v); }, yrkp(v) { Otag.d.kp = num(+v, 0, 2, 0) | 0; G.save(1); G.look?.(); UI.redraw(); }, yrbal(v, U_) { if (!(Otag.d.st[v] > 0)) { UI.toast(BALIK.find(b => b.k === v).ad + ' tutman gerek'); return; } U_.st.yk = v; UI.redraw(); }, yrot(v, U_) { U_.st.ot = U_.st.ot ? 0 : 1; UI.redraw(); }, yrpis(v, U_) { Otag.pisir(v, U_.st.ot); },
   yrtoh(v, U_) { U_.st.ek = v; UI.redraw(); }, yrek(v, U_) { Otag.ek(+v, EKN[U_.st.ek] ? U_.st.ek : 'kekik'); UI.redraw(); }, yrsu(v) { Otag.sula(+v); UI.redraw(); }, yrtop(v) { Otag.topla(+v); UI.redraw(); }, yrsus(v) { Otag.sec(v[0], +v.slice(1)); UI.redraw(); }
 });
 {

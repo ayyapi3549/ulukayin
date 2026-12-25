@@ -25,7 +25,7 @@ class AdaBoss extends Boss {
   frac() { return clamp(1 - payTop([this.mineF, ...this.paylar().values()]), 0, 1); }
   bildir() { Ada.kir = 1; }
   /** aynı seviyede, kuşamı yerinde bir yolcunun canına oranla; savunma işler */
-  atkPl(k) { this.vurL(k, (.72 + this.i * .06) * ADAB[this.i].vur); }
+  atkPl(k) { this.vurL(k, (.66 + this.i * .066) * ADAB[this.i].vur); }
   dustu() { Ada.dustu(this); }
 }
 
@@ -41,7 +41,7 @@ const Ada = {
   gun(i) { return Math.max(0, ADAK - (this.d.gn[i] || 0)); },
   kesin(i) { return Math.max(1, ADAKES - (this.d.s[i] || 0)); },
   /** gösterilen oranlar günlük payı da hesaba katar */
-  oran(i) { const k = this.gun(i) ? 1 : 1 / 3; return ADAB[i].d.map(v => +(v * k).toFixed(1)); },
+  oran(i) { const k = this.gun(i) ? 1 : 1 / 3; return Sira.kat(ADAB[i].d.map(v => +(v * k).toFixed(1))); },
 
   /* ---------- adanın kendisi ---------- */
   kur() {
@@ -104,8 +104,8 @@ const Ada = {
   /* ---------- ödül ---------- */
   dustu(b) {
     const i = b.i, B = b.B, D = this.d, S = G.S, P = b.pos.clone(); (this.sonP ||= {})[i] = [i, b.ep, +b.mineF.toFixed(4)]; D.o[i] = b.ep; this.kir = 1; Fx.boom(P, 9, B.c); if (b.mineF < .02) { if (b.mineF > 0) UI.toast(B.ad + ' devrildi. Ödül için en az %2 hasar gerekir'); return; }
-    const tam = this.gun(i) > 0, lv = Math.min(B.lv, S.lvl + 3), az = clamp(1 - Math.max(0, S.lvl - B.lv - 8) * .06, .3, 1); D.y[i] = (D.y[i] || 0) + 1; D.gn[i] = (D.gn[i] || 0) + 1; S.stat.ada = (S.stat.ada || 0) + 1; UI.banner(B.ad + ' yenildi', D.y[i] === 1 ? 'İlk yenişin. Kızıl Ada adını öğrendi' : D.y[i] + '. yenişin', 'boss'); Muz.zafer(); G.addXp(dkXp(lv, tam ? 5 : 1.5) * az); G.gold((60 + B.lv * 19) * (tam ? 2.5 : 1), P); if (tam || i > 3) S.dust++; Etk.ver(3 + i);
-    const O = this.oran(i), w = [Math.max(0, 100 - O.reduce((x, y) => x + y, 0)), ...O], ilk = D.y[i] === 1; let r = rnd() * 100, c = 0; while (c < 4 && r > w[c]) r -= w[c++]; D.s[i] = (D.s[i] || 0) + (tam ? 1 : 0); if (D.s[i] >= ADAKES) c = Math.max(c, 3); if (ilk) c = Math.max(c, 2); if (c >= 3) D.s[i] = 0;
+    const O = this.oran(i), tam = this.gun(i) > 0, lv = Math.min(B.lv, S.lvl + 3), az = clamp(1 - Math.max(0, S.lvl - B.lv - 8) * .06, .3, 1); D.y[i] = (D.y[i] || 0) + 1; D.gn[i] = (D.gn[i] || 0) + 1; S.stat.ada = (S.stat.ada || 0) + 1; UI.banner(B.ad + ' yenildi', D.y[i] === 1 ? 'İlk yenişin. Kızıl Ada adını öğrendi' : D.y[i] + '. yenişin', 'boss'); Muz.zafer(); G.addXp(dkXp(lv, tam ? 5 : 1.5) * az); G.gold((60 + B.lv * 19) * (tam ? 2.5 : 1), P); if (tam || i > 3) S.dust++; Etk.ver(3 + i);
+    const w = [Math.max(0, 100 - O.reduce((x, y) => x + y, 0)), ...O], ilk = D.y[i] === 1; let r = rnd() * 100, c = 0; while (c < 4 && r > w[c]) r -= w[c++]; D.s[i] = (D.s[i] || 0) + (tam ? 1 : 0); if (D.s[i] >= ADAKES) c = Math.max(c, 3); if (ilk) c = Math.max(c, 2); if (c >= 3) D.s[i] = 0;
     setTimeout(() => { if (!c) { UI.toast('Bu kez eşya düşmedi. En geç ' + this.kesin(i) + ' yenişte efsanevi kesin', ''); return; } const it = G.item(pick(rnd, Object.keys(SLOT)), Math.max(1, Math.min(B.lv, S.lvl + 3)), c); it.n = adla(B.nin, pick(rnd, iad(it.s, S.cls))); it.kb = +(1.08 + i * .01).toFixed(2); it.bs = B.k; G.give(it, P); if (c > 2) UI.banner(it.n, RAR[c].ad + ' eşya düştü'); G.save(1); }, 1300);
     Gan.ada(i, lv, P, tam);
     G.prog('ada', B.k); G.saveLB(); G.save(1); UI.dirty = 1;

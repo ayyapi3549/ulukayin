@@ -99,7 +99,7 @@ const Ark = {
     if (y) { const ac = UI.cur === 'dost' && UI.U_?.st.yz === k || Soh.bakiyor(k); if (!ac) { q.ok = Math.min(99, q.ok + y); Soh.geldi(k, yz); } Snd.fx('quest', .7); this.yakinda(k); G.save(); }
     if (!eski) {
       const vardi = this.O.has(k); if (m.on) { this.O.set(k, { t: performance.now(), d: /^D[123]$/.test(m.d) ? m.d : '', oz: m.oz ? 1 : 0 }); if (!vardi) { this.geldi(q); if (performance.now() - (this.gz[k] || -1e9) > 1500 || !y) this.yakinda(k, 200 + Math.random() * 400); } } else this.O.delete(k);
-      const c = m.cg; if (m.on && Array.isArray(c) && Number.isFinite(c[0]) && c[0] > (q.cgi || 0) && this.kodOk(c[1])) { q.cgi = c[0]; Cagri.ac({ k: 'arkc' + k, ad: q.n + ' seni yanına çağırıyor', s: c[1] === this.o.kod ? 'Kapıdan geçip yanına varırsın.' : 'Onun dünyasına geçip yanına varırsın.', ev: 'Yanına git', evet: () => this.git(k, c[1]), t: 40 }); }
+      const c = m.cg; if (m.on && Array.isArray(c) && Number.isFinite(c[0]) && c[0] > (q.cgi || 0) && this.kodOk(c[1])) { q.cgi = c[0]; Cagri.ac({ k: 'arkc' + k, ad: q.n + ' seni yanına çağırıyor', s: c[1] === this.o.kod ? 'Kapıdan geçip yanına varırsın.' : 'Onun dünyasına geçip yanına varırsın.', ev: 'Yanına git', evet: () => Davet.gir(() => this.git(k, c[1])), t: 40 }); }
     }
     this.tazele(y || bk !== q.ms.length);
   },

@@ -6,7 +6,7 @@
 const GRP = [
   { k: 'kis', b: 'kahraman', ad: 'Karakterin', L: ['canta', 'beceri', 'unvan', 'ayna', 'yurt'] },
   { k: 'gor', b: 'kahraman', ad: 'Görünüşün ve yanındakiler', L: ['kostum', 'kanat', 'binek', 'yoldas', 'yardim'] },
-  { k: 'sav', b: 'macera', ad: 'Savaş', L: ['boss', 'zindan', 'muhur', 'kule', 'meydan'] },
+  { k: 'sav', b: 'macera', ad: 'Savaş', L: ['boss', 'akin', 'zindan', 'muhur', 'kule', 'meydan'] },
   { k: 'dny', b: 'macera', ad: 'Dünya', L: ['destan', 'harita', 'etkin', 'balik', 'foto'] },
   { k: 'esy', b: 'guc', ad: 'Eşyan', L: ['guclen', 'ors', 'tas', 'birles'] },
   { k: 'kal', b: 'guc', ad: 'Kalıcı güçlerin', L: ['yuksel', 'yurek', 'yildiz', 'kitap', 'derece'] },
@@ -15,7 +15,7 @@ const GRP = [
   { k: 'dkn', b: 'arm', ad: 'Dükkân ve ayarlar', L: ['dukkan', 'yeni', 'secim', 'ayar'] }
 ];
 /** çubukta ve küçük kartta kısa ad */
-const KSA = { beceri: 'Beceri', unvan: 'Unvan', ayna: 'Yüz, saç', yurt: 'Yurt', kostum: 'Kostüm', kanat: 'Kanat', binek: 'Binek', yoldas: 'Yoldaş', yardim: 'Yardımcı', boss: 'Boss', zindan: 'Zindan', kule: 'Kule', meydan: 'Meydan', etkin: 'Etkinlik', tas: 'Taş', derece: 'En güçlü', dost: 'Arkadaş', tug: 'Tuğ', dilek: 'Dilek', isler: 'İşler', hediye: 'Hediye', yol: 'Sezon', yeni: 'Yenilik', ayar: 'Ayar', muhur: 'Mühür', yurek: 'Yürek', yildiz: '12 Hayvan' };
+const KSA = { beceri: 'Beceri', unvan: 'Unvan', ayna: 'Yüz, saç', yurt: 'Yurt', kostum: 'Kostüm', kanat: 'Kanat', binek: 'Binek', yoldas: 'Yoldaş', yardim: 'Yardımcı', boss: 'Boss', akin: 'Grup Bossu', zindan: 'Zindan', kule: 'Kule', meydan: 'Meydan', etkin: 'Etkinlik', tas: 'Taş', derece: 'En güçlü', dost: 'Arkadaş', tug: 'Tuğ', dilek: 'Dilek', isler: 'İşler', hediye: 'Hediye', yol: 'Sezon', yeni: 'Yenilik', ayar: 'Ayar', muhur: 'Mühür', yurek: 'Yürek', yildiz: '12 Hayvan' };
 /** sayfası olmayan, bir eylemi çağıran kartlar çubuğa girmez */
 const GRD = new Set(['foto', 'secim']);
 for (const g of GRP) for (const k of g.L) { const s = SYF.find(q => q.k === k); if (s) s.b = g.b; }

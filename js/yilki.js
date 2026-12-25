@@ -40,7 +40,7 @@ const Yilki = {
   /** sürüyü yürüt, ürkme payını hesapla */
   suru(dt) {
     const e = this.tur(), p = G.pl, P = p.pos, dis = ADA.on || KULE.on || ZIN.on, M0 = this.merkez(this.A.length ? this.e : e), d0 = dis ? 1e3 : dist2(P.x, P.z, M0[0], M0[1]); if (this.A.length && (d0 > 230 || (this.e !== e && d0 > 90))) this.bosalt(); if (!this.A.length) { if (d0 < 165 && !dis) this.kur(e); else return; }
-    if (this.e !== e && !this.git && this.st === '' && this.tur() * YPER + 40 < Date.now() / 1000) { this.git = 1; this.urkut(P.x, P.z, 2.4); } if (this.e === e) this.git = 0;
+    if (this.e !== e && !this.urk_ && this.st === '' && this.tur() * YPER + 40 < Date.now() / 1000) { this.urk_ = 1; this.urkut(P.x, P.z, 2.4); } if (this.e === e) this.urk_ = 0;
     const M = M0, t = Date.now() / 1000, cx = M[0] + this.kx, cz = M[1] + this.kz, S = Snd.c?.state === 'running'; this.urk = Math.max(0, this.urk - dt); if (!this.urk) { const k = Math.exp(-dt * .03); this.kx *= k; this.kz *= k; } let dn = 99, yk = null; const kf = (this.ks = (this.ks || 0) + 1);
     for (const h of this.A) {
       const Q = h.pos, i = h.q.i, u = Math.floor(t / 23 + i * .37), a = hash2(this.e * 13 + i, u) * TAU, r = h.q.tay ? 2.4 : 3.5 + hash2(this.e * 17 + i, u) * 7.5, bs = h.q.tay && this.A[1] ? this.A[1].pos : null; if (h.tut) { h.v = damp(h.v, 0, 8, dt); h.ry = angDamp(h.ry, Math.atan2(P.x - Q.x, P.z - Q.z) + .5, 3, dt); } else {

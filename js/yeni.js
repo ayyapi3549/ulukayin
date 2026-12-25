@@ -1,8 +1,16 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.2.1';
+const SURUM = '3.3';
 const YENI = [
+  ['3.3 ile gelenler', [
+    ['akin', 'Grup kur, güçlü bossa gir', 'En çok beş kişilik grup kurup beş yeni grup bossuna girersin: Tepegöz, Ayaz Kraliçesi, Kor Hükümdarı, Şahmeran, Erlik Han. Yalnızsan üç gezgin yanına katılır.', 'gucac', 'akin'],
+    ['yildizt', 'Hasar sıralaması', 'Bossa kim ne kadar vurdu, dövüşürken görürsün. En çok vuranın eşya düşme oranı 1,5 katına, ikincininki 1,25, üçüncününki 1,1 katına çıkar. Arada %3’ten az fark varsa ikiniz de üst sırayı alırsınız.', 'gucac', 'akin'],
+    ['boss', 'Bossun üstündeki soru işareti', 'Seviyesini, en ağır vuruşunu ve neyi yüzde kaç olasılıkla düşürdüğünü gösterir.', 'gucac', 'ada'],
+    ['kilic', 'Bosslar daha sert vurur', 'Yerdeki işaretlerden kaçmazsan canın hızla erir. İksirini öfkelendiği ana sakla.', 'gucac', 'akin'],
+    ['chat', 'Gezginlerle konuş', 'Dünyadaki gezginler azaldı ama artık yazdığına cevap verir. Yol sor, dertleş, yanına çağır. Oyunun yapay yolcularıdır, adlarında “gezgin” yazar.', 'gucac', 'bugun'],
+    ['horse', 'Düzelenler', 'Boya artık zırhın yalnız kumaşına işler, metali kendi renginde kalır. Yılkıya git düğmesi, yurdundaki balık seçimi, süren zindana sonradan katılanın içeride kalması, avın ortasında gelen davetin boşa gitmesi ve bossların günün son hakkında düşük oran vermesi düzeldi.', 'tkac', 'yoldas:agil', 'yoldas']
+  ]],
   ['3.2.1 ile gelenler', [
     ['zindan', 'Zindan, kule ve yurt düzeldi', 'Harita büyüyünce zindana, Gök Kulesi’ne ve yurduna girenler birkaç saniyede şehre dönüyordu. Artık içeride kalırsın.', 'gucac', 'zindan']
   ]],

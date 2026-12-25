@@ -32,8 +32,8 @@ const Saat = {
   al(ep) { const d = this.d; d.o = ep; if (d.n >= SBG) return 0; d.n++; G.S.stat.sb = (G.S.stat.sb | 0) + 1; return 1; },
   /** iki eşya, bir muska; efsanevi en geç SBKES, göksel en geç SBULU yenişte kesin */
   esya(b) {
-    const d = this.d, S = G.S; let c = 2 + (r => r < SBO[0] ? 0 : r < SBO[0] + SBO[1] ? 1 : 2)(rnd() * 100); d.s++; d.u++; if (d.s >= SBKES) c = Math.max(c, 3); if (d.u >= SBULU) c = 4; if (c > 2) d.s = 0; if (c > 3) d.u = 0;
-    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), S.lvl + 1, c); it.kb = 1.1; it.bs = b.k; G.give(it, b.pos); if (c > 2) UI.banner(it.n, RAR[c].ad + ' eşya düştü'); G.save(1); }, 900); if (rnd() < .4) setTimeout(() => G.drop([12, 60, 26, 1.9, .1], S.lvl, b.pos), 1700); Dukkan.ver('mus', 1, 1);
+    const d = this.d, S = G.S, O = Sira.kat(SBO), O2 = Sira.kat([12, 60, 26, 1.9, .1]); let c = 2 + (r => r < O[0] ? 0 : r < O[0] + O[1] ? 1 : 2)(rnd() * 100); d.s++; d.u++; if (d.s >= SBKES) c = Math.max(c, 3); if (d.u >= SBULU) c = 4; if (c > 2) d.s = 0; if (c > 3) d.u = 0;
+    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), S.lvl + 1, c); it.kb = 1.1; it.bs = b.k; G.give(it, b.pos); if (c > 2) UI.banner(it.n, RAR[c].ad + ' eşya düştü'); G.save(1); }, 900); if (rnd() < .4) setTimeout(() => G.drop(O2, S.lvl, b.pos), 1700); Dukkan.ver('mus', 1, 1);
   },
   /** beş dakika kala ve uyanınca haber verir */
   adim(dt) {
@@ -55,7 +55,7 @@ class TekBoss extends Boss {
   bildir() { }
   hurt(d, o) { if (Arena.hz || Arena.son) return; super.hurt(d, o); }
   /** aynı seviyede, kuşamı yerinde bir yolcunun canına oranla; savunma işler */
-  atkPl(k) { if (!Arena.son) this.vurL(k, .95); }
+  atkPl(k) { if (!Arena.son) this.vurL(k, .74); }
   dustu() { Arena.bitti(1); }
 }
 const Tek = {
