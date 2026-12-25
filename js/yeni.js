@@ -1,8 +1,14 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.6.2';
+const SURUM = '3.7';
 const YENI = [
+  ['3.7 ile gelenler', [
+    ['bolt', _t('m5drfeh', 'Basışın boşa gitmez'), _t('p1il169', 'Beceriye dolmadan hemen önce basarsan dolunca kendiliğinden çıkar. Hedef uzaktaysa kahramanın yanına koşup vurur.'), 'gucac', 'kisi:bec'],
+    ['man', _t('7lpmwea', 'Can azalınca haber verir'), _t('po7ivkj', 'Canın üçte birin altına inince ekranın kenarı kızıl atar, kalp sesi duyulur, iksir tuşu parlar.'), 'gucac', 'canta'],
+    ['kilic', _t('4lt9kxc', 'Savaş sesleri canlandı'), _t('f6ojdx5', 'Hiçbir vuruş ötekinin aynısı gibi duyulmaz. Boss kükreyince müzik geri çekilir.'), 'gucac', 'ayar'],
+    ['gear', _t('6zkrmqi', 'Sarsıntı ayarı ve kayıt yedeği'), _t('5phaaus', 'Ayarlar’dan ekran sarsıntısını azaltabilir ya da kapatabilirsin. Kaydın ikinci bir kopyada da tutulur; telefonda yer biterse oyun söyler.'), 'gucac', 'ayar']
+  ]],
   ['3.6.2 ile gelenler', [
     ['gelis', _t('n9sqrer', '35. seviyeden sonrası hızlandı'), _t('9zaa8x0', '35 ile 160 arasındaki seviyeler yaklaşık iki kat çabuk geçer. Kazandığın deneyim ve çubuğunun doluluğu olduğu gibi kaldı.'), 'gucac', 'canta'],
     ['paw', _t('kct2rcv', 'Oto av yerini kendi seçer'), _t('f5a67sf', 'Seviyen yükselince sana uygun sürüye geçer, eskisi gibi zayıf sürünün başında kalmaz. Zorlanıp düşersen bir süre daha kolay ava döner.'), 'gucac', 'harita']

@@ -10,7 +10,7 @@ const Klip = {
     for (let j = 0; j < m; j += 4) { let x = q[A + j] * a + q[B + j] * b, y = q[A + j + 1] * a + q[B + j + 1] * b, z = q[A + j + 2] * a + q[B + j + 2] * b, v = q[A + j + 3] * a + q[B + j + 3] * b; const g = (x * Q[j] + y * Q[j + 1] + z * Q[j + 2] + v * Q[j + 3] < 0 ? -S : S); Q[j] += x * g; Q[j + 1] += y * g; Q[j + 2] += z * g; Q[j + 3] += v * g; }
     const h = c.h, H = m, s2 = w * 2 / 32767; for (let r = 0; r < 3; r++) Q[H + r] += (h[i * 3 + r] * a + h[k * 3 + r] * b) * s2;
   },
-  norm(Q) { const m = this.nb * 4; for (let j = 0; j < m; j += 4) { const l = 1 / (Math.hypot(Q[j], Q[j + 1], Q[j + 2], Q[j + 3]) || 1); Q[j] *= l; Q[j + 1] *= l; Q[j + 2] *= l; Q[j + 3] *= l; } },
+  norm(Q) { const m = this.nb * 4; for (let j = 0; j < m; j += 4) { const l = 1 / (Math.sqrt(Q[j] * Q[j] + Q[j + 1] * Q[j + 1] + Q[j + 2] * Q[j + 2] + Q[j + 3] * Q[j + 3]) || 1); Q[j] *= l; Q[j + 1] *= l; Q[j + 2] *= l; Q[j + 3] *= l; } },
   mix(A, B, w) { const m = this.nb * 4; for (let j = 0; j < m; j += 4) this.mix1(A, B, j, w); for (let r = m; r < m + 3; r++) A[r] += (B[r] - A[r]) * w; },
   mix1(A, B, j, w) { const g = (A[j] * B[j] + A[j + 1] * B[j + 1] + A[j + 2] * B[j + 2] + A[j + 3] * B[j + 3] < 0 ? -w : w), v = 1 - w, x = A[j] * v + B[j] * g, y = A[j + 1] * v + B[j + 1] * g, z = A[j + 2] * v + B[j + 2] * g, q = A[j + 3] * v + B[j + 3] * g, l = 1 / (Math.hypot(x, y, z, q) || 1); A[j] = x * l; A[j + 1] = y * l; A[j + 2] = z * l; A[j + 3] = q * l; }
 };

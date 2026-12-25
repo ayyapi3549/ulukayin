@@ -21,7 +21,10 @@ const Net = {
   /* ---- kayıt ---- */
   /** GM kahramanı ayrı yerde durur; asıl kahramana dokunmaz */
   get yer() { return typeof Gm === 'object' && Gm.mod ? 'ulukayin2.gm' : 'ulukayin2.v1'; }, get gm() { return this.yer !== 'ulukayin2.v1'; },
-  local() { try { const s = localStorage.getItem(this.yer); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
+  /** asıl kayıt okunamıyorsa on dakikada bir alınan yedek açılır; kayıt hiç yoksa yedeğe bakılmaz (kahraman bilerek silinmiştir) */
+  local() { let s = null; try { s = localStorage.getItem(this.yer); if (!s) return null; const o = JSON.parse(s); if (o && typeof o === 'object') return o; } catch (e) { } if (!s) return null; try { const o = JSON.parse(localStorage.getItem(this.yer + '.yedek') || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } },
+  /** cihaza yazar; yer kalmadıysa önce yedeği bırakır, yine olmazsa oyuncuya söyler */
+  yaz(o) { const s = JSON.stringify(o), y = this.yer, t = Date.now(); try { localStorage.setItem(y, s); this.yzh = 0; } catch (e) { try { localStorage.removeItem(y + '.yedek'); localStorage.setItem(y, s); this.yzh = 0; } catch (e2) { if (!this.yzh || t - this.yzh > 6e5) { this.yzh = t; if (G.started) UI.toast(_t('fkikek4', 'Kayıt yazılamadı, telefonda yer aç'), 'warn'); } return false; } } if (o.kim !== this.ydm || t - (this.ydk || 0) > 6e5) { this.ydm = o.kim; this.ydk = t; try { localStorage.setItem(y + '.yedek', s); } catch (e) { /* yedek için yer yok, asıl kayıt yazıldı */ } } return true; },
   /** iki kayıttan hangisi sürer: ötekinin yerine geçen, yoksa daha ileri olan, eşitse yenisi */
   best(a, b) {
     if (!a || !b) return a || b; const rp = (x, y) => [].concat(x.rp || []).includes(y.kim); if (rp(a, b)) return a; if (rp(b, a)) return b; if ((a.v === 1) !== (b.v === 1)) return a.v === 1 ? a : b;
@@ -44,7 +47,7 @@ const Net = {
     })();
   },
   save(o, now) {
-    try { localStorage.setItem(this.yer, JSON.stringify(o)); } catch (e) { } if (this.gm || !this.db || !this.uid || !this.canSync) return; const t = Date.now(); if (!now && t - (this.ls || 0) < 25000) return; const k = JSON.stringify(Object.assign({}, o, { seen: 0, x: 0, z: 0 })); if (k === this.lk) return; this.lk = k; this.ls = t;
+    this.yaz(o); if (this.gm || !this.db || !this.uid || !this.canSync) return; const t = Date.now(); if (!now && t - (this.ls || 0) < 25000) return; const k = JSON.stringify(Object.assign({}, o, { seen: 0, x: 0, z: 0 })); if (k === this.lk) return; this.lk = k; this.ls = t;
     this.write(this.path, o).then(ok => { if (ok === false) { this.canSync = false; this.lk = null; } });
   },
   /** belge başına tek yazım; arada gelenler birleşir. Yetki yoksa false döner */

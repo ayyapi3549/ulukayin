@@ -1,5 +1,7 @@
 'use strict';
 /* ==================== SES: oyun sesleri canlı üretilir; ezgiler (assets/muz_*.mp3) gerçek çalgı kayıtlarıyla bu oyun için bestelendi ==================== */
+/* savaşta art arda çalan sesler: perde ve güç her seferinde biraz oynar, hiçbir vuruş ötekinin aynısı olmaz */
+const CESR = /^(hit|crit|swing|bow|cast|bolt|roll|hurt|mdie|hoof|adimb|wing)$/, CEKR = /^(boom|roar|turtle|howl)$/;
 const Snd = {
   on: true, mus: .55, sfxv: .8, inten: 0, bi: 0,
   start() {
@@ -8,9 +10,11 @@ const Snd = {
     const n = c.sampleRate * 2.4 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / n, 3.2); } this.rv = c.createConvolver(); this.rv.buffer = b; const rg = c.createGain(); rg.gain.value = .5; this.rv.connect(rg); rg.connect(this.out);
     this.mg = c.createGain(); this.mg.gain.value = this.mus; this.mg.connect(this.out); this.ms = c.createGain(); this.ms.gain.value = .5; this.ms.connect(this.rv); this.mg.connect(this.ms); this.sg = c.createGain(); this.sg.gain.value = this.sfxv; this.sg.connect(this.out); this.ss = c.createGain(); this.ss.gain.value = .22; this.sg.connect(this.ss); this.ss.connect(this.rv);
     const nb = this.nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
-    this.pk = {}; Muz.kur(c, this.out);
+    this.dk = c.createGain(); this.dk.connect(this.out); this.pk = {}; Muz.kur(c, this.dk);
     document.addEventListener('visibilitychange', () => { document.hidden ? c.suspend() : c.resume(); });
   },
+  /** kükreme, patlama gibi anlarda müzik kısa süre geri çekilir ki ses duyulsun */
+  cekil(s) { const g = this.dk?.gain, t = this.c?.currentTime; if (!g) return; g.cancelScheduledValues(t); g.setTargetAtTime(.45, t, .05); g.setTargetAtTime(1, t + s, .35); },
   mute(v) { this.on = !v; if (this.out) this.out.gain.setTargetAtTime(v ? 0 : 1, this.c.currentTime, .05); },
   vol(m, s) { this.mus = m; this.sfxv = s; if (this.c) { this.mg.gain.value = m; this.sg.gain.value = s; Muz.ses(); } },
   /* Karplus-Strong tel */
@@ -22,7 +26,7 @@ const Snd = {
   ney(f, t, d, g) { const c = this.c, o = c.createOscillator(), o2 = c.createOscillator(), a = c.createGain(), v = c.createOscillator(), vg = c.createGain(); o.type = 'sine'; o2.type = 'triangle'; o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f, t + .09); o2.frequency.value = f * 2; v.frequency.value = 5.2; vg.gain.value = f * .007; v.connect(vg); vg.connect(o.frequency); a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(g, t + .12); a.gain.setValueAtTime(g, t + d * .7); a.gain.linearRampToValueAtTime(.0001, t + d); const g2 = c.createGain(); g2.gain.value = .12; o.connect(a); o2.connect(g2); g2.connect(a); a.connect(this.ms); a.connect(this.mg); for (const x of [o, o2, v]) { x.start(t); x.stop(t + d + .05); } this.nz(t, d, g * .35, f * 2, f * 2, { to: this.ms, q: 6, at: .1 }); },
   /* oyun sesleri */
   fx(n, k = 1) {
-    if (!this.c || this.c.state !== 'running' || !this.on) return; const t = this.c.currentTime, L = this.last || (this.last = {}); if (t - (L[n] || 0) < .045) return; L[n] = t; const T = (...a) => this.tone(...a), N = (...a) => this.nz(...a);
+    if (!this.c || this.c.state !== 'running' || !this.on) return; const t = this.c.currentTime, L = this.last || (this.last = {}); if (t - (L[n] || 0) < .045) return; L[n] = t; if (CESR.test(n)) { k *= .82 + rnd() * .36; } const cs = CESR.test(n) ? 2 ** ((rnd() * 2.6 - 1.3) / 12) : 1; if (CEKR.test(n)) this.cekil(n === 'boom' ? .7 : 1.3); const T = (a, b, ...z) => this.tone(a * cs, b * cs, ...z), N = (t0, d, g, a, b, o) => this.nz(t0, d, g, a * cs, b * cs, o);
     switch (n) {
       case 'bolum': T(98, 98, t, 2.6, .34 * k); T(147, 147, t + .05, 2.6, .2 * k); T(55, 41, t, .8, .7 * k); N(t, .5, .3 * k, 300, 80, { q: .7 }); [294, 440, 587].forEach((f, i) => T(f, f, t + .35 + i * .28, 1.6, .09 * k, { ty: 'triangle' })); break;
       case 'kamera': N(t, .05, .5 * k, 5200, 1800, { q: .8 }); T(1500, 700, t, .03, .12 * k, { ty: 'square' }); N(t + .085, .06, .42 * k, 4200, 1200, { q: .8 }); break;
@@ -32,7 +36,7 @@ const Snd = {
       case 'bow': N(t, .1, .28 * k, 2400, 700, { q: 2 }); T(420, 180, t, .12, .16); break; case 'cast': T(320, 960, t, .26, .14 * k, { ty: 'triangle' }); N(t, .3, .1 * k, 900, 3600); break; case 'bolt': N(t, .35, .5 * k, 5200, 240); T(90, 40, t, .3, .4 * k); break; case 'heal': [0, .07, .14].forEach((d, i) => T(520 * [1, 1.25, 1.5][i], 530 * [1, 1.25, 1.5][i], t + d, .4, .13)); break;
       case 'roll': N(t, .22, .22, 420, 1300); break; case 'hurt': T(150, 70, t, .2, .4); N(t, .1, .3, 700, 260); break; case 'die': T(300, 55, t, .9, .4, { ty: 'sawtooth', f: 800 }); break; case 'mdie': T(170, 45, t, .32, .3 * k); N(t, .3, .16 * k, 900, 200); break;
       case 'lvl': [0, 4, 7, 12, 16].forEach((s, i) => { T(293.7 * 2 ** (s / 12), 293.7 * 2 ** (s / 12), t + i * .085, .7, .2, { ty: 'triangle' }); this.play(this.pluck(293.7 * 2 ** (s / 12), .8), t + i * .085, .4, { to: this.sg }); }); this.davul(t, .6, 1); this.davul(t + .34, .7, 1); break;
-      case 'coin': T(1250, 1260, t, .08, .1, { ty: 'square', f: 4000 }); T(1870, 1880, t + .06, .16, .1, { ty: 'square', f: 4000 }); break; case 'loot': [0, .06, .12].forEach((d, i) => this.play(this.pluck([440, 587, 880][i], .9), t + d, .3, { to: this.sg })); break; case 'rare': [0, 5, 9, 12, 17].forEach((s, i) => this.play(this.pluck(349 * 2 ** (s / 12), .9), t + i * .07, .42, { to: this.sg })); T(700, 1400, t, .7, .08); break;
+      case 'kalp': T(116, 58, t, .13, .42 * k, { ty: 'triangle' }); T(98, 50, t + .19, .15, .28 * k, { ty: 'triangle' }); break; case 'coin': T(1250, 1260, t, .08, .1, { ty: 'square', f: 4000 }); T(1870, 1880, t + .06, .16, .1, { ty: 'square', f: 4000 }); break; case 'loot': [0, .06, .12].forEach((d, i) => this.play(this.pluck([440, 587, 880][i], .9), t + d, .3, { to: this.sg })); break; case 'rare': [0, 5, 9, 12, 17].forEach((s, i) => this.play(this.pluck(349 * 2 ** (s / 12), .9), t + i * .07, .42, { to: this.sg })); T(700, 1400, t, .7, .08); break;
       case 'ui': this.play(this.pluck(587, .9), t, .16, { to: this.sg }); break; case 'open': this.play(this.pluck(293.7, .6), t, .24, { to: this.sg }); this.play(this.pluck(440, .8), t + .05, .2, { to: this.sg }); break;
       case 'anvil': T(2200, 2150, t, .5, .16, { ty: 'square', f: 5200, ft: 'bandpass', q: 4 }); T(3350, 3300, t, .7, .1); N(t, .05, .5, 5000, 2000); break; case 'fail': T(220, 90, t, .5, .32, { ty: 'sawtooth', f: 900 }); N(t, .4, .3, 1200, 200); break; case 'win': [0, 3, 7, 10, 12].forEach((s, i) => this.play(this.pluck(293.7 * 2 ** (s / 12), .9), t + .25 + i * .07, .4, { to: this.sg })); break;
       case 'fall': N(t, 1.7, .5 * k, 3000, 140, { at: 1.2 }); break; case 'boom': T(95, 26, t, 1.1, .9 * k); N(t, .9, .7 * k, 700, 70, { ty: 'lowpass' }); break; case 'roar': T(130, 58, t, 1.3, .6 * k, { ty: 'sawtooth', f: 620, q: 5, at: .18 }); T(97, 44, t, 1.4, .6 * k, { ty: 'sawtooth', f: 380, q: 4, at: .2 }); N(t, 1.1, .28 * k, 640, 260, { at: .15 }); break;

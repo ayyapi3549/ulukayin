@@ -218,7 +218,7 @@ const ACT = {
   dil() { Dil.sor(); },
   kalite(v) { v = +v; if (v === Rn.qi) return; try { localStorage.setItem('ulukayin2.q', v); } catch (e) { } G.save(1); UI.toast(_t('4q1mxej', 'Görüntü yenileniyor')); setTimeout(() => location.reload(), 500); },
   ses() { Snd.mute(Snd.on); G.S.opt.mute = !Snd.on; G.save(); UI.redraw(); }, tam() { Tam.gec(); }, tamoto(v) { G.S.opt.tam = +v; G.save(); UI.redraw(); }, tamyon(v) { G.S.opt.yon = v || 0; G.save(); Tam.yon(); if (v && !Tam.acik) UI.toast(_t('pal7zrf', 'Yön, tam ekrana geçince kilitlenir')); UI.redraw(); },
-  sifir(v, U_) { if (!U_.st.z) { U_.st.z = 1; UI.redraw(); return; } G.started = false; try { localStorage.removeItem(Net.yer); } catch (e) { } Net.sildi?.(G.S.kim); if (!Net.gm && Net.db && Net.uid && Net.canSync) Net.write(Net.path, { v: 0, seen: Date.now(), rp: [].concat(G.S.rp || [], G.S.kim).slice(-8) }); setTimeout(() => location.reload(), 900); UI.toast(_t('94mt5z1', 'Yolculuk siliniyor')); },
+  sifir(v, U_) { if (!U_.st.z) { U_.st.z = 1; UI.redraw(); return; } G.started = false; try { localStorage.removeItem(Net.yer); localStorage.removeItem(Net.yer + '.yedek'); } catch (e) { } Net.sildi?.(G.S.kim); if (!Net.gm && Net.db && Net.uid && Net.canSync) Net.write(Net.path, { v: 0, seen: Date.now(), rp: [].concat(G.S.rp || [], G.S.kim).slice(-8) }); setTimeout(() => location.reload(), 900); UI.toast(_t('94mt5z1', 'Yolculuk siliniyor')); },
   ornek(v, U_) { U_.st.t = v; UI.redraw(); }, vazgec(v, U_) { U_.st.ab?.abort(); U_.st.busy = 0; UI.redraw(); },
   async dus(v, U_) {
     const S = G.S, t = dusAl(U_), free = !S.pets.length; if (!free && S.dust < YUMD) return;
