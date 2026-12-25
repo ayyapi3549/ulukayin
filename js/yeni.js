@@ -1,8 +1,16 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '2.9';
+const SURUM = '3.0';
 const YENI = [
+  ['3.0 ile gelenler', [
+    ['goz', 'Baştan sona denendi', 'Bütün sayfalar, dört sınıf, bosslar, görevler, zindanlar ve birlikte oynama tek tek denendi, bulunan hatalar düzeltildi.', 'gucac', 'bugun'],
+    ['map', 'Kasaba daha akıcı', 'Kalabalık kasabada telefon neredeyse yarı yarıya daha az çizim yapar, daha az yorulur.', 'gucac', 'harita'],
+    ['kilic', 'Silahlar sırtta düzgün', 'Kılıç sırtına çapraz oturur, yay pelerinin dışında kalır. Kalkan becerisi ışıktan ince damarlarla parlar.', 'gucac', 'canta'],
+    ['yuzg', 'Ten ve saç daha doğal', 'Ten renkleri yumuşadı, saç diplerindeki açıklıklar ve zırh aralarındaki ten boşlukları kapandı.', 'gucac', 'ayna'],
+    ['egg', 'Düş yazmadan da çatlar', 'Yumurtayı çatlatırken düş yazmazsan oyun senin yerine bir düş seçer.', 'tkac', 'yoldas:pet', 'yoldas'],
+    ['claw', 'Oto av yerinde kalır', 'Oto avda kahraman haritanın öbür ucuna uçup durmaz, yakındaki uygun sürüyü seçer.', 'gucac', 'harita']
+  ]],
   ['2.9 ile gelenler', [
     ['yuzg', 'Karakter ekranı baştan', 'Göl kıyısında, kanatlarıyla süzülen kahramanın. Göz, kaş, kirpik, burun, ağız, makyaj, saç ve yüz boyası; hepsi yüzlerce seçenekle.', 'gucac', 'ayna'],
     ['man', 'Yüzünü istediğin an değiştir', 'Ayna sayfasında yüzünü ve saçını oyunun içinde de değiştirirsin, ücretsiz. Yüzünü öteki oyuncular da görür.', 'gucac', 'ayna'],

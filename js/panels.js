@@ -1,4 +1,7 @@
 'use strict';
+/** hazır düşler; oyuncu bir şey yazmadan çatlatırsa Umay bunlardan birini seçer */
+const DUSX = ['Bulutların arasında uyuyan, bal kokan küçük bir ayı', 'Turkuaz pullu, altın boynuzlu yavru bir ejder', 'Kuyruğu alev alan kar beyazı bir tilki', 'Yıldızlardan örülmüş minik bir baykuş'];
+const dusAl = U_ => (U_.st.t || '').trim() || (U_.st.t = pick(Math.random, DUSX));
 /* ==================== PANELLER ==================== */
 /* Her panel: ad, varsa sekmeler, varsa vitrin (canlı 3B sahne) ve gövde.
    Düğmeler data-a özniteliğiyle ACT içindeki eylemlere bağlanır. */
@@ -149,7 +152,8 @@ ${Rahat.ayar()}${typeof Tasi === 'object' ? '<h3>Başka cihazda oyna</h3><p clas
   umay: {
     ad: 'Umay’ın yuvası', st: 1,
     body(U_) {
-      const S = G.S, free = !S.pets.length, ok = free || S.dust >= 3, s = U_.st, X = ['Bulutların arasında uyuyan, bal kokan küçük bir ayı', 'Turkuaz pullu, altın boynuzlu yavru bir ejder', 'Kuyruğu alev alan kar beyazı bir tilki', 'Yıldızlardan örülmüş minik bir baykuş'];
+      const S = G.S, free = !S.pets.length, ok = free || S.dust >= 3, s = U_.st;
+      const X = DUSX;
       return s.busy ? `<h3>Umay gözlerini kapadı</h3><p class="dw">Düşün yumurtaya iniyor…</p><button class="btn sec" data-a="vazgec">Vazgeç</button>` : `<h3>Gözlerini kapat. Ne gördün?</h3><p>Rengini, kanadını, huyunu anlat. Yumurta düşünün biçimini alır.</p><div class="hys">${DHAY.map(([k, a, t]) => `<button data-a="ornek" data-v="${t}" aria-label="${a}">${smR('r_' + k)}<small>${a}</small></button>`).join('')}</div><textarea rows="3" maxlength="240" placeholder="Düşünde gördüğün can" aria-label="Düşün">${esc(s.t || '')}</textarea><div class="sug">${X.map(x => `<button data-a="ornek" data-v="${esc(x)}">${x}</button>`).join('')}</div><div class="row"><button class="btn gold" data-a="dus" ${ok ? '' : 'disabled'}>1 yumurta çatlat</button>${free ? '' : `<button class="btn gold" data-a="dus10" ${S.dust >= 30 ? '' : 'disabled'}>10 yumurta çatlat</button>`}<span class="cost">${free ? 'İlki Umay’dan' : 'Tanesi 3 düş tozu (sende ' + fmt(S.dust) + ')'}</span></div>${Yum.oran('d')}${ok ? '' : '<p class="note" style="margin-top:10px">Düş tozu göktaşlarından, ulu canavarlardan ve erittiğin destansı eşyalardan çıkar.</p>'}<p class="note" style="margin-top:10px">${Net.sample ? 'Düşünü Claude yorumlar. Metnin yalnız bu yumurta için kullanılır.' : 'Umay düşünü sözcük sözcük dinler.'}</p>`;
     },
     after(U_, b) { const t = $('textarea', b); if (t) t.oninput = () => U_.st.t = t.value; },
@@ -222,7 +226,7 @@ const ACT = {
   sifir(v, U_) { if (!U_.st.z) { U_.st.z = 1; UI.redraw(); return; } G.started = false; try { localStorage.removeItem(Net.yer); } catch (e) { } if (!Net.gm && Net.db && Net.uid && Net.canSync) Net.write(Net.path, { v: 0, seen: Date.now(), rp: [].concat(G.S.rp || [], G.S.kim).slice(-8) }); setTimeout(() => location.reload(), 900); UI.toast('Yolculuk siliniyor'); },
   ornek(v, U_) { U_.st.t = v; UI.redraw(); }, vazgec(v, U_) { U_.st.ab?.abort(); U_.st.busy = 0; UI.redraw(); },
   async dus(v, U_) {
-    const S = G.S, t = (U_.st.t || '').trim(), free = !S.pets.length; if (!t) { UI.toast('Önce düşünü anlat'); $('.pb textarea')?.focus(); return; } if (!free && S.dust < 3) return;
+    const S = G.S, t = dusAl(U_), free = !S.pets.length; if (!free && S.dust < 3) return;
     const p = await aiRun(U_, s => Dream.pet(t, s), () => { const L = Dream.local(t); L.ra = Dream.roll(); return L; }); if (!p) return; if (!free) S.dust -= 3; UI.close(); UI.eggOpen(p, 0, !free);
   },
   async 'biçim'(v, U_) {
@@ -258,19 +262,26 @@ Object.assign(UI, {
   open(n, sek) { [n, sek] = Menu.yol(n, sek); $('#toasts .ipuc')?.remove(); this.dk = 0; if (!this.dkk) { this.dkk = 1; const P = $('#panel'), t = () => this.dk = performance.now(); P.addEventListener('click', e => e.target.closest('button, summary, [data-a]') && t(), true); P.addEventListener('submit', t, true); P.addEventListener('toggle', e => { const k = e.target.dataset?.d; if (k && this.U_) (this.U_.st.dt ||= {})[k] = e.target.open ? 1 : 0; }, true); } if (!this.cur) for (const d of [...$('#toasts').children]) { d.remove(); if (performance.now() - (d._t || 0) < 1200) this.bk.push(d); } if (!this.cur && this.bq?.length && performance.now() - (this.bz || 0) < 1500) { this.bg = (this.bg | 0) + 1; this.bw = 1; $('#ban').replaceChildren(); }
     const D = PAN[n]; if (!D || !G.pl) return; if (this.U_) { this.U_.dead = 1; this.U_.st.ab?.abort(); } this.dlgClose(); this.chatOpen(0); Input.k.clear(); this.cur = n; document.body.classList.add('pan');
     const tb = D.tabs, U_ = this.U_ = { n, st: {}, tab: sek && (tb?.some(t => t[0] === sek) || D.ic?.[sek]) ? sek : D.ilk?.() || tb?.[0][0] }, P = $('#panel'), W_ = $('.pw', P); P.hidden = false; W_.classList.toggle('nos', !D.st); W_.dataset.p = n; Menu.ciz(n, U_);
-    const B = $('.pb', P); B.scrollTop = 0; B.onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (b.closest('form')) e.preventDefault(); ACT[b.dataset.a]?.(b.dataset.v, this.U_); } }; Snd.fx('open', .7); this.redraw(1); if (!Input.touch && !matchMedia('(pointer:coarse)').matches) $('.xb', P).focus({ preventScroll: true });
+    this.prm = this.byn = 0; if (!this.prk) { this.prk = 1; this.parmak(); } const B = $('.pb', P); B.scrollTop = 0; B.onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (b.closest('form')) e.preventDefault(); ACT[b.dataset.a]?.(b.dataset.v, this.U_); } }; Snd.fx('open', .7); this.redraw(1); if (!Input.touch && !matchMedia('(pointer:coarse)').matches) $('.xb', P).focus({ preventScroll: true });
   },
   /** sayfa içi sekme */
-  sekme(t) { const U_ = this.U_; if (!U_ || U_.tab === t) return; U_.tab = t; Menu.sekme(); $('.pb').scrollTop = 0; this.redraw(1); },
+  sekme(t) { const U_ = this.U_; if (!U_ || U_.tab === t) return; U_.tab = t; this.prm = 0; Menu.sekme(); $('.pb').scrollTop = 0; this.redraw(1); },
+  /** sayfadaki düğmeye basılıyken yenilemeyi tutar, parmak kalkınca (dokunuş işlendikten sonra) bırakır */
+  parmak() {
+    const B = $('.pb'), son = () => { if (!this.prm) return; this.prm = 0; setTimeout(() => { if (!this.prm && this.byn) this.redraw(); }, 60); };
+    B.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-a], button, summary')) { this.prm = performance.now(); clearTimeout(this.prz); this.prz = setTimeout(son, 920); } }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, son, true);
+  },
   /** stg: vitrini de yenile */
   redraw(stg) {
-    const U_ = this.U_, D = PAN[this.cur]; if (!D || !U_) return; const B = $('.pb'), y = B.scrollTop; B.innerHTML = Menu.serit(this.cur) + D.body(U_); if (this.cur === 'ev' && $('.isl', B)) $('.sgs', B)?.after($('.isl', B)); B.scrollTop = y; D.after?.(U_, B); if (D.yeni) for (const b of $$('.tabs button')) if (b.dataset.p === this.cur) b.dataset.yn = D.yeni(b.dataset.t) || ''; Menu.isaret(); Menu.cip(); if (!D.st) { stg && Menu.pencere(); return; } if (!stg) return;
+    const U_ = this.U_, D = PAN[this.cur]; if (!D || !U_) return;
+    /* parmak bir düğmenin üstündeyken sayfa yenilenirse düğme silinir, dokunuş boşa gider: parmak kalkana dek bekler */
+    if (this.prm && performance.now() - this.prm < 900) { this.byn = stg || this.byn === 2 ? 2 : 1; return; } stg = stg || this.byn === 2; this.byn = 0; const B = $('.pb'), y = B.scrollTop; B.innerHTML = Menu.serit(this.cur) + D.body(U_); if (this.cur === 'ev' && $('.isl', B)) $('.sgs', B)?.after($('.isl', B)); B.scrollTop = y; D.after?.(U_, B); if (D.yeni) for (const b of $$('.tabs button')) if (b.dataset.p === this.cur) b.dataset.yn = D.yeni(b.dataset.t) || ''; Menu.isaret(); Menu.cip(); if (!D.st) { stg && Menu.pencere(); return; } if (!stg) return;
     const s = $('.ps'), H = D.resim?.(U_); s.classList.toggle('rsm', !!H); if (H) { Stage.clear(); s.onpointerdown = s.onpointermove = null; s.classList.remove('yuk'); s.innerHTML = H; }
-    else { const r = D.stage(U_), al = D.alt?.(U_) || ''; if (al && this.cur !== 'ev' && matchMedia('(max-width: 699px) and (orientation: portrait)').matches) r[1] = { ...r[1], h: (r[1].h || 2.2) * 1.32, w: (r[1].w || 1.7) * 1.1, ly: .27 }; s.classList.toggle('alv', !!al); s.innerHTML = `<div class="cap ${al ? 'cal' : ''}"><b>${esc(r[2])}</b><span class="ru">${[...Runes(r[3])].slice(0, 14).join('')}</span>${al}</div>${D.ust?.(U_) || ''}${r[1].im ? `<img class="onr" alt="" src="${r[1].im}">` : ''}`; Stage.show(s, r[0], r[1]); }
+    else { const r = D.stage(U_), al = D.alt?.(U_) || ''; if (r[0].b?.wn?.length && !r[1].im) { const e = this.cur === 'ev'; r[1] = { ...r[1], h: Math.max(r[1].h || 2.2, e ? 2.75 : al ? 2.8 : 3.3), ...(e ? {} : { ly: .36 }) }; } /* kanat uçları sığsın */ if (al && this.cur !== 'ev' && matchMedia('(max-width: 699px) and (orientation: portrait)').matches) r[1] = { ...r[1], h: (r[1].h || 2.2) * 1.32, w: (r[1].w || 1.7) * 1.1, ly: .27 }; else if (!['ev', 'kader', 'demirci', 'umay'].includes(this.cur) && !r[1].im && !((r[1].w || 0) > 3) && matchMedia('(max-width: 699px) and (orientation: portrait)').matches) r[1] = { ...r[1], h: (r[1].h || 2.2) * 1.14, ly: Math.min(r[1].ly ?? .46, .25) }; s.classList.toggle('alv', !!al); s.innerHTML = `<div class="cap ${al ? 'cal' : ''}"><b>${esc(r[2])}</b><span class="ru">${[...Runes(r[3])].slice(0, 14).join('')}</span>${al}</div>${D.ust?.(U_) || ''}${r[1].im ? `<img class="onr" alt="" src="${r[1].im}">` : ''}`; Stage.show(s, r[0], r[1]); }
     Menu.pencere();
     $$('.alt, .ustk', s).forEach(e => { e.addEventListener('pointerdown', v => v.stopPropagation()); e.onclick = v => { const b = v.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a]?.(b.dataset.v, this.U_); }; });
   },
-  close() { if (!this.cur) return; if (this.U_) { this.U_.dead = 1; this.U_.st.ab?.abort(); } this.cur = null; this.U_ = null; $('#panel').hidden = true; document.body.classList.remove('pan'); $('.pb').innerHTML = ''; if ($('#egg').hidden) Stage.clear(); Snd.fx('ui'); $('#c').focus?.(); const b = this.bk; this.bk = []; b.forEach((d, i) => setTimeout(() => this.pushT(d), 250 + i * 350)); if (this.bw) setTimeout(() => this.bw && this.bsr(), 300); },
+  close() { if (!this.cur) return; this.prm = this.byn = 0; if (this.U_) { this.U_.dead = 1; this.U_.st.ab?.abort(); } this.cur = null; this.U_ = null; $('#panel').hidden = true; document.body.classList.remove('pan'); $('.pb').innerHTML = ''; if ($('#egg').hidden) Stage.clear(); Snd.fx('ui'); $('#c').focus?.(); const b = this.bk; this.bk = []; b.forEach((d, i) => setTimeout(() => this.pushT(d), 250 + i * 350)); if (this.bw) setTimeout(() => this.bw && this.bsr(), 300); },
   /** ışınlanma */
   tp(x, z) { const p = G.pl; if (!p.alive) return; if (Math.hypot(x, z) < W.R && !DAG.bos(x, z, 1.5)) { const q = DAG.yakin(x, z, 3); x = q.x; z = q.z; } if (G.combat > 2.5) { this.toast('Savaşırken ışınlanamazsın'); return; } const P = p.pos; G.way = null; this.auto(0); Fx.pillar(P, 1.6, 14, '#8ff0e0', 1); Snd.fx('quest'); Rn.black_ = 1; setTimeout(() => { if (p.ride) p.setRide(0); p.wolf || (p.vy = 0); P.set(x, walkH(x, z), z); p.vel.set(0, 0, 0); p.eng = false; p.target = null; if (p.pet) p.pet.pos.set(x + 1.4, walkH(x + 1.4, z), z + 1); G.cam.snap = 1; G.cam.yaw = Math.atan2(-x, -z) + (Math.hypot(x, z) > 90 ? PI : 0); Fx.pillar(P, 1.6, 14, '#8ff0e0', 1.2); Rn.black_ = 0; }, 380); },
 

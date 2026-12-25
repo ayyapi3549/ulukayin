@@ -31,13 +31,15 @@ PAN.derece = {
   ad: 'Güç Sıralaması', st: 1, tabs: DTR.map(q => [q[0], q[1]]),
   body(U_) {
     const t = U_.tab, L = Derece.liste(t), x = Derece.sec(U_, L); if (!x) return '<p class="note">Burada henüz bir şey yok.</p>'; const gz = U_.st.dy, n = L.filter(q => q.sende).length;
-    const sat = q => `<div class="${q === x ? 'sel' : ''} ${q.ust ? 'on' : ''} ${q.sende ? '' : 'yok'}" style="--rc:${q.c};--gc:${DSN[q.s][2]};--k:${q.o.toFixed(3)}"><button class="gpb" data-a="drsec" data-v="${q.k}" aria-pressed="${q === x}">${Derece.resim(t, q)}<span><b>${esc(q.ad)}</b><small>${q.alt}</small><u><i></i></u></span><span class="gps"><b>+${Sg.kisa(q.g)}</b><small>SG</small></span></button>${q.ust ? `<span class="gyn">${t === 'pet' ? 'Yanında' : 'Üstünde'}</span>` : q.sende ? `<button class="btn sec" data-a="drtak" data-v="${q.k}">${t === 'pet' ? 'Yanıma al' : t === 'binek' ? 'Bin' : 'Kuşan'}</button>` : '<span class="gyn yk">Sende yok</span>'}</div>`;
+    const sat = q => `<div class="${q === x ? 'sel' : ''} ${q.ust ? 'on' : ''} ${q.sende ? '' : 'yok'}" style="--rc:${q.c};--gc:${DSN[q.s][2]};--k:${q.o.toFixed(3)}"><button class="gpb" data-a="drsec" data-v="${q.k}" aria-pressed="${q === x}">${Derece.resim(t, q)}<span><b>${esc(q.ad)}</b><small>${q.alt}</small><u><i></i></u></span><span class="gps"><b>+${Sg.kisa(q.g)}</b><small>SG</small></span></button>${q.ust ? `<span class="gyz">${t === 'pet' ? 'Yanında' : 'Üstünde'}</span>` : q.sende ? `<button class="btn sec" data-a="drtak" data-v="${q.k}">${t === 'pet' ? 'Yanıma al' : t === 'binek' ? 'Bin' : 'Kuşan'}</button>` : '<span class="gyz yk">Sende yok</span>'}</div>`;
     return Guclu.dug(t) + `<p class="note">En güçlüden zayıfa. ${n} / ${L.length} tanesi sende. Birine dokun, yukarıda gör.</p>`
       + `<div class="det drd" style="--gc:${DSN[x.s][2]}"><h4><em>${DSN[x.s][0]}</em>${esc(x.ad)}</h4><p>${DSN[x.s][1]} sınıf · SG’ye <b class="up">+${Sg.kisa(x.g)}</b> katar</p>${x.sende ? '' : `<h5>Nasıl alınır</h5><ul>${(x.yol || []).map(y => `<li>${y}</li>`).join('')}</ul>`}</div>`
       + `<div class="row"><button class="btn sec" data-a="drgiz" aria-pressed="${!!gz}">${gz ? 'Hepsini göster' : 'Yalnız bendekiler'}</button></div>`
       + DSN.map((d, i) => { const Q = L.filter(q => q.s === i && (q.sende || !gz)); return Q.length ? `<h3 class="drb" style="--gc:${d[2]}"><em>${d[0]}</em>${d[1]}<small>${Q.length}</small></h3><div class="gpl">${Q.map(sat).join('')}</div>` : ''; }).join('');
   },
-  stage(U_) {
+  /** yazı ayakları örtmesin: görüntü biraz küçülür, yukarı kayar */
+  stage(U_) { return this.sahne(U_); },
+  sahne(U_) {
     const t = U_.tab, L = Derece.liste(t), x = Derece.sec(U_, L); if (!x) return heroStage(); const al = x.sende ? DSN[x.s][1] + ' · +' + Sg.kisa(x.g) + ' SG' : 'Sende yok';
     if (t === 'pet') return [Stage.pet(G.petG(x.p)), { h: 1.35, w: 1.3, c: EL[x.p.el].c, yaw: .4 }, x.ad, al];
     if (x.j !== undefined) { const c = Yilki.d.L[x.j].c; return [Stage.mount('y' + c), { h: 3, w: 3.3, c: RAR[DON[c].n].c, yaw: .7 }, x.ad, al]; }

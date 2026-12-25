@@ -16,8 +16,8 @@ const Dolap = {
   },
   /** nereden gelir */
   yol(t, k) {
-    const z = sezon(), Y = []; if (t === 'binek') { const i = MOUNTS.findIndex(m => m.k === k); if (i < 3) return [['Göktaşı görevini bitirince gelir', 'Orman Anası’nı dindirince gelir', 'Bir dünya bossu devirince gelir'][i]]; } if (k === 'b0') return ['“Göğe binmek” görevini bitirince armağan gelir']; if (t === 'kanat') return Gan.yol(k);
-    const kz = susOf(t, k)?.kz; if (kz) return [kz]; const V = { 'silah:tan': 8, 'aura:ay': 3, 'binek:karayel': 7, 'iz:altin': 7, 'kost:gok': 9 }[t + ':' + k]; const [A, B] = yolOdul(z.q), a = A.findIndex(r => r[0] === t && r[1] === k), b = B.findIndex(r => r[0] === t && r[1] === k); Y.push(TAMF[t] + ' tamga (etkinliklerden)', fmt(susOf(t, k).f) + ' Gök Akçe'); if (a >= 0) Y.push('Sezon yolu, ' + (a + 1) + '. basamak'); if (b >= 0) Y.push('Altın yol, ' + (b + 1) + '. basamak'); if (V) Y.push('VIP ' + V + ' armağanı'); return Y;
+    const z = sezon(), Y = []; if (t === 'binek') { const m = MOUNTS.find(m => m.k === k); if (m && !m.dk) return [m.n]; } if (k === 'b0') return ['“Göğe binmek” görevini bitirince armağan gelir']; if (t === 'kanat') return Gan.yol(k);
+    const u = susOf(t, k), kz = u?.kz; if (kz) return [kz]; if (!u) return []; const V = { 'silah:tan': 8, 'aura:ay': 3, 'binek:karayel': 7, 'iz:altin': 7, 'kost:gok': 9 }[t + ':' + k]; const [A, B] = yolOdul(z.q), a = A.findIndex(r => r[0] === t && r[1] === k), b = B.findIndex(r => r[0] === t && r[1] === k); Y.push(TAMF[t] + ' tamga (etkinliklerden)', fmt(u.f) + ' Gök Akçe'); if (a >= 0) Y.push('Sezon yolu, ' + (a + 1) + '. basamak'); if (b >= 0) Y.push('Altın yol, ' + (b + 1) + '. basamak'); if (V) Y.push('VIP ' + V + ' armağanı'); return Y;
   },
   /** denenen görünüş */
   gorunus(s) {

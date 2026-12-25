@@ -83,7 +83,7 @@ const Foto = {
 const _k1f = new THREE.Vector3(), por_ = () => Rn.h > Rn.w, Binek_ = () => G.S.mount && !ADA.on && !OTG.on, Titre_ = ms => { try { window.Kabuk?.titre ? window.Kabuk.titre(ms) : navigator.vibrate?.(ms); } catch (e) { } };
 UNV.push({ k: 'foto1', g: 'etkin', r: 1, ad: 'Anı Avcısı', s: '10 fotoğraf çek', n: 10, h: S => S.ftn || 0, o: { xp: 2, hp: 1 } });
 {
-  const o = UI.open; UI.open = function (k, ...a) { if (k === 'foto') return Foto.ac(); return o.call(this, k, ...a); };
+  const o = UI.open; UI.open = function (k, ...a) { if (k === 'foto') return Foto.ac(); if (Foto.on) Foto.kapat(); return o.call(this, k, ...a); };
   const pl = Fx.pillar; Fx.pillar = function (...a) { if (Foto.on) return; return pl.apply(this, a); };
   const h = G.hurtPl; G.hurtPl = function (...a) { if (Foto.on) return; return h.apply(this, a); };
   /* oyunda iyice yaklaşınca fotoğraf düğmesi kısa süre görünür */

@@ -164,7 +164,7 @@ ${n >= YILN ? '<div class="det"><h4>En ulu biçim</h4><p>Bütün yıldızlar yan
   },
   stage(U_) {
     const S = G.S, t = U_.tab; if (t === 'binek') { const i = S.mt || 0, m = MOUNTS[i]; return [Stage.mount(bnkK(m.k)), { h: 3.1, w: 3.4, c: YILR[Gelis.basamak('binek')] || '#8fd4ff', yaw: .7 }, m.ad, m.ad]; }
-    if (t === 'kanat') { const p = JSON.parse(JSON.stringify(G.pl.p)); if (!p.wn) p.wn = ['#ffb23e', '#fff6e6', 0]; p.wn[3] = Gelis.basamak('kanat'); return [Stage.hero(p), { h: 2.7, w: 2.8, c: p.wn[0], yaw: PI + .5 }, YIL.kanat.bs[Gelis.basamak('kanat')], 'kanat']; }
+    if (t === 'kanat') { const p = JSON.parse(JSON.stringify(G.pl.p)); if (!p.wn) p.wn = ['#ffb23e', '#fff6e6', 0]; p.wn[3] = Gelis.basamak('kanat'); return [Stage.hero(p), { h: 3.3, w: 3, c: p.wn[0], yaw: PI + .5 }, YIL.kanat.bs[Gelis.basamak('kanat')], 'kanat']; }
     const b = Gelis.soyum(); return [Stage.hero(G.pl.p), { h: 2.4, w: 1.8, c: t === 'soy' && b && b.n > 1 ? SOYL[b.i].c : CCOL[S.cls], yaw: .35 }, S.name, 'güç'];
   }
 };

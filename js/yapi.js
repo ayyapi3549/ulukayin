@@ -4,6 +4,8 @@
    Yerleri dünya kurulurken bellidir, çarpışmaları hemen konur; görüntüleri paket inince gelir. */
 /** uzaktan görünme ve ayrıntı ayarı */
 const YPO = {}; for (const [k, o] of [['agac cam1 cam2 kayin1 kayin2 ardic', { far: 300, d0: 26 }], ['peri1 peri2 peri3 kemer igdir gemi kapi kule1 kurgan obo otag tapinak kok iskelet', { far: 430, d0: 60 }], ['egrelti kaktus cali kutuk', { far: 95, d0: 16 }], ['kaya kaya1 kaya2 kristal mantar balbal1 balbal2 balbal3 donmus tas kafatasi mangal zincir', { far: 210, d0: 24 }]]) for (const e of k.split(' ')) for (const n in YPV) if (n.split('_')[1].replace(/^agac\d$/, 'agac') === e && /^(bozkir|orman|vadi|ayaz|esik|anit|dunya)_/.test(n)) YPO[n] = o;
+/* sarı çıkan iki kaya yapısı vadinin pembemsi taşına uyar */
+for (const [n, renk] of [['vadi_kemer', [.95, .74, 1.3]], ['vadi_peri3', [.98, .80, 1.22]]]) if (YPO[n]) YPO[n] = Object.assign({}, YPO[n], { renk });
 const Yapi = {
   p: {}, mt: {}, bek: {},
   /** ışıma gücü: kor, lav ve billur olan paketler */
@@ -31,7 +33,7 @@ const Yapi = {
   renkmat(n, r) { const k = this.pk(n); return (this.im ||= {})[k + r] ||= (() => { const m = this.yeniMat(n, .06); m.color.setRGB(...r); return m; })(); },
   isimat(n, e) { const k = this.pk(n); return (this.im ||= {})[k + e] ||= charMat(this.mt[k].map, 1, { mt: 1, tr: 1, bmp: .05, gem: e }); },
   /** çok sayıda aynı yapı: ağaç, kaya, balbal… */
-  tarla(n, ms, o = {}) { this.ince(n, () => { const L = Cvr.lod(n); Orman.ekle(n, ms, [{ g: [L[0], L[1] || L[0]], m: this.mat(n), gol: o.gol !== 0 }], { gol: o.gol !== 0, far: o.far || 260, d0: o.d0 || 30 }); }, 0); },
+  tarla(n, ms, o = {}) { this.ince(n, () => { const L = Cvr.lod(n); Orman.ekle(n, ms, [{ g: [L[0], L[1] || L[0]], m: o.renk ? this.renkmat(n, o.renk) : this.mat(n), gol: o.gol !== 0 }], { gol: o.gol !== 0, far: o.far || 260, d0: o.d0 || 30 }); }, 0); },
   /** çarpışma: gövde silindiri ya da kemerin iki ayağı */
   engel(n, x, y, z, s, a = 0, o = {}) {
     const [, b, c] = YPV[n]; if (o.kemer) { const w = b[3] * s * o.kemer, r = (o.kr || .2) * s; for (const e of [-1, 1]) COL.add(x + Math.cos(a) * w * e, z - Math.sin(a) * w * e, r, y + s * .8); return; }

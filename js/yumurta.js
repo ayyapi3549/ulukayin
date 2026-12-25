@@ -56,5 +56,5 @@ const Yum = {
 Object.assign(ACT, {
   ycat10() { Yum.kir(10); },
   ysal(v, U_) { const n = Yum.zayif().length; if (!n) return; if (!U_.st.ys) { U_.st.ys = 1; UI.redraw(1); return; } U_.st.ys = 0; const p = G.S.pets[U_.st.p ?? G.S.pet]; Yum.sal(); U_.st.p = Math.max(0, G.S.pets.indexOf(p)); UI.toast(n + ' yoldaş göğe karıştı: +' + n + ' düş tozu', 'dust'); UI.redraw(1); },
-  dus10(v, U_) { const t = (U_.st.t || '').trim(); if (!t) { UI.toast('Önce düşünü anlat'); $('.pb textarea')?.focus(); return; } Yum.dus(t, 10); }
+  dus10(v, U_) { Yum.dus(dusAl(U_), 10); }
 });

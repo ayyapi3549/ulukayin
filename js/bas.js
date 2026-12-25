@@ -13,8 +13,8 @@ const Bas = {
     const o = h.o, nm = h.name.slice(3); if (!o.yz || o.npc || o.mig || !(nm in BSZ)) return; if (!Yuz.t || !Sac.t) { Promise.all([Yuz.load(), Sac.load()]).then(([a, b]) => { if (a && !h.gone && h.mesh) this.tak(h); }); return; }
     const g = o.body ? 1 : 0, y = Yuz.oku(o.yz, g); if (!y) return; this.ayir(h); const J = h.jI, B = h.J, hb = B[J.head][2], s = g ? 1.10 : 1.15, bz = BSZ[nm] / 1000 - .129 * s, by = hb[1] + (BSY[nm] ?? 88) / 1000, sk = h.mesh.skeleton, U_ = () => ({ uFlash: h.u.uFlash, uDis: h.u.uDis, uTint: h.u.uTint, uFC: h.u.uFC });
     h.govG ||= h.geos; const bz_ = this.yok(h.tp, h.govG, h.name + (o.helm ?? ''), nm);
-    const yer = h.yer = { o: [0, by, bz], s, I: [J.head, J.neck, J.chest], S: [J.head, J.neck, J.chest, J.chest] }, q = h.bsQ = this.doku(this.ak(o.yz, g), y, g, this.S(o)), kur = (G, mt) => { const m = new THREE.SkinnedMesh(G[h.lod > 0 ? 1 : 0], mt); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; h.mesh.add(m); Derle.ekle(m); m.bg = G; return m; }, ym = yuzMat(q.t, U_()); ym.envMapIntensity = .8;
-    { const c = Yuz.renk(SACR, y.s1); ym.userData.uni.uDr.value.set(c.r, c.g, c.b, y.sm ? .92 : .34); } h.yb = [kur(Yuz.geo(y, g, yer), ym)]; if (y.sm) { const G = Sac.geo(y, g, yer); if (G) { const sm = Sac.renk(Sac.mat(U_()), y); sm.envMapIntensity = .8; h.yb.push(kur(G, sm)); } } if (h.u.uTen) { h.u.uTen.value.copy(Yuz.renk(TEN, y.tn)); h.u.uTk.value = 1; h.u.uSr.value.copy(Yuz.renk(SACR, y.s2 ? y.s2 - 1 : y.s1)); }
+    const yer = h.yer = { o: [0, by, bz], s, I: [J.head, J.neck, J.chest], S: [J.head, J.neck, J.chest, J.chest] }, q = h.bsQ = this.doku(this.ak(o.yz, g), y, g, this.S(o)), kur = (G, mt) => { const m = new THREE.SkinnedMesh(G[0], mt); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.bg = G; this.ayr(m, h.lod); h.mesh.add(m); Derle.ekle(m); return m; }, ym = yuzMat(q.t, U_()); ym.envMapIntensity = .8;
+    { const c = Yuz.renk(SACR, y.s1); ym.userData.uni.uDr.value.set(...(y.sm ? [c.r * .5, c.g * .5, c.b * .5, .97] : [c.r, c.g, c.b, .34])); } h.yb = [kur(Yuz.geo(y, g, yer), ym)]; if (y.sm) { const G = Sac.geo(y, g, yer); if (G) { const sm = Sac.renk(Sac.mat(U_()), y); sm.envMapIntensity = .8; h.yb.push(kur(G, sm)); } } if (h.u.uTen) { h.u.uTen.value.copy(Yuz.renk(TEN, y.tn)); h.u.uTk.value = h.name === 'kt_alp_f' ? 2 : 1; h.u.uSr.value.copy(Yuz.renk(SACR, y.s2 ? y.s2 - 1 : y.s1)); }
     const L = h.yb, gec = () => { if (h.yb !== L || L.some(m => !m.layers.mask)) return; this.at(h.ybE); h.ybE = null; h.geos = bz_; h.mesh.geometry = bz_[Math.min(h.lod, bz_.length - 1)]; }; for (const m of L) m.onac = gec; gec();
   },
   /** yeni baş çizilmeye hazır olana dek eskisi ekranda kalır, kahraman bir an bile başsız görünmez */
@@ -22,13 +22,15 @@ const Bas = {
   at(E) { if (!E) return; for (const m of E.L) { m.removeFromParent(); m.bg.forEach(g => g.dispose()); m.material.dispose(); } if (E.q) E.q.n--; },
   /** simge ve vitrin ışığı güçlüdür: ten ve saç biraz kısılır */
   kis(h, k = .80) { if (h.yb) h.yb.forEach((m, i) => { m.material.color.setScalar(i ? .92 : k); m.material.envMapIntensity = i ? .6 : .42; }); },
+  /** uzakta başın ayrıntısı seçilmez: kaba dizin, gölgesiz çizim */
+  ayr(m, l) { const G = m.bg; if (l > 1) { const k = l > 2 ? 3 : 2; if (!G[k]) { for (let i = 2; i < k; i++) G[i] ||= paylas(G[1], seyrelt(G[1], .026)); G[k] ||= paylas(G[1], seyrelt(G[1], k > 2 ? .055 : .026)); } m.geometry = G[k]; } else m.geometry = G[l > 0 ? 1 : 0]; m.castShadow = !(l > 1); },
   /** boya anahtarı: kaydırıcılar dokuyu değiştirmez */
   S: o => !G.started || UI.cur || o.yz === G.S?.yz ? 1024 : 512, ak(k, g) { return g + k.slice(YKAY.length) + this.S({ yz: k }); },
   /** düzenlerken: yalnız boya değiştiyse ağ yeniden kurulmaz, aynı dokuya çizilir */
   guncel(h, kod) {
     const e = h.o.yz && Yuz.oku(h.o.yz, h.o.body), y = Yuz.oku(kod, h.o.body); if (!y) return; const g = h.o.body ? 1 : 0; h.o.yz = kod; if (!h.ready || !Yuz.t) return; if (!h.yb || !e) { this.tak(h); return; } const ag = e.sm !== y.sm || YKAY.some(k => e['_' + k] !== y['_' + k]), k = this.ak(kod, g), q = h.bsQ;
     if (!this.rt.has(k) && q.n === 1) { for (const [a, x] of this.rt) if (x === q) this.rt.delete(a); Yuz.boya(y, g, q.t); this.rt.set(k, q); } if (ag) { this.tak(h); return; }
-    if (this.rt.get(k) !== q) { this.tak(h); return; } const c = Yuz.renk(SACR, y.s1); h.yb[0].material.userData.uni.uDr.value.set(c.r, c.g, c.b, y.sm ? .92 : .34); if (h.yb[1]) Sac.renk(h.yb[1].material, y); if (h.u.uTen) { h.u.uTen.value.copy(Yuz.renk(TEN, y.tn)); h.u.uSr.value.copy(Yuz.renk(SACR, y.s2 ? y.s2 - 1 : y.s1)); }
+    if (this.rt.get(k) !== q) { this.tak(h); return; } const c = Yuz.renk(SACR, y.s1); h.yb[0].material.userData.uni.uDr.value.set(...(y.sm ? [c.r * .5, c.g * .5, c.b * .5, .97] : [c.r, c.g, c.b, .34])); if (h.yb[1]) Sac.renk(h.yb[1].material, y); if (h.u.uTen) { h.u.uTen.value.copy(Yuz.renk(TEN, y.tn)); h.u.uSr.value.copy(Yuz.renk(SACR, y.s2 ? y.s2 - 1 : y.s1)); }
   },
   cikar(h) { this.at(h.ybE); if (h.yb) this.at({ L: h.yb, q: h.bsQ }); h.yb = h.ybE = h.bsQ = null; },
   /** gövdenin başsız geometrileri (dizinler süzülür, köşeler ortaktır) */
@@ -47,6 +49,6 @@ const Bas = {
 {
   const f0 = Human.prototype.fit, l0 = Human.prototype.setLod, d0 = Human.prototype.dispose;
   Human.prototype.fit = function (t) { f0.call(this, t); if (this.o.yz) Bas.tak(this); };
-  Human.prototype.setLod = function (l) { const e = this.lod; l0.call(this, l); if (e !== l) for (const L of [this.yb, this.ybE?.L]) L?.forEach(m => { m.geometry = m.bg[l > 0 ? 1 : 0]; }); };
+  Human.prototype.setLod = function (l) { const e = this.lod; l0.call(this, l); if (e !== l) for (const L of [this.yb, this.ybE?.L]) L?.forEach(m => Bas.ayr(m, l)); };
   Human.prototype.dispose = function () { Bas.cikar(this); d0.call(this); };
 }
