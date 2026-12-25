@@ -21,15 +21,15 @@ const Yel = {
   adim(dt) {
     const p = G.pl; if (!p || !this.L.length) return; const P = p.pos; this.u.t.value += dt; if ((this.gt -= dt) <= 0) { this.gt = .3; const yok = KULE.on || ZIN.on || ADA.on || OTG.on || Arena.on; for (const q of this.L) q.g.visible = !yok && P.distanceTo(q.pos) < 120; }
     if (this.on) return this.git(dt); let y = null, d = 1e9; for (const q of this.L) if (q.g.visible) { const k = dist2(P.x, P.z, q.pos.x, q.pos.z); if (k < d && Math.abs(P.y - q.pos.y) < 4) { d = k; y = q; } if (k < 40 && rnd() < dt * 14) { const a = rnd() * TAU, r = .6 + rnd() * 1.1; Fx.p(q.pos.x + Math.cos(a) * r, q.pos.y + .2, q.pos.z + Math.sin(a) * r, -Math.sin(a) * 1.6, 3 + rnd() * 3, Math.cos(a) * 1.6, 1.5, .16, _cA.set(rnd() < .6 ? '#a8fff0' : '#ffe9a8'), { d: .4 }); } }
-    if (!y || d > 3.4) { this.kur_ = 1; if (y && d < 9 && !y.ust && this.acik() && !G.S.yel) { G.S.yel = 1; UI.toast('Gök Yeli: içine gir, seni ağacın tepesindeki yuvaya çıkarsın', 'good'); } return; }
-    if (d > 1.35 || !this.kur_ || !p.alive || Kapi.on || UI.busy() || Etk.on || Balik.on) return; if (G.combat > 2.5) return; this.kur_ = 0; if (!this.acik()) { UI.toast('Rüzgâr henüz seni tanımıyor. Görevlerini sürdür'); return; }
+    if (!y || d > 3.4) { this.kur_ = 1; if (y && d < 9 && !y.ust && this.acik() && !G.S.yel) { G.S.yel = 1; UI.toast(_t('23rxy0q', 'Gök Yeli: içine gir, seni ağacın tepesindeki yuvaya çıkarsın'), 'good'); } return; }
+    if (d > 1.35 || !this.kur_ || !p.alive || Kapi.on || UI.busy() || Etk.on || Balik.on) return; if (G.combat > 2.5) return; this.kur_ = 0; if (!this.acik()) { UI.toast(_t('jop8q12', 'Rüzgâr henüz seni tanımıyor. Görevlerini sürdür')); return; }
     if (p.ride) p.mount(0); p.eng = false; p.target = null; this.on = 1; this.t = 0; this.y = y; Snd.fx('wing', 2); Snd.fx('gecit', .7); Fx.ring(y.pos, 4, '#a8fff0', .8);
   },
   /** yelin içindeki yükseliş ya da iniş: kısa bir an kaldırır, karartır, öteki uca koyar */
   git(dt) {
     const p = G.pl, P = p.pos, y = this.y, q = this.L[y.ust ? 0 : 1]; this.t += dt; if (!p.alive) { this.on = 0; Rn.black_ = 0; return; } p.vel.set(0, 0, 0); p.vy = 0; p.inv = Math.max(p.inv, .5);
     if (this.on === 1) { const k = clamp(this.t / 1.05, 0, 1); P.x = damp(P.x, y.pos.x, 6, dt); P.z = damp(P.z, y.pos.z, 6, dt); P.y = y.pos.y + k * k * (y.ust ? 1.6 : 9); p.gr = 0; p.air = 1; p.ry += dt * (2 + k * 5); if (this.t > .8) Rn.black_ = 1; if (this.t > 1.2) { this.on = 2; this.t = 0; const a = y.ust ? Math.atan2(q.pos.x, q.pos.z) : 0, m = y.ust ? 4 : 5.4; P.set(q.pos.x + Math.sin(a) * m, 0, q.pos.z + Math.cos(a) * m); P.y = y.ust ? walkH(P.x, P.z) : q.pos.y + .05; p.ry = a; p.vy = 0; p.gr = 1; p.air = 0; p.tepe = undefined; Object.assign(G.cam, { yaw: a, snap: 1 }); } return; }
-    if (this.t > .16) { Rn.black_ = 0; this.on = 0; this.kur_ = 0; Snd.fx('wing', 1.4); Fx.burst(P, 22, '#c8fff4', { v: 4, g: -2, y: .4, s: .3 }); if (!y.ust && G.Q?.t === 'fly' && !G.S.qs) { G.prog('fly', 1); UI.banner('Dokuz göğün eşiği', 'Buradan bütün dünya görünür'); Snd.fx('win'); } }
+    if (this.t > .16) { Rn.black_ = 0; this.on = 0; this.kur_ = 0; Snd.fx('wing', 1.4); Fx.burst(P, 22, '#c8fff4', { v: 4, g: -2, y: .4, s: .3 }); if (!y.ust && G.Q?.t === 'fly' && !G.S.qs) { G.prog('fly', 1); UI.banner(_t('d0ahd6x', 'Dokuz göğün eşiği'), _t('iilq5mx', 'Buradan bütün dünya görünür')); Snd.fx('win'); } }
   }
 };
 {

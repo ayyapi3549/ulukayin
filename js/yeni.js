@@ -1,8 +1,17 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.4';
+const SURUM = '3.5';
 const YENI = [
+  ['3.5 ile gelenler', [
+    ['dunya', _t('yfkaiuy', 'Oyun beş dilde'), _t('69v0r0t', 'Türkçe, İngilizce, Almanca, Rusça ve İspanyolca. Oyun telefonunun diliyle açılır. Başlıktaki düğmeden ya da Ayarlar’dan değiştirebilirsin.'), 'gucac', 'ayar'],
+    ['chat', _t('bskdiwa', 'Herkes kendi dilinde görür'), _t('zzcpclu', 'Eşya adları, haberler ve hazır sözler karşıdaki oyuncunun dilinde görünür. Arkadaşın başka ülkede olsa da birlikte oynarsınız.'), 'gucac', 'bugun'],
+    ['man', _t('ntrkn0p', 'Gezginler de senin dilinde'), _t('2q5st0f', 'Gezginlere kendi dilinde yaz, aynı dilde cevap verirler. Düşünü Umay’a da kendi dilinde anlatabilirsin.'), 'gucac', 'yoldas'],
+    ['yuzg', _t('39pd4vs', 'Kostümün başı da görünür'), _t('c88b38x', 'Kostüm giyince miğferi, tacı ya da başlığı da görünür. Kendi yüzünü istersen Dolap’ta kostümün altındaki düğmeye dokun.'), 'gucac', 'dolap'],
+    ['tomar', _t('q6ecmxk', 'Görev hemen açılır'), _t('fspx73j', 'Oto ile görevlinin yanına varınca konuşma beklemeden açılır.'), 'gucac', 'bugun'],
+    ['gear', _t('klbyxht', 'Yüksek görüntü hafifledi'), _t('teup37j', 'Yüksek görüntü telefonda çok daha az bellek kullanır. Yine de ağır gelirse oyun bir basamak hafifletir. Görüntüyü başlıktaki çark düğmesinden de değiştirebilirsin.'), 'gucac', 'ayar']
+  ]],
+  /*dil-*/
   ['3.4 ile gelenler', [
     ['yuzg', 'Yüzler ve saçlar baştan', 'Yüz, göz, kaş, kirpik, dudak, ten ve saç baştan yapıldı. Saçlar artık tel tel, kahraman aynada yüzüne bakar. Yeni yüzleri denemek ücretsiz.', 'gucac', 'ayna:hazir', 'ayna'],
     ['kilic', 'Sınıfların tanıtım filmi', 'Yeni kahraman açarken her sınıf dört becerisini sahnede gösterir: kim yakından vurur, kim uzaktan, kim iyileştirir, izleyip seçersin.', 'gucac', 'kisi:bec', 'kisi'],
@@ -215,13 +224,15 @@ const YENI = [
     ['unvan', 'Unvanlar', 'Her birinin ayrı gücü var. VIP ve gizli unvanlar da burada.', 'gucac', 'unvan'],
     ['dolap', 'Dolap', 'Kostüm, kanat, aura ve silah görünüşlerini üstünde dene.', 'gucac', 'dolap']
   ]]
+  /*-dil*/
 ];
+if (DIL !== 'tr') YENI.length = 1;
 ACT.sohsis = () => { UI.close(); UI.chatOpen('s'); }; ACT.sohd = () => { UI.close(); UI.chatOpen('d'); }; ACT.soha = () => { UI.close(); UI.chatOpen('a'); };
 const Yeni = {
   t: 2,
   adim(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = G.S; if (S.srm === SURUM) return; if (S.lvl < 2) { S.srm = SURUM; return; } if (G.S.q < 2 || UI.mesgul() || Cine.on || KULE.on || ZIN.on || OTG.on || ADA.on || G.combat > 0 || !G.pl.alive || G.now < 5) return; S.srm = SURUM; G.save(1); UI.open('yeni'); }
 };
 PAN.yeni = {
-  ad: 'Yenilikler',
-  body: () => `<p>Sen yokken dünya büyüdü. Bir karta dokun, oraya git.</p>${YENI.map(([b, L], i) => `<details class="kat" ${UI.ac(b, !i)}><summary>${b} <small>${L.length} yenilik</small></summary><div class="yng">${L.map(([i, ad, s, a, v, k]) => { const ac = Rehber.acik(k || v); return `<button data-a="${a}" data-v="${v}" ${ac ? '' : 'disabled'}>${ic(i)}<span><b>${ad}</b><small>${s}</small>${ac ? '' : `<small class="yk">${Rehber.ne(k || v)}</small>`}</span></button>`; }).join('')}</div></details>`).join('')}<p class="note" style="margin-top:14px">Yaratıklar, binekler, kristaller ve hava yenilendi. Hareketlerin çoğu gerçek insan hareketinden alındı. Bu sayfayı Ayarlar’da bulursun.</p>`
+  ad: _t('zwzw1ip', 'Yenilikler'),
+  body: () => `<p>${_t('vjb6sti', 'Sen yokken dünya büyüdü. Bir karta dokun, oraya git.')}</p>${YENI.map(([b, L], i) => `<details class="kat" ${UI.ac(b, !i)}><summary>${b} <small>${_t('xcfmwkc', '{0} yenilik', L.length)}</small></summary><div class="yng">${L.map(([i, ad, s, a, v, k]) => { const ac = Rehber.acik(k || v); return `<button data-a="${a}" data-v="${v}" ${ac ? '' : 'disabled'}>${ic(i)}<span><b>${ad}</b><small>${s}</small>${ac ? '' : `<small class="yk">${Rehber.ne(k || v)}</small>`}</span></button>`; }).join('')}</div></details>`).join('')}<p class="note" style="margin-top:14px">${_t('y45q4f2', 'Yaratıklar, binekler, kristaller ve hava yenilendi. Hareketlerin çoğu gerçek insan hareketinden alındı. Bu sayfayı Ayarlar’da bulursun.')}</p>`
 };

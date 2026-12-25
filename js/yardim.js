@@ -5,16 +5,16 @@
    İlk altısı Gök Akçe ile, son dördü yalnız VIP basamağı açılınca yine Gök Akçe ile alınır. Kayıttaki yeri S.yr. */
 /** l: gövde ve giysi, w: kanat */
 const YRD = [
-  { k: 'altin', l: { cls: 'alp', body: 1, cos: 'gok' }, w: 'gunes', ad: 'Altın Peri', un: 'Altının kokusunu alır', f: 380, c: '#ffc64a', o: { au: 12 }, is: ['Ayıklama', 'Çantandaki işe yaramaz sıradan eşyaları altına çevirir. Kapatabilirsin.'] },
-  { k: 'sifa', l: { cls: 'kam', body: 1 }, w: 'zumrut', ad: 'Şifa Perisi', un: 'Kelebek kanatlı, yaraya iyi gelir', f: 460, c: '#8ff0b0', o: { ch: 60, hp: 4 }, is: ['Şifalı Nefes', 'Canın %40’ın altına inince iksirini içirir. 30 saniyede bir canının %15’ini kendisi yeniler.'] },
-  { k: 'bilge', l: { cls: 'kam', body: 1, cos: 'yagmur' }, w: 'gokk', ad: 'Bilge Peri', un: 'Hiçbir ödülü unutmaz', f: 420, c: '#8fd0ff', o: { xp: 10 }, is: ['Derleyici', 'Biten günlük ve haftalık işlerin ödülünü senin yerine toplar.'] },
-  { k: 'avci', l: { cls: 'yayci', body: 1 }, w: 'turna', ad: 'Avcı Peri', un: 'Hedefini kaçırmaz', f: 520, c: '#6cf5e4', o: { crit: 2, atk: 3 }, is: ['Pusu', 'Savaşta 8 saniyede bir hedefine saldırının %140’ı kadar vurur.'] },
-  { k: 'ors', l: { cls: 'alp', body: 0, cos: 'kizil' }, w: 'erlikk', ad: 'Kor Cini', un: 'Demirin dilinden anlar', f: 560, c: '#ff8a5a', o: { def: 4 }, is: ['Usta Eli', 'Örste tutma şansı 5 puan artar, güçlendirme %15 ucuzlar.'] },
-  { k: 'bekci', l: { cls: 'alp', body: 0, cos: 'altay' }, w: 'gunes', ad: 'Ak Muhafız', un: 'Seni ışığına alır', f: 600, c: '#fff0c0', o: { hp: 6, def: 6 }, is: ['Işık Kalkanı', 'Canın yarının altına inince 5 saniyelik kalkan açar. Dakikada bir çalışır.'] },
-  { k: 'yel', l: { cls: 'yayci', body: 1, cos: 'ayhan' }, w: 'turna', ad: 'Yel Perisi', un: 'Yolu herkesten önce bulur', f: 650, vip: 2, c: '#9ac8ff', o: { spd: 5, bn: 10 }, is: ['İz Sürücü', 'Her gün bir zindan sandığı ve bir Er Meydanı hakkı daha verir.'] },
-  { k: 'gece', l: { cls: 'kam', body: 1, cos: 'gece' }, w: 'karask', ad: 'Gece Meleği', un: 'Düşeni kaldırır', f: 900, vip: 4, c: '#a08bff', o: { hp: 8, ch: 80 }, is: ['İkinci Can', 'Açık dünyada düşersen seni olduğun yerde, canının %60’ıyla kaldırır. Günde üç kez.'] },
-  { k: 'ejder', l: { cls: 'alp', body: 0, cos: 'ejder' }, w: 'kork', ad: 'Ejder Perisi', un: 'Nefesi alev alev', f: 1300, vip: 6, c: '#ff9a3a', o: { atk: 7, kh: 15 }, is: ['Alev Nefesi', 'Savaşta 10 saniyede bir hedefini ve çevresini saldırının %160’ı kadar yakar.'] },
-  { k: 'elci', l: { cls: 'alp', body: 0, cos: 'buz' }, w: 'gokk', ad: 'Gök Elçisi', un: 'Göğün en üst katından', f: 1800, vip: 8, c: '#c8f0ff', o: { atk: 8, hp: 8, xp: 12, au: 12, bk: 6 }, is: ['Gök Yargısı', 'Savaşta 15 saniyede bir hedefine gökten iner, saldırının %300’ü kadar vurur.'] }
+  { k: 'altin', l: { cls: 'alp', body: 1, cos: 'gok' }, w: 'gunes', ad: _t('k270rrb', 'Altın Peri'), un: _t('gjkprpz', 'Altının kokusunu alır'), f: 380, c: '#ffc64a', o: { au: 12 }, is: [_t('jhzammo', 'Ayıklama'), _t('ud6hm2e', 'Çantandaki işe yaramaz sıradan eşyaları altına çevirir. Kapatabilirsin.')] },
+  { k: 'sifa', l: { cls: 'kam', body: 1 }, w: 'zumrut', ad: _t('41f65jz', 'Şifa Perisi'), un: _t('vbpv797', 'Kelebek kanatlı, yaraya iyi gelir'), f: 460, c: '#8ff0b0', o: { ch: 60, hp: 4 }, is: [_t('64apfdx', 'Şifalı Nefes'), _t('pu5v3cf', 'Canın %40’ın altına inince iksirini içirir. 30 saniyede bir canının %15’ini kendisi yeniler.')] },
+  { k: 'bilge', l: { cls: 'kam', body: 1, cos: 'yagmur' }, w: 'gokk', ad: _t('p7i76sw', 'Bilge Peri'), un: _t('0dd8smu', 'Hiçbir ödülü unutmaz'), f: 420, c: '#8fd0ff', o: { xp: 10 }, is: [_t('39hvlor', 'Derleyici'), _t('0hyjjgh', 'Biten günlük ve haftalık işlerin ödülünü senin yerine toplar.')] },
+  { k: 'avci', l: { cls: 'yayci', body: 1 }, w: 'turna', ad: _t('vpap0lo', 'Avcı Peri'), un: _t('p48gp87', 'Hedefini kaçırmaz'), f: 520, c: '#6cf5e4', o: { crit: 2, atk: 3 }, is: [_t('n53na68', 'Pusu'), _t('jl19xct', 'Savaşta 8 saniyede bir hedefine saldırının %140’ı kadar vurur.')] },
+  { k: 'ors', l: { cls: 'alp', body: 0, cos: 'kizil' }, w: 'erlikk', ad: _t('kjicsbo', 'Kor Cini'), un: _t('as6084a', 'Demirin dilinden anlar'), f: 560, c: '#ff8a5a', o: { def: 4 }, is: [_t('ej4durs', 'Usta Eli'), _t('t9y64e0', 'Örste tutma şansı 5 puan artar, güçlendirme %15 ucuzlar.')] },
+  { k: 'bekci', l: { cls: 'alp', body: 0, cos: 'altay' }, w: 'gunes', ad: _t('h172zit', 'Ak Muhafız'), un: _t('awd7wve', 'Seni ışığına alır'), f: 600, c: '#fff0c0', o: { hp: 6, def: 6 }, is: [_t('ethp0kg', 'Işık Kalkanı'), _t('tdiuig0', 'Canın yarının altına inince 5 saniyelik kalkan açar. Dakikada bir çalışır.')] },
+  { k: 'yel', l: { cls: 'yayci', body: 1, cos: 'ayhan' }, w: 'turna', ad: _t('jfhq1wn', 'Yel Perisi'), un: _t('mvjn3gn', 'Yolu herkesten önce bulur'), f: 650, vip: 2, c: '#9ac8ff', o: { spd: 5, bn: 10 }, is: [_t('ql22jv7', 'İz Sürücü'), _t('gssgji3', 'Her gün bir zindan sandığı ve bir Er Meydanı hakkı daha verir.')] },
+  { k: 'gece', l: { cls: 'kam', body: 1, cos: 'gece' }, w: 'karask', ad: _t('00imyiw', 'Gece Meleği'), un: _t('gq5c8fc', 'Düşeni kaldırır'), f: 900, vip: 4, c: '#a08bff', o: { hp: 8, ch: 80 }, is: [_t('p1h2991', 'İkinci Can'), _t('cu0swya', 'Açık dünyada düşersen seni olduğun yerde, canının %60’ıyla kaldırır. Günde üç kez.')] },
+  { k: 'ejder', l: { cls: 'alp', body: 0, cos: 'ejder' }, w: 'kork', ad: _t('gvbedob', 'Ejder Perisi'), un: _t('6v5vpe5', 'Nefesi alev alev'), f: 1300, vip: 6, c: '#ff9a3a', o: { atk: 7, kh: 15 }, is: [_t('wdx7tnj', 'Alev Nefesi'), _t('l9cmfmt', 'Savaşta 10 saniyede bir hedefini ve çevresini saldırının %160’ı kadar yakar.')] },
+  { k: 'elci', l: { cls: 'alp', body: 0, cos: 'buz' }, w: 'gokk', ad: _t('wrvqe9o', 'Gök Elçisi'), un: _t('akq55y9', 'Göğün en üst katından'), f: 1800, vip: 8, c: '#c8f0ff', o: { atk: 8, hp: 8, xp: 12, au: 12, bk: 6 }, is: [_t('j3q3l1r', 'Gök Yargısı'), _t('86u4tcf', 'Savaşta 15 saniyede bir hedefine gökten iner, saldırının %300’ü kadar vurur.')] }
 ];
 const yarL = q => Object.assign({ dye: 0, skin: 0, hair: 0, tier: 4 }, q.l), yarW = q => q.w === 'gunes' ? BKAN : susOf('kanat', q.w).c;
 
@@ -30,12 +30,12 @@ const Yar = {
   var_(k) { return !!G.S && this.ust().includes(k); },
   kilit: q => q.vip && Dukkan.vip < q.vip ? q.vip : 0,
   al(k) {
-    const q = this.bul(k), d = this.d; if (!q || d.a.includes(k)) return 0; if (this.kilit(q)) { UI.toast(q.ad + ' VIP ' + q.vip + ' olunca alınır', 'warn'); return 0; } if (!Dukkan.harca(q.f)) return 0;
+    const q = this.bul(k), d = this.d; if (!q || d.a.includes(k)) return 0; if (this.kilit(q)) { UI.toast(_t('q8av0s6', '{0} VIP {1} olunca alınır', q.ad, q.vip), 'warn'); return 0; } if (!Dukkan.harca(q.f)) return 0;
     return this.ver(k);
   },
   /** hediye ya da satın alma: listeye girer, yer varsa hemen yanına gelir */
-  ver(k) { const q = this.bul(k), d = this.d; if (!q) return ''; if (!d.a.includes(k)) d.a.push(k); if (d.t.length < this.yer() && !d.t.includes(k)) d.t.push(k); Snd.fx('rare'); UI.toast(q.ad + ' artık seninle', 'good'); if (G.pl) { G.recalc(); this.kur(); } G.save(1); UI.dirty = 1; return q.ad; },
-  tak(k) { const d = this.d, i = d.t.indexOf(k); if (!d.a.includes(k)) return; d.t.length = Math.min(d.t.length, this.yer()); if (i >= 0) d.t.splice(i, 1); else { if (d.t.length >= this.yer()) { const c = d.t.shift(); UI.toast(this.bul(c).ad + ' dinlenmeye çekildi'); } d.t.push(k); } G.recalc(); this.kur(); Snd.fx('ui'); G.save(1); },
+  ver(k) { const q = this.bul(k), d = this.d; if (!q) return ''; if (!d.a.includes(k)) d.a.push(k); if (d.t.length < this.yer() && !d.t.includes(k)) d.t.push(k); Snd.fx('rare'); UI.toast(_t('x9pe6be', '{0} artık seninle', q.ad), 'good'); if (G.pl) { G.recalc(); this.kur(); } G.save(1); UI.dirty = 1; return q.ad; },
+  tak(k) { const d = this.d, i = d.t.indexOf(k); if (!d.a.includes(k)) return; d.t.length = Math.min(d.t.length, this.yer()); if (i >= 0) d.t.splice(i, 1); else { if (d.t.length >= this.yer()) { const c = d.t.shift(); UI.toast(_t('xsyoi6k', '{0} dinlenmeye çekildi', this.bul(c).ad)); } d.t.push(k); } G.recalc(); this.kur(); Snd.fx('ui'); G.save(1); },
 
   /* ---------- özellikler ---------- */
   kaynak() { return this.ust().map(k => { const q = this.bul(k); return [q.ad, q.o, 'yar']; }); },
@@ -83,13 +83,13 @@ const Yar = {
   },
   sonra(f, ms, is) { setTimeout(() => { if (f.alive && G.pl?.alive) is(); }, ms); },
   /** biten günlük ve haftalık işler */
-  derle() { const D = Dukkan, g = D.gun, h = D.hft; let n = 0; if (UI.cur) return; g.p.forEach((p, i) => { if (p >= g.n[i] && !g.a[i]) { D.gunAl(i); n++; } }); if (D.gunSon(g)) { D.gunAl('son'); n++; } h.p.forEach((p, i) => { if (p >= h.n[i] && !h.a[i]) { n += D.hftAl(i); } }); if (n) UI.toast('Bilge Peri ' + n + ' ödülü topladı', 'good'); },
+  derle() { const D = Dukkan, g = D.gun, h = D.hft; let n = 0; if (UI.cur) return; g.p.forEach((p, i) => { if (p >= g.n[i] && !g.a[i]) { D.gunAl(i); n++; } }); if (D.gunSon(g)) { D.gunAl('son'); n++; } h.p.forEach((p, i) => { if (p >= h.n[i] && !h.a[i]) { n += D.hftAl(i); } }); if (n) UI.toast(_t('izl15rv', 'Bilge Peri {0} ödülü topladı', n), 'good'); },
   /** yalnız sıradan eşya; üçü bir araya gelmiş olan birleştirmeye kalsın */
-  ayikla() { const S = G.S, M = {}; for (const i of S.items) if (!i.ra) M[i.s] = (M[i.s] || 0) + 1; const L = S.items.filter(i => !i.ra && !i.ul && !i.tk && !i.g && !i.up && !G.daha(i) && M[i.s] % 3 !== 0 && M[i.s]--).slice(0, 6); if (!L.length || S.items.length < 6) return; const r = G.melt(L); UI.toast('Altın Peri ' + L.length + ' sıradan eşyayı ayıkladı: +' + fmt(r.au) + ' altın', 'dust'); },
+  ayikla() { const S = G.S, M = {}; for (const i of S.items) if (!i.ra) M[i.s] = (M[i.s] || 0) + 1; const L = S.items.filter(i => !i.ra && !i.ul && !i.tk && !i.g && !i.up && !G.daha(i) && M[i.s] % 3 !== 0 && M[i.s]--).slice(0, 6); if (!L.length || S.items.length < 6) return; const r = G.melt(L); UI.toast(_t('qksf9qn', 'Altın Peri {0} sıradan eşyayı ayıkladı: +{1} altın', L.length, fmt(r.au)), 'dust'); },
   /** açık dünyada düşünce kaldırır */
   kaldir(dt) {
     const p = G.pl, d = this.d; if (!this.var_('gece') || Kule.on || Zindan.on || Arena.on) return; if (d.g !== gunK()) { d.g = gunK(); d.n = 0; } if (d.n >= 3) return; this.dt_ = (this.dt_ || 0) + dt; if (this.dt_ < 1.6) return; this.dt_ = 0; d.n++;
-    const x = p.pos.x, y = p.pos.y, z = p.pos.z; G.revive(); p.pos.set(x, y, z); p.hp = p.max * .6; Fx.pillar(p.pos, 1.8, 12, '#a08bff', 1.2); UI.toast('Gece Meleği seni kaldırdı. Bugün ' + (3 - d.n) + ' kez daha yapabilir', 'good'); G.save(1);
+    const x = p.pos.x, y = p.pos.y, z = p.pos.z; G.revive(); p.pos.set(x, y, z); p.hp = p.max * .6; Fx.pillar(p.pos, 1.8, 12, '#a08bff', 1.2); UI.toast(_t('gsgicki', 'Gece Meleği seni kaldırdı. Bugün {0} kez daha yapabilir', 3 - d.n), 'good'); G.save(1);
   }
 };
 {
@@ -106,25 +106,25 @@ const YarS = {
   sec(U_) { const k = U_.st.yk; return Yar.bul(k) || Yar.bul(Yar.ust()[0]) || YRD[0]; },
   body(U_) {
     const d = Yar.d, x = this.sec(U_), v = Dukkan.vip, U = Yar.ust(), var_ = d.a.includes(x.k), us = U.includes(x.k), kl = Yar.kilit(x), g = us ? 0 : Rehber.ek(x.o);
-    const dug = var_ ? `<button class="btn ${us ? 'sec' : 'gold'}" data-a="yrtak" data-v="${x.k}">${us ? 'Dinlendir' : 'Yanına al'}</button>` : kl ? `<button class="btn sec" data-a="yrvip">VIP ${kl} olunca açılır</button>` : `<button class="btn gold" data-a="yral" data-v="${x.k}">Al ${akce(x.f)}</button>`;
-    const sat = q => { const s = d.a.includes(q.k), u = U.includes(q.k), kk = Yar.kilit(q); return `<div class="${q === x ? 'sel' : ''} ${u ? 'on' : ''} ${s ? '' : 'yok'}" style="--rc:${q.c}"><button class="gpb" data-a="yrsec" data-v="${q.k}" aria-pressed="${q === x}"><img alt="" src="${Icon.yar(q.k)}"><span><b>${q.ad}</b><small>${Guc.kisa(q.o, 3)}</small></span><span class="gps yrs">${u ? '<b>Yanında</b>' : s ? '<b>Senin</b>' : kk ? `<b class="vk">VIP ${kk}</b>` : akce(q.f)}</span></button></div>`; };
-    return `<p class="note">Bir kez alırsın, hep senin kalır. Aynı anda <b>${Yar.yer()}</b> yardımcı yanında durur${v < 5 ? ', VIP 5’te 3 olur' : ''}. Yanında: ${U.length} / ${Yar.yer()}</p>
-<div class="det yrd" style="--c:${x.c}"><h4>${x.ad} <small class="note">${x.un}</small></h4>${Guc.sat(x.o)}<p><b>${x.is[0]}:</b> ${x.is[1]}</p>${us ? '' : `<p class="note">Yanına gelince SG <b class="up">+${Sg.kisa(Math.max(0, g))}</b></p>`}<div class="row yrb">${dug}</div>${x.k === 'altin' && var_ ? `<div class="row"><button class="btn sec" data-a="yrer" aria-pressed="${!!d.er}">Ayıklama: ${d.er ? 'açık' : 'kapalı'}</button></div>` : ''}</div>
-<h3>Gök Akçe ile</h3><div class="gpl">${YRD.filter(q => !q.vip).map(sat).join('')}</div><h3>VIP yardımcıları <small class="note">sen VIP ${v}</small></h3><div class="gpl">${YRD.filter(q => q.vip).map(sat).join('')}</div>`;
+    const dug = var_ ? `<button class="btn ${us ? 'sec' : 'gold'}" data-a="yrtak" data-v="${x.k}">${us ? _t('ljgzqrk', 'Dinlendir') : _t('jqypw7a', 'Yanına al')}</button>` : kl ? `<button class="btn sec" data-a="yrvip">${_t('cdgfk0c', 'VIP {0} olunca açılır', kl)}</button>` : `<button class="btn gold" data-a="yral" data-v="${x.k}">${_t('wl5qyvs', 'Al {0}', akce(x.f))}</button>`;
+    const sat = q => { const s = d.a.includes(q.k), u = U.includes(q.k), kk = Yar.kilit(q); return `<div class="${q === x ? 'sel' : ''} ${u ? 'on' : ''} ${s ? '' : 'yok'}" style="--rc:${q.c}"><button class="gpb" data-a="yrsec" data-v="${q.k}" aria-pressed="${q === x}"><img alt="" src="${Icon.yar(q.k)}"><span><b>${q.ad}</b><small>${Guc.kisa(q.o, 3)}</small></span><span class="gps yrs">${u ? _t('nt1309g', '<b>Yanında</b>') : s ? _t('h42ux97', '<b>Senin</b>') : kk ? _t('w3emmpa', '<b {0}>VIP {1}</b>', ` class="vk"`, kk) : akce(q.f)}</span></button></div>`; };
+    return `<p class="note">${_t('0fu1ku0', 'Bir kez alırsın, hep senin kalır. Aynı anda <b>{0}</b> yardımcı yanında durur{1}. Yanında: {2} / {3}', Yar.yer(), v < 5 ? _t('96ftcoi', ', VIP 5’te 3 olur') : '', U.length, Yar.yer())}</p>
+<div class="det yrd" style="--c:${x.c}"><h4>${x.ad} <small class="note">${x.un}</small></h4>${Guc.sat(x.o)}<p><b>${x.is[0]}:</b> ${x.is[1]}</p>${us ? '' : `<p class="note">${_t('tuzsp6p', 'Yanına gelince SG <b {0}>+{1}</b>', ` class="up"`, Sg.kisa(Math.max(0, g)))}</p>`}<div class="row yrb">${dug}</div>${x.k === 'altin' && var_ ? `<div class="row"><button class="btn sec" data-a="yrer" aria-pressed="${!!d.er}">${_t('f10ouxg', 'Ayıklama: {0}', d.er ? _t('97g7l5j', 'açık') : _t('4opv1pd', 'kapalı'))}</button></div>` : ''}</div>
+<h3>${_t('utt336x', 'Gök Akçe ile')}</h3><div class="gpl">${YRD.filter(q => !q.vip).map(sat).join('')}</div><h3>${_t('xnd7w82', 'VIP yardımcıları')} <small class="note">${_t('q6z5g0i', 'sen VIP {0}', v)}</small></h3><div class="gpl">${YRD.filter(q => q.vip).map(sat).join('')}</div>`;
   },
   /** dükkândaki hazır resimli vitrin */
   resim(U_) {
     const x = this.sec(U_), var_ = Yar.d.a.includes(x.k), us = Yar.ust().includes(x.k), kl = Yar.kilit(x), yt = Dukkan.d.av >= x.f, r = Icon.yar(x.k); if (!r.startsWith('assets')) return '';
-    return `<div class="vit dkv t_yar" style="--k:${x.c}"><i class="isn"></i><img alt="" src="${r}"><div class="vy"><b>${x.ad}</b><p>${Guc.kisa(x.o, 3).split(', ').map(q => `<q>${q}</q>`).join('')}</p><div class="alt"><button class="btn sec" data-a="dkdene">Yakından bak</button>${var_ ? `<button class="btn ${us ? 'sec' : 'gold'}" data-a="yrtak" data-v="${x.k}">${us ? 'Dinlendir' : 'Yanına al'}</button>` : kl ? `<button class="btn sec" data-a="yrvip">VIP ${kl} olunca</button>` : yt ? `<button class="btn gold" data-a="yral" data-v="${x.k}">Al: ${fmt(x.f)} Gök Akçe</button>` : `<button class="btn sec eks" data-a="dsek" data-v="akce">${fmt(x.f)} akçe gerekiyor</button>`}</div></div></div>`;
+    return `<div class="vit dkv t_yar" style="--k:${x.c}"><i class="isn"></i><img alt="" src="${r}"><div class="vy"><b>${x.ad}</b><p>${Guc.kisa(x.o, 3).split(', ').map(q => `<q>${q}</q>`).join('')}</p><div class="alt"><button class="btn sec" data-a="dkdene">${_t('twre8z4', 'Yakından bak')}</button>${var_ ? `<button class="btn ${us ? 'sec' : 'gold'}" data-a="yrtak" data-v="${x.k}">${us ? _t('ljgzqrk', 'Dinlendir') : _t('jqypw7a', 'Yanına al')}</button>` : kl ? `<button class="btn sec" data-a="yrvip">${_t('59ejae8', 'VIP {0} olunca', kl)}</button>` : yt ? `<button class="btn gold" data-a="yral" data-v="${x.k}">${_t('79nye48', 'Al: {0} Gök Akçe', fmt(x.f))}</button>` : `<button class="btn sec eks" data-a="dsek" data-v="akce">${_t('np74uui', '{0} akçe gerekiyor', fmt(x.f))}</button>`}</div></div></div>`;
   },
   stage(U_) {
     const x = this.sec(U_), o = Yar.yap(x.k, 1), g = new THREE.Group(), h = o.H; g.add(o.b.root); o.h.position.set(0, h * .72, -.5); o.h.scale.setScalar(h * 1.75); g.add(o.h); let t = 0, n = 3;
     return [{ root: g, h, b: o.b, update: dt => { t += dt; o.h.material.rotation = t * .4; o.b.root.position.y = .42 + Math.sin(t * 1.7) * .08; o.b.update(dt, YRH); if ((n -= dt) < 0 && !o.b.act) { n = 5 + rnd() * 3; o.b.play(rnd() < .5 ? 'wave' : 'cast', 1.4); } }, dispose: () => Yar.sok(o) }, { h: 3.35, w: 3.3, c: x.c, yaw: .3, im: (r => r.startsWith('assets') ? r : '')(Icon.yar(x.k)) }, x.ad, x.ad];
   }
 };
-PAN.yardim = { ad: 'Yardımcılar', st: 1, body: U_ => YarS.body(U_), stage: U_ => YarS.stage(U_) };
+PAN.yardim = { ad: _t('l9hkexw', 'Yardımcılar'), st: 1, body: U_ => YarS.body(U_), stage: U_ => YarS.stage(U_) };
 {
-  const D = PAN.dukkan, b = D.body, s = D.stage; D.tabs.splice(2, 0, ['yar', 'Yardımcı']); D.body = function (U_) { return U_.tab === 'yar' ? this.kasa() + YarS.body(U_) : b.call(this, U_); }; const rs = D.resim; D.resim = function (U_) { return U_.tab === 'yar' ? U_.st.cn ? '' : YarS.resim(U_) : rs.call(this, U_); }; D.stage = function (U_) { return U_.tab === 'yar' ? YarS.stage(U_) : s.call(this, U_); };
+  const D = PAN.dukkan, b = D.body, s = D.stage; D.tabs.splice(2, 0, ['yar', _t('pihovfz', 'Yardımcı')]); D.body = function (U_) { return U_.tab === 'yar' ? this.kasa() + YarS.body(U_) : b.call(this, U_); }; const rs = D.resim; D.resim = function (U_) { return U_.tab === 'yar' ? U_.st.cn ? '' : YarS.resim(U_) : rs.call(this, U_); }; D.stage = function (U_) { return U_.tab === 'yar' ? YarS.stage(U_) : s.call(this, U_); };
 }
 Object.assign(ACT, {
   yrsec(v, U_) { U_.st.yk = v; Snd.fx('ui'); UI.redraw(1); $('.pb').scrollTop = 0; }, yral(v) { if (Yar.al(v)) UI.redraw(1); }, yrtak(v) { Yar.tak(v); UI.redraw(); },

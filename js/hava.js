@@ -3,9 +3,9 @@
 /* Her bölgenin havası altı dakikada bir saate bakılarak seçilir; aynı anda oynayan herkes aynı havayı görür.
    Yağmur zemini ıslatır, sağanakta gök gürler; dağda tipi, vadide kum, Erlik’in Eşiği’nde kül fırtınası kopar. */
 const HAVS = 36e4, HAVT = {
-  yagmur: { ad: 'Yağmur', s: 'Balık daha çabuk vurur', kap: .72, sis: .62, c: '#8b9aa8', yg: .75, rz: 1.35 }, saganak: { ad: 'Sağanak', s: 'Gök gürlüyor, balık daha çabuk vurur', kap: .95, sis: .46, c: '#5f6d7c', yg: 1, rz: 2, sim: 1 },
-  sis: { ad: 'Sis', s: 'Göz gözü görmüyor', kap: .45, sis: .24, c: '#c3ccd0', rz: .6 }, tipi: { ad: 'Tipi', s: 'Bu bölgede yaratıklar %10 fazla deneyim verir', kap: .85, sis: .30, c: '#c9d8e6', kr: 1, rz: 2.4, xp: 1 },
-  kum: { ad: 'Kum fırtınası', s: 'Bu bölgede yaratıklar %10 fazla deneyim verir', kap: .7, sis: .30, c: '#d8a868', tz: 1, rz: 2.3, xp: 1 }, kul: { ad: 'Kül yağmuru', s: 'Bu bölgede yaratıklar %10 fazla deneyim verir', kap: .55, sis: .55, c: '#5a2622', kl: 1, rz: 1.5, xp: 1 }
+  yagmur: { ad: _t('s9qfgem', 'Yağmur'), s: _t('ppz1s2e', 'Balık daha çabuk vurur'), kap: .72, sis: .62, c: '#8b9aa8', yg: .75, rz: 1.35 }, saganak: { ad: _t('k2wmdkr', 'Sağanak'), s: _t('2e5hhm1', 'Gök gürlüyor, balık daha çabuk vurur'), kap: .95, sis: .46, c: '#5f6d7c', yg: 1, rz: 2, sim: 1 },
+  sis: { ad: _t('gx9omye', 'Sis'), s: _t('qgb7xlx', 'Göz gözü görmüyor'), kap: .45, sis: .24, c: '#c3ccd0', rz: .6 }, tipi: { ad: _t('w067tz3', 'Tipi'), s: _t('0yv6ozs', 'Bu bölgede yaratıklar %10 fazla deneyim verir'), kap: .85, sis: .30, c: '#c9d8e6', kr: 1, rz: 2.4, xp: 1 },
+  kum: { ad: _t('ebg7bj1', 'Kum fırtınası'), s: _t('0yv6ozs', 'Bu bölgede yaratıklar %10 fazla deneyim verir'), kap: .7, sis: .30, c: '#d8a868', tz: 1, rz: 2.3, xp: 1 }, kul: { ad: _t('fwk0q6o', 'Kül yağmuru'), s: _t('0yv6ozs', 'Bu bölgede yaratıklar %10 fazla deneyim verir'), kap: .55, sis: .55, c: '#5a2622', kl: 1, rz: 1.5, xp: 1 }
 }, HAVB = [
   { yagmur: .05, saganak: .02, sis: .03 }, { yagmur: .06, saganak: .03, sis: .04 }, { yagmur: .07, saganak: .03, sis: .06 }, { kum: .15, yagmur: .02 }, { tipi: .18, sis: .05 }, { kul: .18 }
 ];
@@ -54,5 +54,5 @@ const Hava = {
   const a = World.air; World.air = function () { a.call(this); Hava.kur(this.scene, this.q); };
   const u = World.update; World.update = function (dt, cam, pl) { u.call(this, dt, cam, pl); if (G.S && G.started && G.pl) Hava.adim(dt, cam, pl); };
   const s = G.step; G.step = function (dt) { const r = s.call(this, dt); Hava.saat(dt); return r; };
-  const k = Guc.kaynak; Guc.kaynak = function (dn) { const L = k.call(this, dn); if (Hava.xp && Hava.ne) L.push([HAVT[Hava.ne]?.ad || 'Fırtına', { xp: 10 }, 'hava']); return L; };
+  const k = Guc.kaynak; Guc.kaynak = function (dn) { const L = k.call(this, dn); if (Hava.xp && Hava.ne) L.push([HAVT[Hava.ne]?.ad || _t('9wbkonc', 'Fırtına'), { xp: 10 }, 'hava']); return L; };
 }

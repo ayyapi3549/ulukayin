@@ -3,13 +3,13 @@
 /* Uzak yerlere bir anda uçulmaz, kapıdan geçilir. Her bölgede duran taş bir kapı vardır; uzaktaysan önünde
    geçici bir kapı açılır. Kahraman kapıya yürür, içinden geçer, öteki kapıdan yürüyerek çıkar. */
 const KAPL = [
-  { ad: 'Kökova', alt: 'Ulukayın’ın kökleri, dükkânlar ve dostlar', x: 22, z: 58, d: [-1, 0], c: ['#1fae9e', '#ffe08a'] },
-  { ad: 'Ötüken Bozkırı', alt: 'Kurt, yaban domuzu ve haydut', x: -3.1, z: 142, d: [0, 1], c: ['#c79a2c', '#fff0a8'] },
-  { ad: 'Alaca Orman', alt: 'Cin, uyanan kütük ve sığın', x: 137.7, z: 19.1, d: [1, 0], c: ['#d8501e', '#ffc06a'] },
-  { ad: 'Peri Vadisi', alt: 'Engerek, yel kuşu ve taş bebek', x: 93.2, z: -107.1, d: [.925, -.38], c: ['#a24ad0', '#ffb8ea'] },
-  { ad: 'Ak Ayaz', alt: 'Karakoncolos, buz kurdu ve ayı', x: -75.5, z: -90.7, d: [-.5, -.86], c: ['#3a86e0', '#d8f6ff'] },
-  { ad: 'Erlik’in Eşiği', alt: 'Körmös, kara tazı ve evren yılanı', x: -113.9, z: 15.8, d: [-.86, .5], c: ['#a31626', '#ff9a5a'] },
-  { ad: 'Kızıl Ada', alt: 'Göğe asılı ada, sekiz boss', c: ['#c2261c', '#ffd06a'], ada: 1, sv: 6 }
+  { ad: _t('w56g3mt', 'Kökova'), alt: _t('38kcchi', 'Ulukayın’ın kökleri, dükkânlar ve dostlar'), x: 22, z: 58, d: [-1, 0], c: ['#1fae9e', '#ffe08a'] },
+  { ad: _t('iedfv5b', 'Ötüken Bozkırı'), alt: _t('8zmegas', 'Kurt, yaban domuzu ve haydut'), x: -3.1, z: 142, d: [0, 1], c: ['#c79a2c', '#fff0a8'] },
+  { ad: _t('84f78zu', 'Alaca Orman'), alt: _t('l1tsa4e', 'Cin, uyanan kütük ve sığın'), x: 137.7, z: 19.1, d: [1, 0], c: ['#d8501e', '#ffc06a'] },
+  { ad: _t('98v6nl1', 'Peri Vadisi'), alt: _t('ex9aeb8', 'Engerek, yel kuşu ve taş bebek'), x: 93.2, z: -107.1, d: [.925, -.38], c: ['#a24ad0', '#ffb8ea'] },
+  { ad: _t('mj1fa4m', 'Ak Ayaz'), alt: _t('fax6w6a', 'Karakoncolos, buz kurdu ve ayı'), x: -75.5, z: -90.7, d: [-.5, -.86], c: ['#3a86e0', '#d8f6ff'] },
+  { ad: _t('14b1tel', 'Erlik’in Eşiği'), alt: _t('2hdzc6o', 'Körmös, kara tazı ve evren yılanı'), x: -113.9, z: 15.8, d: [-.86, .5], c: ['#a31626', '#ff9a5a'] },
+  { ad: _t('tvgrsii', 'Kızıl Ada'), alt: _t('3jdnntp', 'Göğe asılı ada, sekiz boss'), c: ['#c2261c', '#ffd06a'], ada: 1, sv: 6 }
 ];
 const Kapi = {
   L: [], on: 0, yon: null, gt: 0, uz: 0,
@@ -61,7 +61,7 @@ vec3 c=mix(c1*.09,c1*1.05,s*.62+n*.14)+c2*w*.62+mix(c2,vec3(1.),.6)*exp(-q*4.6)*
     for (const q of this.L) { if (!q.g.visible) continue; q.a = damp(q.a, q.ak ? 1 : .16, 1.6, dt); q.u.a.value = q.a; q.u.k.value = q.ak ? 1 : .25; q.h.material.opacity = q.a * .35; if (q.d < 34 && q.ak && rnd() < dt * 9) { const a = rnd() * TAU, r = 1 + rnd() * 1.2; Fx.p(q.pos.x + q.dz * Math.cos(a) * r, q.pos.y + this.gy + Math.sin(a) * r, q.pos.z - q.dx * Math.cos(a) * r, q.dx * (.6 + rnd()), .25, q.dz * (.6 + rnd()), 1.6, .16, _cA.set(q.c[1]), { d: 1 }); } }
     if (this.on) return this.git_(dt); if (UI.busy() || KULE.on || ZIN.on || Etk.on || Arena.on || !p.alive) return;
     /* duran kapıya yaklaşma */ let y = null; for (const q of this.L) if (q.d < 12 && q.g.visible) { q.d = dist2(P.x, P.z, q.pos.x, q.pos.z); if (Math.abs(P.y - q.pos.y) < 3) y = q; }
-    if (y && y.d < 7 && !y.ak) { G.S.kp = (G.S.kp | 0) | 1 << y.i; y.ak = 1; Fx.pillar(y.pos, 2.4, 20, y.c[1], 1.6); Fx.ring(y.pos, 9, y.c[1], 1); Snd.fx('win'); UI.banner(KAPL[y.i].ad + ' kapısı uyandı', 'Artık her kapıdan buraya geçebilirsin'); G.save(1); }
+    if (y && y.d < 7 && !y.ak) { G.S.kp = (G.S.kp | 0) | 1 << y.i; y.ak = 1; Fx.pillar(y.pos, 2.4, 20, y.c[1], 1.6); Fx.ring(y.pos, 9, y.c[1], 1); Snd.fx('win'); UI.banner(_t('y9una9i', '{0} kapısı uyandı', KAPL[y.i].ad), _t('4ayjvqd', 'Artık her kapıdan buraya geçebilirsin')); G.save(1); }
     if (!y || y.d > 4.6) { this.kpl = 0; return; } const k = (P.x - y.pos.x) * y.dx + (P.z - y.pos.z) * y.dz, w = Math.abs((P.x - y.pos.x) * y.dz - (P.z - y.pos.z) * y.dx); if (Math.abs(k) < .75 && w < 1.9 && !this.kpl && y.ak && !G.auto && !G.way && !(G.combat > 2.5)) { this.kpl = 1; UI.open('kapi'); }
   },
   git_(dt) {
@@ -79,10 +79,10 @@ vec3 c=mix(c1*.09,c1*1.05,s*.62+n*.14)+c2*w*.62+mix(c2,vec3(1.),.6)*exp(-q*4.6)*
   bit() { const o = this.o; this.cm = null; this.on = 0; this.st = ''; this.yon = null; this.kpl = 1; if (this.gc[1].bk) setTimeout(() => { if (this.gc[1].bk === 1) this.gc[1].bk = 2; }, 700); if (this.gc[0].bk === 1) this.gc[0].bk = 2; this.o = null; o?.son?.(); },
 
   /* ---------- duran kapılar arası yol ---------- */
-  engel() { return Kule.on || Arena.on || Zindan.on ? 'Önce buradan çık' : ''; },
+  engel() { return Kule.on || Arena.on || Zindan.on ? _t('rbstj1f', 'Önce buradan çık') : ''; },
   git(i, son) {
-    const e = this.engel(); if (e) { UI.toast(e, 'warn'); return false; } if (!this.acik(i)) { UI.toast(KAPL[i].ad + ' kapısı uyuyor. ' + sev(this.sv(i)) + '. seviyede uyanır ya da yanına yürüyüp uyandırırsın', 'warn'); return false; }
-    const P = G.pl.pos, h = this.L[i]; if (dist2(P.x, P.z, h.pos.x, h.pos.z) < 14) { UI.toast('Zaten ' + KAPL[i].ad + ' kapısının yanındasın'); return false; } Etk.birak(); Balik.bitir(); if (i === 6) Ada.kur(); UI.auto(0); G.way = null; return this.gec(null, { g: this.yakin(13), c: KAPL[i].c, cik: i, son });
+    const e = this.engel(); if (e) { UI.toast(e, 'warn'); return false; } if (!this.acik(i)) { UI.toast(_t('abur0bm', '{0} kapısı uyuyor. {1}. seviyede uyanır ya da yanına yürüyüp uyandırırsın', KAPL[i].ad, sev(this.sv(i))), 'warn'); return false; }
+    const P = G.pl.pos, h = this.L[i]; if (dist2(P.x, P.z, h.pos.x, h.pos.z) < 14) { UI.toast(_t('td2ftu5', 'Zaten {0} kapısının yanındasın', KAPL[i].ad)); return false; } Etk.birak(); Balik.bitir(); if (i === 6) Ada.kur(); UI.auto(0); G.way = null; return this.gec(null, { g: this.yakin(13), c: KAPL[i].c, cik: i, son });
   },
   yakin(r) { const P = G.pl.pos; let b = null, m = r; if (G.pl.fly && P.y - G.pl.floor() > 4) return null; for (const q of this.L) { const d = dist2(P.x, P.z, q.pos.x, q.pos.z); if (d < m && this.acik(q.i) && Math.abs(P.y - q.pos.y) < 4) { m = d; b = q; } } return b; },
   /** iki kapı arasından gitmek yürümekten belirgin kısaysa o yol */
@@ -117,14 +117,14 @@ vec3 c=mix(c1*.09,c1*1.05,s*.62+n*.14)+c2*w*.62+mix(c2,vec3(1.),.6)*exp(-q*4.6)*
 
 /* ---------- kapı sayfası ---------- */
 PAN.kapi = {
-  ad: 'Gök Kapıları',
+  ad: _t('t4goykc', 'Gök Kapıları'),
   body() {
-    const P = G.pl.pos, S = G.S, ep = Math.floor(Date.now() / 1000 / BP), bs = !G.bossT && G.bossK ? BOSS[Saat.k(ep)] : null; return `<p class="kpg">Bir kapıdan girer, ötekinden çıkarsın. Uyuyan kapıyı uyandırmak için yanına yürü ya da seviyeni yükselt.</p><div class="kps">${KAPL.map((k, i) => { const q = Kapi.L[i], a = Kapi.acik(i), b = dist2(P.x, P.z, q.pos.x, q.pos.z) < 14, B = BIO[i], sv = k.ada ? sev(8) + ' – ' + sev(62) + '. seviye' : i ? (S.lvl >= GOKB ? 'Senin seviyende' : sev(B.lv[0]) + ' – ' + sev(B.lv[1]) + '. seviye') : 'Şehir', h = ''; return `<button class="kp${a ? '' : ' uy'}${b ? ' bu' : ''}" data-a="kapigec" data-v="${i}" style="--k1:${k.c[0]};--k2:${k.c[1]}" ${b ? 'disabled' : ''}><img alt="" src="assets/rs_y_${i}.webp" loading="lazy"><span><b>${k.ad}</b><small>${a ? k.alt : k.ada ? Takvim.kilit('ada') + '. gün uyanır' : sev(Kapi.sv(i)) + '. seviyede uyanır'}</small><em>${b ? 'Buradasın' : sv}</em>${h ? `<em class="bo">${h}</em>` : ''}</span></button>`; }).join('')}</div>`;
+    const P = G.pl.pos, S = G.S, ep = Math.floor(Date.now() / 1000 / BP), bs = !G.bossT && G.bossK ? BOSS[Saat.k(ep)] : null; return `<p class="kpg">${_t('wf42lit', 'Bir kapıdan girer, ötekinden çıkarsın. Uyuyan kapıyı uyandırmak için yanına yürü ya da seviyeni yükselt.')}</p><div class="kps">${KAPL.map((k, i) => { const q = Kapi.L[i], a = Kapi.acik(i), b = dist2(P.x, P.z, q.pos.x, q.pos.z) < 14, B = BIO[i], sv = k.ada ? _t('npzc6hy', '{0} – {1}. seviye', sev(8), sev(62)) : i ? (S.lvl >= GOKB ? _t('jvhruma', 'Senin seviyende') : _t('npzc6hy', '{0} – {1}. seviye', sev(B.lv[0]), sev(B.lv[1]))) : _t('dyrefcn', 'Şehir'), h = ''; return `<button class="kp${a ? '' : ' uy'}${b ? ' bu' : ''}" data-a="kapigec" data-v="${i}" style="--k1:${k.c[0]};--k2:${k.c[1]}" ${b ? 'disabled' : ''}><img alt="" src="assets/rs_y_${i}.webp" loading="lazy"><span><b>${k.ad}</b><small>${a ? k.alt : k.ada ? _t('fjy9ome', '{0}. gün uyanır', Takvim.kilit('ada')) : _t('cs7mrgr', '{0}. seviyede uyanır', sev(Kapi.sv(i)))}</small><em>${b ? _t('1d9hola', 'Buradasın') : sv}</em>${h ? `<em class="bo">${h}</em>` : ''}</span></button>`; }).join('')}</div>`;
   }
 };
 Object.assign(ACT, {
   kapigec(v) { Kapi.git(+v); }, sehre() { Kapi.git(0); }, adaya() { Ada.git(); }, kapilar() { UI.open('kapi'); },
-  bolge(v) { v = +v; if (Kapi.acik(v)) { Kapi.git(v); return; } const q = Kapi.L[v]; UI.close(); UI.auto(0); G.way = { x: q.pos.x + q.dx * 3, z: q.pos.z + q.dz * 3 }; UI.toast(KAPL[v].ad + ' kapısı uyuyor. Yanına gidip uyandırıyorsun', 'good'); }
+  bolge(v) { v = +v; if (Kapi.acik(v)) { Kapi.git(v); return; } const q = Kapi.L[v]; UI.close(); UI.auto(0); G.way = { x: q.pos.x + q.dx * 3, z: q.pos.z + q.dz * 3 }; UI.toast(_t('0lf1fed', '{0} kapısı uyuyor. Yanına gidip uyandırıyorsun', KAPL[v].ad), 'good'); }
 });
 Ada.git = function (i) {
   const p = G.pl; if (!p.alive) return; const e = Kapi.engel(); if (e) { UI.toast(e, 'warn'); return; } Etk.birak(); Balik.bitir(); this.kur(); this.sec = i; if (i === undefined) { Kapi.git(6); return; } const a = ADA.yer(i)[2], x = ADA.x + Math.cos(a) * 24, z = ADA.z + Math.sin(a) * 24; UI.close(); UI.tp(x, z, { ry: PI / 2 - a, c: KAPL[6].c });

@@ -49,7 +49,7 @@ const Ortak = {
   /** "Dünya 1" gibi açık dünyalar d1, d2, d3; dostlara özel dünya, kodun kendisidir */
   temizKod(t) { return String(t || '').toLocaleUpperCase('tr').replace(/İ/g, 'I').replace(/Ş/g, 'S').replace(/Ğ/g, 'G').replace(/Ü/g, 'U').replace(/Ö/g, 'O').replace(/Ç/g, 'C').replace(/[^A-Z0-9]/g, '').slice(0, 16); },
   yeniKod() { const a = 'ABCDEFGHJKMNPRSTUVYZ23456789', r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(x => a[x % a.length]).join(''); },
-  get ad() { return /^D[123]$/.test(this.kod) ? 'Dünya ' + this.kod[1] : 'Özel dünya'; }, get ozel() { return !/^D[123]$/.test(this.kod); },
+  get ad() { return /^D[123]$/.test(this.kod) ? _t('iapnxiz', 'Dünya {0}', this.kod[1]) : _t('s3okwck', 'Özel dünya'); }, get ozel() { return !/^D[123]$/.test(this.kod); },
 
   basla() {
     const al = (k, y) => { try { let v = localStorage.getItem(k); if (!v && y) localStorage.setItem(k, v = y()); return v; } catch (e) { return y ? y() : null; } }, rs = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');

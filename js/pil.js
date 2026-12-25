@@ -19,7 +19,7 @@ const Pil = {
   },
   /** dokunmadan otoda geçen süre dolunca serin moda geçer; kart yanıtlanmazsa kendiliğinden */
   sure: () => G.S.opt.srd || 0,
-  sor() { const kal = () => { Serin.el = performance.now() + 6e5 - Pil.sure() * 6e4; }; Cagri.ac({ k: 'srn', ad: 'Telefonun dinlensin mi?', s: 'Bir süredir dokunmadın. Ekran kararır, kahramanın avlanmayı sürdürür.', ev: 'Serin moda geç', ha: 'Ekran açık kalsın', t: 15, evet: () => Serin.ac(), sure: () => { if (G.auto && !UI.mesgul()) Serin.ac(); else kal(); }, hayir: kal }); }
+  sor() { const kal = () => { Serin.el = performance.now() + 6e5 - Pil.sure() * 6e4; }; Cagri.ac({ k: 'srn', ad: _t('0hyy0u8', 'Telefonun dinlensin mi?'), s: _t('lnrnz8v', 'Bir süredir dokunmadın. Ekran kararır, kahramanın avlanmayı sürdürür.'), ev: _t('tou3sv6', 'Serin moda geç'), ha: _t('xns2gue', 'Ekran açık kalsın'), t: 15, evet: () => Serin.ac(), sure: () => { if (G.auto && !UI.mesgul()) Serin.ac(); else kal(); }, hayir: kal }); }
 };
 for (const o of ['pointerdown', 'touchmove', 'wheel', 'keydown']) addEventListener(o, () => Pil.dokun(), { capture: true, passive: true });
 { const st = G.step; G.step = function (dt) { const r = st.call(this, dt); Pil.adim(dt); return r; }; }

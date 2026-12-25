@@ -61,6 +61,10 @@ const Bas = {
   g0: {}, rt: new Map(),
   /** seçilen boyanın dokusu; aynı görünüş paylaşılır */
   doku(k, y, g, S) { let q = this.rt.get(k); if (!q) { q = { n: 0, t: Yuz.boya(y, g, null, S) }; this.rt.set(k, q); } q.n++; q.b = 0; if (this.rt.size > 8) for (const [a, x] of this.rt) if (!x.n && x !== q) { x.t.dispose(); this.rt.delete(a); break; } return q; },
+  /** gövdenin kendi başı mı görünür: kostümde varsayılan evet (S.kb 0 ise kendi yüzü), zırhta yalnız istenirse (S.hm 1); Bahar Hanı’nın çiçek tacı kendi yüzüne takılır */
+  mig: (cos, S = G.S) => cos === 'nevruz' ? false : cos && TRG_[cos] ? S.kb !== 0 : S.hm === 1,
+  /** denenen giysiye göre baş seçimi */
+  uy(l) { if (this.mig(l.cos)) l.mig = 1; else delete l.mig; return l; },
   /** h: Human; o.yz görünüş kodu. Yüz ve saç inene dek gövdenin kendi başı durur */
   tak(h) {
     const o = h.o, nm = h.name.slice(3); if (!o.yz || o.npc || o.mig || !(nm in BSZ)) return; if (!Yuz.t || !Sac.t) { Promise.all([Yuz.load(), Sac.load()]).then(([a, b]) => { if (a && !h.gone && h.mesh) this.tak(h); }); return; }

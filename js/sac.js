@@ -4,11 +4,11 @@
    kd: 0 saç, 1 altın süs, 2 kurdele, 3 taş. sactel.webp: x boy (kök-uç), y sekiz tutam türü; R tel parlaklığı, G örtü. */
 const Sac = {
   t: null, p: null, tx: null,
-  load() { return this.p ||= Promise.all([fetch('assets/sac.json').then(r => { if (!r.ok) throw Error('sac ' + r.status); return r.json(); }).then(async j => { j.ham = await acVeri(j); j.veri = null; return j; }), Mdl.blob('assets/sactel.webp')]).then(([j, im]) => { const t = new THREE.Texture(im); t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; this.tx = t; this.b = j.ham; this.t = j.baslik; return this.t; }).catch(e => { this.p = null; console.warn('saç', e.message); return null; }); },
+  load() { return this.p ||= Promise.all([fetch('assets/sac.json').then(r => { if (!r.ok) throw Error('sac ' + r.status); return r.json(); }).then(async j => { j.ham = await acVeri(j); j.veri = null; return j; }), Mdl.blob('assets/sactel.webp')]).then(([j, im]) => { const t = new THREE.Texture(im); t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; this.tx = t; this.b = j.ham; this.t = j.baslik; return this.t; }).catch(e => { this.p = null; console.warn(_t('lzkeyxm', 'saç'), e.message); return null; }); },
   hazirla() { return this.load(); },
   dok() { return this.tx; },
   ac() { return this.load(); },
-  ad(i) { return i ? this.t?.ad[i - 1] || '' : 'Saçsız'; },
+  ad(i) { return i ? this.t?.ad[i - 1] || '' : _t('67fek32', 'Saçsız'); },
   /** sm: 0 saçsız, 1.. modeller. Tutamların orta çizgisinden kartlar örülür; [yakın, uzak] */
   geo(y, g, yer) {
     const h = this.t?.[g ? 'f' : 'm'][(y.sm | 0) - 1]; if (!h) return null; const b = this.b, at = (T, k) => new T(b, k[0], k[1]), E = h.e, s = yer?.s || 1, B = Yuz.t[g ? 'f' : 'm'].h, hb = B.hb, O = yer?.o || hb, kx = 1 + ((y._yg ?? 10) - 10) / 10 * .065, ey = B.eye[1], I = yer?.S || [0, 0, 0, 0];

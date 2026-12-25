@@ -4,8 +4,8 @@
    Mızrak uzaktan ve geniş vurur ama ağırdır; ilk iki beceri de değişir.
    Namlu kılıç modelinden kesilip doğrultulur, sap burada kurulur; böylece on bir silah görünüşünün hepsi mızrakta da çalışır. */
 const MZSV = 40, MZSK = [
-  { ad: 'Delici Atılış', ic: 'delme', cd: 6, mp: 15, k: 2.75, r: 2.5, d: 'Uzun bir çizgide ileri atılır, önündeki herkesi delip geçer.' },
-  { ad: 'Kargı Çarkı', ic: 'cark', cd: 9, mp: 24, k: 3, r: 6.2, d: 'Mızrak iki tur döner: önce çevredekileri kendine çeker, sonra hepsini savurur.' },
+  { ad: _t('pklivkn', 'Delici Atılış'), ic: 'delme', cd: 6, mp: 15, k: 2.75, r: 2.5, d: _t('ylrijvz', 'Uzun bir çizgide ileri atılır, önündeki herkesi delip geçer.') },
+  { ad: _t('u95ef1z', 'Kargı Çarkı'), ic: 'cark', cd: 9, mp: 24, k: 3, r: 6.2, d: _t('4n78lxb', 'Mızrak iki tur döner: önce çevredekileri kendine çeker, sonra hepsini savurur.') },
   CLS.alp.sk[2], CLS.alp.sk[3]
 ];
 HAR.mizrak = { a1: ['mz1', 0, .76, .27], a2: ['mz2', 0, .82, .30], a3: ['mz3', 0, .88, .31], a4: ['mz4', 0, 1.15, .52], spin: ['mzs', 0, .8, .1], roar: ['mzk', 0, .1, .02], delme: ['mzd', 0, .95, .28] };
@@ -21,7 +21,7 @@ Object.assign(GL, {
 const takm = e => e.p.c === 'alp' && e.p.w?.t === 'mizrak' ? 'mizrak' : e.p.c, becl = (c = G.S.cls, mz = c === 'alp' && G.S?.cls === 'alp' && Mizrak.on) => mz && c === 'alp' ? MZSK : CLS[c].sk;
 
 /* Öteki sınıfların ikinci silahı: Yaycı arbalet, Kam davul, Börü çift balta. Gücü ve becerileri aynıdır, yalnız elde duruşu ve görünüşü değişir. */
-const IKA = { alp: ['kilic', 'Kılıç', 'Hızlı, yakın', 'mizrak', 'Mızrak', 'Uzun, geniş, ağır', 'Mızrak elinde: uzun ve geniş vurur', 'Kılıç elinde: hızlı ve yakından vurur'], yayci: ['yay', 'Yay', 'Alıştığın silah', 'arbalet', 'Arbalet', 'Gücü yayla aynı', 'Arbalet elinde', 'Yay elinde'], kam: ['asa', 'Asa', 'Alıştığın silah', 'davul', 'Davul', 'Gücü asayla aynı', 'Davul elinde', 'Asa elinde'], boru: ['pence', 'Hançer', 'Alıştığın silah', 'balta', 'Çift Balta', 'Gücü hançerle aynı', 'Baltalar elinde', 'Hançerler elinde'] };
+const IKA = { alp: ['kilic', _t('nlgenun', 'Kılıç'), _t('x773pgx', 'Hızlı, yakın'), 'mizrak', _t('a7z4n19', 'Mızrak'), _t('0jy2ym0', 'Uzun, geniş, ağır'), _t('tf02zlj', 'Mızrak elinde: uzun ve geniş vurur'), _t('ahv18d6', 'Kılıç elinde: hızlı ve yakından vurur')], yayci: ['yay', _t('ulnfmha', 'Yay'), _t('zxpwy4e', 'Alıştığın silah'), 'arbalet', _t('7bh4sji', 'Arbalet'), _t('npu02f8', 'Gücü yayla aynı'), _t('fargpyd', 'Arbalet elinde'), _t('2xtn3r9', 'Yay elinde')], kam: ['asa', _t('cf6lgng', 'Asa'), _t('zxpwy4e', 'Alıştığın silah'), 'davul', _t('azfqxd1', 'Davul'), _t('r0q519r', 'Gücü asayla aynı'), _t('nuqsq5m', 'Davul elinde'), _t('25xox4v', 'Asa elinde')], boru: ['pence', _t('l7gyarg', 'Hançer'), _t('zxpwy4e', 'Alıştığın silah'), 'balta', _t('98zwfzh', 'Çift Balta'), _t('8565ahm', 'Gücü hançerle aynı'), _t('cwjcj6h', 'Baltalar elinde'), _t('ecxsulc', 'Hançerler elinde')] };
 Object.assign(GL, {
   arbalet: '<path d="M12 2v18" class="l" stroke-width="2.600"/><path d="M2.500 10.500C5 5 8.500 3.800 12 3.800s7 1.200 9.500 6.700" class="l" stroke-width="2.200"/><path d="M2.500 10.500 12 13.500l9.500-3" class="t"/><path d="M12 .800l2.400 4h-4.800z"/><path d="M9.500 19.500h5v3h-5z"/>',
   davul: '<ellipse cx="12" cy="7.500" rx="9" ry="4.200"/><path d="M3 7.500v8.500c0 2.300 4 4.200 9 4.200s9-1.900 9-4.200V7.500" class="l" stroke-width="2"/><path d="M3.500 10l4.500 9M20.500 10 16 19M8 11.500l4 8.500 4-8.500" class="t"/><path d="M20.500 1.500 13 7" class="l" stroke-width="2"/>',
@@ -38,7 +38,7 @@ const Mizrak = {
   /** oyuncunun düz vuruş menzili */
   menzil() { return this.on ? 4.3 : CLS[G.S.cls].rng; },
   gec(v = !this.iks) {
-    const S = G.S, p = G.pl; const A = IKA[S.cls]; if (!this.acik()) { UI.toast(A[4] + ' ' + MZSV + '. seviyede açılır'); return; } if (!p.alive || p.act_ || G.now - (this.t ?? -9) < .8) return; if (p.body.act && /^a\d|spin|delme|cast|roar/.test(p.body.act)) p.body.stop();
+    const S = G.S, p = G.pl; const A = IKA[S.cls]; if (!this.acik()) { UI.toast(_t('jxwxuq0', '{0} {1}. seviyede açılır', A[4], MZSV)); return; } if (!p.alive || p.act_ || G.now - (this.t ?? -9) < .8) return; if (p.body.act && /^a\d|spin|delme|cast|roar/.test(p.body.act)) p.body.stop();
     this.t = G.now; S.mz = v ? 1 : 0; S.mzg = 1; p.cd = Math.max(p.cd, .45); p.cb = -1; G.look(); p.body.wT = 2.2; Snd.fx('swing', 1.2); Snd.fx('crit', .25); Fx.ring(p.pos, 2.4, v ? '#ffd27a' : CCOL[S.cls], .4); Fx.burst(V3(p.pos.x, p.pos.y + 1.1, p.pos.z), 14, v ? '#ffe2a0' : '#ffb08a', { v: 3.4, s: .28 }); UI.toast(A[v ? 6 : 7]); UI.dirty = 1; UI.full(); G.save(1); if (UI.cur) UI.redraw();
   },
 
@@ -52,12 +52,12 @@ const Mizrak = {
   },
 
   /** savaş düğmelerinin yanındaki silah değiştirme düğmesi */
-dugme() { let b = $('#slh'); const a = this.acik(); if (!b) { if (!a) return; b = document.createElement('button'); b.id = 'slh'; b.className = 'ut'; Tus.giydir(b, ''); b.insertAdjacentHTML('beforeend', `<img alt=""><i class="dn">${ic('degis')}</i><kbd>5</kbd>`); b.addEventListener('pointerdown', v => { v.preventDefault(); v.stopPropagation(); Tus.bas(b); this.gec(); }); b.addEventListener('keydown', v => { if (v.key === 'Enter') this.gec(); }); $('#act').append(b); } b.hidden = !a; b.setAttribute('aria-label', IKA[G.S.cls][this.iks ? 1 : 4] + ': silah değiştir'); },
+dugme() { let b = $('#slh'); const a = this.acik(); if (!b) { if (!a) return; b = document.createElement('button'); b.id = 'slh'; b.className = 'ut'; Tus.giydir(b, ''); b.insertAdjacentHTML('beforeend', `<img alt=""><i class="dn">${ic('degis')}</i><kbd>5</kbd>`); b.addEventListener('pointerdown', v => { v.preventDefault(); v.stopPropagation(); Tus.bas(b); this.gec(); }); b.addEventListener('keydown', v => { if (v.key === 'Enter') this.gec(); }); $('#act').append(b); } b.hidden = !a; b.setAttribute('aria-label', _t('a8srfjn', '{0}: silah değiştir', IKA[G.S.cls][this.iks ? 1 : 4])); },
 
   /* ---------- sayfa ---------- */
   secim() {
     const S = G.S, A = IKA[S.cls], a = this.acik(), o = this.iks, B = (v, i, ad, s) => `<button data-a="mzsec" data-v="${v}" class="${o === !!v ? 'sel' : ''}" aria-pressed="${o === !!v}" ${a || !v ? '' : 'disabled'}>${ic(i)}<b>${ad}</b><small>${s}</small></button>`;
-    return `<div class="mzs">${B(0, A[0], A[1], A[2])}${B(1, A[3], A[4], a ? A[5] : MZSV + '. seviyede açılır')}</div>`;
+    return `<div class="mzs">${B(0, A[0], A[1], A[2])}${B(1, A[3], A[4], a ? A[5] : _t('min07ur', '{0}. seviyede açılır', MZSV))}</div>`;
   }
 };
 Object.assign(ACT, { mzsec(v) { if (!!+v !== Mizrak.iks) Mizrak.gec(!!+v); } });
@@ -66,6 +66,6 @@ BOYN.mizrak = ['delme', 'spin', 'roar', 'roar'];
 {
   let t = 2; const st = G.step; G.step = function (dt) {
     const r = st.call(this, dt); if ((t -= dt) > 0 || !this.started) return r; t = 1; const S = this.S; if (!Mizrak.acik()) return r; const b = $('#slh'); if (!b) UI.full(); $('#slh')?.classList.toggle('yeni', S.mzg === 2);
-    if (!S.mzg && S.srm === SURUM && S.q > 1 && !UI.busy() && !Cine.on && !Kapi.on && !Arena.on && !Zindan.on && !Kule.on && !OTG.on && !(this.combat > 0) && this.pl.alive) { S.mzg = 2; UI.banner('İkinci silahın hazır: ' + IKA[S.cls][4], 'Küçük silah düğmesiyle iki silahın arasında geç'); Snd.fx('win'); Fx.ring(this.pl.pos, 3, '#ffd27a', .7); this.save(1); $('#slh')?.classList.add('yeni'); } return r;
+    if (!S.mzg && S.srm === SURUM && S.q > 1 && !UI.busy() && !Cine.on && !Kapi.on && !Arena.on && !Zindan.on && !Kule.on && !OTG.on && !(this.combat > 0) && this.pl.alive) { S.mzg = 2; UI.banner(_t('e456vmp', 'İkinci silahın hazır: {0}', IKA[S.cls][4]), _t('a568hmb', 'Küçük silah düğmesiyle iki silahın arasında geç')); Snd.fx('win'); Fx.ring(this.pl.pos, 3, '#ffd27a', .7); this.save(1); $('#slh')?.classList.add('yeni'); } return r;
   };
 }

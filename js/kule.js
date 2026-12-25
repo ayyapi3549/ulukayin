@@ -2,7 +2,7 @@
 /* ==================== DOKUZ GÖK KULESİ ==================== */
 /* Dünyanın dışında, göğe asılı bir meydan. 45 kat, dokuz gök. Her kat bir kez ödül verir;
    geçilen her kat kalıcı güç bırakır (Gök Mührü). Kat bitince sıradaki kendiliğinden başlar. */
-const GOKL = [['Bulut Göğü', '#bfe4ff', 'Bulut Bekçisi'], ['Yel Göğü', '#a8f0d8', 'Yel Bekçisi'], ['Turna Göğü', '#ffd0a0', 'Turna Bekçisi'], ['Şimşek Göğü', '#ffe45a', 'Şimşek Bekçisi'], ['Ayaz Göğü', '#7ad0ff', 'Ayaz Bekçisi'], ['Ay Göğü', '#c0b0ff', 'Ay Dede’nin Kurdu'], ['Güneş Göğü', '#ffb03a', 'Gün Ana’nın Aslanı'], ['Yıldız Göğü', '#ff8ad0', 'Yedi Yıldızın Bekçisi'], ['Ülgen’in Eşiği', '#ffffff', 'Eşiğin Bekçisi']];
+const GOKL = [[_t('dahw91n', 'Bulut Göğü'), '#bfe4ff', _t('srjerg1', 'Bulut Bekçisi')], [_t('h1tq919', 'Yel Göğü'), '#a8f0d8', _t('dd2rvlr', 'Yel Bekçisi')], [_t('swy8tmh', 'Turna Göğü'), '#ffd0a0', _t('q67vz3f', 'Turna Bekçisi')], [_t('dyqoefa', 'Şimşek Göğü'), '#ffe45a', _t('0vqt2bs', 'Şimşek Bekçisi')], [_t('ekk6ipy', 'Ayaz Göğü'), '#7ad0ff', _t('dfhxmko', 'Ayaz Bekçisi')], [_t('n20q38x', 'Ay Göğü'), '#c0b0ff', _t('bbp902e', 'Ay Dede’nin Kurdu')], [_t('gqfne0y', 'Güneş Göğü'), '#ffb03a', _t('ugizc3o', 'Gün Ana’nın Aslanı')], [_t('axdj6r2', 'Yıldız Göğü'), '#ff8ad0', _t('3d4xgou', 'Yedi Yıldızın Bekçisi')], [_t('ov7cs54', 'Ülgen’in Eşiği'), '#ffffff', _t('o2x3gi4', 'Eşiğin Bekçisi')]];
 const KBEK = ['domuz', 'yelkusu', 'sigin', 'tasbebek', 'buzkurdu', 'kurt', 'ayi', 'karakon', 'evren'], KATM = .4, KAT = 45;
 const Kule = {
   on: 0, n: 0, ML: [],
@@ -15,7 +15,7 @@ const Kule = {
   muhur() { const n = this.en; return n ? { atk: +(n * KATM).toFixed(1), hp: +(n * KATM).toFixed(1) } : null; },
   gunVar() { return this.en > 0 && this.d.g !== gunK(); },
   gunluk() { const n = this.en; return { au: 60 + n * 45 + G.S.lvl * 12, tm: 4 + Math.floor(n / 3), dz: 1 + Math.floor(n / 15) }; },
-  gunAl() { if (!this.gunVar()) return; const o = this.gunluk(); this.d.g = gunK(); G.gold(o.au); Etk.ver(o.tm); G.S.dust += o.dz; UI.toast('+' + o.dz + ' düş tozu', 'dust'); Snd.fx('rare'); G.save(1); },
+  gunAl() { if (!this.gunVar()) return; const o = this.gunluk(); this.d.g = gunK(); G.gold(o.au); Etk.ver(o.tm); G.S.dust += o.dz; UI.toast(_t('hfiwrf1', '+{0} düş tozu', o.dz), 'dust'); Snd.fx('rare'); G.save(1); },
   kur() {
     if (this.g) return; const K = KULE, g = this.g = new THREE.Group(), b = new GB(); b.add(cyl(1, .86, 48), { p: [0, -1, 0], s: [K.r + 1.6, 2, K.r + 1.6], c: '#fff4e0', c2: '#fff4e0', ao: .3, tx: [LAY.parke, 0, .22] }); b.add(cone(28), { p: [0, -12, 0], r: [PI, 0, 0], s: [K.r * .82, 20, K.r * .82], c: '#d8ccc0', c2: '#fff0e0', ao: .5, tx: [LAY.kaya, 0, .12] });
     b.add(torus(.045, 90), { p: [0, .06, 0], r: [PI / 2, 0, 0], s: K.r + .3, c: '#e3b04b', e: .25 }); for (const r of [6, 13]) b.add(torus(.012, 72), { p: [0, .02, 0], r: [PI / 2, 0, 0], s: r, c: '#e3b04b', e: .3 });
@@ -31,29 +31,29 @@ const Kule = {
     g.position.set(K.x, K.y, K.z);
   },
   gir() {
-    const p = G.pl; if (this.on || Zindan.on || !p.alive) return; if (!Isin.gec(() => this.gir())) return; if (this.en >= KAT) { UI.toast('Dokuz göğün hepsini geçtin. Günlük payını almayı unutma'); return; } Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; this.kur(); const P = p.pos; this.ev = { x: P.x, z: P.z }; if (Math.hypot(P.x, P.z) > W.R - 10) this.ev = { x: 6, z: 58 }; this.on = 1; this.olu = 0; Rn.black_ = 1; Snd.fx('quest'); Fx.pillar(P, 1.8, 18, '#ffffff', 1);
+    const p = G.pl; if (this.on || Zindan.on || !p.alive) return; if (!Isin.gec(() => this.gir())) return; if (this.en >= KAT) { UI.toast(_t('symsrzv', 'Dokuz göğün hepsini geçtin. Günlük payını almayı unutma')); return; } Etk.birak(); Balik.bitir(); UI.close(); UI.auto(0); G.way = null; this.kur(); const P = p.pos; this.ev = { x: P.x, z: P.z }; if (Math.hypot(P.x, P.z) > W.R - 10) this.ev = { x: 6, z: 58 }; this.on = 1; this.olu = 0; Rn.black_ = 1; Snd.fx('quest'); Fx.pillar(P, 1.8, 18, '#ffffff', 1);
     setTimeout(() => { if (!this.on) return; KULE.on = 1; this.gs.visible = true; this.as.visible = false; G.scene.add(this.g); if (p.ride) p.setRide(0); p.setWolf(0); this.koy(); Rn.black_ = 0; Etk.kut(1); this.kat(this.en + 1, 2.2); }, 420);
   },
   koy() { const p = G.pl; p.pos.set(KULE.x, KULE.y, KULE.z + 9); p.vel.set(0, 0, 0); p.vy = 0; p.gr = 1; p.air = 0; p.ry = PI; p.target = null; p.eng = false; if (p.pet) p.pet.pos.copy(p.pos); G.cam.snap = 1; G.cam.yaw = PI; },
-  kat(n, b) { this.n = n; this.bek = b; this.hz = 1; const g = GOKL[Math.floor((n - 1) / 5)]; this.hm.color.set(g[1]).multiplyScalar(1.8); if ((n - 1) % 5 === 0) UI.banner((Math.floor((n - 1) / 5) + 1) + '. gök: ' + g[0], n + '. kattan ' + (n + 4) + '. kata'); },
+  kat(n, b) { this.n = n; this.bek = b; this.hz = 1; const g = GOKL[Math.floor((n - 1) / 5)]; this.hm.color.set(g[1]).multiplyScalar(1.8); if ((n - 1) % 5 === 0) UI.banner(_t('2lh401s', '{0}. gök: {1}', Math.floor((n - 1) / 5) + 1, g[0]), _t('6tt1m0o', '{0}. kattan {1}. kata', n, n + 4)); },
   doldur() {
     const n = this.n, r = mulberry(n * 77), lv = this.seviye(n), bos = n % 5 === 0, gi = Math.floor((n - 1) / 5), hav = [].concat(...MOBS_BY.slice(1, 2 + Math.min(4, Math.floor(gi * .6)))), m = bos ? 2 : 3 + Math.min(4, Math.floor(n / 8)); this.sure = this.T = bos ? 120 : 75;
-    for (let i = 0; i < m; i++) { const a = PI + (i - (m - 1) / 2) * .62, R = 14 + r() * 4; this.dog({ k: hav[Math.floor(r() * hav.length)], lv, x: KULE.x + Math.sin(a) * R, z: KULE.z + Math.cos(a) * R, hostile: 1 }); } if (bos) this.dog({ k: KBEK[gi], lv, sc: 1.8 + gi * .09, el: 'kule', ad: GOKL[gi][2], x: KULE.x, z: KULE.z - 12, hostile: 1 }); this.hz = 0; this.nl = this.ML.length; Snd.fx('roar', bos ? .8 : .3); if (bos) UI.banner(GOKL[gi][2], n + '. katın sahibi', 'boss');
+    for (let i = 0; i < m; i++) { const a = PI + (i - (m - 1) / 2) * .62, R = 14 + r() * 4; this.dog({ k: hav[Math.floor(r() * hav.length)], lv, x: KULE.x + Math.sin(a) * R, z: KULE.z + Math.cos(a) * R, hostile: 1 }); } if (bos) this.dog({ k: KBEK[gi], lv, sc: 1.8 + gi * .09, el: 'kule', ad: GOKL[gi][2], x: KULE.x, z: KULE.z - 12, hostile: 1 }); this.hz = 0; this.nl = this.ML.length; Snd.fx('roar', bos ? .8 : .3); if (bos) UI.banner(GOKL[gi][2], _t('fhq30vm', '{0}. katın sahibi', n), 'boss');
   },
   dog(o) { const m = G.spawn(o); m.foe = G.pl; m.kule = 1; m.max = m.hp = Math.round(m.max * (1 + this.n * .06)); m.atk *= 1 + this.n * .05; this.ML.push(m); Fx.pillar(m.pos, 1, 7, GOKL[Math.floor((this.n - 1) / 5)][1], .8); },
   adim(dt) {
     if (!this.on || !KULE.on) return; const p = G.pl, P = p.pos, K = KULE; this.ha.forEach((h, i) => { h.rotation.set(PI / 2 + Math.sin(G.now * .3 + i * 2) * .12, Math.cos(G.now * .24 + i) * .12, 0); }); for (const s of this.bu) s.quaternion.copy(Rn.cam.quaternion);
-    if (!p.alive) { if (!this.olu) { this.olu = 1; Etk.yaz(this.n + '. kat', 'Yıkıldın. Kalkınca aşağıda olacaksın', 0); } return; } if (this.olu) { this.in_(this.en ? 'Kuledeki yerin duruyor: ' + (this.en + 1) + '. kat' : 'Kule seni bekliyor'); return; }
+    if (!p.alive) { if (!this.olu) { this.olu = 1; Etk.yaz(_t('fsrtlo1', '{0}. kat', this.n), _t('kheav9b', 'Yıkıldın. Kalkınca aşağıda olacaksın'), 0); } return; } if (this.olu) { this.in_(this.en ? _t('5o0ecvg', 'Kuledeki yerin duruyor: {0}. kat', this.en + 1) : _t('5km44e4', 'Kule seni bekliyor')); return; }
     const d = dist2(P.x, P.z, K.x, K.z); if (d > K.r + 40) { this.in_('', 1); return; } if (d > K.r - .6) { const q = (K.r - .6) / d; P.x = K.x + (P.x - K.x) * q; P.z = K.z + (P.z - K.z) * q; } G.combat = this.hz ? 0 : Math.max(G.combat, .5);
     for (let i = this.ML.length - 1; i >= 0; i--) { const m = this.ML[i]; if (!m.alive || !G.mobs.includes(m)) { this.ML.splice(i, 1); continue; } const q = dist2(m.pos.x, m.pos.z, K.x, K.z); if (q > K.r - 1) { m.pos.x = K.x + (m.pos.x - K.x) * (K.r - 1) / q; m.pos.z = K.z + (m.pos.z - K.z) * (K.r - 1) / q; } if (m.st === 'idle' || m.st === 'back') { m.st = 'chase'; m.foe = p; } }
-    if (this.hz) { this.bek -= dt; Etk.yaz(this.n + '. kat', 'Önerilen SG ' + Sg.kisa(this.oner(this.n)) + ' · ' + Math.ceil(Math.max(0, this.bek)), clamp(this.bek / 4, 0, 1)); if (this.bek <= 0) this.doldur(); return; }
-    this.sure -= dt; if (!this.ML.length) { this.gec(); return; } if (this.sure <= 0) { this.in_('Süre doldu. ' + this.n + '. kat seni bekliyor'); Snd.fx('die', .6); return; } Etk.yaz(this.n + '. kat', this.ML.length + ' düşman · ' + esur(this.sure), this.sure / this.T);
+    if (this.hz) { this.bek -= dt; Etk.yaz(_t('fsrtlo1', '{0}. kat', this.n), _t('82b9mts', 'Önerilen SG {0} · {1}', Sg.kisa(this.oner(this.n)), Math.ceil(Math.max(0, this.bek))), clamp(this.bek / 4, 0, 1)); if (this.bek <= 0) this.doldur(); return; }
+    this.sure -= dt; if (!this.ML.length) { this.gec(); return; } if (this.sure <= 0) { this.in_(_t('33ubfr5', 'Süre doldu. {0}. kat seni bekliyor', this.n)); Snd.fx('die', .6); return; } Etk.yaz(_t('fsrtlo1', '{0}. kat', this.n), _t('33y0u5s', '{0} düşman · {1}', this.ML.length, esur(this.sure)), this.sure / this.T);
   },
   gec() {
     const n = this.n, D = this.d, bos = n % 5 === 0, p = G.pl; Fx.pillar(p.pos, 3, 22, GOKL[Math.floor((n - 1) / 5)][1], 1.4); Snd.fx('win'); p.hp = Math.min(p.max, p.hp + p.max * .35); p.mp = p.mpm;
-    if (n >= KAT && !Dukkan.var_('silah', 'dokuz')) { Dukkan.ver('silah', 'dokuz', 1); setTimeout(() => UI.toast('Dokuz Gök silah kostümü senin oldu', 'good'), 2600); }
+    if (n >= KAT && !Dukkan.var_('silah', 'dokuz')) { Dukkan.ver('silah', 'dokuz', 1); setTimeout(() => UI.toast(_t('b2fci72', 'Dokuz Gök silah kostümü senin oldu'), 'good'), 2600); }
     if (n > this.en) { D.en = n; G.gold(40 + n * 30); const sl = Math.min(this.seviye(n), G.S.lvl + 2); G.addXp(dkXp(sl, bos ? 4 : 1.5)); Etk.ver(bos ? 15 : 4); G.S.dust += bos ? 3 : 1; if (bos) G.drop(n % 15 === 0 ? [0, 0, 62, 34, 4] : [0, 38, 51, 10.4, .6], sl, p.pos); G.recalc(); } G.save(1);
-    if (n >= KAT) { UI.banner('Dokuz göğü geçtin', 'Ülgen kapıyı açtı. Gök Mührü tamamlandı'); this.in_('', 0, 3200); return; } UI.banner(n + '. kat geçildi', 'Gök Mührü: saldırı ve can +%' + fmtOn(n * KATM)); this.kat(n + 1, 4.5);
+    if (n >= KAT) { UI.banner(_t('7x3yof0', 'Dokuz göğü geçtin'), _t('hhijire', 'Ülgen kapıyı açtı. Gök Mührü tamamlandı')); this.in_('', 0, 3200); return; } UI.banner(_t('s10ca9k', '{0}. kat geçildi', n), _t('xnextgz', 'Gök Mührü: saldırı ve can +%{0}', fmtOn(n * KATM))); this.kat(n + 1, 4.5);
   },
   hedef() { let b = null, bd = 1e9; for (const m of this.ML) if (m.alive) { const d = m.pos.distanceTo(G.pl.pos); if (d < bd) { bd = d; b = m; } } return b; },
   in_(m, kal, gec) {
@@ -61,11 +61,11 @@ const Kule = {
   },
   sayfa() {
     const n = this.en, q = Math.min(KAT, n + 1), sv = this.seviye(q), o = this.oner(q), g = this.gunluk(), sg = G.power(), gi = Math.floor((q - 1) / 5);
-    return `<div class="det etk" style="--c:${GOKL[gi][1]}"><h4>${n >= KAT ? 'Dokuz göğün hepsi geçildi' : q + '. kat · ' + GOKL[gi][0]}</h4><p>Göğe asılı meydanda her katı geçince kalıcı olarak güçlenirsin. Beş katta bir bekçi çıkar.</p>${n < KAT ? `<p class="note">Önerilen SG <b class="${sg >= o ? 'up' : 'dn'}">${Sg.yaz(o)}</b> · seninki ${Sg.yaz(sg)}</p><div class="row"><button class="btn gold" data-a="kulegir">Kuleye çık</button></div>` : ''}</div>
-<h3>Gök Mührü</h3><div class="st"><div>Geçilen kat <b>${n} / ${KAT}</b></div><div>Kalıcı saldırı <b class="up">+%${fmtOn(n * KATM)}</b></div><div>Kalıcı can <b class="up">+%${fmtOn(n * KATM)}</b></div></div>
+    return `<div class="det etk" style="--c:${GOKL[gi][1]}"><h4>${n >= KAT ? _t('xdb7cei', 'Dokuz göğün hepsi geçildi') : _t('dbfgjjp', '{0}. kat · {1}', q, GOKL[gi][0])}</h4><p>${_t('f01ralc', 'Göğe asılı meydanda her katı geçince kalıcı olarak güçlenirsin. Beş katta bir bekçi çıkar.')}</p>${n < KAT ? `<p class="note">${_t('q3mkqbm', 'Önerilen SG <b {0}>{1}</b> · seninki {2}', ` class="${sg >= o ? 'up' : 'dn'}"`, Sg.yaz(o), Sg.yaz(sg))}</p><div class="row"><button class="btn gold" data-a="kulegir">${_t('9akdlm9', 'Kuleye çık')}</button></div>` : ''}</div>
+<h3>${_t('5xj2w4u', 'Gök Mührü')}</h3><div class="st"><div>${_t('73owtj3', 'Geçilen kat <b>{0} / {1}</b>', n, KAT)}</div><div>${_t('9qwbwba', 'Kalıcı saldırı <b {0}>+%{1}</b>', ` class="up"`, fmtOn(n * KATM))}</div><div>${_t('xi12w1e', 'Kalıcı can <b {0}>+%{1}</b>', ` class="up"`, fmtOn(n * KATM))}</div></div>
 <div class="goks dokuz">${GOKL.map((x, i) => { const k = clamp(n - i * 5, 0, 5); return `<div style="--c:${x[1]};--k:${k / 5}" class="${k === 5 ? 'var' : ''}"><i></i><span>${x[0]}</span><small>${k} / 5</small></div>`; }).join('')}</div>
-<h3>Günlük kule payı</h3><p class="note">Çıktığın en yüksek kata göre her gün bir kez.</p><div class="row"><button class="btn ${this.gunVar() ? 'gold' : 'sec'}" data-a="kulegun" ${this.gunVar() ? '' : 'disabled'}>${n ? this.gunVar() ? 'Payını al' : 'Yarın yine gel' : 'Önce bir kat geç'}</button>${n ? `<span class="cost">${fmt(g.au)} altın · ${g.tm} tamga · ${g.dz} düş tozu</span>` : ''}</div>`;
+<h3>${_t('ewh6x43', 'Günlük kule payı')}</h3><p class="note">${_t('hq2itdf', 'Çıktığın en yüksek kata göre her gün bir kez.')}</p><div class="row"><button class="btn ${this.gunVar() ? 'gold' : 'sec'}" data-a="kulegun" ${this.gunVar() ? '' : 'disabled'}>${n ? this.gunVar() ? _t('amjvqq0', 'Payını al') : _t('oj4s3s7', 'Yarın yine gel') : _t('6qcnlxj', 'Önce bir kat geç')}</button>${n ? `<span class="cost">${_t('on6wzn9', '{0} altın · {1} tamga · {2} düş tozu', fmt(g.au), g.tm, g.dz)}</span>` : ''}</div>`;
   }
 };
-const fmtOn = v => (+v.toFixed(1)).toLocaleString('tr-TR');
+const fmtOn = v => (+v.toFixed(1)).toLocaleString(YER);
 Object.assign(ACT, { kulegir() { Kule.gir(); }, kulegun() { Kule.gunAl(); UI.redraw(); } });

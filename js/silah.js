@@ -4,28 +4,28 @@
    çevresini saran enerji ve tanecikler değişir. Aynı kostüm dört sınıfta da çalışır; eklerin yeri
    silah ağının kendi kenarından ölçülür. */
 SUS.silah = [
-  { k: 'kor', ad: 'Alaz Dili', f: 880, c: ['#ff7a2a', '#ffd06a'], m: 0, g: ['#5a3a30', '#ff8a3a', '#ffb23e', 1.1, 1.1, 1], s: 'Sönmeyen ateşte dövüldü. Savurdukça alevi uzar.' },
-  { k: 'buzul', ad: 'Buzul Özü', f: 880, c: ['#6ac8ff', '#e8fbff'], m: 1, g: ['#a8d4f0', '#8fe0ff', '#dff4ff', 1, 1.1, 0], s: 'Kutup buzundan koparıldı. Kenarında buz iğneleri biter.' },
-  { k: 'yildirim', ad: 'Gök Gürleyen', f: 980, c: ['#5a8cff', '#dfeaff'], m: 2, g: ['#4a5878', '#7ab0ff', '#c8d8ff', 1.3, 1.05, 1], s: 'Şimşek düşen kayadan çıktı. İçinde hâlâ çakın gezer.' },
-  { k: 'ay', ad: 'Hilal', f: 680, c: ['#a8b8ff', '#ffffff'], m: 3, g: ['#c8d0e8', '#c0c8ff', '#f0f4ff', .9, 1, 0], s: 'Ay gümüşü. Kabzasında bir hilal durur.' },
-  { k: 'bahar', ad: 'Bahar Dalı', f: 580, c: ['#6adf5a', '#ffc0dc'], m: 4, g: ['#8a9a6a', '#8fff7a', '#c8a050', .8, 1, 0], s: 'Kesildiği daldan hâlâ filiz verir.' },
-  { k: 'erlik', ad: 'Erlik’in Dişi', f: 980, c: ['#a03aff', '#ff3a5a'], m: 5, g: ['#2a2230', '#c04aff', '#6a2a48', 1.2, 1.2, 1], s: 'Yeraltının kapısından söküldü. Baktıkça karanlık bakar.' },
-  { k: 'tan', ad: 'Tan Kanadı', f: 980, c: ['#ffc24a', '#fff6d8'], m: 6, g: ['#f0d8a0', '#fff0a0', '#ffc83a', 1.2, 1.1, 1], s: 'Günün ilk ışığından dövüldü, kabzasından kanat açar.' },
-  { k: 'dokuz', ad: 'Dokuz Gök', f: 0, kz: 'Gök Kulesi’nin 45. katını geçince gelir. Satılmaz.', c: ['#5ae0ff', '#ffd46a'], m: 7, g: ['#28406a', '#6af0ff', '#ffd46a', 1.6, 1.15, 1], s: 'Dokuz göğün her birinden bir yıldız taşır.' }
+  { k: 'kor', ad: _t('ii2eh01', 'Alaz Dili'), f: 880, c: ['#ff7a2a', '#ffd06a'], m: 0, g: ['#5a3a30', '#ff8a3a', '#ffb23e', 1.1, 1.1, 1], s: _t('y828gzs', 'Sönmeyen ateşte dövüldü. Savurdukça alevi uzar.') },
+  { k: 'buzul', ad: _t('danrjir', 'Buzul Özü'), f: 880, c: ['#6ac8ff', '#e8fbff'], m: 1, g: ['#a8d4f0', '#8fe0ff', '#dff4ff', 1, 1.1, 0], s: _t('pkwwd9l', 'Kutup buzundan koparıldı. Kenarında buz iğneleri biter.') },
+  { k: 'yildirim', ad: _t('ak957lz', 'Gök Gürleyen'), f: 980, c: ['#5a8cff', '#dfeaff'], m: 2, g: ['#4a5878', '#7ab0ff', '#c8d8ff', 1.3, 1.05, 1], s: _t('4xmsdsp', 'Şimşek düşen kayadan çıktı. İçinde hâlâ çakın gezer.') },
+  { k: 'ay', ad: _t('i8hcfr3', 'Hilal'), f: 680, c: ['#a8b8ff', '#ffffff'], m: 3, g: ['#c8d0e8', '#c0c8ff', '#f0f4ff', .9, 1, 0], s: _t('um85n8l', 'Ay gümüşü. Kabzasında bir hilal durur.') },
+  { k: 'bahar', ad: _t('v71r9dv', 'Bahar Dalı'), f: 580, c: ['#6adf5a', '#ffc0dc'], m: 4, g: ['#8a9a6a', '#8fff7a', '#c8a050', .8, 1, 0], s: _t('r30t42y', 'Kesildiği daldan hâlâ filiz verir.') },
+  { k: 'erlik', ad: _t('ovn9hmf', 'Erlik’in Dişi'), f: 980, c: ['#a03aff', '#ff3a5a'], m: 5, g: ['#2a2230', '#c04aff', '#6a2a48', 1.2, 1.2, 1], s: _t('qnd1ugc', 'Yeraltının kapısından söküldü. Baktıkça karanlık bakar.') },
+  { k: 'tan', ad: _t('a2t767s', 'Tan Kanadı'), f: 980, c: ['#ffc24a', '#fff6d8'], m: 6, g: ['#f0d8a0', '#fff0a0', '#ffc83a', 1.2, 1.1, 1], s: _t('q5g50h8', 'Günün ilk ışığından dövüldü, kabzasından kanat açar.') },
+  { k: 'dokuz', ad: _t('k9jj42m', 'Dokuz Gök'), f: 0, kz: _t('dyh43sr', 'Gök Kulesi’nin 45. katını geçince gelir. Satılmaz.'), c: ['#5ae0ff', '#ffd46a'], m: 7, g: ['#28406a', '#6af0ff', '#ffd46a', 1.6, 1.15, 1], s: _t('aeb2jfr', 'Dokuz göğün her birinden bir yıldız taşır.') }
 ];
-{ const o = Object.assign({}, SUST); for (const k in o) delete SUST[k]; for (const k in o) { SUST[k] = o[k]; if (k === 'kost') SUST.silah = 'Silah'; } } TAMF.silah = 200; DTUR.splice(3, 0, ['silah', 'Silah']); Dolap.bos.silah = ['Kendi silahın', 'Elindeki silah nasılsa öyle görünür.'];
+{ const o = Object.assign({}, SUST); for (const k in o) delete SUST[k]; for (const k in o) { SUST[k] = o[k]; if (k === 'kost') SUST.silah = _t('92tlarg', 'Silah'); } } TAMF.silah = 200; DTUR.splice(3, 0, ['silah', _t('92tlarg', 'Silah')]); Dolap.bos.silah = [_t('hueag1y', 'Kendi silahın'), _t('3by3xqh', 'Elindeki silah nasılsa öyle görünür.')];
 Object.assign(SOZ, {
-  'silah:kor': { o: { atk: 5, kh: 8 }, y: ['Alaz', 'Her sekizinci vuruşun çevreye saldırının %60’ı kadar ateş saçar.'] },
-  'silah:buzul': { o: { atk: 3, def: 5, crit: 1 }, y: ['Kırağı', 'Her sekizinci vuruşun çevredeki düşmanları 2 saniye yavaşlatır.'] },
-  'silah:yildirim': { o: { atk: 4, bk: 4 }, y: ['Çakın Zinciri', 'Her sekizinci vuruşun yakındaki üç düşmana da sıçrar.'] },
+  'silah:kor': { o: { atk: 5, kh: 8 }, y: [_t('gsb4bol', 'Alaz'), _t('izrm280', 'Her sekizinci vuruşun çevreye saldırının %60’ı kadar ateş saçar.')] },
+  'silah:buzul': { o: { atk: 3, def: 5, crit: 1 }, y: [_t('spd5oog', 'Kırağı'), _t('ba0r5eb', 'Her sekizinci vuruşun çevredeki düşmanları 2 saniye yavaşlatır.')] },
+  'silah:yildirim': { o: { atk: 4, bk: 4 }, y: [_t('ccis9gx', 'Çakın Zinciri'), _t('k7l6at0', 'Her sekizinci vuruşun yakındaki üç düşmana da sıçrar.')] },
   'silah:ay': { o: { crit: 3, rh: 20, atk: 2 } },
-  'silah:bahar': { o: { hp: 5, ch: 60, em: 1 }, y: ['Can Suyu', 'Her on ikinci vuruşun canının %2’sini geri verir.'] },
+  'silah:bahar': { o: { hp: 5, ch: 60, em: 1 }, y: [_t('yxf29d5', 'Can Suyu'), _t('zdwy82s', 'Her on ikinci vuruşun canının %2’sini geri verir.')] },
   'silah:erlik': { o: { atk: 7, em: 2, kh: 10 } },
   'silah:tan': { o: { atk: 5, hp: 4, au: 6 } },
-  'silah:dokuz': { o: { atk: 6, hp: 6, crit: 2, bk: 3 }, y: ['Yıldız Düşüşü', 'Her onuncu vuruşunda hedefe bir yıldız düşer, saldırının %120’si kadar vurur.'] }
+  'silah:dokuz': { o: { atk: 6, hp: 6, crit: 2, bk: 3 }, y: [_t('4exvk4c', 'Yıldız Düşüşü'), _t('oa7xh61', 'Her onuncu vuruşunda hedefe bir yıldız düşer, saldırının %120’si kadar vurur.')] }
 });
 /* VIP 8 armağanı */
-VIPO[7].push('Tan Kanadı silah kostümü');
+VIPO[7].push(_t('crb8hrh', 'Tan Kanadı silah kostümü'));
 
 const Silah = {
   /** silah genomuna kostümü giydir */

@@ -22,7 +22,7 @@ const Tus = {
   /** beklemesi biten tuş parlar */
   hazir(b) { if (this.az) return; $('.pr', b)?.animate?.([{ transform: 'scale(.7)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .35 }, { transform: 'scale(1.45)', opacity: 0 }], { duration: 480, easing: 'ease-out' }); $('.rs', b)?.animate?.([{ filter: 'brightness(2.2)' }, { filter: 'brightness(1)' }], { duration: 420 }); },
   sure(b, f, t) { if (b._c !== f) { if (b._c > 0 && f <= 0) this.hazir(b); b._c = f; b.style.setProperty('--cd', f); b.classList.toggle('bek', f > 0); } if (b._t !== t) { b._t = t; b.dataset.t = t; } },
-  yz: c => c > .05 ? c < 1 ? c.toFixed(1).replace('.', ',') : Math.ceil(c) + '' : '',
+  yz: c => c > .05 ? c < 1 ? ond(c.toFixed(1)) : Math.ceil(c) + '' : '',
   /** her kare: bekleme süreleri, ruh, kilit */
   kare(B, p, S) {
     const K = becl(); B.sk.forEach((b, i) => { const c = p.cds[i]; this.sure(b, Math.ceil(clamp(c / K[i].cd, 0, 1) * 60) / 60, this.yz(c)); const m = S.lvl < [1, 2, 4, 6][i] ? 'lock' : p.mp < K[i].mp ? 'nomp' : i === 3 && c <= 0 ? 'rdy' : ''; if (b._m !== m) { const o = b._m; b._m = m; for (const k of ['lock', 'nomp', 'rdy']) b.classList.toggle(k, m === k); if (m === 'lock') { b.dataset.k = sev([1, 2, 4, 6][i]); if (!$('.tkil', b)) b.insertAdjacentHTML('beforeend', `<i class="tkil">${ic('kilit')}</i>`); } else if (o === 'lock') { $('.tkil', b)?.remove(); this.hazir(b); } } });

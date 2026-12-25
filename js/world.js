@@ -6,12 +6,12 @@ const W = { R: 636, S: 1428, N: 476, city: 74, cityY: 6, lakes: [{ x: 104, z: 32
 const yolSap = (r, i) => Math.sin(r * .021 + i) * .085 * sstep(60, 160, r) * (1 - sstep(440, 535, r));
 const uzr = r => r < 120 ? r : 120 + (r - 120) * (W.R - 120) / 390;
 const BIO = [
-  { id: 'sehir', ad: 'Kökova', alt: 'Ulukayın’ın kökleri', lv: [1, 60] },
-  { id: 'bozkir', ad: 'Ötüken Bozkırı', alt: 'Rüzgârın yurdu', lv: [1, 7], a: 90 },
-  { id: 'orman', ad: 'Alaca Orman', alt: 'Yaprakların fısıldadığı yer', lv: [7, 14], a: 18 },
-  { id: 'peri', ad: 'Peri Vadisi', alt: 'Taş kulelerin gölgesi', lv: [14, 22], a: -54 },
-  { id: 'ayaz', ad: 'Ak Ayaz', alt: 'Gökyüzünün donduğu dağlar', lv: [22, 31], a: -126 },
-  { id: 'erlik', ad: 'Erlik’in Eşiği', alt: 'Yeraltının ağzı', lv: [31, 60], a: 162 }
+  { id: 'sehir', ad: _t('w56g3mt', 'Kökova'), alt: _t('aa6s3x5', 'Ulukayın’ın kökleri'), lv: [1, 60] },
+  { id: 'bozkir', ad: _t('iedfv5b', 'Ötüken Bozkırı'), alt: _t('qz2u0gc', 'Rüzgârın yurdu'), lv: [1, 7], a: 90 },
+  { id: 'orman', ad: _t('84f78zu', 'Alaca Orman'), alt: _t('qs48k4a', 'Yaprakların fısıldadığı yer'), lv: [7, 14], a: 18 },
+  { id: 'peri', ad: _t('98v6nl1', 'Peri Vadisi'), alt: _t('c3uv5o7', 'Taş kulelerin gölgesi'), lv: [14, 22], a: -54 },
+  { id: 'ayaz', ad: _t('mj1fa4m', 'Ak Ayaz'), alt: _t('mkwkrtp', 'Gökyüzünün donduğu dağlar'), lv: [22, 31], a: -126 },
+  { id: 'erlik', ad: _t('14b1tel', 'Erlik’in Eşiği'), alt: _t('rad5zyp', 'Yeraltının ağzı'), lv: [31, 60], a: 162 }
 ];
 BIO.forEach(b => { if (b.a !== undefined) { b.a = b.a * PI / 180; b.x = Math.cos(b.a); b.z = Math.sin(b.a); } });
 const _bw = new Float32Array(6);
@@ -281,7 +281,7 @@ const World = {
     this.kilimMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true, map: this.kilim, side: THREE.DoubleSide }), { key: 'kilim', fc: 'vec2 wv_ = vMapUv * vec2( 210., 1500. ); float wf_ = 1. - smoothstep( .15, .6, max( fwidth( wv_.x ), fwidth( wv_.y ) ) ); diffuseColor.rgb *= ( .86 + .28 * texture2D( uDet, vWP.xz * .11 + vWP.y * .17 ).g ) * mix( 1., .72 + .42 * abs( sin( wv_.y * 3.14159 ) ) * ( .7 + .3 * abs( sin( wv_.x * 3.14159 + step( 1., mod( wv_.y, 2. ) ) * 1.57 ) ) ), wf_ );', vp: 'attribute float emi;varying float vEmi;', vb: 'vEmi=emi;', fp: 'varying float vEmi;', fe: 'totalEmissiveRadiance+=diffuseColor.rgb*vEmi*uNight;' });
     this.pm = propMat({ glow: 1.6 }); this.pmSway = propMat({ sway: .01, glow: 1.6 }); this.pmGor = propMat({ sway: .01, glow: 1.6, gor: 1 }); this.pmBil = propMat({ glow: 1.6, gor: 2 }); this.pmFar = propMat({ fogk: 2.2, glow: 1.4 });
   },
-  steps() { return [['Toprak yoğruluyor', () => this.terrain()], ['Gök geriliyor', () => this.skyDome()], ['Ulukayın dikiliyor', () => this.tree()], ['Ormanlar uyanıyor', () => this.props()], ['Otağlar kuruluyor', () => this.cityBuild()], ['Göller doluyor', () => (this.waters(), this.iskele())], ['Çayır biçiliyor', () => this.grass()], ['Kaplumbağa uyandırılıyor', () => this.turtle()], ['Rüzgâr çağrılıyor', () => this.air()]]; },
+  steps() { return [[_t('9pqpp6b', 'Toprak yoğruluyor'), () => this.terrain()], [_t('zx7g9l1', 'Gök geriliyor'), () => this.skyDome()], [_t('fxw2j3x', 'Ulukayın dikiliyor'), () => this.tree()], [_t('demn7b9', 'Ormanlar uyanıyor'), () => this.props()], [_t('08w9tuh', 'Otağlar kuruluyor'), () => this.cityBuild()], [_t('q7klbjb', 'Göller doluyor'), () => (this.waters(), this.iskele())], [_t('q0j2vof', 'Çayır biçiliyor'), () => this.grass()], [_t('hyu4c5s', 'Kaplumbağa uyandırılıyor'), () => this.turtle()], [_t('4weh3g7', 'Rüzgâr çağrılıyor'), () => this.air()]]; },
 
   terrain() {
     DAG.B = new Float32Array((W.N + 1) ** 2);

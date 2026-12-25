@@ -16,7 +16,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const easeOut = t => 1 - (1 - t) ** 3;
 const easeIn = t => t * t * t;
 const easeIO = t => t * t * (3 - 2 * t);
-const fmt = n => { n = Math.round(n); return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1).replace('.', ',') + ' Mn' : n >= 1e5 ? Math.round(n / 1e3) + ' bin' : n.toLocaleString('tr-TR'); };
+const fmt = n => { n = Math.round(n); return n >= 1e6 ? _t('istc4hi', '{0} Mn', ond((n / 1e6).toFixed(n >= 1e8 ? 0 : 1))) : n >= 1e5 ? _t('t985kok', '{0} bin', Math.round(n / 1e3)) : n.toLocaleString(YER); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function mulberry(a) {
@@ -164,7 +164,7 @@ async function acVeri(j) {
 function sis(s, N) {
   const o = new Uint8Array(N); let p = 2, bb = 0, bn = 0, q = 0; const bit = n => { while (bn < n) { bb |= s[p++] << bn; bn += 8; } const v = bb & ((1 << n) - 1); bb >>>= n; bn -= n; return v; };
   const agac = L => { const c = new Uint16Array(16), of = new Uint16Array(16), y = new Uint16Array(L.length); for (const l of L) c[l]++; c[0] = 0; for (let i = 1; i < 16; i++) of[i] = of[i - 1] + c[i - 1]; for (let i = 0; i < L.length; i++) if (L[i]) y[of[L[i]]++] = i; return { c, y }; };
-  const coz = t => { let k = 0, f = 0, ix = 0; for (let l = 1; l < 16; l++) { k |= bit(1); const c = t.c[l]; if (k - c < f) return t.y[ix + k - f]; ix += c; f = (f + c) << 1; k <<= 1; } throw Error('sıkışma'); };
+  const coz = t => { let k = 0, f = 0, ix = 0; for (let l = 1; l < 16; l++) { k |= bit(1); const c = t.c[l]; if (k - c < f) return t.y[ix + k - f]; ix += c; f = (f + c) << 1; k <<= 1; } throw Error(_t('gssrck4', 'sıkışma')); };
   const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], S = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]; let son = 0;
   while (!son) {
     son = bit(1); const t = bit(2); if (!t) { bb = bn = 0; const n = s[p] | s[p + 1] << 8; p += 4; o.set(s.subarray(p, p + n), q); p += n; q += n; continue; } let A, B;

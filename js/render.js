@@ -2,10 +2,12 @@
 /* ---------- çizim hattı: HDR hedef, ışıma, ton eşleme ---------- */
 /* pr: sahne çözünürlüğü · cpr: ekrana keskinleştirerek büyütülen çözünürlük · orman: yakın/orta uzaklık · uzak: arazi kademeleri · lod: canlı kademeleri */
 const QUAL = [
-  { ad: 'Düşük', pr: 1.1, cpr: 1.6, shadow: 0, gk: 1, bloom: 0, grass: 6500, parts: 220, msaa: 2, r11: 1, far: .75, ao: 0, ray: 0, orman: [9, 34], uzak: [55, 130], lod: [4, 17, 42], kart: 96 },
-  { ad: 'Orta', pr: 1.5, cpr: 2, shadow: 1024, gk: 2, bloom: 4, grass: 16000, parts: 420, msaa: 2, r11: 1, far: .95, ao: 0, ray: 1, orman: [22, 62], uzak: [95, 220], lod: [10, 26, 60], kart: 128 },
-  { ad: 'Yüksek', pr: 2, cpr: 2.5, shadow: 2048, gk: 1, bloom: 5, grass: 30000, parts: 700, msaa: 4, far: 1, ao: 1, ray: 1, orman: [38, 95], uzak: [170, 340], lod: [18, 45, 95], kart: 160 }
+  { ad: _t('9h3unv3', 'Düşük'), pr: 1.1, cpr: 1.6, shadow: 0, gk: 1, bloom: 0, grass: 6500, parts: 220, msaa: 2, r11: 1, far: .75, ao: 0, ray: 0, orman: [9, 34], uzak: [55, 130], lod: [4, 17, 42], kart: 96 },
+  { ad: _t('t2mdfsn', 'Orta'), pr: 1.5, cpr: 2, shadow: 1024, gk: 2, bloom: 4, grass: 16000, parts: 420, msaa: 2, r11: 1, far: .95, ao: 0, ray: 1, orman: [22, 62], uzak: [95, 220], lod: [10, 26, 60], kart: 128 },
+  { ad: _t('u3s0e9c', 'Yüksek'), pr: 2, cpr: 2.5, shadow: 2048, gk: 1, bloom: 5, grass: 30000, parts: 700, msaa: 4, far: 1, ao: 1, ray: 1, orman: [38, 95], uzak: [170, 340], lod: [18, 45, 95], kart: 160 }
 ];
+/** telefon ve küçük tablet: ekran kartı belleği dar */
+const TEL = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900; if (TEL) Object.assign(QUAL[2], { msaa: 2, r11: 1 });
 /** kameraya uzaklığa göre canlı ayrıntı kademesi (0 en ince) */
 const lodSec = (d, h = 2) => { const L = Rn.q.lod, k = (Rn.yk ? Rn.yk.uz : 1) * Math.max(1, h * .42); return d < L[0] * k ? 0 : d < L[1] * k ? 1 : d < L[2] * k ? 2 : 3; };
 const Rn = {

@@ -107,7 +107,7 @@ const Sahne = {
     if (this.on || Cine.on || !G.started || !G.pl.alive || Serin.on) { son?.(); return 0; } if (Main.calm) { for (const k of K) { k.an?.(); if (k.ad) UI.banner(k.ad, k.alt || ''); } son?.(); return 0; }
     this.on = 1; this.K = K; this.i = -1; this.son_ = son; this.o = o; UI.close(); Input.k.clear(); G.pl.vel.set(0, 0, 0); document.body.classList.add('shn'); const e = this.el ||= this.kur(); e.hidden = false; void e.offsetWidth; e.classList.add('ac'); if (o.gec) Kam.kar(o.gec); else Kam.k_ = null; this.sira(); return 1;
   },
-  kur() { const e = document.createElement('div'); e.id = 'sahne'; e.hidden = true; e.innerHTML = '<i></i><i></i><div class="sb"><h2></h2><small></small></div><div class="sz"><b></b><p></p></div><button type="button">Geç</button>'; document.body.append(e); e.onclick = v => v.target.closest('button') ? this.bitir() : this.t > .5 && this.sira(); return e; },
+  kur() { const e = document.createElement('div'); e.id = 'sahne'; e.hidden = true; e.innerHTML = `<i></i><i></i><div class="sb"><h2></h2><small></small></div><div class="sz"><b></b><p></p></div><button type="button">${_t('v2nuiai', 'Geç')}</button>`; document.body.append(e); e.onclick = v => v.target.closest('button') ? this.bitir() : this.t > .5 && this.sira(); return e; },
   sira() {
     const k = this.K[++this.i]; if (!k) return this.bitir(); this.t = 0; const e = this.el, sb = $('.sb', e), sz = $('.sz', e); if (k.ad !== undefined) { sb.className = 'sb'; void sb.offsetWidth; if (k.ad) { $('h2', sb).textContent = k.ad; $('small', sb).textContent = k.alt || ''; sb.className = 'sb ac ' + (k.sn || ''); } } sz.className = 'sz'; if (k.soz) { void sz.offsetWidth; $('b', sz).textContent = k.kim || ''; $('p', sz).textContent = k.soz; sz.className = 'sz ac'; } if (k.kes && this.i) Kam.k_ = null; else if (this.i && k.p) Kam.kar(k.gec || .9); k.an?.();
   },
@@ -139,7 +139,7 @@ const Son = {
     const K = [
       { t: .95 * L, p: [() => at(yn * lerp(.95, .72, u()), r0 * lerp(.92, .80, u()), h * lerp(.14, .22, u()))], b: [bk(e => .56 + .06 * e)], f: 44, an: () => { b.b.flash(1, '#fff4dc'); Fx.ring(B, h * 1.2, C, .8, .2); Fx.burst(V3(B.x, B.y + h * .55, B.z), 60, C, { v: 9, s: .5, y: .2 }); Fx.burst(V3(B.x, B.y + h * .55, B.z), 26, '#ffffff', { v: 12, s: .25 }); Fx.shake = 1.1; Snd.fx('boom', 1); Titre.ver(90, 0); } },
       { t: 2.15 * L, p: [() => { const e = u(), q = e * e * (3 - 2 * e); return at(yn * lerp(.72, -.62, q), r0 * lerp(.80, 1.12, q), h * lerp(.22, .62, q)); }], b: [bk(e => lerp(.62, .22, e * e))], f: 48, gec: .5, an: () => { Snd.fx('drum', .8); } },
-      { t: 1.35 * L, p: [() => { const e = u(); return at(yn * lerp(-.30, -.16, e), D + lerp(3.2, 4.4, e) * m, lerp(1.5, 2.3, e)); }], b: [bk(e => lerp(.30, .22, e))], f: 50, gec: .7, ad: y?.[0] || b.name + ' yıkıldı', alt: y?.[1] || '', sn: 'bsk', sart: 0, an: () => { Snd.fx('win', .8); if (p.alive && !p.ride) p.play('roar', 1.6); } }
+      { t: 1.35 * L, p: [() => { const e = u(); return at(yn * lerp(-.30, -.16, e), D + lerp(3.2, 4.4, e) * m, lerp(1.5, 2.3, e)); }], b: [bk(e => lerp(.30, .22, e))], f: 50, gec: .7, ad: y?.[0] || _t('w24547a', '{0} yıkıldı', b.name), alt: y?.[1] || '', sn: 'bsk', sart: 0, an: () => { Snd.fx('win', .8); if (p.alive && !p.ride) p.play('roar', 1.6); } }
     ]; p.ry = Math.atan2(B.x - P.x, B.z - P.z); p.target = null; if (!Sahne.oyna(K, son, { gec: .18 })) { this.bit(); y && UI.banner(...y); }
   },
   bit() { this.on = 0; for (const q of this.bn.splice(0)) UI.banner(...q); }

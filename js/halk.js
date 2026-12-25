@@ -2,8 +2,8 @@
 /* ==================== KASABA HALKI ==================== */
 /* Kökova’da yaşayanlar: kapılarda nöbetçiler, tezgâhlarda tüccarlar, meydanda ozan, sokaklarda gezen kadınlar ve erkekler. Görev vermezler, yanlarından geçince laf atarlar. */
 const HLF = {
-  muhafiz: ['Kapıdan çıkınca gözünü dört aç.', 'Gece kapıda ben varım, rahat uyu.', 'Bozkırda sürüler huzursuz.', 'Silahın bilenmiş mi?'], tuccar: ['Gel yolcu, bakması bedava!', 'Bu ipek ta Kaşgar’dan geldi.', 'Pazarlık edelim, üzmem seni.'],
-  ozan: ['Bir türkü de sana yakayım.', 'Dokuz gök vardı, biri çatladı…', 'Kopuzum susarsa bozkır susar.'], kadin: ['Kolay gelsin yolcu.', 'Ulukayın bu yıl çok çiçek açtı.', 'Kuyunun suyu buz gibi, iç de git.', 'Umay Ana seni korusun.'], erkek: ['Yolun açık olsun.', 'Atın sağlam mı, yol uzun.', 'Demirci sabahtan beri çekiç sallıyor.', 'Dün gece yine göktaşı düştü.']
+  muhafiz: [_t('2wz9qpy', 'Kapıdan çıkınca gözünü dört aç.'), _t('molue7w', 'Gece kapıda ben varım, rahat uyu.'), _t('2dsod6d', 'Bozkırda sürüler huzursuz.'), _t('lrn6zab', 'Silahın bilenmiş mi?')], tuccar: [_t('q3lbfdf', 'Gel yolcu, bakması bedava!'), _t('0ph16sw', 'Bu ipek ta Kaşgar’dan geldi.'), _t('2qsphr9', 'Pazarlık edelim, üzmem seni.')],
+  ozan: [_t('i36sakm', 'Bir türkü de sana yakayım.'), _t('gf5e812', 'Dokuz gök vardı, biri çatladı…'), _t('lwrjbvr', 'Kopuzum susarsa bozkır susar.')], kadin: [_t('jqahjg7', 'Kolay gelsin yolcu.'), _t('wq1r9md', 'Ulukayın bu yıl çok çiçek açtı.'), _t('e0w3bxl', 'Kuyunun suyu buz gibi, iç de git.'), _t('hh44715', 'Umay Ana seni korusun.')], erkek: [_t('5eslfk7', 'Yolun açık olsun.'), _t('veb9cy8', 'Atın sağlam mı, yol uzun.'), _t('3zuwqyy', 'Demirci sabahtan beri çekiç sallıyor.'), _t('c53nksq', 'Dün gece yine göktaşı düştü.')]
 };
 const Halk = {
   Y: null, L: [], N: [], t: 0,

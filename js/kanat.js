@@ -6,17 +6,17 @@
 const KAR_ = { gunes: ['#ffcf5c', '#ff6a12'], turkuaz: ['#6cf5e4', '#0682cc'], zumrut: ['#a8f56a', '#0a9c50'], gokk: ['#a4dcff', '#2470ff'], kizil: ['#ff9a68', '#dc0a28'], kork: ['#ffbe5c', '#ff3000'], karas: ['#ff7038', '#a80618'], nardugan: ['#ffe2a0', '#e02838'], nevruz: ['#ffd0ec', '#e04a9a'], vip: ['#f0d0ff', '#8a3cff'], gm: ['#fff4c8', '#ff9a20'] };
 /** kanat modeli → çarkın gücü */
 const KCG = {
-  gunes: { ad: 'Tan Işığı', s: 'Canının %5’ini geri verir, 6 saniye %15 hızlı koşarsın.', can: .05, hz: 6 },
-  turkuaz: { ad: 'Göç Yeli', s: 'Bütün becerilerin 3 saniye erken dolar, 6 saniye %15 hızlı koşarsın.', bek: 3, hz: 6 },
-  zumrut: { ad: 'Bahar Soluğu', s: 'Canının %9’unu ve 25 ruh geri verir.', can: .09, ruh: 25 },
-  gokk: { ad: 'Ayaz Çarkı', s: 'Çevrendeki düşmanlara saldırının %90’ı kadar vurur, 4 saniye yavaşlatır.', vur: .9, r: 6.5, yav: 4 },
-  kizil: { ad: 'Kan Çarkı', s: 'Çevrendeki düşmanlara saldırının %110’u kadar vurur, canının %3’ünü geri verir.', vur: 1.1, r: 6, can: .03 },
-  kork: { ad: 'Kor Fırtınası', s: 'Çevrende ateş döner, saldırının %55’i kadar üç kez vurur.', vur: .55, r: 6.5, kez: 3 },
-  karas: { ad: 'Karanlık Kor', s: 'Çevrendeki düşmanlara saldırının %180’i kadar vurur.', vur: 1.8, r: 5 },
-  nardugan: { ad: 'Uzun Gece Işığı', s: 'Canının %6’sını geri verir, çevrendekileri 4 saniye yavaşlatır.', can: .06, vur: .5, r: 6, yav: 4 },
-  nevruz: { ad: 'Çiçek Seli', s: 'Canının %7’sini geri verir, becerilerin 2 saniye erken dolar.', can: .07, bek: 2 },
-  vip: { ad: 'Mor Yıldız', s: 'Çevrendeki düşmanlara saldırının %120’si kadar vurur, 6 saniye %15 hızlı koşarsın.', vur: 1.2, r: 6, hz: 6 },
-  gm: { ad: 'Kurucu Işığı', s: 'Çevrendeki düşmanlara saldırının üç katı vurur, canının %20’sini geri verir.', vur: 3, r: 8, can: .20 }
+  gunes: { ad: _t('ezfgz29', 'Tan Işığı'), s: _t('1zaqleh', 'Canının %5’ini geri verir, 6 saniye %15 hızlı koşarsın.'), can: .05, hz: 6 },
+  turkuaz: { ad: _t('agsquik', 'Göç Yeli'), s: _t('jlfqu9i', 'Bütün becerilerin 3 saniye erken dolar, 6 saniye %15 hızlı koşarsın.'), bek: 3, hz: 6 },
+  zumrut: { ad: _t('npdekuw', 'Bahar Soluğu'), s: _t('sujw01u', 'Canının %9’unu ve 25 ruh geri verir.'), can: .09, ruh: 25 },
+  gokk: { ad: _t('qveuemy', 'Ayaz Çarkı'), s: _t('jfdznsl', 'Çevrendeki düşmanlara saldırının %90’ı kadar vurur, 4 saniye yavaşlatır.'), vur: .9, r: 6.5, yav: 4 },
+  kizil: { ad: _t('l4f9n2h', 'Kan Çarkı'), s: _t('47gmp5h', 'Çevrendeki düşmanlara saldırının %110’u kadar vurur, canının %3’ünü geri verir.'), vur: 1.1, r: 6, can: .03 },
+  kork: { ad: _t('thtn464', 'Kor Fırtınası'), s: _t('cgcmb5l', 'Çevrende ateş döner, saldırının %55’i kadar üç kez vurur.'), vur: .55, r: 6.5, kez: 3 },
+  karas: { ad: _t('6l50y64', 'Karanlık Kor'), s: _t('qgqk0ie', 'Çevrendeki düşmanlara saldırının %180’i kadar vurur.'), vur: 1.8, r: 5 },
+  nardugan: { ad: _t('cdbeohe', 'Uzun Gece Işığı'), s: _t('sndmewm', 'Canının %6’sını geri verir, çevrendekileri 4 saniye yavaşlatır.'), can: .06, vur: .5, r: 6, yav: 4 },
+  nevruz: { ad: _t('kiwvll3', 'Çiçek Seli'), s: _t('tk486r6', 'Canının %7’sini geri verir, becerilerin 2 saniye erken dolar.'), can: .07, bek: 2 },
+  vip: { ad: _t('7pxqm6w', 'Mor Yıldız'), s: _t('8458nbv', 'Çevrendeki düşmanlara saldırının %120’si kadar vurur, 6 saniye %15 hızlı koşarsın.'), vur: 1.2, r: 6, hz: 6 },
+  gm: { ad: _t('ncgzbm5', 'Kurucu Işığı'), s: _t('elkdzon', 'Çevrendeki düşmanlara saldırının üç katı vurur, canının %20’sini geri verir.'), vur: 3, r: 8, can: .20 }
 };
 const KCS = 22;
 
@@ -145,7 +145,7 @@ const Cark = {
   k() { const c = G.pl?.p?.wn; return c ? kanatM(c) : null; },
   guc() { const k = this.k(); return k ? KCG[k] : null; },
   /** Dolap’taki anlatım */
-  kart(c) { const q = KCG[kanatM(c)]; return q ? `<p class="yet"><b>Kanat Çarkı: ${q.ad}</b> ${q.s} Savaşırken ${KCS} saniyede dolar, kanat yıldızı arttıkça hızlanır.</p>` : ''; },
+  kart(c) { const q = KCG[kanatM(c)]; return q ? `<p class="yet">${_t('2h1525w', '<b>Kanat Çarkı: {0}</b> {1} Savaşırken {2} saniyede dolar, kanat yıldızı arttıkça hızlanır.', q.ad, q.s, KCS)}</p>` : ''; },
   adim(dt) {
     const p = G.pl; if (!p) return; if (this.hz > 0 && (this.hz -= dt) <= 0) { this.hz = 0; G.recalc(); } const q = this.guc(); if (!q || !p.alive || p.wolf) { if (!q) this.d = 0; return; }
     if (Arena.on && Arena.tur === 'duello') { this.d = 0; return; } if (G.now - this.vt < 2.2) this.d = Math.min(1, this.d + dt / KCS * (1 + .06 * Gelis.basamak('kanat')));
@@ -155,7 +155,7 @@ const Cark = {
     const p = G.pl, P = p.pos, k = this.k(), g = 1 + .08 * Gelis.basamak('kanat'); this.d = 0; this.goster(p, k); Net.ev('kc');
     if (q.vur) { const V = n => { if (!p.alive || !G.started) return; G.aoe(P.x, P.z, q.r, q.vur * g, { pet: 1, nocrit: 1, yan: 1, ...(q.yav ? { slow: q.yav } : {}) }); if (n) this.halka(P, q.r * (.7 + n * .15), k); }; for (let i = 0; i < (q.kez || 1); i++) setTimeout(() => V(i), 180 + i * 420); }
     if (q.can && p.hp < p.max) { const n = p.max * q.can * g; p.hp = Math.min(p.max, p.hp + n); Fx.float(V3(P.x, P.y + 2, P.z), '+' + Sg.sy(n), '#8fffa0', 1); } if (q.ruh) p.mp = Math.min(p.mpm, p.mp + q.ruh * g); if (q.bek) for (let i = 0; i < 4; i++) p.cds[i] = Math.max(0, p.cds[i] - q.bek * g); if (q.hz) { this.hz = q.hz; G.recalc(); }
-    Fx.float(V3(P.x, P.y + 2.6, P.z), q.ad, (KAR_[k] || KAR_.gunes)[0], 1.15, { d: 1.3 }); Snd.fx('wing', 1.6); Snd.fx('cast', 1.1); UI.dirty = 1; if (!G.S.krk) { G.S.krk = 1; UI.toast('Kanat çarkın doldu ve gücünü saldı: ' + q.ad, 'good'); }
+    Fx.float(V3(P.x, P.y + 2.6, P.z), q.ad, (KAR_[k] || KAR_.gunes)[0], 1.15, { d: 1.3 }); Snd.fx('wing', 1.6); Snd.fx('cast', 1.1); UI.dirty = 1; if (!G.S.krk) { G.S.krk = 1; UI.toast(_t('3b9eive', 'Kanat çarkın doldu ve gücünü saldı: {0}', q.ad), 'good'); }
   },
   halka(P, r, k) { const c = KAR_[k] || KAR_.gunes, m = new THREE.Mesh(Kalev.pl(), Kalev.cark(c)); m.position.set(P.x, P.y + .16, P.z); m.rotation.x = -PI / 2; m.material.uniforms.y.value = 4; m.material.uniforms.d.value = 1; Fx.add(m, .95, (p, e) => { const u = e.m.material.uniforms; e.m.scale.setScalar(r * (.25 + .75 * easeOut(Math.min(1, p * 1.5)))); u.t.value = p * 9; u.o.value = 1.1 * (1 - p) * Math.min(1, p * 9); u.p.value = 1 - p; }, 1); m.renderOrder = 5; },
   /** kendi kahramanında ve öbür oyuncularda aynı görüntü */
