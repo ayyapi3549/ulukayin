@@ -113,7 +113,6 @@ Object.assign(RHA, { ada: 2, birles: 3, etkin: 3 });
   /* av: bereketli bölge ve altın saat */
   let kt = null; const ax = G.addXp, go = G.gold; G.addXp = function (n) { return ax.call(this, kt ? n * kt[0] : n); }; G.gold = function (n, ...a) { return go.call(this, kt ? n * kt[1] : n, ...a); };
   for (const f of ['killed', 'stoneDown']) { const o = G[f]; G[f] = function (...a) { kt = Takvim.kat(); try { return o.apply(this, a); } finally { kt = null; } }; }
-  const av = G.avYeri; G.avYeri = function () { if (Takvim.acik('bereket') && !this.S.bq) { const l = this.S.lvl; for (const k of MOBS_BY[Takvim.ber()].slice().reverse()) if (l >= GOKB || MOB[k].lv <= l + 1) { const g = this.mobSpot(k); if (g) return g; } } return av.call(this); };
   const st = G.step; G.step = function (dt) { const r = st.call(this, dt); if (this.started) Takvim.adim(dt); return r; };
   const bs = G.start; G.start = function (S) { this.S = S; if (S.sv) Takvim.d; const r = bs.call(this, S); Takvim.d; return r; };
 }

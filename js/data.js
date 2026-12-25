@@ -165,17 +165,19 @@ const xpNeed = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .07 + Ma
 /* ---------- görünen seviye: 1-1000 ---------- */
 /* Güç, canavar ve eşya hesabı 1-100 arası "iç seviye" ile yürür (S.lvl, it.lv, m.lv). Oyuncu ise 1-1000 arası seviyeyi görür (S.sv).
    Aradaki eğri: her görünen seviye gücü biraz artırır, ortalama onu bir iç seviye eder.
-   Tempo saatle tanımlı: günde bir buçuk saat oynayan ilk gün 40, ilk ay 200, üçüncü ay 310 dolayına gelir; 1000 iki yılı aşar (3.1). */
+   Tempo saatle tanımlı (3.6.2): 30. seviyeye bir saatte gelinir, 30-50 arası her seviye 3-4 dakika sürer, 100 altı buçuk, 200 otuz iki saat; 1000 iki yıla yakındır. */
 const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 3300, SVK = 2.826, XPDK = 50;
 const icL = sv => 1 + (LVEN - 1) * Math.pow((clamp(sv, 1, SVEN) - 1) / (SVEN - 1), 1 / SVU), icS = sv => Math.floor(icL(sv) + 1e-6);
 /** iç seviyenin görünen karşılığı: o iç seviyeye ilk erişilen basamak */
 const sev = l => l <= 1 ? 1 : Math.min(SVEN, Math.ceil(1 + (SVEN - 1) * Math.pow((l - 1) / (LVEN - 1), SVU) - 1e-6));
 /** bir basamağın avla geçen süresi (dakika) ve deneyim karşılığı */
-const svDk = sv => .2 + .3 * Math.min(1, sv / 40) + 60 * SVT * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK));
+const svDk0 = sv => .2 + .3 * Math.min(1, sv / 40) + 60 * SVT * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK)); /* 3.1-3.6.1 arasındaki eğri */
+/** orta seviyelerin kolaylığı: 22'de başlar, 45-160 arası yarı süre, 900'e doğru biter */
+const yumB = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, svKol = sv => 1 - .5 * yumB(22, 45, sv) * (1 - yumB(160, 900, sv)), svDk = sv => svDk0(sv) * svKol(sv);
 /** bir iç seviyenin toplam süresi, dakika */
-const icDk = l => 60 * SVT * (Math.pow((l + 1) / LVEN, SVK) - Math.pow(l / LVEN, SVK));
+const icDk = l => 60 * SVT * (Math.pow((l + 1) / LVEN, SVK) - Math.pow(l / LVEN, SVK)) * svKol(sev(l));
 /** m dakikalık avın deneyimi: ödüller bununla ölçülür */
-const dkXp = (l, m) => mobXp(l) * XPDK * m, svEskiN = sv => Math.round((.1 + .14 * Math.min(1, sv / 40) + 60 * 2050 * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK))) * XPDK * mobXp(icL(sv))), svNeed = sv => Math.round(svDk(Math.min(sv, SVEN - 1)) * XPDK * mobXp(icL(sv)));
+const dkXp = (l, m) => mobXp(l) * XPDK * m, svEskiN = sv => Math.round((.1 + .14 * Math.min(1, sv / 40) + 60 * 2050 * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK))) * XPDK * mobXp(icL(sv))), svNeed = sv => Math.round(svDk(Math.min(sv, SVEN - 1)) * XPDK * mobXp(icL(sv))), svNeed0 = sv => Math.round(svDk0(Math.min(sv, SVEN - 1)) * XPDK * mobXp(icL(sv)));
 /** 45. iç seviyeden sonra bütün dünya oyuncuyla birlikte yükselir: her bölgenin canavarı ona denk olur */
 const GOKB = 46, gokLv = (lv, h = 0) => { const l = G.S?.lvl || 1; return l < GOKB ? lv : Math.max(lv, l - 3 + Math.floor(h * 4)); };
 const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .22), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .85), mobXp = lv => (9 + 5.6 * lv + .42 * lv * lv) * (1 + clamp((lv - 4) / 14, 0, 1) * .95);

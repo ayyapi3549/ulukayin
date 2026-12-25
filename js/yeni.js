@@ -1,8 +1,12 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.6.1';
+const SURUM = '3.6.2';
 const YENI = [
+  ['3.6.2 ile gelenler', [
+    ['gelis', _t('n9sqrer', '35. seviyeden sonrası hızlandı'), _t('9zaa8x0', '35 ile 160 arasındaki seviyeler yaklaşık iki kat çabuk geçer. Kazandığın deneyim ve çubuğunun doluluğu olduğu gibi kaldı.'), 'gucac', 'canta'],
+    ['paw', _t('kct2rcv', 'Oto av yerini kendi seçer'), _t('f5a67sf', 'Seviyen yükselince sana uygun sürüye geçer, eskisi gibi zayıf sürünün başında kalmaz. Zorlanıp düşersen bir süre daha kolay ava döner.'), 'gucac', 'harita']
+  ]],
   ['3.6.1 ile gelenler', [
     ['paw', _t('qihpbj9', 'Yaban domuzu baştan yapıldı'), _t('yb1h4o2', 'Başı, burnu, dişleri ve sırtı gerçek yaban domuzu gibi. Bütün vücudu kıllı, gözleri canlı; yürürken burnu bükülmez.'), 'gucac', 'yildiz']
   ]],
