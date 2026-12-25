@@ -1,8 +1,11 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.2';
+const SURUM = '3.2.1';
 const YENI = [
+  ['3.2.1 ile gelenler', [
+    ['zindan', 'Zindan, kule ve yurt düzeldi', 'Harita büyüyünce zindana, Gök Kulesi’ne ve yurduna girenler birkaç saniyede şehre dönüyordu. Artık içeride kalırsın.', 'gucac', 'zindan']
+  ]],
   ['3.2 ile gelenler', [
     ['map', 'Dünya büyüdü', 'Diyarlar birbirinden uzaklaştı. Ateşten buza doğrudan yol yok, oraya Kökova üzerinden gidilir.', 'gucac', 'harita'],
     ['claw', 'Kolaydan zora yürü', 'Her diyarda yaratıklar gruplara ayrıldı. Girişte zayıflar, içerilerde güçlüler bekler, aralarını taş bekçili geçitler bağlar.', 'gucac', 'harita'],
