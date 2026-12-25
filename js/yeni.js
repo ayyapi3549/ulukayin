@@ -1,8 +1,25 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.0';
+const SURUM = '3.1';
 const YENI = [
+  ['3.1 ile gelenler', [
+    ['horse', 'Binekler yere yakın', 'Binekler yerde koşar, üstündeyken zıplama tuşuyla yerden bir buçuk metre süzülür. Yüksekte uçup yaratıkların üstünden geçmek yok.', 'gucac', 'yoldas'],
+    ['etkin', 'Gök Yeli', 'Ulu Kayın’ın dibinde bir yel döner. İçine gir, seni ağacın tepesindeki yuvaya çıkarır, istersen geri indirir.', 'gucac', 'harita'],
+    ['kilic', 'Her şey emek ister', 'Seviye, altın, eşya, düş tozu ve Gök Akçe daha yavaş birikir. Güçlü parçalar gerçekten az düşer.', 'gucac', 'canta'],
+    ['egg', 'Günde iki yumurta', 'Yumurtayı yalnız bosslar ve göktaşları düşürür, günde en çok iki tane. Sıradan görevler vermez. Yağmur da seyrekleşti.', 'tkac', 'yoldas:pet', 'yoldas'],
+    ['claw', 'Yaratıklar doğal dolaşır', 'Kimse yokken durur, bakınır, ağır ağır yürürler. Adlarının yanında seviyeleri yazar.', 'gucac', 'harita'],
+    ['boss', 'Bosslar sıraya girdi', 'Zindan bossları zayıftan güçlüye gider. Kızıl Ada’da kiminin canı yüksek, kiminin vuruşu ağır; hangisi olduğu sayfada yazar.', 'gucac', 'ada'],
+    ['goz', 'Joystick yerinde durur', 'Yürüme topuzu artık kaymaz. Ekranın geri kalanı kamerayı çevirir.', 'gucac', 'ayar'],
+    ['man', 'Derli toplu menü', 'Bir sayfanın kardeşleri altta yan yana durur, geri dönmeden birinden ötekine geçersin. Her bölüm kendi başlığı altında.', 'gucac', 'ev'],
+    ['yuksel', 'Yükseliş', 'Beş basamaklı sınıf atlama. Görevlerini bitirdikçe kahramanının adı değişir, gücü kalıcı artar.', 'gucac', 'yuksel'],
+    ['iz', 'Yoldaş Seferi', 'Yanında gezmeyen yoldaşlarını sefere çıkar. Altın, gök arpası, kut tüyü ve yıldız tozuyla dönerler.', 'tkac', 'yoldas:sefer', 'yoldas'],
+    ['yurek', 'Boss Yüreği', 'Yendiğin her boss öz bırakır. Özlerle büyüyen tılsımın altı biçimi, altmış basamağı var.', 'gucac', 'yurek'],
+    ['yildizt', 'On İki Hayvan', 'Yıldız tozuyla on iki hayvanı uyandır. Her biri başka bir gücünü kalıcı artırır.', 'gucac', 'yildiz'],
+    ['muhur', 'Yedi Mühür', 'Haftanın her günü bir mühür. Yedisini de kırınca yalnız senin girdiğin meydanda mühürlü boss uyanır.', 'gucac', 'muhur'],
+    ['posta', 'Posta', 'Mektuplar ve armağanlar tek yerde. “Tümünü al” seferleri, günlük sandıkları ve seviye armağanlarını da toplar.', 'gucac', 'posta'],
+    ['kanat', 'Kanadını gizle', 'Kanat sayfasındaki anahtarla kanadını görünmez yaparsın, gücü sende kalır.', 'tkac', 'dolap:kanat', 'dolap']
+  ]],
   ['3.0 ile gelenler', [
     ['goz', 'Baştan sona denendi', 'Bütün sayfalar, dört sınıf, bosslar, görevler, zindanlar ve birlikte oynama tek tek denendi, bulunan hatalar düzeltildi.', 'gucac', 'bugun'],
     ['map', 'Kasaba daha akıcı', 'Kalabalık kasabada telefon neredeyse yarı yarıya daha az çizim yapar, daha az yorulur.', 'gucac', 'harita'],

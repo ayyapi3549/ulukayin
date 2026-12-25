@@ -1,16 +1,16 @@
 'use strict';
 /* ==================== BİNEK HAMLELERİ ==================== */
 /* Her bineğin kendine özgü bir hareketi vardır. Binek üstündeyken yuvarlanma tuşu bu hareketi yapar.
-   Hepsi uçar; ama yükseğe en çabuk Ak Sığın, uzağa Gökbörü, gökte ileri Tulpar gider. */
+   Hiçbiri yükseğe uçmaz; zıplama tuşuyla yerden bir buçuk metre süzülürler. */
 const BNH = [
-  { k: 'kanat', ad: 'Kanat Hamlesi', ic: 'bkan', cd: 7, c: '#8ff0e0', s: 'Yerdeyken göğe fırlar, uçarken iki saniye ok gibi ileri gider.' },
+  { k: 'kanat', ad: 'Kanat Hamlesi', ic: 'bkan', cd: 7, c: '#8ff0e0', s: 'Kanatlarını açar, yerden süzülüp iki saniye ok gibi ileri atılır.' },
   { k: 'sicra', ad: 'Ay Sıçrayışı', ic: 'bsic', cd: 5, c: '#a8c8ff', s: 'Olduğu yerden on beş metre yükselir, en sarp kayanın tepesine konar.' },
-  { k: 'atla', ad: 'Uzun Atlayış', ic: 'bata', cd: 6, c: '#6ad0ff', s: 'Otuz metre ileri atlar, indiği yerdeki yaratıkları savurur. Uçarken yere dalar.' },
+  { k: 'atla', ad: 'Uzun Atlayış', ic: 'bata', cd: 6, c: '#6ad0ff', s: 'Otuz metre ileri atlar, indiği yerdeki yaratıkları savurur.' },
   { k: 'kor', ad: 'Kor Koşusu', ic: 'bkor', cd: 11, c: '#ff8a2a', s: 'Dört saniye boyunca ardında ateş bırakarak koşar.' },
   { k: 'sicra', ad: 'Tan Sıçrayışı', ic: 'bsic', cd: 5, c: '#ffd46a', s: 'Olduğu yerden on beş metre yükselir, bastığı yere tan ışığı düşer.' },
-  { k: 'kanat', ad: 'Bulut Hamlesi', ic: 'bkan', cd: 7, c: '#5ab0ff', s: 'Yerdeyken göğe fırlar, uçarken iki saniye bulutların arasından ok gibi geçer.' },
-  { k: 'atla', ad: 'Kar Atlayışı', ic: 'bata', cd: 6, c: '#bfe8ff', s: 'Otuz metre ileri atlar, indiği yerdeki yaratıkları savurur. Uçarken yere dalar.' },
-  { k: 'kanat', ad: 'Güneş Hamlesi', ic: 'bkan', cd: 7, c: '#ffc04a', s: 'Yerdeyken göğe fırlar, uçarken iki saniye güneş gibi parlayıp ileri gider.' },
+  { k: 'kanat', ad: 'Bulut Hamlesi', ic: 'bkan', cd: 7, c: '#5ab0ff', s: 'Yerden süzülüp iki saniye rüzgâr gibi ileri atılır.' },
+  { k: 'atla', ad: 'Kar Atlayışı', ic: 'bata', cd: 6, c: '#bfe8ff', s: 'Otuz metre ileri atlar, indiği yerdeki yaratıkları savurur.' },
+  { k: 'kanat', ad: 'Güneş Hamlesi', ic: 'bkan', cd: 7, c: '#ffc04a', s: 'Yerden süzülüp iki saniye güneş gibi parlayarak ileri atılır.' },
   { k: 'atla', ad: 'Yer Sarsan', ic: 'bata', cd: 6, c: '#ff8a5a', s: 'Otuz metre ileri atlar, indiği yer sarsılır ve yaratıklar savrulur.' },
   { k: 'dort', ad: 'Dörtnal', ic: 'bdort', cd: 10, c: '#ffd9a0', s: 'Beş saniye boyunca rüzgârla yarışır.' }
 ];
@@ -21,10 +21,10 @@ const Bnk = {
   get h() { return BNH[this.i()]; },
   carp() { return this.hzT > 0 ? this.hz : 1; },
   hamle() {
-    const p = G.pl, H = this.h, P = p.pos; if (!p.alive || !p.ride || this.cd > 0 || Yilki.mesgul || this.sz) return false; this.cd = H.cd; const d = Input.dir(), a = d ? Math.atan2(d.x, d.z) : p.fly && p.uh !== undefined ? p.uh : p.ry, sx = Math.sin(a), cz = Math.cos(a); p.ry = a; p.adim = null;
-    if (H.k === 'kanat') { if (!p.fly) { p.setRide(1, 1); p.vy = 17; } this.hz = 2.05; this.hzT = 1.9; p.uh = a; p.uw = 0; p.us = Math.max(p.us || 0, 40); this.iz(H.c, 1); Snd.fx('wing', 2.4); Snd.fx('swing', 1.2); }
-    else if (H.k === 'sicra') { this.bas(P, H.c, 5); if (p.fly) { p.vy = 21; p.va = 0; } else { this.sz = { k: 'sicra', x: P.x, y: P.y, z: P.z, t: 0, i: this.i() }; p.vy = 26.2; p.gr = 0; p.air = 1; } Snd.fx('wing', 1.4); Snd.fx('lvl', .3); }
-    else if (H.k === 'atla') { this.bas(P, H.c, 3.5); const t = 1.18; if (p.fly) { p.setRide(1, 0); p.vy = -12; } else p.vy = 13; this.sz = { k: 'atla', x: P.x, y: P.y, z: P.z, t: 0, i: this.i() }; p.gr = 0; p.air = 1; p.vel.set(sx * 14, 0, cz * 14); p.dash = { x: sx * 30 / t, z: cz * 30 / t, t }; Snd.fx('howl', .5); Snd.fx('swing', 1.4); }
+    const p = G.pl, H = this.h, P = p.pos; if (!p.alive || !p.ride || this.cd > 0 || Yilki.mesgul || this.sz) return false; this.cd = H.cd; const d = Input.dir(), a = d ? Math.atan2(d.x, d.z) : p.ry, sx = Math.sin(a), cz = Math.cos(a); p.ry = a; p.adim = null;
+    if (H.k === 'kanat') { if (!p.fly) p.setRide(1, 1); p.vy = 0; this.hz = 1.9; this.hzT = 1.9; p.vel.set(sx * 26, 0, cz * 26); this.iz(H.c, 1); Snd.fx('wing', 2.4); Snd.fx('swing', 1.2); }
+    else if (H.k === 'sicra') { this.bas(P, H.c, 5); if (p.fly) p.setRide(1, 0); this.sz = { k: 'sicra', x: P.x, y: P.y, z: P.z, t: 0, i: this.i() }; p.vy = 26.2; p.gr = 0; p.air = 1; Snd.fx('wing', 1.4); Snd.fx('lvl', .3); }
+    else if (H.k === 'atla') { this.bas(P, H.c, 3.5); const t = 1.18; if (p.fly) p.setRide(1, 0); p.vy = 13; this.sz = { k: 'atla', x: P.x, y: P.y, z: P.z, t: 0, i: this.i() }; p.gr = 0; p.air = 1; p.vel.set(sx * 14, 0, cz * 14); p.dash = { x: sx * 30 / t, z: cz * 30 / t, t }; Snd.fx('howl', .5); Snd.fx('swing', 1.4); }
     else { this.hz = H.k === 'kor' ? 1.7 : 1.5; this.hzT = H.k === 'kor' ? 4 : 5; this.iz(H.c, 0); Snd.fx('horse'); Snd.fx(H.k === 'kor' ? 'cast' : 'hoof', 1.2); this.bas(P, H.c, 2.6); }
     Net.ev('bh', this.i()); Titre.ver(14); return true;
   },

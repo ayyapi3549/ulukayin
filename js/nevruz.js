@@ -91,7 +91,7 @@ const Nvz = {
   cicekler() { if (this.ce) for (const m of this.ce) m?.removeFromParent(); const g = this.dg ||= this.demet(); this.cg = gunK(); this.ce = this.yerler().map((p, i) => { if (this.d.tp[i]) return null; const m = new THREE.Mesh(g, World.pm); m.position.set(p.x, groundH(p.x, p.z), p.z); m.castShadow = true; this.g.add(m); return m; }); },
 
   /* ---------- etkileşim ---------- */
-  yakin(P) { const p = G.pl; if (!this.g || p.ride || p.fly || Kapi.on || Etk.on) return null; const o = this.dv, B = [['ates', o ? 0 : 4.4, 'Ateşten atla', 2.4], ['ors', 3, o ? 'Vur' : 'Demiri döv', 2]]; for (const [k, r, ad, h] of B) { const [x, z] = NVM[k]; if (dist2(P.x, P.z, x, z) < r) return { k: 'nvz' + k + (o ? 1 : ''), giz: { nvz: k, ad, h, pos: V3(x, walkH(x, z), z) } }; } return null; },
+  yakin(P) { const p = G.pl; if (!this.g || p.ride || Kapi.on || Etk.on) return null; const o = this.dv, B = [['ates', o ? 0 : 4.4, 'Ateşten atla', 2.4], ['ors', 3, o ? 'Vur' : 'Demiri döv', 2]]; for (const [k, r, ad, h] of B) { const [x, z] = NVM[k]; if (dist2(P.x, P.z, x, z) < r) return { k: 'nvz' + k + (o ? 1 : ''), giz: { nvz: k, ad, h, pos: V3(x, walkH(x, z), z) } }; } return null; },
   dokun(n) {
     const p = G.pl, P = p.pos; if (this.at) return; UI.auto(0); G.way = null;
     if (n.nvz === 'ates') { const [x, z] = NVM.ates, a = Math.atan2(x - P.x, z - P.z), d = Math.max(3.2, dist2(P.x, P.z, x, z)); let b = a; for (const k of [0, .35, -.35, .7, -.7]) if (COL.free(x + Math.sin(a + k) * 3.3, z + Math.cos(a + k) * 3.3, .5)) { b = a + k; break; } this.at = { t: 0, x0: P.x, z0: P.z, y0: P.y, x1: x + Math.sin(b) * 3.3, z1: z + Math.cos(b) * 3.3, u: .55 + d * .1 }; p.ry = a; p.jump(); return; }

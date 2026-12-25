@@ -68,12 +68,7 @@ const DAG = {
     const q = dist2(p.x, p.z, x0, z0); if (q > ad) { p.x = lerp(x0, p.x, ad / q); p.z = lerp(z0, p.z, ad / q); } return true;
   },
   bos(x, z, pay = 2) { return this.b(x, z) < -pay; },
-  /** uçuşa kapalı mı: iki fırtınalı bölge */
-  ruzgar(x, z) { const r = Math.hypot(x, z); if (r < W.city + 20 || r > W.R + 22) return 0; const w = biomeW(x, z, _dgw); return sstep(.35, .72, w[4] + w[5]) * (1 - sstep(W.R - 6, W.R + 20, r)); },
   serbest: () => Etk.on?.k === 'yaris' || ADA.on || ZIN.on || KULE.on || OTG.on,
-  yasak(x, z) { return this.on && !this.serbest() && this.ruzgar(x, z) > .5; },
-  /** neden uçulamadığını arada bir söyler */
-  uyar(P) { const t = performance.now(); if (t - (this.ut || -1e9) < 25000) return; this.ut = t; const w = biomeW(P.x, P.z, _dgw); UI.toast(w[5] > w[4] ? 'Kızgın hava bineği yere indiriyor. Burada geçitlerden geçilir' : 'Fırtına bineği yere indiriyor. Burada geçitlerden geçilir'); },
   /** en yakın serbest nokta */
   yakin(x, z, pay = 2) { const p = { x, z }, R = Math.hypot(x, z), yol = R > 112 && R < W.R - 12; if (!yol || !this.on) return p; this.it(p, pay); if (this.bos(p.x, p.z, pay * .6) && (this.bos(p.x, p.z, 12) || Yol.acik(p.x, p.z))) return p; /* cepte kalmasın: şehre yolu olan en yakın yer */
     for (let r = 4; r < 80; r += 4) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (this.bos(X, Z, pay) && Yol.acik(X, Z)) return { x: X, z: Z }; } return p; },
@@ -105,9 +100,6 @@ const _dgw = new Float32Array(6);
 /* çizgiler düz durmasın diye konum hafifçe eğrilir */
 const dgX = (x, z) => Noise.n2(x * .021 + 3, z * .021) * 8 + Noise.n2(x * .066, z * .066 + 5) * 2.6, dgZ = (x, z) => Noise.n2(x * .021, z * .021 + 31) * 8 + Noise.n2(x * .066 + 17, z * .066) * 2.6;
 
-/* fırtınalı bölgede binek havalanmaz, yerden koşar */
-{ const sr = Hero.prototype.setRide; Hero.prototype.setRide = function (r, f) { if (f && DAG.on && this.pos && DAG.yasak(this.pos.x, this.pos.z)) { f = 0; if (this === G.pl) DAG.uyar(this.pos); } return sr.call(this, r, f); }; }
-
 /* ==================== YOL BULMA ==================== */
 /* Oto yürüyüş dağın çevresinden dolaşır: 6 metrelik gözlerde en kısa yol, sonra düz görüşle sadeleştirme. */
 const Yol = {
@@ -119,12 +111,12 @@ const Yol = {
   },
   X(i) { return (i + .5) * this.c - this.n * this.c / 2; }, J(x) { return clamp(Math.floor((x + this.n * this.c / 2) / this.c), 1, this.n - 2); }, I(x, z) { return this.J(z) * this.n + this.J(x); },
   /** büyük kaya ve gövde olan gözler pahalı: yol çevresinden dolanır */
-  engel() { this.kur(); if (this.eg) return; this.eg = 1; const { K, n } = this; for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) if (K[j * n + i]) { const x = this.X(i), z = this.X(j); if (x * x + z * z > 4900 && !COL.free(x, z, 2.2)) K[j * n + i] = 7; } },
+  engel() { this.kur(); if (this.eg) return; this.eg = 1; const { K, n } = this; for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) if (K[j * n + i]) { const x = this.X(i), z = this.X(j); const q = x * x + z * z; if (q > 4900 ? !COL.free(x, z, 2.2) : !COL.free(x, z, 1.6) || rootH(x, z) > groundH(x, z) + 1) K[j * n + i] = 7; } },
   acik(x, z) { this.kur(); return !!this.K[this.I(x, z)]; },
   /** en yakın açık göz */
   yer(x, z) { this.kur(); const n = this.n, i = this.J(x), j = this.J(z); if (this.K[j * n + i]) return j * n + i; for (let r = 1; r < 14; r++) { let en = 1e9, k = -1; for (let a = -r; a <= r; a++) for (const [I, J] of [[i + a, j - r], [i + a, j + r], [i - r, j + a], [i + r, j + a]]) if (I > 0 && J > 0 && I < n && J < n && this.K[J * n + I]) { const d = dist2(this.X(I), this.X(J), x, z); if (d < en) { en = d; k = J * n + I; } } if (k >= 0) return k; } return -1; },
   /** iki nokta arası düz gidilir mi */
-  duz(x0, z0, x1, z1) { this.kur(); const d = dist2(x0, z0, x1, z1), m = Math.ceil(d / 2.5); for (let i = 1; i < m; i++) { const f = i / m, x = lerp(x0, x1, f), z = lerp(z0, z1, f), r = Math.hypot(x, z); if (r > 110 && r < W.R - 5 && DAG.b(x, z) > -1.5 || r > 70 && d - f * d > 4 && f * d > 2 && !COL.free(x, z, .45)) return false; } return true; },
+  duz(x0, z0, x1, z1) { this.kur(); const d = dist2(x0, z0, x1, z1), m = Math.ceil(d / 2.5); for (let i = 1; i < m; i++) { const f = i / m, x = lerp(x0, x1, f), z = lerp(z0, z1, f), r = Math.hypot(x, z); if (r > 110 && r < W.R - 5 && DAG.b(x, z) > -1.5 || r < 21 || r > 24 && d - f * d > 4 && f * d > 2 && (!COL.free(x, z, .45) || r < 74 && rootH(x, z) > groundH(x, z) + 1)) return false; } return true; },
   ara(x0, z0, x1, z1) {
     this.engel(); const n = this.n, a = this.yer(x0, z0), b = this.yer(x1, z1); if (a < 0 || b < 0) return null; const { K, g, o, d } = this, D = ++this.dn, H = [], F = [], bi = b % n, bj = b / n | 0; const koy = (k, f) => { let i = H.length; H.push(k); F.push(f); while (i) { const p = i - 1 >> 1; if (F[p] <= f) break; H[i] = H[p]; F[i] = F[p]; i = p; } H[i] = k; F[i] = f; }, al = () => { const r = H[0], k = H.pop(), f = F.pop(), m = H.length; if (m) { let i = 0; for (; ;) { let c = i * 2 + 1; if (c >= m) break; if (c + 1 < m && F[c + 1] < F[c]) c++; if (F[c] >= f) break; H[i] = H[c]; F[i] = F[c]; i = c; } H[i] = k; F[i] = f; } return r; };
     const uz = k => Math.hypot(k % n - bi, (k / n | 0) - bj), kap = new Uint8Array(n * n); g[a] = 0; d[a] = D; o[a] = -1; koy(a, uz(a)); let bul = 0; while (H.length) { const k = al(); if (kap[k]) continue; kap[k] = 1; if (k === b) { bul = 1; break; } for (const [q, m] of [[1, 1], [-1, 1], [n, 1], [-n, 1], [n + 1, 1.414], [n - 1, 1.414], [1 - n, 1.414], [-n - 1, 1.414]]) { const y = k + q; if (!K[y] || kap[y] || m > 1 && !(K[k + (q > 0 ? n : -n)] && K[y - (q > 0 ? n : -n)])) continue; const G_ = g[k] + m * K[y]; if (d[y] !== D || G_ < g[y]) { d[y] = D; g[y] = G_; o[y] = k; koy(y, G_ + uz(y)); } } }

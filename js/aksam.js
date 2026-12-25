@@ -27,7 +27,7 @@ const Aks = {
     oran = clamp(oran, 0, 1); const d = this.d, S = G.S; if (!this.hak()) { Etk.odul(k, Math.round((3 + 6 * oran) * ek), 2 + 3 * oran, .5 + oran, 0); return 0; }
     d.g = gunK(); d.n++; d.top++; Etk.odul(k, Math.round((18 + 27 * oran) * ek), 10 + 14 * oran, 2 + 4 * oran, 1 + Math.round(2 * oran)); this.sandik(oran); this.hafta(); UI.dirty = 1; G.save(1); return 1;
   },
-  sandik(oran) { const S = G.S; setTimeout(() => { G.drop(oran > .75 ? [0, 24, 58, 16.5, 1.5] : [0, 48, 44, 7.5, .5], S.lvl, G.pl.pos); if (oran > .75) Dukkan.ver('mus', 1, 1); G.save(1); }, 1500); },
+  sandik(oran) { const S = G.S; setTimeout(() => { G.drop(oran > .75 ? [0, 40, 51, 8.5, .5] : [0, 62, 34, 3.8, .2], S.lvl, G.pl.pos); if (oran > .75) Dukkan.ver('mus', 1, 1); G.save(1); }, 1500); },
   hafta() { const d = this.d; for (const [i, [n, L]] of AKHF.entries()) if (d.n >= n && d.al <= i) { d.al = i + 1; setTimeout(() => { UI.banner('Bu hafta ' + n + ' buluşma', 'Hafta armağanın geldi'); Arma.ver(L, 'Akşam buluşmaları'); G.save(1); }, 3600); } },
   /** haber: on dakika kala, başlayınca Etk kendisi duyurur */
   adim(dt) {
@@ -66,7 +66,7 @@ const BSOR = [
   ['Aynı eşyadan üç tane birleşince bir üst nadirliğe çıkar.', 1, 'Güç bölümündeki Birleştir sayfasında yapılır.'], ['Demircide dövme tutmazsa eşya kırılır.', 0, 'Kırılmaz. Çubuk dolar, dolunca kesin tutar.'], ['Gök Kulesi kırk beş kattır.', 1, 'Dokuz gök, her birinde beş kat.'], ['Kızıl Ada’da sekiz boss vardır.', 1, 'Alabaş’tan Karaş Han’a kadar.'],
   ['En yüksek seviye 100’dür.', 0, 'Seviye 1000’e kadar çıkar.'], ['Boss halka çizince dibine girmek seni korur.', 1, 'Halkanın ortası boştur.'], ['Yaycı, kılıçla dövüşür.', 0, 'Yaycı uzaktan ok atar. Kılıç Alp’indir.'], ['Kam, asa kullanır.', 1, 'Yıldırımı da asasıyla çağırır.'],
   ['Saat bossu günde yalnız bir kez uyanır.', 0, 'Her saat başı uyanır. Değerli ödülü günde üç kezdir.'], ['Ata Sınavı elli beş basamaktır.', 1, 'Her basamakta bir öncekinden güçlü boss bekler.'], ['Şahmeran, saat bosslarından biridir.', 1, 'Ötekiler Tepegöz ve Erlik.'], ['Göllerde balık tutulur.', 1, 'Kıyıya yaklaşınca olta düğmesi çıkar.'],
-  ['Zindana tek başına inilebilir.', 1, 'İstersen dostlarınla, istersen gezginle.'], ['Oba ateşinin hedefi her hafta yenilenir.', 1, 'Pazartesi günü baştan başlar.'], ['Uçarken de kılıç sallayabilirsin.', 0, 'Dövüşmek için inmen gerekir.'], ['Yumurtadan yoldaş çıkar.', 1, 'Yanındaki yavru sana güç verir.']
+  ['Zindana tek başına inilebilir.', 1, 'İstersen dostlarınla, istersen gezginle.'], ['Oba ateşinin hedefi her hafta yenilenir.', 1, 'Pazartesi günü baştan başlar.'], ['Binek üstünde de kılıç sallayabilirsin.', 0, 'Dövüşmek için inmen gerekir.'], ['Yumurtadan yoldaş çıkar.', 1, 'Yanındaki yavru sana güç verir.']
 ];
 /** tohumdan on soru: beşi mutlaka yanlış cümle olmaz ama en az üçü yanlıştır */
 function bsec(t) { const r = mulberry(t >>> 0), K = L => L.map(q => [r(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]), n = 3 + Math.floor(r() * 3); return K([...K(BSOR.filter(q => !q[1])).slice(0, n), ...K(BSOR.filter(q => q[1])).slice(0, AKN - n)]); }

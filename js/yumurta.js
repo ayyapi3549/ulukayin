@@ -3,9 +3,13 @@
 /* Bütün yumurtaların nadirliği buradan çıkar ve oranlar sayfada aynen yazar. Otuz yumurta içinde en az bir
    efsanevi ya da göksel kesindir. Onlu kırmada yavrular hemen kayda geçer, tören yalnız gösteridir:
    oyun ortada kapansa da kimse kaybolmaz. */
-const YUMO = { y: [27, 38, 25, 8.8, 1.2], d: [0, 46, 39, 12.5, 2.5] }, YUMK = 30, YUMD = 3;
+const YUMO = { y: [32, 40, 21, 6.2, .8], d: [0, 54, 36, 8.8, 1.2] }, YUMK = 30, YUMD = 12, OZTZ = 15;
+/** kervancının altın fiyatları */
+const KRVF = { kutu: l => 400 + l * 190, toz: l => 2200 + l * 330 };
 /** yumurtanın resmi (oyundaki modelden çekildi) ve özlere göre renk dönüşü */
 const YUMH = { ates: 185, su: 25, yel: -20, toprak: 260, isik: 220, golge: 85, buz: 8, simsek: 45 };
+/* günde en çok kaç yumurta bulunur: yalnız bosslar ve göktaşları düşürür, sıradan görevler vermez */
+const YUMG = [2, 2];
 const Yum = {
   cap: () => Gm.mod ? 150 : 30,
   /** t: 'y' yumurta, 'd' Umay'ın düşü; n: sonuncu efsaneviden beri kırılan */
@@ -24,6 +28,9 @@ const Yum = {
   },
   zayif() { return G.S.pets.filter(p => p.ra < 2 && !this.bagli(p)); },
   adet: () => Math.min(10, G.S.yum | 0),
+  /** bugün bulunan yumurtalar. İlk beşi kolay, sonrakiler üçte bir olasılıkla çıkar; onuncudan sonra o gün yumurta düşmez */
+  get gd() { const S = G.S, g = gunK(); if (!S.ybg || S.ybg.g !== g) S.ybg = { g, n: 0 }; return S.ybg; },
+  bul(p) { const d = this.gd; if (d.n >= YUMG[1] || rnd() >= (d.n < YUMG[0] ? p : p / 3)) return false; d.n++; return true; },
   /** L: yavrular. Hepsi kayda geçer, göğe salınanlar döner */
   al(L) { const S = G.S, sv = G.save; let R = []; this.son = []; this.tp = 1; G.save = () => { }; try { for (const p of L) { this.say(p.ra); p.yn = 1; G.addPet(p); } R = this.son || []; } finally { G.save = sv; this.tp = 0; } this.son = null; G.recalc(); UI.dirty = 1; G.save(1); return R; },
   kir(n) { const S = G.S; n = Math.min(n, S.yum | 0); if (n < 1) return; const L = []; let k = S.yk | 0; for (let i = 0; i < n; i++) { const r = this.ra('y', k); k = r > 2 ? 0 : k + 1; L.push(this.yavru(r)); } S.yum -= n; this.toren(L, this.al(L), 'y'); },
@@ -40,7 +47,7 @@ const Yum = {
     (async () => {
       await wait(500); for (const i of sira) { if (this.no !== no) return; while (!hazir(i) && sab > 0) { await wait(50); sab -= 50; } K[i].classList.add('cat'); await wait(hiz ? 20 : L[i].ra > 2 ? 620 : 170); if (this.no !== no) return; ac(i); await wait(hiz ? 30 : L[i].ra > 2 ? 520 : 130); }
       await wait(hiz ? 200 : 500); if (this.no !== no) return; bit = 1; const n = t === 'y' ? this.adet() : S.dust >= 10 * YUMD ? 10 : 0, y = S.pets[S.pet], iyi = !R.includes(en) && en !== y && (!y || this.olc(en) > this.olc(y)), z = this.zayif().length;
-      $('.yna', T).innerHTML = `<p>En iyisi <b style="color:${RAR[en.ra].c}">${esc(en.ad)}</b>, ${RAR[en.ra].ad.toLocaleLowerCase('tr')}.${R.length ? ` Yerin doldu: en zayıf ${R.length} yoldaş göğe salındı, +${R.length} düş tozu.` : ''}</p><div class="row"><button class="btn gold" data-y="son">Tamam</button>${n ? `<button class="btn gold" data-y="yine">${t === 'y' ? `${n} tane daha kır` : '10 düş daha, 30 düş tozu'}</button>` : ''}${iyi ? `<button class="btn sec" data-y="en">${esc(en.ad)} yanıma gelsin</button>` : ''}${z ? `<button class="btn sec" data-y="sal">Sıradan ve nadirleri sal: +${z} düş tozu</button>` : ''}</div>`;
+      $('.yna', T).innerHTML = `<p>En iyisi <b style="color:${RAR[en.ra].c}">${esc(en.ad)}</b>, ${RAR[en.ra].ad.toLocaleLowerCase('tr')}.${R.length ? ` Yerin doldu: en zayıf ${R.length} yoldaş göğe salındı, +${R.length} düş tozu.` : ''}</p><div class="row"><button class="btn gold" data-y="son">Tamam</button>${n ? `<button class="btn gold" data-y="yine">${t === 'y' ? `${n} tane daha kır` : '10 düş daha, ${10 * YUMD} düş tozu'}</button>` : ''}${iyi ? `<button class="btn sec" data-y="en">${esc(en.ad)} yanıma gelsin</button>` : ''}${z ? `<button class="btn sec" data-y="sal">Sıradan ve nadirleri sal: +${z} düş tozu</button>` : ''}</div>`;
       for (const b of $$('[data-y]', T)) b.onclick = () => { const k = b.dataset.y; if (k === 'yine') { t === 'y' ? this.kir(10) : this.dus(this.metin, 10); return; } if (k === 'sal') { const n = this.sal(); K.forEach((q, i) => { if (!S.pets.includes(L[i]) && !$('em', q)) $('span', q).insertAdjacentHTML('beforeend', '<em>Göğe salındı</em>'); }); b.remove(); UI.toast(n + ' yoldaş göğe karıştı: +' + n + ' düş tozu', 'dust'); return; } if (k === 'en') { S.pet = S.pets.indexOf(en); G.recalc(); G.save(1); } this.kapat(S.pets.includes(en) ? en : null); }; $('[data-y]', T).focus({ preventScroll: true });
     })();
   },
@@ -50,7 +57,7 @@ const Yum = {
   /** Yoldaş sayfasının başındaki kutu */
   kutu() {
     const n = G.S.yum | 0; if (!n) return ''; const on = Math.min(10, n);
-    return `<div class="det yumk">${smR(n > 0 && G.S.yk >= YUMK - 5 ? 'y_efsanevi' : 'y_destansi')}<div><h4>${n} yumurtan var</h4>${this.oran('y')}<div class="row"><button class="btn gold" data-a="ycat">1 tane kır</button>${n > 1 ? `<button class="btn gold" data-a="ycat10">${n < 10 ? `Hepsini kır (${n})` : '10 tane kır'}</button>` : ''}</div></div></div>`;
+    return `<div class="det yumk">${smR(n > 0 && G.S.yk >= YUMK - 5 ? 'y_efsanevi' : 'y_destansi')}<div><h4>${n} yumurtan var</h4><p class="note">Bugün ${Math.min(YUMG[1], this.gd.n)} / ${YUMG[1]} yumurta buldun</p>${this.oran('y')}<div class="row"><button class="btn gold" data-a="ycat">1 tane kır</button>${n > 1 ? `<button class="btn gold" data-a="ycat10">${n < 10 ? `Hepsini kır (${n})` : '10 tane kır'}</button>` : ''}</div></div></div>`;
   }
 };
 Object.assign(ACT, {

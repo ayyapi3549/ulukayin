@@ -27,7 +27,7 @@ const Oba = {
   /** aynı obadan, şu an dünyada olanlar */
   cev() { const d = this.d; if (!d) return []; const z = this.iz(d.k); return [...G.others.values()].filter(o => o.p.ob?.[0] === z); },
   hazir() { const d = this.d; if (!d) return []; const t = this.top(), h = haftaK(); return OHED.map((o, i) => i).filter(i => t >= OHED[i][0] && !(d.al?.h === h && d.al[i])); },
-  al(i) { const d = this.d; if (!this.hazir().includes(i)) return; const h = haftaK(); if (d.al?.h !== h) d.al = { h }; d.al[i] = 1; const o = OHED[i][2]; G.gold(o.au * (60 + G.S.lvl * 30)); Etk.ver(o.tm); if (o.dz) { G.S.dust += o.dz; UI.toast('+' + o.dz + ' düş tozu', 'dust'); } if (o.it) G.drop([0, 0, 42, 49, 9], G.S.lvl + 1, G.pl.pos); Snd.fx('rare'); G.save(1); UI.dirty = 1; },
+  al(i) { const d = this.d; if (!this.hazir().includes(i)) return; const h = haftaK(); if (d.al?.h !== h) d.al = { h }; d.al[i] = 1; const o = OHED[i][2]; G.gold(o.au * (60 + G.S.lvl * 30)); Etk.ver(o.tm); if (o.dz) { G.S.dust += o.dz; UI.toast('+' + o.dz + ' düş tozu', 'dust'); } if (o.it) G.drop([0, 0, 62, 34, 4], G.S.lvl + 1, G.pl.pos); Snd.fx('rare'); G.save(1); UI.dirty = 1; },
   isik() { return this.hazir().length > 0; },
   katki() { return this.d ? { xp: Math.min(10, 2 + this.on_ * 2) } : null; },
   adim(dt) {

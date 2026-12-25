@@ -124,7 +124,7 @@ const QUESTS = [
   { ad: 'Bozkırın dişleri', t: 'kill', m: 'kurt', n: 4, npc: 'korkut', s: 'Kır Kurdu avla', say: 'Elin silaha alışmış. Yalnız yürünmez bu yolda. Umay’a git, yumurtaların arasında seni bekleyen bir can var.', xp: 70, au: 60, it: ['silah', 1] },
   { ad: 'Düşte görülen can', t: 'hatch', npc: 'umay', s: 'Umay’dan bir rüya yumurtası çatlat', say: 'Bu yumurta, gördüğün düşün şeklini alır. Anlat bana: nasıl bir can düşledin?', xp: 60, au: 0 },
   { ad: 'Gökten düşen', t: 'stone', n: 1, npc: 'korkut', s: 'Bir göktaşını parçala', say: 'Taşın içinden kişneme mi duydun? O bir Tulpar’dı. Al şu ak kılı, yak. Yanan kılın dumanına Tulpar gelir. Artık göğün senin.', xp: 160, au: 150, mount: 1 },
-  { ad: 'Göğe binmek', t: 'fly', npc: 'korkut', s: 'Bineğinle Ulukayın’ın tepesindeki yuvaya uç', say: 'Gördün mü dünyayı? Bir ağacın çevresinde küçücük bir halka. Onu kim taşıyor, hiç merak ettin mi? Yuvadan bir kanat düşmüş, al, sırtına tak. Artık atsız da süzülürsün.', xp: 200, au: 120, dust: 2, wing: 1 },
+  { ad: 'Göğe binmek', t: 'fly', npc: 'korkut', s: 'Gök Yeli’ne gir, Ulukayın’ın tepesindeki yuvaya çık', say: 'Gördün mü dünyayı? Bir ağacın çevresinde küçücük bir halka. Onu kim taşıyor, hiç merak ettin mi? Yuvadan bir kanat düşmüş, al, sırtına tak. Artık atsız da süzülürsün.', xp: 200, au: 120, dust: 2, wing: 1 },
   { ad: 'Demirin sesi', t: 'up', n: 3, npc: 'temir', s: 'Börteçin’de silahını +3 yap', say: 'Ergenekon’un dağını eriten körük bu. Yedide parlar, dokuzda göğü utandırır. Ama demir nazlıdır, bazen küser.', xp: 220, au: 250 },
   { ad: 'Boz Ata', t: 'elite', e: 'bozata', bi: 1, npc: 'korkut', s: 'Bozkırın ulu kurdu Boz Ata’yı yen', say: 'Boz Ata düşmanın değildi; taş onu delirtti. Ruhu şimdi rahat. Doğuda yapraklar kızarmış. Alaca Orman’a git.', xp: 420, au: 300, it: ['zirh', 2] },
   { ad: 'Fısıldayan yapraklar', t: 'kill', m: 'cin', n: 8, npc: 'ilan', s: 'Orman Cini avla', say: 'Cinler çalar, saklar, güler. Azaldılar, yol açıldı.', xp: 700, au: 380 },
@@ -135,12 +135,12 @@ const QUESTS = [
   { ad: 'Ayaz Beyi', t: 'elite', e: 'ayazbey', bi: 4, npc: 'korkut', s: 'Ak Ayaz’da Ayaz Beyi’ni yen', say: 'Geriye tek yön kaldı. Göğün çatlağının altı. Erlik’in Eşiği.', xp: 12000, au: 2200, it: ['silah', 3], dust: 4 },
   { ad: 'Eşik', t: 'kill', m: 'kormos', n: 14, npc: 'ilan', s: 'Körmös avla', say: 'Bekçiler düştü. Şimdi efendileri seni biliyor.', xp: 20000, au: 3000 },
   { ad: 'Onuncu gök', t: 'boss', b: 'erlik', npc: 'korkut', s: 'Erlik Han’ın çöküşüne katıl', say: 'Çatlak daralıyor. Onuncu gök hiç var olmadı, evlat. Erlik’in aradığı şey, dünyayı taşıyanın düşüydü. Kenardan aşağı bak.', xp: 42000, au: 6000, ulu: 1 },
-  { ad: 'Dünyayı taşıyan', t: 'edge', npc: 'korkut', s: 'Bozkırın güney ucundan ötesine uç', say: 'Demek gördün onu. Biz konuşurken bile yürüyor. Ne yöne gittiğini bilen yok. Belki de sen soracaksın.', xp: 60000, au: 9000 }
+  { ad: 'Dünyayı taşıyan', t: 'edge', npc: 'korkut', s: 'Bozkırın güney ucuna git, kenardan aşağı bak', say: 'Demek gördün onu. Biz konuşurken bile yürüyor. Ne yöne gittiğini bilen yok. Belki de sen soracaksın.', xp: 60000, au: 9000 }
 ];
 const DIALOG = { korkut: 'Bir soyluma, bir öğüt, bir av. Sor, kopuzum cevap versin.', umay: 'Her yumurta bir düştür. Düş tozun varsa yeni bir can çağırabiliriz.', temir: 'Demir tavında dövülür. Ne getirdin?', ilan: 'Taşa yazılan silinmez. Yeni bir av ister misin?', tacir: 'Kervan dokuz gökten geçti, ucuza veriyorum!', ayazata: 'Nardugan kutlu olsun! En uzun gece bitti, güneş artık büyüyecek.' };
 const BOTN = ['Tomris', 'Alparslan', 'Bengü', 'Kürşad', 'Aybike', 'Mete', 'Selcen', 'Baybars', 'Ülkü', 'Çağrı', 'Burla', 'Teoman', 'Gökçe', 'Ilgaz', 'Yağmur', 'Toygar'];
-const BOTSAY = ['Vadiye taş düştü, kim geliyor?', 'Dokuza bastım, elim titredi.', 'Bu gece aurora varsa Ak Ayaz’a uçun.', 'Korkut Ata bana bilmece sordu, hâlâ düşünüyorum.', 'Umay’dan üç kuyruklu bir şey çıktı!', 'Tepegöz gelmeden pot alın.', 'Balonların tepesine konulabiliyor mu sizce?', 'Güney ucunda bulutların altında bir şey kıpırdadı. Yemin ederim.', 'Satılık edik, az giyilmiş.', 'Boz Ata beni üç kere yedi.', 'Yuvadan gün doğumu izliyorum, gelin.', 'Karakoncolos adımı sordu, “Karaca” dedim, bıraktı.', 'Demirci bugün keyifsiz, +7 patladı.', 'Tulpar yelesi rüzgârda ses çıkarıyor, duydunuz mu?', 'Erlik’in kapısında ayak sesleri var.'];
-const TIPS = ['Tulpar’dayken dünyanın kenarından ötesine uçmayı dene.', 'Göktaşları her bölgeye iki dakikada bir düşer.', 'Dünya bossları herkes için aynı anda gelir.', 'Silahın +5, +7 ve +9’da parlar.', 'Bağlantıyı paylaştığın arkadaşların aynı dünyada belirir.', 'Oto düğmesi görevleri de kendi yürütür.', 'Dilek çaputuna yazdığını Göktürk harfleriyle herkes görür.', 'Umay’a düşünü anlat, yumurta o şekli alsın.'];
+const BOTSAY = ['Vadiye taş düştü, kim geliyor?', 'Dokuza bastım, elim titredi.', 'Bu gece aurora varsa Ak Ayaz’a gidin.', 'Korkut Ata bana bilmece sordu, hâlâ düşünüyorum.', 'Umay’dan üç kuyruklu bir şey çıktı!', 'Tepegöz gelmeden pot alın.', 'Balonların tepesine konulabiliyor mu sizce?', 'Güney ucunda bulutların altında bir şey kıpırdadı. Yemin ederim.', 'Satılık edik, az giyilmiş.', 'Boz Ata beni üç kere yedi.', 'Yuvadan gün doğumu izliyorum, gelin.', 'Karakoncolos adımı sordu, “Karaca” dedim, bıraktı.', 'Demirci bugün keyifsiz, +7 patladı.', 'Tulpar yelesi rüzgârda ses çıkarıyor, duydunuz mu?', 'Erlik’in kapısında ayak sesleri var.'];
+const TIPS = ['Kökova’daki Gök Yeli seni ağacın tepesindeki yuvaya çıkarır.', 'Bozkırın güney ucundan aşağı bakmayı dene.', 'Göktaşları her bölgeye iki dakikada bir düşer.', 'Dünya bossları herkes için aynı anda gelir.', 'Silahın +5, +7 ve +9’da parlar.', 'Bağlantıyı paylaştığın arkadaşların aynı dünyada belirir.', 'Oto düğmesi görevleri de kendi yürütür.', 'Dilek çaputuna yazdığını Göktürk harfleriyle herkes görür.', 'Umay’a düşünü anlat, yumurta o şekli alsın.'];
 
 /* denge */
 /* seviye eğrisi: ilk altı seviye çabuk geçer, sonra her basamak biraz daha emek ister */
@@ -150,17 +150,17 @@ const xpNeed = lv => Math.round(xpEski(lv) * (1 + Math.max(0, lv - 6) * .07 + Ma
 /* ---------- görünen seviye: 1-1000 ---------- */
 /* Güç, canavar ve eşya hesabı 1-100 arası "iç seviye" ile yürür (S.lvl, it.lv, m.lv). Oyuncu ise 1-1000 arası seviyeyi görür (S.sv).
    Aradaki eğri: her görünen seviye gücü biraz artırır, ortalama onu bir iç seviye eder.
-   Tempo saatle tanımlı: günde bir buçuk saat oynayan ilk gün 85, ilk ay 360, üçüncü ay 550 dolayına gelir; 1000 bir yılı aşar. */
-const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 2050, SVK = 2.826, XPDK = 50;
+   Tempo saatle tanımlı: günde bir buçuk saat oynayan ilk gün 40, ilk ay 200, üçüncü ay 310 dolayına gelir; 1000 iki yılı aşar (3.1). */
+const SVEN = 1000, LVEN = 100, SVU = 1.12, SVT = 3300, SVK = 2.826, XPDK = 50;
 const icL = sv => 1 + (LVEN - 1) * Math.pow((clamp(sv, 1, SVEN) - 1) / (SVEN - 1), 1 / SVU), icS = sv => Math.floor(icL(sv) + 1e-6);
 /** iç seviyenin görünen karşılığı: o iç seviyeye ilk erişilen basamak */
 const sev = l => l <= 1 ? 1 : Math.min(SVEN, Math.ceil(1 + (SVEN - 1) * Math.pow((l - 1) / (LVEN - 1), SVU) - 1e-6));
 /** bir basamağın avla geçen süresi (dakika) ve deneyim karşılığı */
-const svDk = sv => .1 + .14 * Math.min(1, sv / 40) + 60 * SVT * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK));
+const svDk = sv => .2 + .3 * Math.min(1, sv / 40) + 60 * SVT * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK));
 /** bir iç seviyenin toplam süresi, dakika */
 const icDk = l => 60 * SVT * (Math.pow((l + 1) / LVEN, SVK) - Math.pow(l / LVEN, SVK));
 /** m dakikalık avın deneyimi: ödüller bununla ölçülür */
-const dkXp = (l, m) => mobXp(l) * XPDK * m, svNeed = sv => Math.round(svDk(Math.min(sv, SVEN - 1)) * XPDK * mobXp(icL(sv)));
+const dkXp = (l, m) => mobXp(l) * XPDK * m, svEskiN = sv => Math.round((.1 + .14 * Math.min(1, sv / 40) + 60 * 2050 * (Math.pow(icL(sv + 1) / LVEN, SVK) - Math.pow(icL(sv) / LVEN, SVK))) * XPDK * mobXp(icL(sv))), svNeed = sv => Math.round(svDk(Math.min(sv, SVEN - 1)) * XPDK * mobXp(icL(sv)));
 /** 45. iç seviyeden sonra bütün dünya oyuncuyla birlikte yükselir: her bölgenin canavarı ona denk olur */
 const GOKB = 46, gokLv = (lv, h = 0) => { const l = G.S?.lvl || 1; return l < GOKB ? lv : Math.max(lv, l - 3 + Math.floor(h * 4)); };
 const hard = lv => clamp((lv - 4) / 22, 0, 1), mobHp = lv => (34 + 19 * lv + 1.35 * lv * lv) * (1 + hard(lv) * .22), mobAtk = lv => (5 + 2.5 * lv + .06 * lv * lv) * (1 + hard(lv) * .85), mobXp = lv => (9 + 5.6 * lv + .42 * lv * lv) * (1 + clamp((lv - 4) / 14, 0, 1) * .95);
@@ -171,9 +171,9 @@ const nakG = l => baseAtk(l) + (5 + l * 2.3) * 1.45 * 1.3, vurK = l => 3.2 + .08
 const BOSN = { saat: 360, hikaye: 100, ada: 200, tek: 130, zindan: 120 };
 /** ortak bossta payların toplamı: kalabalık arttıkça boss da dayanır (iki kişi 1,3, dört kişi 1,7, on kişi 2,5 kat hızlı) */
 const PAYU = 2.5, payTop = L => { let t = 0; for (const f of L) if (f > 0) t += Math.pow(f, PAYU); return Math.pow(t, 1 / PAYU); };
-const upRate = u => [1, 1, 1, .8, .68, .56, .45, .34, .23][u] ?? .2, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((36 + it.lv * 12.6) * (1 + it.up * .9) * (1 + it.ra * .5) * (1 + it.lv / 30) * Yar.ucuz());
+const upRate = u => [1, 1, .9, .68, .54, .42, .32, .22, .14][u] ?? .12, upCost = (it) => G.Q?.t === 'up' && it.s === 'silah' && it.up < 3 ? 0 : Math.round((36 + it.lv * 12.6) * (1 + it.up * .9) * (1 + it.ra * .5) * (1 + it.lv / 30) * Yar.ucuz());
 /* Örs çubuğu: tutmayan her vuruş bir göz doldurur, dolu çubukta sıradaki vuruş kesin tutar. CUB: o basamakta en çok kaç vuruş gerekir */
-const CUB = [1, 1, 1, 2, 3, 5, 6, 8, 11], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : Math.min(1, upRate(it.up) + Yar.ors()), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
+const CUB = [1, 1, 2, 3, 4, 7, 9, 13, 18], cubD = it => clamp(it.cb | 0, 0, (CUB[it.up] || 1) - 1), cubK = it => (CUB[it.up] || 0) - cubD(it), upSans = it => cubK(it) <= 1 ? 1 : Math.min(1, upRate(it.up) + Yar.ors()), cubH = it => { let n = cubK(it); for (let i = it.up + 1; i < 9; i++) n += CUB[i]; return n; };
 /* nadirliğin güce katkısı: kızıl eşya ancak üç gökselin birleşmesinden doğar */
 const RAG = [1, 1.28, 1.56, 1.84, 2.12, 2.8];
 const itemPow = it => (5 + it.lv * 2.3) * RAG[clamp(it.ra | 0, 0, 5)] * (1 + it.up * .13) * (it.kb || 1);

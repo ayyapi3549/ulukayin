@@ -5,7 +5,7 @@ const DTUR = [['kost', 'Kostüm'], ['kanat', 'Kanat'], ['aura', 'Aura'], ['iz', 
 /** destanda armağan gelen ilk kanat */
 const BKAN = ['#ffb23e', '#fff6e6', 0];
 /** etkinlik tamgasıyla fiyat */
-const TAMF = { kost: 260, aura: 90, iz: 60, binek: 320, pet: 180 };
+const TAMF = { kost: 900, aura: 300, iz: 200, binek: 1400, pet: 550 };
 const Dolap = {
   bos: { kost: ['Kendi zırhın', 'Üstündeki eşyalar nasılsa öyle görünürsün.'], kanat: ['Kanatsız', 'Sırtın boş kalır, süzülme yeteneğin sürer.'], aura: ['Aurasız', 'Ayağının altında halka dönmez.'], iz: ['Sade iz', 'Silahın sınıfının rengini bırakır.'] },
   /** şu an üstünde olan */

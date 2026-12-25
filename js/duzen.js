@@ -18,12 +18,12 @@ const AVST = 288e5, Avs = {
   acik: () => (G.S?.lvl || 1) >= 5,
   get d() { const S = G.S, n = Date.now(); let d = S.avs; if (!d || typeof d !== 'object' || !Number.isFinite(d.t)) d = S.avs = { t: n - AVST / 4, n: 0 }; if (d.t > n) d.t = n; return d; },
   get kt() { return Takvim.acik('sandik') ? 1.5 : 1; }, oran() { return G.S && this.acik() ? clamp((Date.now() - this.d.t) / AVST / this.kt, 0, 1) : 0; }, dolu() { return this.oran() >= 1; },
-  icinde(f = this.oran()) { f *= this.kt; const l = G.S.lvl, e = Kule.en, t = (v, o = 0) => Math.floor(v * f + o); return { xp: Math.round(dkXp(l, 25 + e * .2) * f), altin: Math.round((3 + l * 1.7) * 220 * (1 + e * .02) * f), tamga: t(4 + e / 5), iksir: t(4), toz: t(1 + e / 20), esya: t(2), tas: l >= YUVA[0] ? t(2) : 0 }; },
+  icinde(f = this.oran()) { f *= this.kt; const l = G.S.lvl, e = Kule.en, t = (v, o = 0) => Math.floor(v * f + o); return { xp: Math.round(dkXp(l, 25 + e * .2) * f), altin: Math.round((3 + l * 1.7) * 130 * (1 + e * .02) * f), tamga: t(4 + e / 5), iksir: t(4), toz: t(1 + e / 20), esya: t(2), tas: l >= YUVA[0] ? t(2) : 0 }; },
   yaz(o) { return [['up', Sg.kisa(o.xp) + ' deneyim', o.xp], ['coin', Sg.kisa(o.altin) + ' altın', o.altin], ['kilic', o.esya + ' eşya', o.esya], ['gelis', o.tas + ' taş', o.tas], ['boss', o.tamga + ' tamga', o.tamga], ['pot', o.iksir + ' iksir', o.iksir], ['dust', o.toz + ' düş tozu', o.toz]].filter(q => q[2] > 0); },
   /** hep: toplu alımda yarısı dolmadan dokunma */
   al(hep) {
     const f = this.oran(), S = G.S; if (f < (hep ? .5 : .1)) return 0; const o = this.icinde(f), d = this.d; d.t = Date.now(); d.n = (d.n | 0) + 1; S.au += o.altin; G.addXp(o.xp / Dukkan.carp('xp')); S.pot += o.iksir; S.dust += o.toz; if (o.tamga) Etk.ver(o.tamga); if (o.tas) Gelis.dus(o.tas);
-    for (let i = 0; i < o.esya; i++) G.give(G.item(pick(rnd, Object.keys(SLOT)), Math.max(1, S.lvl), G.roll([50, 40, 9, 1, 0])), G.pl.pos); UI.banner('Avcı Sandığı açıldı', this.yaz(o).slice(0, 4).map(q => q[1]).join(' · ')); Snd.fx('rare'); Fx.pillar(G.pl.pos, 2, 14, '#ffd46a', 1.4); UI.dirty = 1; G.save(1); return 1;
+    for (let i = 0; i < o.esya; i++) G.give(G.item(pick(rnd, Object.keys(SLOT)), Math.max(1, S.lvl), G.roll([60, 35.5, 4.3, .2, 0])), G.pl.pos); UI.banner('Avcı Sandığı açıldı', this.yaz(o).slice(0, 4).map(q => q[1]).join(' · ')); Snd.fx('rare'); Fx.pillar(G.pl.pos, 2, 14, '#ffd46a', 1.4); UI.dirty = 1; G.save(1); return 1;
   },
   sure() { const k = Math.max(1, Math.ceil(AVST * this.kt * (1 - this.oran()) / 6e4)), s = Math.floor(k / 60), d = k % 60; return s ? s + ' saat' + (d ? ' ' + d + ' dk' : '') : d + ' dakika'; },
   kart() {
@@ -42,7 +42,7 @@ const ELN = 10, El = {
   adim(dt) { const y = (Zindan.on ? 1 : 0) + (Arena.on ? 2 : 0) + (Kule.on ? 4 : 0); if (y !== this.y) { this.y = y; this.t = this.a = 0; } if (G.combat > 0) { this.t += dt; if (G.auto) this.a += dt; this.b = 0; } else if ((this.b += dt) > 8 && !Zindan.on) this.t = this.a = 0; },
   get d() { const S = G.S, k = gunK(); if (!S.elo || S.elo.g !== k) S.elo = { g: k, n: 0 }; return S.elo; },
   el() { return this.t > 3 && this.a < this.t * .3; },
-  odul() { if (!this.el()) return 0; const S = G.S, d = this.d, l = S.lvl; this.t = this.a = 0; S.stat.el = (S.stat.el | 0) + 1; if (d.n >= ELN) return 0; d.n++; const x = Math.round(dkXp(l, 1)), a = 40 + l * 20; S.au += a; G.addXp(x / Dukkan.carp('xp')); setTimeout(() => { UI.toast('Kendi elinle yendin: +' + Sg.kisa(x) + ' deneyim, +' + fmt(a) + ' altın, 2 tamga', 'good'); Etk.ver(2); }, 2300); return 1; }
+  odul() { if (!this.el()) return 0; const S = G.S, d = this.d, l = S.lvl; this.t = this.a = 0; S.stat.el = (S.stat.el | 0) + 1; if (d.n >= ELN) return 0; d.n++; const x = Math.round(dkXp(l, 1)), a = 25 + l * 12; S.au += a; G.addXp(x / Dukkan.carp('xp')); setTimeout(() => { UI.toast('Kendi elinle yendin: +' + Sg.kisa(x) + ' deneyim, +' + fmt(a) + ' altın, 2 tamga', 'good'); Etk.ver(2); }, 2300); return 1; }
 };
 {
   const bd = G.bossDown; G.bossDown = function (b) { const v = b.mineF > 0, r = bd.call(this, b); if (v) El.odul(); return r; };

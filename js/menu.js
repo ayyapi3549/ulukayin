@@ -65,6 +65,8 @@ const GERI = { umay: 'yoldas', tasi: 'ayar', tamek: 'ayar', guncel: 'ayar', gm: 
 const TASIN = { 'bugun:takvim': ['takvim', 'yol'], 'yoldas:binek': ['dolap', 'binek'] };
 /** sayfa içi sekmelerin simgeleri (bölümü olmayan sayfalar için) */
 const SIC = { yoldas: {} };
+/** ana düğmesi bekleyen işi zaten söyleyen sayfalar: şerit bir kez daha yazmaz */
+const SERSIZ = new Set(['posta', 'yuksel', 'yurek', 'yildiz', 'muhur']);
 const Menu = {
   n: {}, iz: [],
   /** sayfa ve sekmenin bölümü */
@@ -89,7 +91,7 @@ const Menu = {
     const T = TASIN[n + ':' + (t || '')]; if (T) [n, t] = T; const c = UI.cur, U_ = UI.U_; if (!c) this.iz = []; else if (!this.gz && c !== n && PAN[n]) { this.iz.push([c, U_?.tab]); if (this.iz.length > 8) this.iz.shift(); } this.gz = 0; return [n, t];
   },
   /** resim: bütün bölümlerin sahneleri tek dosyada, altı sütun altı sıra */
-  rs: r => `background-position:${(r % 6) * 20}% ${(Math.floor(r / 6) * 100 / 6).toFixed(3)}%`,
+  rs: r => `background-position:${(r % 6) * 20}% ${(Math.floor(r / 6) * 100 / 7).toFixed(3)}%`,
   /** başlık, ana bölümler ve sekmeler */
   ciz(n, U_) {
     const D = PAN[n], s = this.syf(n, U_?.tab), b = this.bul(n, U_?.tab), P = $('.pw'), kok = b.p === n; this.sb = s; P.style.cssText = `--a:${b.r[0]};--b:${b.r[1]};--v:${b.r[2]}`; P.dataset.b = b.k; Stage.zemin(b.r[0], b.r[1]);
@@ -143,7 +145,7 @@ const Menu = {
   bis(s) { const L = [], G_ = new Set(); for (const [p] of s.s) { if (G_.has(p)) continue; G_.add(p); this.isler(p).forEach((q, i) => { if (this.syf(p, q[1]) === s) L.push({ k: p, i, q }); }); } return L; },
   /** sayfanın üstündeki şerit: bu bölümün kırmızı sayısı neleri sayıyor */
   serit(n) {
-    const s = this.syf(n, UI.U_?.tab), L = n === 'ev' ? this.liste('kahraman').flatMap(s => this.bis(s).map(x => ({ ...x, s }))) : s ? this.bis(s).map(x => ({ ...x, s })) : []; if (!L.length) return '';
+    const s = this.syf(n, UI.U_?.tab), L = n === 'ev' ? this.liste('kahraman').flatMap(s => this.bis(s).map(x => ({ ...x, s }))) : s ? this.bis(s).map(x => ({ ...x, s })) : []; if (!L.length || SERSIZ.has(n) || n === 'yoldas' && UI.U_?.tab === 'sefer') return '';
     return `<div class="isl" role="group" aria-label="Kırmızı sayının gösterdiği işler"><p><em>${L.length}</em>${L.length > 1 ? 'iş seni bekliyor. Dokun, yerine git.' : 'iş seni bekliyor'}</p>${L.map(({ k, i, q, s }) => `<button data-a="isgit" data-v="${k}:${i}" class="${k === n ? 'bu' : ''}"><i>${ic(s.ic)}</i><span>${esc(q[0])}</span>${n === 'ev' ? `<small>${s.ad}</small>` : ''}</button>`).join('')}</div>`;
   },
   /** işin düğmesine kırmızı nokta, sekmesine sayı koyar */
@@ -198,7 +200,7 @@ PAN.ev = {
     const u = Dolap.ust('kanat'), x = u && susOf('kanat', u), g = Rehber.acik('gelis') ? Gelis.d.kanat : 0, kn = `<button class="kus ${u ? 'kn' : 'bos'}" style="--rc:${u ? (x ? x.c[0] : BKAN[0]) : '#8a93b8'}" data-a="dolaba" data-v="kanat" aria-label="Kanat">${u ? `<img alt="" src="${rsm('k_' + u)}">` : '<span>Kanat</span>'}${g ? `<small>+${g}</small>` : ''}</button>`;
     return `<div class="evs l ustk">${es('baslik')}${es('zirh')}${es('cizme')}</div><div class="evs r ustk">${es('silah')}${es('tilsim')}${kn}</div>`;
   },
-  alt() { const S = G.S, u = Unvan.takili(); return `<div class="alt"><small>${u ? `<span class="altu">${Unvan.yaz(u, 1)}</span> ` : ''}<span class="altu">${S.sv}. seviye ${CLS[S.cls].ad}</span></small></div>`; },
+  alt() { const S = G.S, u = Unvan.takili(); return `<div class="alt"><small>${u ? `<span class="altu">${Unvan.yaz(u, 1)}</span> ` : ''}<span class="altu">${S.sv}. seviye ${Yuksel.ad()}</span></small></div>`; },
   stage() { const r = heroStage(); r[1] = { h: 2.24, w: 1.5, c: Menu.bul('ev').r[2], yaw: .3, ly: .47 }; return r; }
 };
 

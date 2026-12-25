@@ -2,7 +2,7 @@
 /* ==================== BUGÜN: ne yapayım? ==================== */
 /* Sırası bellidir: önce hazır duran armağan, sonra saati olan etkinlik, sonra zindan ile boss, en son destan.
    Hepsi gerekmez, 90 puan yeter. Kaçan gün bir şey yakmaz. */
-const BUGS = [[30, [['iksir', 5], ['tamga', 10]]], [60, [['toz', 3], ['tamga', 15]]], [90, [['akce', 25], ['toz', 3], ['mus', 1]]]];
+const BUGS = [[30, [['iksir', 5], ['tamga', 8]]], [60, [['toz', 2], ['tamga', 12]]], [90, [['akce', 12], ['toz', 2], ['mus', 1]]]];
 const Bugun = {
   get d() { const S = G.S; let d = S.bgn; if (!d || d.g !== gunK()) d = S.bgn = { g: gunK(), boss: 0, gor: 0, al: {} }; return d; },
   say(k) { this.d[k] = (this.d[k] | 0) + 1; UI.dirty = 1; },

@@ -7,7 +7,7 @@ const HAVS = 36e4, HAVT = {
   sis: { ad: 'Sis', s: 'Göz gözü görmüyor', kap: .45, sis: .24, c: '#c3ccd0', rz: .6 }, tipi: { ad: 'Tipi', s: 'Bu bölgede yaratıklar %10 fazla deneyim verir', kap: .85, sis: .30, c: '#c9d8e6', kr: 1, rz: 2.4, xp: 1 },
   kum: { ad: 'Kum fırtınası', s: 'Bu bölgede yaratıklar %10 fazla deneyim verir', kap: .7, sis: .30, c: '#d8a868', tz: 1, rz: 2.3, xp: 1 }, kul: { ad: 'Kül yağmuru', s: 'Bu bölgede yaratıklar %10 fazla deneyim verir', kap: .55, sis: .55, c: '#5a2622', kl: 1, rz: 1.5, xp: 1 }
 }, HAVB = [
-  { yagmur: .17, saganak: .06, sis: .06 }, { yagmur: .20, saganak: .10, sis: .07 }, { yagmur: .26, saganak: .10, sis: .14 }, { kum: .28, yagmur: .05 }, { tipi: .36, sis: .08 }, { kul: .34 }
+  { yagmur: .05, saganak: .02, sis: .03 }, { yagmur: .06, saganak: .03, sis: .04 }, { yagmur: .07, saganak: .03, sis: .06 }, { kum: .15, yagmur: .02 }, { tipi: .18, sis: .05 }, { kul: .18 }
 ];
 /* tanecik türleri: hız, boy, en, renk, örtücülük, ışıma */
 const HAVP = { yg: { v: [1.6, -19, .8], l: .62, w: .011, c: '#cfe0f0', a: .42 }, kr: { v: [11, -4.6, 5], l: .13, w: .034, c: '#ffffff', a: .85 }, tz: { v: [15, -.5, 4], l: .75, w: .016, c: '#ffd9a0', a: .34 }, kl: { v: [2.4, -1.5, 1.2], l: .05, w: .036, c: '#8a7a78', a: .8 } };

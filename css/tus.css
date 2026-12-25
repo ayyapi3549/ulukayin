@@ -31,8 +31,8 @@
 #act #slh i.dn { inset: auto -2px -2px auto; width: 20px; height: 20px; z-index: 4; display: grid; place-items: center; background: #e8b64e; color: #4a1210; box-shadow: 0 0 0 1.5px #4a1210; } #act #slh .dn .g { width: 13px; height: 13px; }
 #act #yav > .g { position: absolute; z-index: 4; right: -4px; top: -4px; width: 21px; height: 21px; padding: 3px; border-radius: 50%; background: #35101c; color: inherit; box-shadow: 0 0 0 1.5px currentColor; } #act #yav.bek .g { opacity: 1; } #act #yav.bek img, #act #pot.bek .rs { filter: brightness(.75); } #act .ut .cr { z-index: 1; } #act .ut .bk { z-index: 1; } #act .ut::after { z-index: 3; } #act .ut .cr { z-index: 2; }
 #mnt.off { opacity: 1; } #act #mnt.off .rs, #act #mnt.off img { filter: grayscale(1) brightness(.45); } #act #mnt[aria-pressed=true] { background: none; } #act #mnt[aria-pressed=true] .pr { opacity: .9; }
-#act #fup { width: 74px; height: 74px; --x: 8; --y: 88; right: calc(var(--ax) + var(--x) * 1px - 37px); bottom: calc(var(--ay) + var(--y) * 1px - 37px); --i: 11.5%; --cy: 0%; background: none; } #act #fdn { width: 66px; height: 66px; --x: 6; --y: 6; right: calc(var(--ax) + var(--x) * 1px - 33px); bottom: calc(var(--ay) + var(--y) * 1px - 33px); --i: 11.5%; --cy: 0%; background: none; } #fdn .rs { transform: rotate(180deg); } #act #fdn .rs::after { transform: rotate(180deg); }
-#act #rol.bnk { width: 58px; height: 58px; right: calc(var(--ax) + var(--x) * 1px - 29px); bottom: calc(var(--ay) + var(--y) * 1px - 29px); --x: 157; --i: 11.5%; --cy: 0%; } .fly #act #rol { display: grid; width: 72px; height: 72px; --x: 94; --y: 32; right: calc(var(--ax) + var(--x) * 1px - 36px); bottom: calc(var(--ay) + var(--y) * 1px - 36px); }
+#jmp.inis .rs { transform: rotate(180deg); } #act #jmp.inis .rs::after { transform: rotate(180deg); }
+#act #rol.bnk { width: 58px; height: 58px; right: calc(var(--ax) + var(--x) * 1px - 29px); bottom: calc(var(--ay) + var(--y) * 1px - 29px); --x: 157; --i: 11.5%; --cy: 0%; }
 #act button:active, #act button.hit { transform: scale(.91); } #act button:active .rs, #act button.hit .rs { filter: brightness(1.35); }
 #act kbd { bottom: -9px; }
 /* yön çubuğu */

@@ -1,3 +1,3 @@
 'use strict';
 /* web_hazirla.py yazar */
-const BU_SURUM = {"n": 20, "ad": "3.0"};
+const BU_SURUM = {"n": 21, "ad": "3.1"};

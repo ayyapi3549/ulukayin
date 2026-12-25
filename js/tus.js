@@ -10,7 +10,7 @@ const bcR = (k, c = '') => TUSR.includes(k) ? `<i class="bcr ${c}" style="${tusP
 const Tus = {
   kur() {
     for (const u of ['tus_r', 'tus_c']) { const m = this[u] = new Image(); m.src = 'assets/' + u + '.webp'; }
-    const E = [['#atk', 'vurz'], ['#rol', 'roll'], ['#jmp', 'jump'], ['#pot', 'pot'], ['#mnt', ''], ['#fup', 'up'], ['#fdn', 'up']]; for (const [s, k] of E) this.giydir($(s), k, s !== '#atk'); $$('.sk').forEach(b => this.giydir(b, ''));
+    const E = [['#atk', 'vurz'], ['#rol', 'roll'], ['#jmp', 'jump'], ['#pot', 'pot'], ['#mnt', '']]; for (const [s, k] of E) this.giydir($(s), k, s !== '#atk'); $$('.sk').forEach(b => this.giydir(b, ''));
     $('#atk').insertAdjacentHTML('beforeend', '<img alt=""><span class="kmb"><u></u><u></u><u></u><u></u></span>'); $('#joy').insertAdjacentHTML('afterbegin', '<s></s>'); $('#joy').append($('#joy s'));
     $('#act').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) this.bas(b); });
   },

@@ -24,7 +24,7 @@ const Yav = {
   /** sıradaki hazır yetenek */
   sira() { const a = this.bir(), b = this.iki(); return a && this.cd.a <= 0 ? ['a', a] : b && this.cd.b <= 0 ? ['b', b] : a ? (b && this.cd.b < this.cd.a ? ['b', b] : ['a', a]) : b ? ['b', b] : null; },
   kullan(oto) {
-    const s = this.sira(), p = G.pl; if (!s || !p?.alive || p.fly) return 0; const [y, q] = s; if (this.cd[y] > 0) { if (!oto) UI.toast(YVT[q.el].ad + ' ' + Math.ceil(this.cd[y]) + ' saniye sonra hazır'); return 0; } return this.yap(q, y, oto);
+    const s = this.sira(), p = G.pl; if (!s || !p?.alive) return 0; const [y, q] = s; if (this.cd[y] > 0) { if (!oto) UI.toast(YVT[q.el].ad + ' ' + Math.ceil(this.cd[y]) + ' saniye sonra hazır'); return 0; } return this.yap(q, y, oto);
   },
   yap(q, y, oto) {
     const p = G.pl, g = this.g(q, y === 'b'), T = YVT[q.el], c = EL[q.el].c, n = G.now, t = p.target?.alive ? p.target : null, B = this.b; if ((q.el === 'isik' || q.el === 'golge') && !t) { if (!oto) UI.toast('Önce bir hedef seç'); return 0; }

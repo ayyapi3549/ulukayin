@@ -26,8 +26,8 @@ const DST = [
   { nd: 'Göktaşları hayvanları delirtiyor. İçlerinde ne olduğunu ancak birini kırınca göreceksin.', oz: 'Kırdığın göktaşının içinden göğün kanatlı atı Tulpar çıktı. Taşlar boş değilmiş, göğün canları içlerinde hapismiş.',
     al: [['umay', 'Yavrun göğe bakıp hırlıyor. Yakına bir taş düşmüş olmalı.'], ['umay', 'Korkut Ata taşların içinde ne olduğunu merak ediyor. Birini kır, gördüğünü ona anlat.']],
     son: [['sen', 'Taş çatlayınca içinden bir kişneme geldi.'], ['korkut', 'Demek doğruymuş! Taşlar boş değil. Göğün kendi canları da içlerinde hapis.'], ['korkut', 'O duyduğun Tulpar’dı, göğün kanatlı atı. Sen onu kurtardın, o da seni taşıyacak. Şu ak kılı yak, gelir.']] },
-  { nd: 'Neyle savaştığını görmek için en yüksek yere, Ulukayın’ın tepesindeki yuvaya uçuyorsun.', oz: 'Ulukayın’ın tepesinden çatlağı gördün. Dört yanda dört ışık göğü iplik gibi tutuyordu: Kurt, Yaprak, Yel ve Ayaz mühürleri.',
-    al: [['korkut', 'Şimdi Tulpar’a bin, ağacın tepesindeki yuvaya çık. Göğün yarasını yakından gör.'], ['korkut', 'Neyle savaştığını bilmeyen, savaş kazanamaz.']],
+  { nd: 'Neyle savaştığını görmek için en yüksek yere, Ulukayın’ın tepesindeki yuvaya çıkıyorsun.', oz: 'Ulukayın’ın tepesinden çatlağı gördün. Dört yanda dört ışık göğü iplik gibi tutuyordu: Kurt, Yaprak, Yel ve Ayaz mühürleri.',
+    al: [['korkut', 'Ağacın dibinde bir yel döner, ona Gök Yeli deriz. İçine gir, seni tepedeki yuvaya çıkarsın. Göğün yarasını yakından gör.'], ['korkut', 'Neyle savaştığını bilmeyen, savaş kazanamaz.']],
     son: [['sen', 'Dört ışık gördüm. Dört yönden göğü tutuyorlar, biri neredeyse sönmüş.'], ['korkut', 'Dört mühür: Kurt, Yaprak, Yel ve Ayaz. Atalarımız göğü bunlarla dikmişti. Her birini ulu bir koruyucu taşır.'], ['korkut', 'Taş koruyucuya değerse mührü de kararır. Dördü kararırsa gök üstümüze iner. Yuvadan bir kanat düşmüş, onu da al.']] },
   { nd: 'Ulu koruyucular sıradan silahla durmaz. Börteçin silahını üç kez dövecek.', oz: 'Demirci Börteçin silahını üç kez dövdü. Boz Ata’yı eskiden, çocukları sırtında taşıdığı günlerden tanıyordu.',
     al: [['korkut', 'İlk mührü Boz Ata taşır, bozkırın ulu kurdu. Onun karşısına bu silahla çıkma.'], ['korkut', 'Demirci Börteçin’e git, silahını üç kez dövdür.']],
@@ -67,8 +67,8 @@ const DST = [
   { nd: 'Erlik onuncu göğü kurmak için mühürleri istiyor. Onu bütün yurtla birlikte durduracaksın.', oz: 'Erlik Han’ı bütün yurtla birlikte devirdiniz. Yıkılırken onuncu göğü bir başkasının düşünde gördüğünü söyledi.',
     al: [['ilan', 'Bu savaş tek kişilik değil. Erlik uyandığında bütün yurt orada olacak.'], ['ilan', 'Ayaz Beyi’nin öğüdünü unutma, yükü paylaş. Bitince Korkut Ata’ya git.']],
     son: [['sen', 'Yıkılırken “onun düşünde gördüm” dedi. Kimin düşünde?'], ['korkut', 'Erlik onuncu göğü kendi uydurmadı demek. Birinin düşünde gördü.'], ['korkut', 'Dünyayı sırtında taşıyanın düşünde. Bu sırrı yüz yıldır kimseye söylemedim.']] },
-  { nd: 'Onuncu gök bir düşmüş. Düşü göreni bulmak için dünyanın kenarından ötesine uçuyorsun.', oz: 'Dünyanın kenarından ötesine uçtun ve onu sırtında taşıyan ulu kaplumbağayı gördün.',
-    al: [['korkut', 'Bozkırın güney ucundan ötesine uç ve geriye dönüp aşağı bak.'], ['korkut', 'Ne göreceğini söylesem inanmazsın.']],
+  { nd: 'Onuncu gök bir düşmüş. Düşü göreni bulmak için dünyanın kenarına gidiyorsun.', oz: 'Dünyanın kenarından aşağı baktın ve onu sırtında taşıyan ulu kaplumbağayı gördün.',
+    al: [['korkut', 'Bozkırın güney ucuna git ve kenardan aşağı bak.'], ['korkut', 'Ne göreceğini söylesem inanmazsın.']],
     son: [['sen', 'Koca bir kaplumbağa. Dünya onun sırtında ve yürüyor.', 0], ['korkut', 'Peki gözleri açık mıydı?', [['Açıktı, bana baktı.', 'Öyleyse uyanıyor. Uyandığında ona nereye gittiğini soran biri gerek. O sen olacaksın.'], ['Kapanmak üzereydi.', 'Öyleyse yeniden düşe dalıyor. Onuncu göğü bu kez biz kollayacağız.']]], ['korkut', 'Destanın ilk kitabı burada biter. Ama gök sana yeni buyruklar yazdı bile.']] }
 ];
 
@@ -184,7 +184,7 @@ const Destan = {
   yanQ(S) { const y = this.y; if (!y) { S.ar = null; return null; } const a = clamp(S.ar.a | 0, 0, y.L.length - 1), k = y.id + a; if (this.yk !== k) { const [t, m, n, s] = y.L[a]; this.yk = k; this.yq = { t, m: m || undefined, n, s, ad: y.ad, npc: y.k, nd: y.L[a][4], say: '', sz: 1, yn: 1, no: 1 }; } return this.yq; },
   yanBitti() {
     const S = G.S, y = this.y, a = S.ar.a | 0, sn = a >= y.L.length - 1, l = S.lvl, P = G.pl.pos.clone(); S.qp = 0; S.qs = 0; G.addXp(Math.round(dkXp(l, sn ? 9 : 4))); G.gold((60 + l * 22) * (sn ? 2.4 : 1)); Snd.fx('quest');
-    if (sn) { S.qp = S.ar.mp | 0; S.ar = null; (S.arb ||= []).push(y.id); S.dust += 2; G.drop([0, 36, 49, 14, 1], l, P); Fx.pillar(P, 1.6, 14, '#ffe08a', 1.4); UI.banner(y.ad, 'Yan hikâye tamam · +2 düş tozu'); setTimeout(() => this.fis(y.k, y.son), 900); const q0 = S.q; if (q0 < QUESTS.length && S.lvl >= G.qlv() - 1) setTimeout(() => { if (S.q === q0 && !S.ar && !S.qs) this.fis(QUESTS[q0 - 1]?.npc || 'korkut', 'Güçlendin, yol açık. Sıradaki iş: ' + QUESTS[q0].s + '.'); }, 7600); }
+    if (sn) { S.qp = S.ar.mp | 0; S.ar = null; (S.arb ||= []).push(y.id); S.dust += 2; G.drop([0, 48, 44, 7.6, .4], l, P); Fx.pillar(P, 1.6, 14, '#ffe08a', 1.4); UI.banner(y.ad, 'Yan hikâye tamam · +2 düş tozu'); setTimeout(() => this.fis(y.k, y.son), 900); const q0 = S.q; if (q0 < QUESTS.length && S.lvl >= G.qlv() - 1) setTimeout(() => { if (S.q === q0 && !S.ar && !S.qs) this.fis(QUESTS[q0 - 1]?.npc || 'korkut', 'Güçlendin, yol açık. Sıradaki iş: ' + QUESTS[q0].s + '.'); }, 7600); }
     else { S.ar.a = a + 1; setTimeout(() => this.fis(y.k, y.L[a + 1][4]), 700); } UI.dirty = 1; G.save(1);
   },
   adim(dt) {

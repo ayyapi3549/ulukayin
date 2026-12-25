@@ -4,9 +4,9 @@
    Hepsinde ne çıkacağı açmadan yazar. Sayaç yok, kaçırınca yanan bir şey yok. Kayıttaki yeri S.pkt. */
 const HOSG = [['slh', 2], ['iksir', 20], ['toz', 4], ['xp', 60], ['yum', 1]];
 const SVS = [
-  [5, [['altin', 800], ['iksir', 5], ['toz', 2]]], [10, [['tkm', 'z'], ['mus', 2]]], [15, [['akce', 60], ['toz', 4]]], [20, [['tkm', 'b'], ['tamga', 40]]], [25, [['yum', 1], ['akce', 80]]], [30, [['tkm', 'z'], ['mus', 3]]],
-  [35, [['akce', 100], ['toz', 6]]], [40, [['tkm', 'b'], ['tamga', 80]]], [45, [['yum', 2], ['mus', 4]]], [50, [['tkm', 'z'], ['akce', 150]]], [55, [['tkm', 'b'], ['toz', 10]]], [60, [['akce', 300], ['mus', 6], ['tamga', 150]]],
-  [66, [['tkm', 'z'], ['toz', 12]]], [72, [['yum', 2], ['akce', 200]]], [78, [['tkm', 'b'], ['mus', 6]]], [84, [['akce', 250], ['toz', 16]]], [90, [['tkm', 'z'], ['yum', 3]]], [95, [['tkm', 'b'], ['mus', 8]]], [100, [['akce', 1000], ['mus', 12], ['tamga', 500]]]
+  [5, [['altin', 800], ['iksir', 5], ['toz', 2]]], [10, [['tkm', 'z'], ['mus', 1]]], [15, [['akce', 30], ['toz', 4]]], [20, [['tkm', 'b'], ['tamga', 40]]], [25, [['yum', 1], ['akce', 40]]], [30, [['tkm', 'z'], ['mus', 2]]],
+  [35, [['akce', 50], ['toz', 6]]], [40, [['tkm', 'b'], ['tamga', 80]]], [45, [['yum', 1], ['mus', 2]]], [50, [['tkm', 'z'], ['akce', 75]]], [55, [['tkm', 'b'], ['toz', 10]]], [60, [['akce', 150], ['mus', 4], ['tamga', 150]]],
+  [66, [['tkm', 'z'], ['toz', 12]]], [72, [['yum', 1], ['akce', 100]]], [78, [['tkm', 'b'], ['mus', 4]]], [84, [['akce', 125], ['toz', 16]]], [90, [['tkm', 'z'], ['yum', 1]]], [95, [['tkm', 'b'], ['mus', 5]]], [100, [['akce', 500], ['mus', 7], ['tamga', 500]]]
 ];
 /** ilk yükleme: tutar fark etmez, üç ayrı günde alınır, süresi dolmaz */
 const ILKA = [[['silah', 'bahar'], ['xp', 60]], [['goz', 1], ['iz', 'altin']], [['aura', 'kor'], ['mus', 3], ['yum', 1]]];

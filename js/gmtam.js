@@ -23,6 +23,7 @@ const Gmt = {
     D.vp = Math.max(D.vp | 0, 20000); D.av = Math.max(D.av | 0, 999999); D.goz = 3; D.mus = Math.max(D.mus | 0, 999); D.yol && (D.yol.xp = YB * YX, D.yol.pr = 1); for (const k in SUS) for (const q of SUS[k]) D.sah[k + ':' + q.k] = 1;
     /* yoldaşlar */ { const V = new Set(S.pets.map(p => p.ad)); for (const p of [...PETS0, ...SUS.pet.map(q => q.p)]) if (!V.has(p.ad)) { V.add(p.ad); S.pets.push(JSON.parse(JSON.stringify(p))); } for (const p of S.pets) { p.lv = 100; p.ra = 4; p.xp = 0; } if (!(S.pet >= 0)) S.pet = 0; }
     /* gelişim */ for (const k of TASK) Gelis.d.t[k][TASN - 1] = Math.max(99, Gelis.d.t[k][TASN - 1]); Gelis.d.binek = Gelis.d.kanat = YILN; Gelis.d.yem = Gelis.d.tuy = 9999; Bec.d.r.fill(BKN); Bec.d.p.fill(BPN);
+    /* yükseliş, boss yüreği, on iki hayvan */ Yuksel.d.b = YKS.length; Yuksel.d.s = null; Yurek.d.l = YRKN; Yurek.d.o = Math.max(Yurek.d.o | 0, 999); OnIki.d.t = Math.max(OnIki.d.t | 0, 9999); for (const y of YHV) OnIki.d.l[y[0]] = YHN;
     /* yardımcılar */ Yar.d.a = YRD.map(q => q.k); Yar.d.t = ['elci', 'ejder', 'gece']; if (G.pl) Yar.kur();
     /* yerler ve defterler */ Kule.d.en = Math.max(45, Kule.d.en | 0); Tek.d.en = TEKN; for (let i = 0; i < ZINB.length; i++) for (let k = 0; k < ZINK.length; k++) Zindan.d.y[i + '.' + k] ||= 1; ADAB.forEach((_, i) => { Ada.d.y[i] = Math.max(1, Ada.d.y[i] | 0); });
     { const d = Yilki.d; DON.forEach((c, i) => { const v = d.L.find(a => a.c === i); if (v) Object.assign(v, { h: 100, d: 100, k: 100 }); else if (d.L.length < YAGIL && i >= DON.length - YAGIL) d.L.push({ c: i, h: 100, d: 100, k: 100, g: 1, ad: c.ad }); }); d.m = 1023; }
@@ -43,6 +44,7 @@ const Gmt = {
       for (const [g, ad] of [[Dukkan.gun, 'Günlük iş'], [Dukkan.hft, 'Haftalık iş']]) { n = 0; g.n.forEach((m, i) => { if (g.p[i] < m) { g.p[i] = m; n++; } }); ek(ad, n); }
       if (!S.bgn.hep) { S.bgn.hep = 1; ek('Bugünün listesi', 1); } n = 0; for (const q of Otag.isler()) if (!Otag.d.is[q[0]]) { Otag.yap(q[0]); n++; } ek('Yurt işi', n);
       n = GZL.filter(q => !Gizli.d.f[q.k]).length; for (const q of GZL) Gizli.d.f[q.k] ||= Date.now(); ek('Gizli yer', n); n = Kitap.bekleyen().length; Kitap.al(); ek('Kitap bilgisi', n);
+      n = Muhur.d.p.filter(v => v < MHN).length; Muhur.d.p.fill(MHN); ek('Mühür', n); for (const p of G.S.pets) if (p.sf) p.sf.b = Date.now() - 1; ek('Posta ve sefer', Posta.bek().length + Sefer.topla()); for (const q of Posta.bek()) Posta.al(q.i);
       if (Dukkan.d.yol) Dukkan.d.yol.xp = YB * YX; n = 0; for (let i = 0; i < 3; i++) { const k = Arma.topla(); n += k; if (!k) break; } ek('Armağan ve ödül', n);
     } finally { UI.banner = b; UI.toast = to; G.egg = eg; }
     G.recalc(); G.save(1); UI.dirty = 1; Snd.fx('win'); this.son = L; return L;

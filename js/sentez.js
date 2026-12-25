@@ -12,7 +12,7 @@ const Sentez = {
   neden(it) { return it.lv >= LVEN ? 'Bu eşya en üst seviyede' : this.ust(it.lv) > this.sinir() ? 'Önce kendi seviyeni yükselt' : ''; },
   /** asıl eşyaya katılabilecekler, zayıftan güçlüye */
   uygun(it) { const S = G.S, n = this.nad(it); return S.items.filter(i => i !== it && i.s === it.s && !i.ul && !i.tk && (i.ra === n || it.ra > 4 && i.ra > 3 || it.ul && i.ra > 3) && i.lv >= it.lv - 12).sort((a, b) => itemPow(a) - itemPow(b)); },
-  bedel(it) { return { au: Math.round((50 + this.ust(it.lv) * 16) * [1, 2, 6, 18, 50, 105][clamp(it.ra, 0, 5)]), dz: [0, 0, 2, 6, 13, 26][clamp(it.ra, 0, 5)] }; },
+  bedel(it) { return { au: Math.round((50 + this.ust(it.lv) * 16) * [1.5, 3, 9, 27, 75, 155][clamp(it.ra, 0, 5)]), dz: [0, 0, 3, 9, 20, 40][clamp(it.ra, 0, 5)] }; },
   sonuc: it => Object.assign({}, it, { lv: Sentez.ust(it.lv) }),
   /** şu an yapılabilecekler; üstündekiler önce */
   hazir() { const S = G.S; return [...Object.values(S.eq).filter(Boolean), ...S.items.filter(i => i.ra > 1)].filter(i => !this.neden(i) && this.uygun(i).length > 1); },

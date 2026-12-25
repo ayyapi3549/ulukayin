@@ -3,7 +3,7 @@
 /* Saat bossu: her saat başı uyanır, yirmi dakika kalır, dünyadaki herkes aynı cana vurur. Günde üç yenişi değerlidir.
    Ata Sınavı: yalnız senin girdiğin meydan. Elli beş basamak, her basamakta bir öncekinden güçlü boss.
    Kızıl Ada sayfası (ada.js) üçüncü sekmede durur. */
-const SBG = 3, SBPAY = .03, SBO = [78, 20.6, 1.4], SBKES = 5, SBULU = 40;
+const SBG = 3, SBPAY = .03, SBO = [87, 12.4, .6], SBKES = 9, SBULU = 75;
 const TEKN = 55, TEKG = 3, TEKS = 210, TEKKES = 7, TEKO = [32, 56, 11, 1], TEKD = ['', 'Azgın', 'Ulu', 'Kadim'];
 const TEKL = (() => {
   const A = ADAB.map(b => Object.assign({}, b)), B = [
@@ -33,7 +33,7 @@ const Saat = {
   /** iki eşya, bir muska; efsanevi en geç SBKES, göksel en geç SBULU yenişte kesin */
   esya(b) {
     const d = this.d, S = G.S; let c = 2 + (r => r < SBO[0] ? 0 : r < SBO[0] + SBO[1] ? 1 : 2)(rnd() * 100); d.s++; d.u++; if (d.s >= SBKES) c = Math.max(c, 3); if (d.u >= SBULU) c = 4; if (c > 2) d.s = 0; if (c > 3) d.u = 0;
-    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), S.lvl + 1, c); it.kb = 1.1; it.bs = b.k; G.give(it, b.pos); if (c > 2) UI.banner(it.n, RAR[c].ad + ' eşya düştü'); G.save(1); }, 900); setTimeout(() => G.drop([0, 62, 34.3, 3.5, .2], S.lvl, b.pos), 1700); Dukkan.ver('mus', 1, 1);
+    setTimeout(() => { const it = G.item(pick(rnd, Object.keys(SLOT)), S.lvl + 1, c); it.kb = 1.1; it.bs = b.k; G.give(it, b.pos); if (c > 2) UI.banner(it.n, RAR[c].ad + ' eşya düştü'); G.save(1); }, 900); if (rnd() < .4) setTimeout(() => G.drop([12, 60, 26, 1.9, .1], S.lvl, b.pos), 1700); Dukkan.ver('mus', 1, 1);
   },
   /** beş dakika kala ve uyanınca haber verir */
   adim(dt) {
@@ -102,7 +102,7 @@ Otag.once(Tek, 'gir'); /* yurttayken önce dünyaya dönülür */
         const e = Saat.ep(), cn = Saat.canli(), k = Saat.k(cn ? e : e + 1), B = BOSS[k], d = Saat.d, h = Saat.hak();
         return `<div class="det etk" style="--c:${k === 'sahmeran' ? '#4aff9a' : '#ff8a4a'}"><h4>${B.ad} <small class="note">${BIO[B.bi].ad}</small></h4><p>${B.un}. Dünyadaki herkes aynı cana vurur, en az %3 hasar veren ödül alır.</p><p class="note"><b class="sbs"></b></p><div class="row">${cn ? '<button class="btn gold" data-a="bossa">Kapıdan yanına geç</button>' : ''}${ADA.on ? '<button class="btn sec" data-a="sehre">Kökova’ya dön</button>' : ''}</div></div>
 <div class="unust"><span><b>Bugünkü değerli ödülün</b><small>${h ? h + ' yeniş daha değerli ödül getirir' : 'Üçünü de aldın. Yenişlerin yarına dek küçük ödül getirir'}</small></span>${pip(d.n, SBG)}</div>
-<h3>Değerli ödül</h3>${oran(SBO, 2)}<p class="note">Üstüne ikinci bir eşya, bir muska, 5 düş tozu, taş ve bol deneyim gelir. Efsanevi en geç <b>${SBKES - d.s}</b>, göksel en geç <b>${SBULU - d.u}</b> yenişte kesindir. Sınıf takımı parçası %40, ulu eşya %2.</p>
+<h3>Değerli ödül</h3>${oran(SBO, 2)}<p class="note">Üstüne bir muska, 3 düş tozu, taş ve bol deneyim gelir; ikinci eşya %40 olasılıkla düşer. Efsanevi en geç <b>${SBKES - d.s}</b>, göksel en geç <b>${SBULU - d.u}</b> yenişte kesindir. Sınıf takımı parçası ${yuz(TKO.d)}, ulu eşya ${yuz(ULO.d)}.</p>
 <h3>Sıradaki saatler</h3><div class="li sbl">${Array.from({ length: 6 }, (_, i) => { const q = (cn ? e : e + 1) + i, b = BOSS[Saat.k(q)]; return `<div><img alt="" src="${Icon.mob(Saat.k(q))}"><span><b>${b.ad}</b><small>${BIO[b.bi].ad}</small></span><span class="k">${!i && cn ? 'Şimdi' : sa(Saat.bas(q))}</span></div>`; }).join('')}</div>`;
       },
       after(U_, b) { const y = () => { const e = $('.sbs', b); if (!e) return; const cn = Saat.canli(), t = Date.now() / 1000, s = cn ? 'Uyandı, ' + esur(BLEN - t % BP) + ' daha burada' : esur(BP - t % BP) + ' sonra uyanır'; if (e.textContent !== s) e.textContent = s; if (this.cn !== undefined && this.cn !== cn) UI.redraw(1); this.cn = cn; }; this.cn = undefined; y(); const t = setInterval(() => { if (UI.cur !== 'ada' || sek(UI.U_) !== 'saat' || !b.isConnected) { clearInterval(t); return; } y(); }, 1000); },

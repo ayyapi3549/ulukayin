@@ -52,7 +52,7 @@ const Kule = {
   gec() {
     const n = this.n, D = this.d, bos = n % 5 === 0, p = G.pl; Fx.pillar(p.pos, 3, 22, GOKL[Math.floor((n - 1) / 5)][1], 1.4); Snd.fx('win'); p.hp = Math.min(p.max, p.hp + p.max * .35); p.mp = p.mpm;
     if (n >= KAT && !Dukkan.var_('silah', 'dokuz')) { Dukkan.ver('silah', 'dokuz', 1); setTimeout(() => UI.toast('Dokuz Gök silah kostümü senin oldu', 'good'), 2600); }
-    if (n > this.en) { D.en = n; G.gold(40 + n * 30); const sl = Math.min(this.seviye(n), G.S.lvl + 2); G.addXp(dkXp(sl, bos ? 4 : 1.5)); Etk.ver(bos ? 15 : 4); G.S.dust += bos ? 3 : 1; if (bos) G.drop(n % 15 === 0 ? [0, 0, 40, 48, 12] : [0, 20, 55, 23, 2], sl, p.pos); G.recalc(); } G.save(1);
+    if (n > this.en) { D.en = n; G.gold(40 + n * 30); const sl = Math.min(this.seviye(n), G.S.lvl + 2); G.addXp(dkXp(sl, bos ? 4 : 1.5)); Etk.ver(bos ? 15 : 4); G.S.dust += bos ? 3 : 1; if (bos) G.drop(n % 15 === 0 ? [0, 0, 62, 34, 4] : [0, 38, 51, 10.4, .6], sl, p.pos); G.recalc(); } G.save(1);
     if (n >= KAT) { UI.banner('Dokuz göğü geçtin', 'Ülgen kapıyı açtı. Gök Mührü tamamlandı'); this.in_('', 0, 3200); return; } UI.banner(n + '. kat geçildi', 'Gök Mührü: saldırı ve can +%' + fmtOn(n * KATM)); this.kat(n + 1, 4.5);
   },
   hedef() { let b = null, bd = 1e9; for (const m of this.ML) if (m.alive) { const d = m.pos.distanceTo(G.pl.pos); if (d < bd) { bd = d; b = m; } } return b; },

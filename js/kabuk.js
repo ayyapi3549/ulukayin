@@ -61,3 +61,18 @@ Object.assign(ACT, {
   async tasikod(v, U_) { if (Ortak.durum !== 'acik') { UI.toast('Önce internete bağlan', 'warn'); return; } G.save(1); const y = await Tasi.yaz(); U_.st.kod = await Ortak.tasiVer(() => y, () => { U_.st.kod = 0; UI.toast('Kahramanın öteki cihaza geçti', 'good'); if (UI.cur === 'tasi') UI.redraw(); }); UI.redraw(); }
 });
 Ortak.cc.push(() => { if (UI.cur === 'dost' && document.activeElement?.tagName !== 'INPUT') UI.redraw(); });
+
+/* ---- iPhone'da ana ekrandan açılınca Safari sayfayı bazen saat çubuğu kadar kısa ölçer ve altta boş bir şerit kalır.
+   Şerit varsa sayfa ekranın gerçek boyuna uzatılır; bütün katmanlar gövdeye bağlandığı için birlikte uzar. ---- */
+const Boy = {
+  s: 0,
+  /** kısa kalan nokta; klavye açıkken ya da ölçü başka bir nedenle farklıysa dokunmaz */
+  bak() {
+    if (!IOS || !EVDE) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
+    const H = Math.min(screen.width, screen.height), h = innerWidth > innerHeight ? H : Math.max(screen.width, screen.height), e = document.documentElement, k = h - e.clientHeight;
+    /* bir kez uzatıldıysa ölçü düzelse bile öyle kalır, gidip gelmez */
+    const s = k < 90 && (k > 14 || (this.s === h && k > -3)) ? h : 0;
+    if (s === this.s) return; this.s = s; e.classList.toggle('uzun', !!s); e.style.setProperty('--boy', s + 'px'); dispatchEvent(new Event('resize'));
+  }
+};
+if (IOS && EVDE) { const b = () => Boy.bak(); for (const n of ['resize', 'pageshow', 'orientationchange']) addEventListener(n, () => { b(); setTimeout(b, 350); }); document.addEventListener('visibilitychange', () => document.hidden || setTimeout(b, 200)); document.addEventListener('focusout', () => setTimeout(b, 500)); addEventListener('DOMContentLoaded', b); setTimeout(b, 1200); }

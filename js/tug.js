@@ -53,7 +53,7 @@ const Tug = {
       g.translate(w / 2, 158); g.strokeStyle = Z; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 72, 0, TAU); g.stroke(); g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.stroke(); g.fillStyle = 'rgba(30,6,10,.32)'; g.beginPath(); g.arc(0, 0, 59, 0, TAU); g.fill(); g.fillStyle = Z; g.textAlign = 'center'; g.textBaseline = 'middle'; if (s?.o) { g.font = '84px "Noto Sans Old Turkic"'; g.fillText(OTAM[s.o[3]], 0, 4); } else if (s) { g.font = '700 84px ' + getComputedStyle(document.documentElement).getPropertyValue('--h'); g.fillText([...s.n][0].toLocaleUpperCase('tr'), 0, 6); } else { for (let j = 0; j < 8; j++) { g.rotate(PI / 4); g.beginPath(); g.moveTo(0, -48); g.lineTo(11, -20); g.lineTo(-11, -20); g.fill(); } g.beginPath(); g.arc(0, 0, 14, 0, TAU); g.fill(); }
       g.restore(); T.tx.needsUpdate = true; T.hl.material.color.set(R).multiplyScalar(1.5); }
   },
-  yakin(P) { if (ADA.on || ZIN.on || Kule.on || Arena.on || G.pl.fly) return null; for (const T of this.L) if (dist2(P.x, P.z, T.pos.x, T.pos.z) < 6.5 && Math.abs(P.y - T.pos.y) < 5) return T; return null; },
+  yakin(P) { if (ADA.on || ZIN.on || Kule.on || Arena.on) return null; for (const T of this.L) if (dist2(P.x, P.z, T.pos.x, T.pos.z) < 6.5 && Math.abs(P.y - T.pos.y) < 5) return T; return null; },
   adim(dt) {
     if (!this.L.length) return; const P = G.pl.pos; for (const T of this.L) { const d = dist2(P.x, P.z, T.pos.x, T.pos.z); T.g.visible = d < 330 && !ZIN.on && !ADA.on; if (d < 60) { T.hl.material.opacity = .38 + .2 * Math.sin(G.now * 2.2); } }
     if ((this.t -= dt) > 0) return; this.t = 1.5; this.boya(); const n = this.say(); if (n !== this.sn) { const o = this.sn; this.sn = n; if (o !== undefined) { G.recalc(); UI.dirty = 1; } }
