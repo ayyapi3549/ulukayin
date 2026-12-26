@@ -23,7 +23,7 @@ const UI = {
   /** kendiliğinden açılan sayfa ve sahneler, oyuncu yazışırken de bekler */
   mesgul() { return this.busy() || Soh.acik(); },
   enter() { $('#hud').hidden = false; $('#title').hidden = true; $('#title').innerHTML = ''; this.dirty = 1; if (Input.touch || matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch'); },
-  auto(v) { v = v ?? !G.auto; if (v && Etk.on?.k === 'yaris') { this.toast(_t('gq0lyx8', 'Yarışta dizgin sende')); v = 0; } G.auto = v ? 1 : 0; G.way = null; $('#auto').setAttribute('aria-pressed', !!v); if (v) { Auto.pause = 0; Auto.nT = 0; } else if (G.pl?.fly) G.pl.vy = 0; },
+  auto(v) { v = v ?? !G.auto; if (v && Etk.on?.k === 'yaris') { this.toast(_t('gq0lyx8', 'Yarışta dizgin sende')); v = 0; } G.auto = v ? 1 : 0; G.way = null; { const k = G.avSec; if (k && !(v && Otlak.liste().some(o => o.k === k && dist2(G.pl.pos.x, G.pl.pos.z, o.x, o.z) < 70))) G.avSec = null; } $('#auto').setAttribute('aria-pressed', !!v); if (v) { Auto.pause = 0; Auto.nT = 0; } else if (G.pl?.fly) G.pl.vy = 0; },
   key(e) { const c = e.code; if (c === 'Escape') { if (this.cur) this.close(); else if (!$('#dlg').hidden) this.dlgClose(); else this.menu(0); return 1; } if (c === 'Enter' && !this.busy()) { this.chatOpen(1); return 1; } const m = this.M.find(m => _t('wqdxobc', 'Key') + m[3] === c); if (m && $('#egg').hidden && $('#dlg').hidden) { this.cur === m[0] ? this.close() : Rehber.ac(m[0]); return 1; } return 0; },
   joy(dx, dy, on) { const j = $('#joy'); j.classList.toggle('on', !!on); j.firstChild.style.transform = on ? `translate(${dx}px,${dy}px)` : ''; },
 

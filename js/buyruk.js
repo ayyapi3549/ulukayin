@@ -6,11 +6,11 @@ const BUYS = [_t('1cwr3iz', 'Göğün gözü bu sürüde'), _t('x8s1omc', 'Sın�
 const Buyruk = {
   /** seviyeye göre sıradaki buyruk; kayıtta durur ki oyun kapanınca değişmesin */
   al(S) {
-    const b = S.sz; if (b && b.sz && (b.t === 'kill' ? MOB[b.m] && b.n > 0 : b.t === 'elite' ? ELITE[b.e] : b.t === 'stone' && b.n > 0)) return b;
+    const b = S.sz; if (b && b.sz && (b.t === 'kill' ? MOB[b.m] && b.n > 0 && MOB[b.m].lv > (S.lvl < GOKB ? S.lvl - 9 : 25) : b.t === 'elite' ? ELITE[b.e] && b.o : b.t === 'stone' && b.n > 0)) return b;
     const n = (S.szn = Math.max(0, S.szn | 0)) + 1, l = S.lvl; let q; S.qp = 0; S.qs = 0;
-    if (n % 5 === 0) { const E = [['bozata', 1], ['alkarisi', 2], ['kulkedisi', 3], ['ayazbey', 4]], [e, bi] = E[(n / 5 | 0) % 4]; q = { t: 'elite', e, bi, s: _t('ax8ep9l', '{0} yeniden uyandı, onu yen', ELITE[e].ad) }; }
+    if (n % 5 === 0) { /* ulu canavar önerilen diyarda uyanır */ const E = Object.keys(ELITE).filter(k => ELITE[k].lv <= Math.max(6, l + 2)), e = E[(n / 5 | 0) % E.length]; q = { t: 'elite', e, bi: MOB[G.avTur()].bi, o: 1, s: _t('ax8ep9l', '{0} yeniden uyandı, onu yen', ELITE[e].ad) }; }
     else if (n % 5 === 3) { const k = 1 + (n % 2); q = { t: 'stone', n: k, s: k > 1 ? _t('4qmqk6g', '{0} göktaşı parçala', k) : _t('pgmuelw', 'Bir göktaşını parçala') }; }
-    else { const L = Object.keys(MOB).filter(k => MOB[k].lv <= l + 1).slice(-4), m = L[(n * 7 + (n >> 2)) % L.length] || 'kurt', k = 18 + (n * 5) % 9; q = { t: 'kill', m, n: k, s: _t('mx6pjyb', '{0} avla', MOB[m].ad) }; }
+    else { const L = G.avL().slice(-4), m = L[(n * 7 + (n >> 2)) % L.length] || 'kurt', k = 18 + (n * 5) % 9; q = { t: 'kill', m, n: k, s: _t('mx6pjyb', '{0} avla', MOB[m].ad) }; }
     return S.sz = Object.assign(q, { ad: _t('j75jt59', '{0}. buyruk', n), npc: 'korkut', say: BUYS[n % BUYS.length], sz: 1, no: n });
   },
   bitti(q) {

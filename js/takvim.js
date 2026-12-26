@@ -53,7 +53,7 @@ const Takvim = {
 
   /* ---------- her gün değişenler ---------- */
   /** bereketli bölge: 1–5, seviyene uygun olanlardan */
-  ber(t) { const l = G.S.lvl, L = [1, 2, 3, 4, 5].filter(i => l >= GOKB || BIO[i].lv[0] <= l + 1 && BIO[i].lv[1] >= l - 9); return L.length ? L[hashStr('ber' + gunK(t)) % L.length] : 1; },
+  ber(t) { const l = G.S.lvl, L = [1, 2, 3, 4, 5].filter(i => l >= GOKB ? i > 3 : BIO[i].lv[0] <= l + 1 && BIO[i].lv[1] >= l - 6); return L.length ? L[hashStr('ber' + gunK(t)) % L.length] : 1; },
   /** günün bossu: gücünün yettiklerinden biri */
   gb(t) { const l = G.S.lvl, n = ADAB.filter(b => b.lv <= l + 3).length || 1; return hashStr('gb' + gunK(t)) % n; },
   burada() { const P = G.pl.pos; return this.acik('bereket') && !(ADA.on || ZIN.on || Kule.on || Arena.on) && Math.hypot(P.x, P.z) > 90 && biomeAt(P.x, P.z) === this.ber(); },

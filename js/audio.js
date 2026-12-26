@@ -14,7 +14,7 @@ const Snd = {
     document.addEventListener('visibilitychange', () => { document.hidden ? c.suspend() : c.resume(); });
   },
   /** kükreme, patlama gibi anlarda müzik kısa süre geri çekilir ki ses duyulsun */
-  cekil(s) { const g = this.dk?.gain, t = this.c?.currentTime; if (!g) return; g.cancelScheduledValues(t); g.setTargetAtTime(.45, t, .05); g.setTargetAtTime(1, t + s, .35); },
+  cekil(s) { const g = this.dk?.gain, t = this.c?.currentTime; if (!g) return; g.cancelScheduledValues(t); g.setTargetAtTime(.6, t, .08); g.setTargetAtTime(1, t + s, 1.1); },
   mute(v) { this.on = !v; if (this.out) this.out.gain.setTargetAtTime(v ? 0 : 1, this.c.currentTime, .05); },
   vol(m, s) { this.mus = m; this.sfxv = s; if (this.c) { this.mg.gain.value = m; this.sg.gain.value = s; Muz.ses(); } },
   /* Karplus-Strong tel */
@@ -51,6 +51,8 @@ const Snd = {
    Dosyanın başı ve sonu döngünün devamını taşır (PAY); o yüzden kodlayıcının eklediği boşluk dikişte duyulmaz. */
 const MPAY = .15, MUZ = { // vuruş/dk, ölçüdeki vuruş, ölçü sayısı, davul döngüsü (ölçü)
   sehir: [84, 4, 26], bozkir: [104, 4, 32, 4], orman: [186, 9, 24, 4], vadi: [204, 10, 24, 4], buz: [68, 4, 20, 4], yeralti: [70, 4, 20, 4], savas: [138, 4, 40] };
+/* her parçanın duyulan yüksekliği eşitlenir (ölçü: muzol.py); savaş ve zafer bölge ezgisinden gür çalmaz */
+const MUZG = { sehir: .97, bozkir: .99, orman: 1, vadi: .95, buz: 1.1, yeralti: 1.08, savas: .86, zafer: .64 };
 const MUZY = ['sehir', 'bozkir', 'orman', 'vadi', 'buz', 'yeralti'];
 const Muz = {
   B: {}, su: null, sus: 0, bek: 0,
@@ -65,20 +67,22 @@ const Muz = {
   /** çalan ve sıradaki dışında kalanlar bellekten çıkar */
   at() { const L = Object.keys(this.B).filter(k => !k.endsWith('_v') && this.B[k].b && k !== this.su?.ad && k !== this.is).sort((a, b) => this.B[a].z - this.B[b].z); while (L.length > 1) delete this.B[L.shift()]; for (const k of Object.keys(this.B)) if (k.endsWith('_v') && this.B[k].b && k !== this.su?.ad + '_v') delete this.B[k]; },
   hedef() {
-    if (!G.started) return 'sehir'; const n = Date.now(); if (OTG.on) return 'sehir'; if (Arena.on || G.bos()) this.sv = n + 5000; if (this.sv > n) return 'savas';
+    if (!G.started) return 'sehir'; const n = Date.now(); if (OTG.on) return 'sehir'; this.kv = this.kavga(); if (!this.kv) this.kz = 0; else { this.kz ||= n; if (this.sv > n) this.sv = Math.max(this.sv, n + 9000); else if (n - this.kz > 1200) this.sv = n + 14000; } if (this.sv > n) return 'savas';
     return Kule.on || ZIN.on || ADA.on ? 'yeralti' : MUZY[Snd.bi] || 'sehir';
   },
+  /** savaş ezgisi yalnız gerçekten dövüşülen bossta çalar: yanından geçmek yetmez */
+  kavga() { if (Arena.on) return true; const b = G.combat > 0 && G.bos(40); return !!b && (G.pl.target === b || b.mineF > 0); },
   cal(b, L, t, bas, to) { const s = this.c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = MPAY; s.loopEnd = MPAY + L; s.connect(to); s.start(t, bas); return s; },
-  basla(ad, b, gir) { const c = this.c, t = c.currentTime + .06, g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(1, t + gir); g.connect(this.g); this.su = { ad, g, t, L: this.boy(ad), s: this.cal(b, this.boy(ad), t, .25, g) }; },
+  basla(ad, b, gir) { const c = this.c, t = c.currentTime + .06, g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(MUZG[ad], t + gir); g.connect(this.g); this.su = { ad, g, t, L: this.boy(ad), s: this.cal(b, this.boy(ad), t, .25, g) }; },
   bitir(sn) { const u = this.su; if (!u) return; this.su = null; const t = this.c.currentTime; u.g.gain.cancelScheduledValues(t); u.g.gain.setTargetAtTime(0, t, sn / 3.5); for (const s of [u.s, u.v]) try { s?.stop(t + sn * 1.6); } catch { } setTimeout(() => u.g.disconnect(), sn * 1700 + 200); },
   adim() {
     const c = this.c; if (!c || c.state !== 'running') return; const ad = this.hedef(), u = this.su, t = c.currentTime; this.is = ad;
     if (!Snd.on || Snd.mus < .01) { if (u) this.bitir(.3); return; } if (this.sus > t) return;
-    if (u?.ad !== ad) { if (this.dn > t && ad === this.dna) return; const k = this.ac(ad); if (!k.b) return; this.bitir(ad === 'savas' ? 1.1 : 3); this.basla(ad, k.b, ad === 'savas' ? .35 : u ? 2.6 : 1.2); this.dn = 0; this.at(); return; }
+    if (u?.ad !== ad) { if (this.dn > t && ad === this.dna) return; const k = this.ac(ad); if (!k.b) return; this.bitir(ad === 'savas' ? 2.6 : 3.4); this.basla(ad, k.b, ad === 'savas' ? 2.6 : u ? 3 : 4); this.dn = 0; this.at(); return; }
     /* iki tur çalan ezgi biraz susar, kulak dinlenir */
     if (ad !== 'savas' && t - u.t > u.L * 2 - 5 && !(Snd.inten > .1)) { this.bitir(5); this.dn = t + 22; this.dna = ad; return; }
-    if (!MUZ[ad][3]) return; const I = clamp(Snd.inten / .5, 0, 1); if (!u.v && I > .06) { const k = this.ac(ad + '_v'); if (k.b) { const L = this.boy(ad, 1), z = t + .06, f = ((z - u.t) % L + L) % L; u.vg = c.createGain(); u.vg.gain.value = 0; u.vg.connect(u.g); let ba = .25 + f; if (ba >= MPAY + L) ba -= L; u.v = this.cal(k.b, L, z, ba, u.vg); } } if (u.vg) u.vg.gain.setTargetAtTime(I * .85, t, .5);
+    if (!MUZ[ad][3]) return; const I = clamp(Snd.inten / .5, 0, 1); if (!u.v && I > .06) { const k = this.ac(ad + '_v'); if (k.b) { const L = this.boy(ad, 1), z = t + .06, f = ((z - u.t) % L + L) % L; u.vg = c.createGain(); u.vg.gain.value = 0; u.vg.connect(u.g); let ba = .25 + f; if (ba >= MPAY + L) ba -= L; u.v = this.cal(k.b, L, z, ba, u.vg); } } if (u.vg) u.vg.gain.setTargetAtTime(I * .6, t, 1.1);
   },
   /** zafer ezgisi: parça kısılır, ardından kaldığı yerden sürer */
-  zafer() { if (!this.c || this.c.state !== 'running' || !Snd.on) return; const k = this.ac('zafer'), f = () => { if (!k.b) return; const c = this.c, t = c.currentTime + .05, g = c.createGain(), s = c.createBufferSource(); s.buffer = k.b; g.gain.value = 1.15; s.connect(g); g.connect(this.g); s.start(t); this.sv = 0; this.bitir(.8); this.sus = t + 7.4; }; k.b ? f() : k.s.then(f); }
+  zafer() { if (!this.c || this.c.state !== 'running' || !Snd.on) return; const k = this.ac('zafer'), f = () => { if (!k.b) return; const c = this.c, t = c.currentTime + .05, g = c.createGain(), s = c.createBufferSource(); s.buffer = k.b; g.gain.value = MUZG.zafer; s.connect(g); g.connect(this.g); s.start(t); this.sv = 0; this.bitir(.8); this.sus = t + 5.2; }; k.b ? f() : k.s.then(f); }
 };

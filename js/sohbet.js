@@ -27,7 +27,7 @@ const Sohbet = {
     return this.D = D.filter(q => q[0].length > 2).sort((a, b) => b[0].length - a[0].length);
   },
   bul(n) { const s = ' ' + n + ' '; for (const [a, f] of this.dizin()) if (s.includes(' ' + a) || a.length > 7 && s.includes(a)) return f(); return ''; },
-  avOner() { const l = G.S.lvl, L = Object.values(MOB).filter(m => m.bi && m.lv <= l + 1).sort((a, b) => b.lv - a.lv)[0]; return L ? [L.ad, BIO[L.bi].ad] : [_t('moio4py', 'Kır Kurdu'), BIO[1].ad]; },
+  avOner() { const L = MOB[G.avTur()]; return [L.ad, BIO[L.bi].ad]; },
   /** cevap: cümle ya da cümle dizisi. h.sor: sorduğu soruya beklediği cevap */
   cevap(b, ham) {
     const h = this.hal(b), n0 = duzle(ham), n = DIL === 'tr' ? n0 : Dil.soz(ham), S = G.S, v = r => r.test(n), c = A => this.sec(h, A), ad = S.name.split(' ')[0], sr = h.sor, soru = ham.includes('?') || v(/\b(mi|mu|misin|musun|miyim|ne|nasil|nerede|nerde|nereden|kim|kac|hangi|neden|niye|nicin|ne zaman)\b/), sv = sev(b.lv), cls = CLS[b.p.c].ad, saat = new Date().getHours(); h.sor = '';

@@ -1,8 +1,14 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.9';
+const SURUM = '3.10';
 const YENI = [
+  ['3.10 ile gelenler', [
+    ['bolt', _t('4d4apxb', 'Koşarken zırhlar bozulmuyor'), _t('0tvx5xn', 'Çizmeler ve pantolonlar artık bacağa bağlı; koşarken, binekte ve otururken geriye doğru uzamaz. Otuz bir zırh ve kostüm tek tek düzeltildi.'), 'gucac', 'canta'],
+    ['kilic', _t('d89fo8a', 'Hançer ve kılıç sesi yenilendi'), _t('hht9mrm', 'Çınlayan tek nota gitti. Hançer kısa ve tok, kılıç daha ağır vurur.'), 'gucac', 'ayar'],
+    ['gear', _t('4f33cpw', 'Müzik birden yükselmiyor'), _t('2hywwaw', 'Savaş ezgisi yalnız boss ile dövüşürken, yavaşça girer. Zafer ezgisi bir kez çalar. Bütün ezgiler aynı yükseklikte.'), 'gucac', 'ayar'],
+    ['map', _t('ekrjzqv', 'Önerilen av yeri seviyenle ilerliyor'), _t('b458ovw', 'Oto av, harita, buyruklar ve ilanlar artık aynı yeri gösterir. Haritadan bir alan seçersen oto orada avlanır.'), 'gucac', 'harita']
+  ]],
   ['3.9 ile gelenler', [
     ['bolt', _t('ind2l01', 'Becerilerin ışığı yenilendi'), _t('4pp4deh', 'Dört sınıfın becerileri yeni efektlerle çıkar: yarılan toprak, altın zincirler, ok yağmuru, gök şimşeği. Vuruş gücün değişmedi.'), 'gucac', 'kisi:bec'],
     ['kilic', _t('rumzfal', 'Yeni savaş sesleri'), _t('yn5p1ub', 'Kılıç, ok, asa ve beceriler yeni seslerle vurur. Aynı vuruş art arda aynı ses çıkarmaz.'), 'gucac', 'ayar'],
