@@ -4,7 +4,7 @@
 const Cvr = {
   t: null, g: {},
   async load(low) {
-    const [j, tx] = await Promise.all([fetch('assets/cevre.json').then(r => { if (!r.ok) throw Error('cevre ' + r.status); return r.json(); }), dokuAc('assets/cevre.webp', low ? 1024 : 2048, { an: low ? 1 : 4, etc: 1 })]); this.b = await acVeri(j); this.t = j.m; this.tx = tx;
+    const [j, tx] = await Promise.all([Isci.veri('assets/cevre.json'), dokuAc('assets/cevre.webp', low ? 1024 : 2048, { an: low ? 1 : 4, etc: 1 })]); this.b = j.ham; this.t = j.m; this.tx = tx;
   },
   /** ayrıntı basamakları: yakın, orta, uzak */
   lod(n) {

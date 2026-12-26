@@ -1,8 +1,13 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.7';
+const SURUM = '3.8';
 const YENI = [
+  ['3.8 ile gelenler', [
+    ['bolt', _t('1j9pctm', 'Kasmalar azaldı'), _t('w9fb37l', 'Yeni bir yere varınca, sürüye girince ve kalabalıkta oyun artık takılıp beklemez. Yüz, saç ve modeller arka planda parça parça hazırlanır.'), 'gucac', 'bugun'],
+    ['bag', _t('hxfgp0b', 'Sayfalar hemen açılır'), _t('78zwbwt', 'Çanta, takvim ve öteki sayfalar ilk dokunuşta da beklemeden gelir.'), 'gucac', 'canta'],
+    ['gear', _t('mqstfdd', 'Telefon daha az yorulur'), _t('loc1ijy', 'Oyundaki herkesin saçı uzaktan aynı görünür ama yarı yükle çizilir. Fotoğraf modunda ve aynada bütün ayrıntısı durur.'), 'gucac', 'ayar']
+  ]],
   ['3.7 ile gelenler', [
     ['bolt', _t('m5drfeh', 'Basışın boşa gitmez'), _t('p1il169', 'Beceriye dolmadan hemen önce basarsan dolunca kendiliğinden çıkar. Hedef uzaktaysa kahramanın yanına koşup vurur.'), 'gucac', 'kisi:bec'],
     ['man', _t('7lpmwea', 'Can azalınca haber verir'), _t('po7ivkj', 'Canın üçte birin altına inince ekranın kenarı kızıl atar, kalp sesi duyulur, iksir tuşu parlar.'), 'gucac', 'canta'],

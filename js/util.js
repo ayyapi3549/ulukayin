@@ -16,6 +16,12 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const easeOut = t => 1 - (1 - t) ** 3;
 const easeIn = t => t * t * t;
 const easeIO = t => t * t * (3 - 2 * t);
+/* sayı ve saat biçimleyicisi her çağrıda yeniden kurulmaz: kurulması yazmasından yüz kat pahalıdır */
+{
+  const C = new Map(), al = (T, l, o) => { const k = T.name + l + (o ? JSON.stringify(o) : ''); let f = C.get(k); if (!f) C.set(k, f = new T(l, o)); return f; }, N = Number.prototype, Z = Date.prototype;
+  N.toLocaleString = function (l, o) { return al(Intl.NumberFormat, l, o).format(this); };
+  for (const [ad, t] of [['toLocaleTimeString', /hour|minute/], ['toLocaleDateString', /day|month|year/]]) { const e = Z[ad]; Z[ad] = function (l, o) { return o && t.test(Object.keys(o)) && !isNaN(this) ? al(Intl.DateTimeFormat, l, o).format(this) : e.call(this, l, o); }; }
+}
 const fmt = n => { n = Math.round(n); return n >= 1e6 ? _t('istc4hi', '{0} Mn', ond((n / 1e6).toFixed(n >= 1e8 ? 0 : 1))) : n >= 1e5 ? _t('t985kok', '{0} bin', Math.round(n / 1e3)) : n.toLocaleString(YER); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -173,3 +179,7 @@ function sis(s, N) {
     for (; ;) { const v = coz(A); if (v === 256) break; if (v < 256) { o[q++] = v; continue; } let n = LB[v - 257] + bit(LE[v - 257]); const d = coz(B), m = DB[d] + bit(d < 4 ? 0 : (d >> 1) - 1); while (n--) { o[q] = o[q - m]; q++; } }
   } return o;
 }
+/** yalnız değişen yazıyı yazar: aynı yazıyı yeniden yazmak bile sayfayı baştan dizdirir */
+const yaz_ = (e, t) => { t = String(t); if (e.textContent !== t) e.textContent = t; };
+/** öğe yerleştikten hemen sonra, ekrana çizilmeden önce bir kez çalışır: ölçmek için sayfayı ikinci kez dizdirmez. Gizli öğede görünene dek bekler */
+const Yerles = { m: new WeakMap(), o: null, son(e, f) { this.o ||= new ResizeObserver(L => { for (const { target: t } of L) { const f = this.m.get(t); this.m.delete(t); this.o.unobserve(t); f?.(t); } }); this.m.set(e, f); this.o.unobserve(e); this.o.observe(e); } };

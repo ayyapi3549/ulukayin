@@ -16,10 +16,10 @@ const Foto = {
   engel() { const p = G.pl; return !p?.alive ? _t('91lfd6f', 'Önce ayağa kalk') : G.combat > 0 ? _t('z7e3n5j', 'Savaş bitince fotoğraf çekebilirsin') : KULE.on || ZIN.on || Arena.on || Etk.on ? _t('6rdmep8', 'Burada fotoğraf çekilmez') : Kapi.on || Sahne.on || Cine.on || Son.on ? _t('58whma0', 'Birazdan dene') : ''; },
   ac() {
     const e = this.engel(); if (e) return UI.toast(e); if (this.on) return; UI.close(); UI.chatOpen?.(0); UI.auto(0); G.way = null; Input.k.clear(); const p = G.pl, C = G.cam; p.target = null; p.eng = false; p.vel.set(0, 0, 0);
-    this.on = 1; this.don = 0; this.yer = -1; this.eski = null; this.f0 = World.force; this.saat = ''; this.poz = 'dur'; this.sek = 'k'; this.kat(por_() ? 2 : 1); this.kur(); document.body.classList.add('fot'); this.s = { yw: C.yaw + PI, pt: C.pitch, d: C.d || C.dist, od: .5 }; this.yw = p.ry + .32; Snd.fx('ui', .5);
+    this.on = 1; this.don = 0; this.yer = -1; this.eski = null; this.f0 = World.force; this.saat = ''; this.poz = 'dur'; this.sek = 'k'; this.kat(por_() ? 2 : 1); this.kur(); document.body.classList.add('fot'); if (p.body?.yb) Bas.tak(p.body); this.s = { yw: C.yaw + PI, pt: C.pitch, d: C.d || C.dist, od: .5 }; this.yw = p.ry + .32; Snd.fx('ui', .5);
   },
   kapat() {
-    if (!this.on) return; const son = () => { this.on = 0; this.don = 0; World.force = this.f0; G.pl.body.stop?.(); G.pl.eng = false; document.body.classList.remove('fot'); $('#fot').hidden = true; $('#fotr').hidden = true; this.res = null; G.cam.snap = 1; const y = G.pl.pet; if (y) (y.b || y.body).root.visible = true; }; if (this.eski) { const e = this.eski; this.eski = null; this.gecis(() => { Kapi.koy(e.x, e.z, e.ry, e.y); if (e.ride) G.pl.setRide(e.ride); son(); }); } else son();
+    if (!this.on) return; const son = () => { this.on = 0; this.don = 0; if (G.pl.body?.yb) Bas.tak(G.pl.body); World.force = this.f0; G.pl.body.stop?.(); G.pl.eng = false; document.body.classList.remove('fot'); $('#fot').hidden = true; $('#fotr').hidden = true; this.res = null; G.cam.snap = 1; const y = G.pl.pet; if (y) (y.b || y.body).root.visible = true; }; if (this.eski) { const e = this.eski; this.eski = null; this.gecis(() => { Kapi.koy(e.x, e.z, e.ry, e.y); if (e.ride) G.pl.setRide(e.ride); son(); }); } else son();
   },
   gecis(is) { if (this.gc) return; this.gc = 1; this.don = 0; Rn.black_ = 1; setTimeout(() => { is(); setTimeout(() => { Rn.black_ = 0; this.gc = 0; }, 90); }, 380); },
   /* ---------- ekran ---------- */

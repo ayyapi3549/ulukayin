@@ -66,54 +66,73 @@ const Bas = {
   /** denenen giysiye göre baş seçimi */
   uy(l) { if (this.mig(l.cos)) l.mig = 1; else delete l.mig; return l; },
   /** h: Human; o.yz görünüş kodu. Yüz ve saç inene dek gövdenin kendi başı durur */
+  hemen: 0, yakin: h => !G.started || Foto.on || h.o.yakin,
   tak(h) {
     const o = h.o, nm = h.name.slice(3); if (!o.yz || o.npc || o.mig || !(nm in BSZ)) return; if (!Yuz.t || !Sac.t) { Promise.all([Yuz.load(), Sac.load()]).then(([a, b]) => { if (a && !h.gone && h.mesh) this.tak(h); }); return; }
-    const g = o.body ? 1 : 0, y = Yuz.oku(o.yz, g); if (!y) return; if (y.sm && !Sac.dok(y.sm)) { Sac.ac(y.sm).then(t => { if (t && !h.gone && h.mesh) this.tak(h); }); return; } this.ayir(h); const J = h.jI, B = h.J, hb = B[J.head][2], s = g ? 1.10 : 1.15, bz = BSZ[nm] / 1000 - .129 * s, by = hb[1] + (BSY[nm] ?? 88) / 1000, sk = h.mesh.skeleton, U_ = () => ({ uFlash: h.u.uFlash, uDis: h.u.uDis, uTint: h.u.uTint, uFC: h.u.uFC });
-    h.govG ||= h.geos; const bz_ = this.yok(h.tp, h.govG, h.name + (o.helm ?? ''), nm);
-    const yer = h.yer = { o: [0, by, bz], s, I: [J.head, J.neck, J.chest], S: [J.head, J.neck, J.chest, J.chest] }, q = h.bsQ = this.doku(this.ak(o.yz, g), y, g, this.S(o)), kur = (G, mt, tur, ince) => { const m = new THREE.SkinnedMesh(G[0], mt); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = !ince; m.receiveShadow = true; m.bg = G; m.tur = tur; m.ince = ince; if (ince) m.renderOrder = ince; this.ayr(m, h.sacL ?? h.lod); h.mesh.add(m); Derle.ekle(m); return m; }, ym = yuzMat(q.t, U_()); ym.envMapIntensity = .8;
-    { const c = Yuz.renk(SACR, y.s1); ym.userData.uni.uDr.value.set(...(y.sm ? [c.r * .5, c.g * .5, c.b * .5, .97] : [c.r, c.g, c.b, .34])); } { const G = Yuz.geo(y, g, yer); h.yb = [kur(G, ym, 'yuz'), kur([G[0].kirp], kirpMat(q.t, U_()), 'kirp', 1)]; } if (y.sm) { const G = Sac.geo(y, g, yer); if (G) for (const e of [0, 2]) { const sm = Sac.renk(Sac.mat(U_(), y.sm, e), y); sm.envMapIntensity = .8; h.yb.push(kur(G, sm, 'sac', e)); } } if (h.u.uTen) { h.u.uTen.value.copy(Yuz.renk(TEN, y.tn)); h.u.uTk.value = 1; h.u.uSr.value.copy(Yuz.renk(SACR, y.s2 ? y.s2 - 1 : y.s1)); }
-    const L = h.yb, gec = () => { if (h.yb !== L || L.some(m => !m.layers.mask)) return; this.at(h.ybE); h.ybE = null; h.geos = bz_; h.mesh.geometry = bz_[Math.min(h.lod, bz_.length - 1)]; }; for (const m of L) m.onac = gec; gec();
+    const g = o.body ? 1 : 0, y = Yuz.oku(o.yz, g); if (!y) return; if (y.sm && !Sac.dok(y.sm)) { Sac.ac(y.sm).then(t => { if (t && !h.gone && h.mesh) this.tak(h); }); return; } const is = this.kur(h, nm, g, y, h.bt_ = {}); if (G.started && !this.hemen) h.bp = Dilim.kos(is).catch(e => console.error('bas', e)); else Dilim.bitir(is);
+  },
+  /** ağır işler ayrı karelere düşer; bu sırada başka bir baş istenirse yarım kalan bırakılır */
+  *kur(h, nm, g, y, jt) {
+    const o = h.o, yok = () => h.gone || !h.mesh || h.bt_ !== jt, J = h.jI, B = h.J, hb = B[J.head][2], s = g ? 1.10 : 1.15, bz = BSZ[nm] / 1000 - .129 * s, by = hb[1] + (BSY[nm] ?? 88) / 1000, U_ = () => ({ uFlash: h.u.uFlash, uDis: h.u.uDis, uTint: h.u.uTint, uFC: h.u.uFC });
+    yield; if (yok()) return; h.govG ||= h.geos; const bz_ = yield* this.yokG(h.tp, h.govG, h.name + (o.helm ?? ''), nm); yield; if (yok()) return;
+    const yer = { o: [0, by, bz], s, I: [J.head, J.neck, J.chest], S: [J.head, J.neck, J.chest, J.chest], yk: this.yakin(h) ? 1 : 0 }, YG = yield* Yuz.geoG(y, g, yer); yield; if (yok()) return; const SG = y.sm ? yield* Sac.geoG(y, g, yer) : null; yield; if (yok()) return; for (const G of [YG, SG]) for (let i = 2; G && i <= Math.min(3, h.sacL ?? h.lod); i++) { this.kad(G, i); yield; if (yok()) return; }
+    this.ayir(h); h.yer = yer; const sk = h.mesh.skeleton, q = h.bsQ = this.doku(this.ak(o.yz, g), y, g, this.S(o)), kur = (G, mt, tur, ince) => { const m = new THREE.SkinnedMesh(G[0], mt); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = !ince; m.receiveShadow = true; m.bg = G; m.tur = tur; m.ince = ince; if (ince) m.renderOrder = ince; this.ayr(m, h.sacL ?? h.lod); h.mesh.add(m); Derle.ekle(m); return m; }, ym = yuzMat(q.t, U_()); ym.envMapIntensity = .8;
+    { const c = Yuz.renk(SACR, y.s1); ym.userData.uni.uDr.value.set(...(y.sm ? [c.r * .5, c.g * .5, c.b * .5, .97] : [c.r, c.g, c.b, .34])); } { const G = YG; h.yb = [kur(G, ym, 'yuz'), kur([G[0].kirp], kirpMat(q.t, U_()), 'kirp', 1)]; } if (SG) { const G = SG; for (const e of [0, 2]) { const sm = Sac.renk(Sac.mat(U_(), y.sm, e), y); sm.envMapIntensity = .8; h.yb.push(kur(G, sm, 'sac', e)); } } if (h.u.uTen) { h.u.uTen.value.copy(Yuz.renk(TEN, y.tn)); h.u.uTk.value = 1; h.u.uSr.value.copy(Yuz.renk(SACR, y.s2 ? y.s2 - 1 : y.s1)); }
+    const L = h.yb, gec = () => { if (h.yb !== L || L.some(m => !m.layers.mask)) return; this.at(h.ybE); h.ybE = null; h.geos = bz_; h.mesh.geometry = bz_[Math.min(h.lod, bz_.length - 1)]; }; for (const m of L) m.onac = gec; gec(); this.son?.(h);
   },
   /** yeni baş çizilmeye hazır olana dek eskisi ekranda kalır, kahraman bir an bile başsız görünmez */
   ayir(h) { const L = h.yb; if (!L) return; const E = { L, q: h.bsQ }; h.yb = h.bsQ = null; if (h.ybE || L.some(m => !m.layers.mask)) this.at(E); else h.ybE = E; },
   at(E) { if (!E) return; for (const m of E.L) { m.removeFromParent(); m.bg.forEach(g => g.dispose()); m.material.dispose(); } if (E.q) E.q.n--; },
   /** simge ve vitrin ışığı güçlüdür: ten ve saç biraz kısılır */
   kis(h, k = .80, e = .42) { if (h.yb) for (const m of h.yb) { const s = m.tur === 'sac'; m.material.color.setScalar(s ? .92 : k); m.material.envMapIntensity = s ? e + .15 : e; } },
+  /** uzak kademe ilk istendiğinde üretilir */
+  kad(G, k) { for (let i = 2; i <= k; i++) G[i] ||= paylas(G[1], seyrelt(G[1], i > 2 ? .055 : .026)); return G[k]; },
   /** uzakta başın ayrıntısı seçilmez: kaba dizin, gölgesiz çizim */
-  ayr(m, l) { if (m.ince) { m.visible = !(l > 0); return; } const G = m.bg; if (l > 1) { const k = l > 2 ? 3 : 2; if (!G[k]) { for (let i = 2; i < k; i++) G[i] ||= paylas(G[1], seyrelt(G[1], .026)); G[k] ||= paylas(G[1], seyrelt(G[1], k > 2 ? .055 : .026)); } m.geometry = G[k]; } else m.geometry = G[l > 0 ? 1 : 0]; m.castShadow = !(l > 1); },
+  ayr(m, l) { if (m.ince) { m.visible = !(l > 0); return; } const G = m.bg; if (l > 1) m.geometry = this.kad(G, l > 2 ? 3 : 2); else m.geometry = G[l > 0 ? 1 : 0]; m.castShadow = !(l > 1); },
   /** boya anahtarı: kaydırıcılar dokuyu değiştirmez */
   S: o => !G.started || UI.cur || o.yz === G.S?.yz ? 1024 : 512, ak(k, g) { return g + k.slice(YKAY.length) + this.S({ yz: k }); },
   /** düzenlerken: yalnız boya değiştiyse ağ yeniden kurulmaz, aynı dokuya çizilir */
   guncel(h, kod) {
-    const e = h.o.yz && Yuz.oku(h.o.yz, h.o.body), y = Yuz.oku(kod, h.o.body); if (!y) return; const g = h.o.body ? 1 : 0; h.o.yz = kod; if (!h.ready || !Yuz.t) return; if (!h.yb || !e) { this.tak(h); return; } const ag = e.sm !== y.sm || YKAY.some(k => e['_' + k] !== y['_' + k]), k = this.ak(kod, g), q = h.bsQ;
+    const e = h.o.yz && Yuz.oku(h.o.yz, h.o.body), y = Yuz.oku(kod, h.o.body); if (!y) return; const g = h.o.body ? 1 : 0; h.o.yz = kod; if (!h.ready || !Yuz.t) return; const bh = this.hemen; this.hemen = 1; try { this.gun(h, kod, e, y, g); } finally { this.hemen = bh; }
+  },
+  gun(h, kod, e, y, g) {
+    if (!h.yb || !e) { this.tak(h); return; } const ag = e.sm !== y.sm || YKAY.some(k => e['_' + k] !== y['_' + k]), k = this.ak(kod, g), q = h.bsQ;
     if (!this.rt.has(k) && q.n === 1) { for (const [a, x] of this.rt) if (x === q) this.rt.delete(a); Yuz.boya(y, g, q.t); this.rt.set(k, q); } if (ag) { this.tak(h); return; }
     if (this.rt.get(k) !== q) { this.tak(h); return; } const c = Yuz.renk(SACR, y.s1); h.yb[0].material.userData.uni.uDr.value.set(...(y.sm ? [c.r * .5, c.g * .5, c.b * .5, .97] : [c.r, c.g, c.b, .34])); for (const m of h.yb) if (m.tur === 'sac') Sac.renk(m.material, y); if (h.u.uTen) { h.u.uTen.value.copy(Yuz.renk(TEN, y.tn)); h.u.uSr.value.copy(Yuz.renk(SACR, y.s2 ? y.s2 - 1 : y.s1)); }
   },
-  cikar(h) { this.at(h.ybE); if (h.yb) this.at({ L: h.yb, q: h.bsQ }); h.yb = h.ybE = h.bsQ = null; },
-  /** gövdenin başsız geometrileri (dizinler süzülür, köşeler ortaktır) */
-  yok(t, gs, key, nm, o = {}) { const yr = /^boru/.test(nm) ? .0125 : .021 /* kürk yaka başa yakın durur */, bz = (BSZ[nm] ?? 100) / 1000 - .175;
-    if (this.g0[key]) return this.g0[key]; const hi = t.h.bones.findIndex(b => b[0] === 'head'), ni = t.h.bones.findIndex(b => b[0] === 'neck'), h1 = t.h.bones.findIndex(b => b[0] === 'h1'), h2 = t.h.bones.findIndex(b => b[0] === 'h2'), hb = t.h.bones[hi][2], es = o.e ?? .5, S = t.s;
-    let KP = null; return this.g0[key] = gs.map((g, gi) => { const A = g.attributes, n = A.position.count, si = A.skinIndex, sw = A.skinWeight, k = new Uint8Array(n); for (let i = 0; i < n; i++) { let w = 0; for (let c = 0; c < 4; c++) { const j = si.getComponent(i, c); if (j === hi || j === h1 || j === h2) w += sw.getComponent(i, c); else if (j === ni) w += sw.getComponent(i, c) * (o.n ?? .5); } const y = A.position.getY(i) * S, x = A.position.getX(i) * S, z = A.position.getZ(i) * S - bz; k[i] = w > es && y > hb[1] - (o.a ?? .06) || !BSK.has(nm) && y > hb[1] + .02 && x * x + z * z < yr ? 1 : 0; }
-      const x = g.index.array, L = []; for (let i = 0; i < x.length; i += 3) if (k[x[i]] + k[x[i + 1]] + k[x[i + 2]] < 2) L.push(x[i], x[i + 1], x[i + 2]); if (!BSK.has(nm)) { const no = this.ada(A, S, L, hb[1]); if (!gi) KP = this.yumus(A, S, x, L, no, hb[1]); } const G = new THREE.BufferGeometry(); for (const q in A) G.setAttribute(q, q === 'position' && KP || A[q]); G.setIndex(new THREE.BufferAttribute(new x.constructor(L), 1)); G.boundingSphere = g.boundingSphere; G.boundingBox = g.boundingBox; return G; });
+  cikar(h) { h.bt_ = null; this.at(h.ybE); if (h.yb) this.at({ L: h.yb, q: h.bsQ }); h.yb = h.ybE = h.bsQ = null; },
+  /** gövdenin başsız geometrileri (dizinler süzülür, köşeler ortaktır). Kademeler aynı köşeleri paylaşır: köşe işi bir kez yapılır */
+  yok(...a) { return Dilim.bitir(this.yokG(...a)); },
+  *yokG(t, gs, key, nm, o = {}) {
+    if (this.g0[key]) return this.g0[key]; const yr = /^boru/.test(nm) ? .0125 : .021 /* kürk yaka başa yakın durur */, bz = (BSZ[nm] ?? 100) / 1000 - .175, B = t.h.bones, ix = a => B.findIndex(b => b[0] === a), hi = ix('head'), ni = ix('neck'), h1 = ix('h1'), h2 = ix('h2'), y0 = B[hi][2][1], es = o.e ?? .5, S = t.s, bsk = BSK.has(nm);
+    let KP = null, A = null, k, Y, no; const C = []; for (let gi = 0; gi < gs.length; gi++) {
+      const g = gs[gi];
+      if (A !== g.attributes) { if (A?.position !== g.attributes.position) { const { position: P, skinIndex: { array: si }, skinWeight: { array: sw } } = g.attributes, n = P.count, d = P.data.array, st = P.data.stride, of = P.offset, X = new Float64Array(n), Z = new Float64Array(n); Y = new Float64Array(n); k = new Uint8Array(n); for (let i = 0; i < n; i++) { const q = i * st + of; X[i] = Math.max(d[q] / 32767, -1) * S; Y[i] = Math.max(d[q + 1] / 32767, -1) * S; Z[i] = Math.max(d[q + 2] / 32767, -1) * S; }
+          for (let i = 0; i < n; i++) { let w = 0; for (let c = i * 4, e = c + 4; c < e; c++) { const j = si[c]; if (j === hi || j === h1 || j === h2) w += sw[c] / 255; else if (j === ni) w += sw[c] / 255 * (o.n ?? .5); } const y = Y[i], z = Z[i] - bz; k[i] = w > es && y > y0 - (o.a ?? .06) || !bsk && y > y0 + .02 && X[i] * X[i] + z * z < yr ? 1 : 0; } if (!bsk) { yield; no = this.ayni(X, Y, Z); } } A = g.attributes; yield; }
+      const x = g.index.array; let L = new Int32Array(x.length), m = 0; for (let i = 0; i < x.length; i += 3) if (k[x[i]] + k[x[i + 1]] + k[x[i + 2]] < 2) { L[m++] = x[i]; L[m++] = x[i + 1]; L[m++] = x[i + 2]; } L = L.subarray(0, m); if (!bsk) { yield; L = this.ada(Y, no, L, y0); if (!gi) { yield; KP = this.yumus(A.position, Y, no, x, L, y0); } } const G = new THREE.BufferGeometry(); for (const q in A) G.setAttribute(q, q === 'position' && KP || A[q]); G.setIndex(new THREE.BufferAttribute(new x.constructor(L), 1)); G.boundingSphere = g.boundingSphere; G.boundingBox = g.boundingBox; C.push(G); yield; }
+    return this.g0[key] ||= C;
+  },
+  /** aynı yerde duran köşelere (2,5 mm) ortak numara: açık adresli tablo, yazı anahtarı üretmez */
+  ayni(X, Y, Z) {
+    const n = X.length, id = new Int32Array(n); let b = 1; while (b < n * 2) b <<= 1; const T = new Int32Array(b).fill(-1), Q = new Int32Array(n * 3); let s = 0; for (let i = 0; i < n; i++) { const a = Math.round(X[i] * 400) | 0, c = Math.round(Y[i] * 400) | 0, d = Math.round(Z[i] * 400) | 0; let h = (Math.imul(a, 73856093) ^ Math.imul(c, 19349663) ^ Math.imul(d, 83492791)) & b - 1; for (; ;) { const q = T[h]; if (q < 0) { T[h] = s; Q[s * 3] = a; Q[s * 3 + 1] = c; Q[s * 3 + 2] = d; id[i] = s++; break; } if (Q[q * 3] === a && Q[q * 3 + 1] === c && Q[q * 3 + 2] === d) { id[i] = q; break; } h = h + 1 & b - 1; } } id.say = s; return id;
   },
   /** başla birlikte asılı kalan küçük adaları (tüy, küpe, tel) atar: omza değmeyen, bütünüyle boynun üstündeki parçalar */
-  ada(A, S, L, y0) {
-    const P = A.position, M = new Map(), id = new Int32Array(P.count).fill(-1), U = [], kok = a => { while (U[a] !== a) a = U[a] = U[U[a]]; return a; }, no = i => { if (id[i] >= 0) return id[i]; const k = Math.round(P.getX(i) * S * 400) + ',' + Math.round(P.getY(i) * S * 400) + ',' + Math.round(P.getZ(i) * S * 400); let n = M.get(k); if (n === undefined) { n = U.length; U.push(n); M.set(k, n); } return id[i] = n; };
-    for (let i = 0; i < L.length; i += 3) { const a = kok(no(L[i])), b = kok(no(L[i + 1])), c = kok(no(L[i + 2])); U[b] = a; U[kok(c)] = a; } const Y = new Map(); for (const i of new Set(L)) { const r = kok(id[i]), y = P.getY(i) * S; if (y < (Y.get(r) ?? 9)) Y.set(r, y); }
-    let n = 0; for (let i = 0; i < L.length; i += 3) if (Y.get(kok(id[L[i]])) < y0 - .035) { L[n++] = L[i]; L[n++] = L[i + 1]; L[n++] = L[i + 2]; } L.length = n;
-    /* yakada tek başına sivrilen üçgenler: iki kenarı da boşta olan dişler kırpılır */
-    for (let t = 0; t < 4; t++) { const K = new Map(), kn = (a, b) => a < b ? a * 65536 + b : b * 65536 + a; for (let i = 0; i < L.length; i += 3) for (let c = 0; c < 3; c++) { const k = kn(id[L[i + c]], id[L[i + (c + 1) % 3]]); K.set(k, (K.get(k) || 0) + 1); } n = 0;
-      for (let i = 0; i < L.length; i += 3) { let b = 0, y = 9; for (let c = 0; c < 3; c++) { if (K.get(kn(id[L[i + c]], id[L[i + (c + 1) % 3]])) < 2) b++; y = Math.min(y, P.getY(L[i + c]) * S); } if (b > 1 && y > y0 - .15) continue; L[n++] = L[i]; L[n++] = L[i + 1]; L[n++] = L[i + 2]; } if (n === L.length) break; L.length = n; }
-    return no;
+  ada(Y, id, L, y0) {
+    const U = new Int32Array(id.say), kok = a => { while (U[a] !== a) a = U[a] = U[U[a]]; return a; }, E = new Float64Array(id.say).fill(9); for (let i = 0; i < U.length; i++) U[i] = i;
+    for (let i = 0; i < L.length; i += 3) { const a = kok(id[L[i]]); U[kok(id[L[i + 1]])] = a; U[kok(id[L[i + 2]])] = a; } for (const i of L) { const r = kok(id[i]); if (Y[i] < E[r]) E[r] = Y[i]; }
+    let n = 0; for (let i = 0; i < L.length; i += 3) if (E[kok(id[L[i]])] < y0 - .035) { L[n++] = L[i]; L[n++] = L[i + 1]; L[n++] = L[i + 2]; } L = L.subarray(0, n);
+    /* yakada tek başına sivrilen üçgenler: iki kenarı da boşta olan dişler kırpılır. Kenarlar yalnız yaka çevresinde sayılır */
+    const kn = (a, b) => a < b ? a * 65536 + b : b * 65536 + a, yk = y0 - .16; for (let t = 0; t < 4; t++) { const K = new Map(); for (let i = 0; i < L.length; i += 3) for (let c = 0; c < 3; c++) { const a = L[i + c], b = L[i + (c + 1) % 3]; if (Y[a] > yk && Y[b] > yk) { const k = kn(id[a], id[b]); K.set(k, (K.get(k) || 0) + 1); } } n = 0;
+      for (let i = 0; i < L.length; i += 3) { const y = Math.min(Y[L[i]], Y[L[i + 1]], Y[L[i + 2]]); if (y > y0 - .15) { let b = 0; for (let c = 0; c < 3; c++) if (K.get(kn(id[L[i + c]], id[L[i + (c + 1) % 3]])) < 2) b++; if (b > 1) continue; } L[n++] = L[i]; L[n++] = L[i + 1]; L[n++] = L[i + 2]; } if (n === L.length) break; L = L.subarray(0, n); }
+    return L;
   },
   /** kesim çizgisi üçgen üçgen tırtıklıdır: sınır noktaları komşularının ortasına çekilir, yaka düzgün biter. Dönüş: yeni konumlar */
-  yumus(A, S, x, L, no, y0) {
-    const P = A.position, n0 = new Map(), n1 = new Map(), art = (m, k) => m.set(k, (m.get(k) || 0) + 1), E = new Map(), kn = (a, b) => a < b ? a * 65536 + b : b * 65536 + a, W = new Map(); for (let i = 0; i < x.length; i++) if (P.getY(x[i]) * S > y0 - .2) art(n0, no(x[i])); for (let i = 0; i < L.length; i += 3) { const T = [no(L[i]), no(L[i + 1]), no(L[i + 2])]; for (let c = 0; c < 3; c++) { art(n1, T[c]); art(E, kn(T[c], T[(c + 1) % 3])); } }
-    const C = new Map(); for (let i = 0; i < L.length; i++) { const k = no(L[i]); if (n1.get(k) < (n0.get(k) || 0) && !W.has(k)) { W.set(k, []); C.set(k, [P.getX(L[i]), P.getY(L[i]), P.getZ(L[i])]); } } if (W.size < 6) return null;
-    for (const [k, v] of E) if (v < 2) { const a = Math.floor(k / 65536), b = k % 65536; if (W.has(a) && W.has(b)) { W.get(a).push(b); W.get(b).push(a); } }
+  yumus(P, Y, id, x, L, y0) {
+    const d = P.data, D = d.array, st = d.stride, of = P.offset, al = (i, e) => Math.max(D[i * st + of + e] / 32767, -1), n0 = new Int32Array(id.say), n1 = new Int32Array(id.say), W = new Map(), C = new Map(); for (const i of x) if (Y[i] > y0 - .2) n0[id[i]]++; for (const i of L) n1[id[i]]++;
+    for (const i of L) { const k = id[i]; if (n1[k] < n0[k] && !W.has(k)) { W.set(k, []); C.set(k, [al(i, 0), al(i, 1), al(i, 2)]); } } if (W.size < 6) return null;
+    const E = new Map(), kn = (a, b) => a < b ? a * 65536 + b : b * 65536 + a; for (let i = 0; i < L.length; i += 3) for (let c = 0; c < 3; c++) { const a = id[L[i + c]], b = id[L[i + (c + 1) % 3]]; if (n1[a] < n0[a] && n1[b] < n0[b]) { const k = kn(a, b); E.set(k, (E.get(k) || 0) + 1); } } for (const [k, v] of E) if (v < 2) { const a = Math.floor(k / 65536), b = k % 65536; W.get(a).push(b); W.get(b).push(a); }
     for (let t = 0; t < 14; t++) { const Q = new Map(); for (const [k, N] of W) if (N.length > 1) { const c = C.get(k), m = [0, 0, 0]; for (const j of N) { const q = C.get(j); for (let e = 0; e < 3; e++) m[e] += q[e] / N.length; } Q.set(k, c.map((v, e) => v * .45 + m[e] * .55)); } for (const [k, v] of Q) C.set(k, v); }
-    const d = P.data, a = d.array.slice(), st = d.stride, of = P.offset, gor = new Set(); for (const i of L) { if (gor.has(i)) continue; gor.add(i); const c = C.get(no(i)); if (c) for (let e = 0; e < 3; e++) a[i * st + of + e] = clamp(Math.round(c[e] * 32767), -32767, 32767); }
-    return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a, st), 3, of, P.normalized);
+    const a = D.slice(); for (const i of L) { const k = id[i]; if (n1[k] < n0[k]) { const c = C.get(k); for (let e = 0; e < 3; e++) a[i * st + of + e] = clamp(Math.round(c[e] * 32767), -32767, 32767); } } return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a, st), 3, of, P.normalized);
   }
 };
 {

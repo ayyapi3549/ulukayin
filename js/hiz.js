@@ -41,6 +41,7 @@ uint v=hi==0?H:W;o=vec4(float(v>>24),float((v>>16)&255u),float((v>>8)&255u),floa
   /** bütün boyları tek hedefe kodlar. Oyun sürerken karelere bölünür, açılışta bir kerede biter */
   kodla(t, S, S2) { return this.sira = (this.sira || Promise.resolve()).then(() => this.kodla_(t, S, S2), () => this.kodla_(t, S, S2)); },
   async kodla_(t, S, S2) {
+    if (typeof G === 'object' && G.started) await kareSon();
     const L = [], r = Rn.r, u = this.m.uniforms, W = Math.max(1, S >> 2) * 2; let y = 0; for (let a = S, b = S2; ; a = Math.max(1, a >> 1), b = Math.max(1, b >> 1)) { const w = (a + 3 >> 2) * 2, h = b + 3 >> 2; L.push({ y, w, h, a, b }); y += h; if (a === 1 && b === 1) break; }
     const rt = new THREE.WebGLRenderTarget(W, y, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), BUT = Rn.qi ? 98304 : 49152; let kal = BUT; rt.scissorTest = true;
     for (let l = 0; l < L.length; l++) { const q = L[l]; for (let k = 0; k < q.h;) {
@@ -62,7 +63,7 @@ uint v=hi==0?H:W;o=vec4(float(v>>24),float((v>>16)&255u),float((v>>8)&255u),floa
 };
 /** resim -> doku: büyütmez, gerekirse küçültür, olanak varsa sıkıştırır, kaynağı bellekten atar */
 async function dokuAc(u, max, o = {}) {
-  const b = await fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.blob(); }); let im = await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const S = im.width; if (S > max) { let q; try { q = await createImageBitmap(im, { resizeWidth: max, resizeHeight: o.etc ? Math.round(im.height * max / S / 4) * 4 : Math.round(im.height * max / S), resizeQuality: 'high', premultiplyAlpha: 'none' }); } catch (e) { } if (q) { im.close?.(); im = q; } }
+  const b = await fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.blob(); }), im = await Isci.resim(b, max, o.etc);
   const t = new THREE.Texture(im); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; if (o.etc && im.width % 4 === 0 && im.height % 4 === 0 && Etc.hazir()) try { const c = await Etc.kod(t, im.width, im.height); c.anisotropy = o.an || 1; t.dispose(); im.close?.(); return c; } catch (e) { console.warn(e.message); }
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.an || 1; const w = im.width, h = im.height; t.onUpdate = () => { t.onUpdate = null; t.userData.w = w; im.close?.(); t.source.data = { width: w, height: h }; }; return t;
 }

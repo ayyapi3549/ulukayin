@@ -10,11 +10,11 @@ const Mdl = {
   /** modeli indirir; aynı ad bir kez yüklenir */
   load(n) {
     if (this.c[n]) return this.c[n].p; const e = this.c[n] = { t: null }; this.total++; const pbr = /^((alp|yayci|kam|boru|kx_\w+)_[mf]|kt_\w+)$/.test(n), et = Etc.hazir(), q = this.qi, own = n === this.own, max = pbr ? [et ? 1024 : own ? 1024 : 512, et ? 2048 : 1024, 2048][q] : [et ? 1024 : 512, 1024, 2048][q];
-    const al = () => Promise.all([fetch('assets/' + (GOVT[n] || n) + '.json').then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.json(); }).then(async j => { j.ham = await acVeri(j); j.veri = null; return j; }), dokuAc('assets/' + n + '.webp', max, { etc: 1, an: q ? 4 : 2 }), pbr ? this.blob('assets/' + (GOVN[n] || GOVT[n] || n) + '_n.webp') : null]).then(([b, tx, nr]) => { if (this.c[n] !== e) return null; e.t = this.parse(n, b, tx); if (nr) e.t.nr = Paket.open(nr, (q > 1 && !TEL) || (own && q) ? 1024 : 512); this.done++; this.on?.(); return e.t; }); let dn = 0; const dene = () => al().catch(x => { if (dn < 3 && this.c[n] === e) return new Promise(r => setTimeout(r, [1200, 4000, 9000][dn++])).then(dene); throw x; }); e.p = dene().catch(x => { this.done++; this.on?.(); console.warn('model', x.message); e.bad = 1; return null; });
+    const al = () => Promise.all([Isci.veri('assets/' + (GOVT[n] || n) + '.json'), dokuAc('assets/' + n + '.webp', max, { etc: 1, an: q ? 4 : 2 }), pbr ? this.blob('assets/' + (GOVN[n] || GOVT[n] || n) + '_n.webp') : null]).then(async ([b, tx, nr]) => { if (this.c[n] !== e) return null; const t = this.parse(n, b, tx); await Yuk.doku(tx); if (nr) t.nr = await Yuk.sira(() => Paket.open(nr, (q > 1 && !TEL) || (own && q) ? 1024 : 512)); if (this.c[n] !== e) return null; e.t = t; this.done++; this.on?.(); return e.t; }); let dn = 0; const dene = () => al().catch(x => { if (dn < 3 && this.c[n] === e) return new Promise(r => setTimeout(r, [1200, 4000, 9000][dn++])).then(dene); throw x; }); e.p = dene().catch(x => { this.done++; this.on?.(); console.warn('model', x.message); e.bad = 1; return null; });
     return e.p;
   },
   get(n) { return this.c[n]?.t || null; },
-  async blob(u) { const b = await fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.blob(); }); return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); },
+  async blob(u) { const b = await fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.blob(); }); return Isci.resim(b); },
   /** {baslik, ham}: köşe düzeni başlıkta, sayılar tek parça veride */
   parse(n, j, tx) {
     const h = j.baslik, b = j.ham, o = 0, N = h.n, at = (T, k, c) => new T(b, o + h.o[k], c), V = at(Int16Array, 'p', N * 4), A = {};

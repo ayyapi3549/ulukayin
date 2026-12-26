@@ -52,7 +52,6 @@ const Zindan = {
   ozk(k) { return Math.max(0, ZOH[k] - (this.ozd()[k] | 0)); },
   /** özel zindandayken v türü kazanç bastırılır mı: her zindan yalnız kendi ganimetini verir */
   tek(v) { const o = this.R?.B.oz; return !!o && o !== v; },
-  hakki(i) { const o = ZINB[i].oz; return o ? this.ozk(o) : this.kalan(); },
   bas(i) { if (ZINB[i].oz) return G.S.lvl >= ZINB[i].ac; return Takvim.acik(['zindan', 'ayaz', 'demir'][i], G.S.lvl >= ZINB[i].ac); },
   ne(i) { return ZINB[i].oz || G.S.tk?.e ? _t('min07ur', '{0}. seviyede açılır', sev(ZINB[i].ac)) : _t('50lxcl2', '{0}. gün açılır', Takvim.kilit(['zindan', 'ayaz', 'demir'][i])); },
   acik(i, k) { return this.bas(i) && (!k || (this.d.y[i + '.' + (k - 1)] | 0) > 0); },

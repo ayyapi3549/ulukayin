@@ -15,7 +15,7 @@ const Yapi = {
   ac(k) {
     return this.p[k] ||= (async () => {
       let e; for (let i = 0; i < 4; i++) { try {
-        const low = Mdl.qi === 0, [j, tx] = await Promise.all([fetch('assets/cv_' + k + '.json').then(r => { if (!r.ok) throw Error('cv_' + k + ' ' + r.status); return r.json(); }), dokuAc('assets/cv_' + k + '.webp', low ? 1024 : 2048, { an: low ? 1 : 4, etc: 1 })]), b = await acVeri(j);
+        const low = Mdl.qi === 0, [j, tx] = await Promise.all([Isci.veri('assets/cv_' + k + '.json'), dokuAc('assets/cv_' + k + '.webp', low ? 1024 : 2048, { an: low ? 1 : 4, etc: 1 })]), b = j.ham; await Yuk.doku(tx);
         for (const n in j.m) Cvr.t[n] = Object.assign(j.m[n], { b_: b, pk: k }); this.mt[k] = Object.assign(charMat(tx, 1, { mt: 1, tr: 1, bmp: .05, gem: this.ISI[k] || .03 }), { name: 'cv_' + k }); const L = this.bek[k]; delete this.bek[k]; this.acik = (this.acik || 0) + 1; L?.forEach(f => { try { f(); } catch (x) { console.warn('yapi', k, x); } }); return 1;
       } catch (x) { e = x; await new Promise(r => setTimeout(r, 1500 * (i + 1))); } } delete this.p[k]; console.warn('yapi', e?.message); return 0;
     })();

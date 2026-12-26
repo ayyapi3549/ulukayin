@@ -137,8 +137,8 @@ const Nvz = {
   const tk = UI.talk; UI.talk = function (k) { if (k !== 'nevruz') return tk.call(this, k); if (NPC.nevruz && !this.busy()) Nvz.konus(); };
   const mr = UI.marks; UI.marks = function (g, f, sc, big) { mr.call(this, g, f, sc, big); if (!Nvz.g || !Nvz.ce) return; g.save(); g.lineWidth = 1.4 * sc; g.strokeStyle = '#4a1024'; Nvz.yerler().forEach((p, i) => { if (Nvz.d.tp[i]) return; const [x, y] = f(p.x, p.z), r = (big ? 3 : 2.3) * sc; g.fillStyle = '#ff9ac4'; for (let k = 0; k < 5; k++) { const a = k * TAU / 5; g.beginPath(); g.arc(x + Math.sin(a) * r, y + Math.cos(a) * r, r * .72, 0, TAU); g.fill(); } g.fillStyle = '#ffe08a'; g.beginPath(); g.arc(x, y, r * .6, 0, TAU); g.fill(); }); g.restore(); };
   /* Bahar Hanı: seçilen yüzün saçına çiçek tacı oturur (gövdenin kendi başında taç modeldedir) */
-  let dg = null; const tk0 = Bas.tak; Bas.tak = function (h) {
-    tk0.call(this, h); if (h.dal) { h.dal.removeFromParent(); h.dal = null; } if (h.o.cos !== 'nevruz' || !h.yb) return;
+  let dg = null; const tk0 = Bas.son; Bas.son = function (h) {
+    tk0?.call(this, h); if (h.dal) { h.dal.removeFromParent(); h.dal = null; } if (h.o.cos !== 'nevruz' || !h.yb) return;
     if (!dg) { const b = new GB(), r = mulberry(5); for (let i = 0; i < 26; i++) { const a = -2.5 + i / 25 * 5, c = Math.cos(a), s_ = Math.sin(a), n = V3(s_, .55, c).normalize(), M = new THREE.Matrix4().compose(V3(s_ * .108, .118 - c * .030 + (r() - .5) * .014, -.004 + c * .128), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), n), V3(1, 1, 1)); nvCicek(b, M, .019 + r() * .014, ['#ffb6cc', '#fff0f2', '#ff8fb2'][i % 3], { ince: 1, d: r() * 6, e: .05 }); if (i % 2) b.add(octa(), { m: M, p: [.024, -.003, .012], r: [0, r() * 6, .3], s: [.026, .003, .010], c: '#4f9e34', c2: '#a4de6a' }); } dg = b.build(); }
     const m = h.dal = new THREE.Mesh(dg, World.pm), J = h.J[h.jI.head][2]; m.position.set(0, h.yer.o[1] - J[1], h.yer.o[2] - J[2] + .05); m.scale.setScalar(h.yer.s * 1.04); m.castShadow = true; h.B.head.add(m); Derle.ekle(m);
   };

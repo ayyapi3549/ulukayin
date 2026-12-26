@@ -4,15 +4,16 @@
    kd: 0 saç, 1 altın süs, 2 kurdele, 3 taş. sactel.webp: x boy (kök-uç), y sekiz tutam türü; R tel parlaklığı, G örtü. */
 const Sac = {
   t: null, p: null, tx: null,
-  load() { return this.p ||= Promise.all([fetch('assets/sac.json').then(r => { if (!r.ok) throw Error('sac ' + r.status); return r.json(); }).then(async j => { j.ham = await acVeri(j); j.veri = null; return j; }), Mdl.blob('assets/sactel.webp')]).then(([j, im]) => { const t = new THREE.Texture(im); t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; this.tx = t; this.b = j.ham; this.t = j.baslik; return this.t; }).catch(e => { this.p = null; console.warn(_t('lzkeyxm', 'saç'), e.message); return null; }); },
+  load() { return this.p ||= Promise.all([Isci.veri('assets/sac.json'), Mdl.blob('assets/sactel.webp')]).then(([j, im]) => { const t = new THREE.Texture(im); t.flipY = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; this.tx = t; this.b = j.ham; this.t = j.baslik; return this.t; }).catch(e => { this.p = null; console.warn(_t('lzkeyxm', 'saç'), e.message); return null; }); },
   hazirla() { return this.load(); },
   dok() { return this.tx; },
   ac() { return this.load(); },
   ad(i) { return i ? this.t?.ad[i - 1] || '' : _t('67fek32', 'Saçsız'); },
   /** sm: 0 saçsız, 1.. modeller. Tutamların orta çizgisinden kartlar örülür; [yakın, uzak] */
-  geo(y, g, yer) {
+  geo(...a) { return Dilim.bitir(this.geoG(...a)); },
+  *geoG(y, g, yer) {
     const h = this.t?.[g ? 'f' : 'm'][(y.sm | 0) - 1]; if (!h) return null; const b = this.b, at = (T, k) => new T(b, k[0], k[1]), E = h.e, s = yer?.s || 1, B = Yuz.t[g ? 'f' : 'm'].h, hb = B.hb, O = yer?.o || hb, kx = 1 + ((y._yg ?? 10) - 10) / 10 * .065, ey = B.eye[1], I = yer?.S || [0, 0, 0, 0];
-    let n = E ? E.n : 0, nt = E ? E.t[1] : 0, n1 = E ? E.t1[1] : 0; const sik = window.G?.started ? 1 : 2; for (const q of h.g) { q.k = q.n && at(Uint8Array, q.e)[0] < 78 ? 2 : 3; q.M = (q.m - 1) * sik + 1; n += q.n * q.M * q.k; nt += q.n * (q.M - 1) * (q.k - 1) * 6; if (q.u) n1 += q.n * Math.ceil((q.M - 1) / (3 * sik)) * 6; }
+    let n = E ? E.n : 0, nt = E ? E.t[1] : 0, n1 = E ? E.t1[1] : 0; const sik = yer?.yk ? 2 : 1; for (const q of h.g) { q.k = q.n && at(Uint8Array, q.e)[0] < 78 ? 2 : 3; q.M = (q.m - 1) * sik + 1; n += q.n * q.M * q.k; nt += q.n * (q.M - 1) * (q.k - 1) * 6; if (q.u) n1 += q.n * Math.ceil((q.M - 1) / (3 * sik)) * 6; }
     const V = new Float32Array(n * 3), N = new Int8Array(n * 4), U = new Uint16Array(n * 2), G4 = new Int8Array(n * 4), A = new Uint8Array(n), kd = new Uint8Array(n), sw = new Uint8Array(n * 4), si = new Uint8Array(n * 4), T = n > 65535 ? new Uint32Array(nt) : new Uint16Array(nt), T1 = n > 65535 ? new Uint32Array(n1) : new Uint16Array(n1); let o = 0, ti = 0, t1 = 0;
     const kon = (i, x, Y, z) => { V[i * 3] = (x * (Y > ey - .10 ? kx : lerp(1, kx, clamp((Y - ey + .2) / .1, 0, 1))) - hb[0]) * s + O[0]; V[i * 3 + 1] = (Y - hb[1]) * s + O[1]; V[i * 3 + 2] = (z - hb[2]) * s + O[2]; }, c = h.c, S = h.s / 32767;
     for (const q of h.g) {
@@ -27,7 +28,7 @@ const Sac = {
         const v0 = o + j * m * K; for (let i = 0; i < m - 1; i++) for (let k = 0; k < K - 1; k++) { const v = v0 + i * K + k; T[ti++] = v; T[ti++] = v + K; T[ti++] = v + 1; T[ti++] = v + 1; T[ti++] = v + K; T[ti++] = v + K + 1; }
         if (q.u) for (let i = 0; i < m - 1; i += 3 * sik) { const v = v0 + i * K, w = v0 + Math.min(i + 3 * sik, m - 1) * K; T1[t1++] = v; T1[t1++] = w; T1[t1++] = v + K - 1; T1[t1++] = v + K - 1; T1[t1++] = w; T1[t1++] = w + K - 1; }
       }
-      o += q.n * m * K;
+      o += q.n * m * K; yield;
     }
     if (E) { const P = at(Int16Array, E.p), q = at(Int8Array, E.q), w = at(Uint8Array, E.w), t = at(Uint16Array, E.t), t_ = at(Uint16Array, E.t1); for (let i = 0; i < E.n; i++) { kon(o + i, P[i * 3] * S + c[0], P[i * 3 + 1] * S + c[1], P[i * 3 + 2] * S + c[2]); kd[o + i] = q[i * 4 + 3]; } N.set(q, o * 4); G4.set(at(Int8Array, E.g), o * 4); U.set(at(Uint16Array, E.u), o * 2); A.set(at(Uint8Array, E.a), o); sw.set(w, o * 4); for (let i = 0; i < E.n * 4; i++) si[o * 4 + i] = I[i & 3]; for (let i = 0; i < t.length; i++) T[ti++] = t[i] + o; for (let i = 0; i < t_.length; i++) T1[t1++] = t_[i] + o; }
     tamla(sw);

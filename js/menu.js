@@ -107,11 +107,11 @@ const Menu = {
     else if (k === 'dost') for (const r of Net.lbd.slice(0, 3)) if (r.id !== Net.uid && CLS[r.c] && typeof r.n === 'string') UI.yuz(r.c, hashStr(str(r.n, 16)) & 1);
   },
   /** seçili sekme; Dolap'ta boya kostümün, iz silahın içindedir */
-  sekme() { const U_ = UI.U_, D = PAN[UI.cur]; if (!U_ || !D) return; if (this.syf(UI.cur, U_.tab) !== this.sb) { this.ciz(UI.cur, U_); return; } const s = D.ic?.[U_.tab] || U_.tab || ''; $$('.tabs button').forEach(x => { const on = x.dataset.p === UI.cur && x.dataset.t === s; x.setAttribute('aria-pressed', on); if (on) x.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }); },
+  sekme() { const U_ = UI.U_, D = PAN[UI.cur]; if (!U_ || !D) return; if (this.syf(UI.cur, U_.tab) !== this.sb) { this.ciz(UI.cur, U_); return; } const s = D.ic?.[U_.tab] || U_.tab || ''; $$('.tabs button').forEach(x => { const on = x.dataset.p === UI.cur && x.dataset.t === s; x.setAttribute('aria-pressed', on); if (on) Yerles.son(x, x => x.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })); }); },
   /** başlığın sağındaki küçük bilgiler */
   cip() { const n = UI.cur, D = PAN[n], S = G.S, a = `<span>${smR('altin')}${Sg.kisa(S.au)}</span>`, k = `<span>${smR('akce')}${Sg.kisa(Dukkan.d.av)}</span>`, t = `<span>${smR('dus')}${fmt(S.dust)}</span>`, h = D?.cip ? D.cip(UI.U_).map(x => `<span>${x}</span>`).join('') : { ev: a + k, canta: a, gelis: a, birles: a + t, demirci: a, kader: a + t, tacir: a, umay: t }[n] || ''; const e = $('.cps'); if (e._h !== h) { e._h = h; e.innerHTML = h; } this.sigdir(); },
   /** başlık cüzdanın yanına sığmazsa yazı küçülür, üç noktayla kesilmez */
-  sigdir() { const b = $('#panel h2'), w = b?.clientWidth; if (!w || (b._w === w && b._t === b.textContent)) return; b.style.fontSize = ''; const g = b.scrollWidth; if (g > w) b.style.fontSize = Math.max(14.5, Math.floor(parseFloat(getComputedStyle(b).fontSize) * w / g * 2 - 1) / 2) + 'px'; b._w = b.clientWidth; b._t = b.textContent; },
+  sigdir() { const b = $('#panel h2'), k = b && b.textContent + '|' + Rn.w + '|' + $('.cps')._h; if (!b || b._k === k) return; b._k = k; Yerles.son(b, () => { if (b.style.fontSize) b.style.fontSize = ''; const w = b.clientWidth, g = b.scrollWidth; if (g > w) b.style.fontSize = Math.max(14.5, Math.floor(parseFloat(getComputedStyle(b).fontSize) * w / g * 2 - 1) / 2) + 'px'; }); },
 
   /** 3B vitrin arkadaki tuvale çizilir; zeminde tam onun yerinde yuvarlak köşeli bir pencere açılır */
   pencere() {

@@ -3,8 +3,8 @@
 const Doga = {
   t: null, g: {},
   async load(low) {
-    const js = fetch('assets/doga.json').then(r => { if (!r.ok) throw Error('doga'); return r.json(); }), card = u => dokuAc(u, u.includes('kaya') ? (low ? 1024 : 2048) : low ? 768 : 1536, { an: low ? 1 : 4, etc: u.includes('kaya') });
-    const [j, a, b] = await Promise.all([js, card('assets/bitki.webp'), card('assets/kayalar.webp')]); this.b = await acVeri(j); this.t = j.m; this.bitki = a; this.kaya = b;
+    const js = Isci.veri('assets/doga.json'), card = u => dokuAc(u, u.includes('kaya') ? (low ? 1024 : 2048) : low ? 768 : 1536, { an: low ? 1 : 4, etc: u.includes('kaya') });
+    const [j, a, b] = await Promise.all([js, card('assets/bitki.webp'), card('assets/kayalar.webp')]); this.b = j.ham; this.t = j.m; this.bitki = a; this.kaya = b;
   },
   raw(n) { const h = this.t[n], b = this.b; return h.k ? { h, p: new Int16Array(b, h.p, h.k * 9), q: new Int8Array(b, h.q, h.k * 3), c: new Uint8Array(b, h.c, h.k) } : { h, p: new Int16Array(b, h.p, h.n * 3), q: new Int8Array(b, h.q, h.n * 3), u: new Uint16Array(b, h.u, h.n * 2), c: new Uint8Array(b, h.c, h.n), x: new Uint16Array(b, h.x, h.i) }; },
   /** ağ -> geometri. o: c alt, c2 üst renk, tx kabuk katmanı, s ölçek, y0 kaydırma, frac üçgenlerin ilk bölümü, uv [ox,oy,ölçek] */

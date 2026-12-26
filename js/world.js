@@ -210,12 +210,16 @@ const kilimAtlas = () => canvasTex(1024, 1024, (g, w) => {
 
 const K = (r, g, b) => new THREE.Color().setRGB(r, g, b), _c3 = new THREE.Color(), _v3c = h => _c3.set(h);
 /** dizinsiz geometriyi kaynaştırır; rastgele düzlemlerle yontulmuş kaya */
-const _rk = {};
+const _rk = {}, _rt = {};
+/** yontulacak temel küre: ortak köşeler ve dizin, ayrıntı basamağı başına bir kez */
+function kayaTemel(d) {
+  if (_rt[d]) return _rt[d]; const P = new THREE.IcosahedronGeometry(1, (1 << d) - 1).attributes.position, m = new Map(), V = [], I = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = ((Math.round(x * 4e3) + 8192) * 16384 + Math.round(y * 4e3) + 8192) * 16384 + Math.round(z * 4e3) + 8192; let q = m.get(k); if (q === undefined) { m.set(k, q = V.length / 3); V.push(x, y, z); } I.push(q); } return _rt[d] = { V, I };
+}
 function rockGeo(seed, d) {
   const key = seed + ',' + d; if (_rk[key]) return _rk[key].clone();
-  const g0 = new THREE.IcosahedronGeometry(1, (1 << d) - 1), P0 = g0.attributes.position, m = new Map(), pos = [], idx = [], r = mulberry(seed * 77 + 5), pl = []; for (let i = 0; i < 13; i++) { const u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u); pl.push([q * Math.cos(a), u, q * Math.sin(a), .62 + r() * .26]); }
-  for (let i = 0; i < P0.count; i++) { const x = P0.getX(i), y = P0.getY(i), z = P0.getZ(i), k = `${Math.round(x * 4e3)},${Math.round(y * 4e3)},${Math.round(z * 4e3)}`; let q = m.get(k); if (q === undefined) { q = pos.length / 3; m.set(k, q); let R = 1 + .16 * Noise.n2(x * 1.3 + seed * 3, y * 1.3 + z * 1.9); for (const [a, b, c, e] of pl) { const t = x * a + y * b + z * c; if (t * R > e) R = lerp(R, e / t, .92); } R *= 1 + .05 * Noise.n2(x * 5 + seed, y * 5 + z * 7) - .03 * Math.abs(Noise.n2(x * 11, y * 11 - z * 13)); pos.push(x * R, y * R, z * R); } idx.push(q); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); _rk[key] = g; return g.clone();
+  const { V, I } = kayaTemel(d), pos = new Float32Array(V.length), r = mulberry(seed * 77 + 5), pl = []; for (let i = 0; i < 13; i++) { const u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u); pl.push([q * Math.cos(a), u, q * Math.sin(a), .62 + r() * .26]); }
+  for (let i = 0; i < V.length; i += 3) { const x = V[i], y = V[i + 1], z = V[i + 2]; let R = 1 + .16 * Noise.n2(x * 1.3 + seed * 3, y * 1.3 + z * 1.9); for (const [a, b, c, e] of pl) { const t = x * a + y * b + z * c; if (t * R > e) R = lerp(R, e / t, .92); } R *= 1 + .05 * Noise.n2(x * 5 + seed, y * 5 + z * 7) - .03 * Math.abs(Noise.n2(x * 11, y * 11 - z * 13)); pos[i] = x * R; pos[i + 1] = y * R; pos[i + 2] = z * R; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(I); g.computeVertexNormals(); _rk[key] = g; return g.clone();
 }
 /** boru/torna dikişinde normalleri birleştirir */
 /* ışıldak mantar öbeği: dalgalı şapka, benekler, altında ışık saçan lameller */
