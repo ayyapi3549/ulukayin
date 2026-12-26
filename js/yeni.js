@@ -1,8 +1,14 @@
 'use strict';
 /* ==================== YENİLİKLER ==================== */
 /* Güncellemeden sonra kayıtlı oyuncuya bir kez açılır; Ayarlar'dan yeniden bakılabilir. */
-const SURUM = '3.8';
+const SURUM = '3.9';
 const YENI = [
+  ['3.9 ile gelenler', [
+    ['bolt', _t('ind2l01', 'Becerilerin ışığı yenilendi'), _t('4pp4deh', 'Dört sınıfın becerileri yeni efektlerle çıkar: yarılan toprak, altın zincirler, ok yağmuru, gök şimşeği. Vuruş gücün değişmedi.'), 'gucac', 'kisi:bec'],
+    ['kilic', _t('rumzfal', 'Yeni savaş sesleri'), _t('yn5p1ub', 'Kılıç, ok, asa ve beceriler yeni seslerle vurur. Aynı vuruş art arda aynı ses çıkarmaz.'), 'gucac', 'ayar'],
+    ['gear', _t('5i3hpnn', 'Beğenmezsen eskisine dön'), _t('tslfscm', 'Ayarlar, Rahatlık bölümünde Beceri ışıkları ve Savaş sesleri için Yeni ile Eski arasında seçim yaparsın.'), 'gucac', 'ayar'],
+    ['goz', _t('pkagxzt', 'Telefon için sadeleşti'), _t('poabhq5', 'Yalnız baktığın yer çizilir; arkanda kalan bekler, dönünce hazırdır. Görüntü aynı kalır. iPhone görüntüyü kaybederse oyun kendini yeniler, kaldığın yerden sürer.'), 'gucac', 'ayar']
+  ]],
   ['3.8 ile gelenler', [
     ['bolt', _t('1j9pctm', 'Kasmalar azaldı'), _t('w9fb37l', 'Yeni bir yere varınca, sürüye girince ve kalabalıkta oyun artık takılıp beklemez. Yüz, saç ve modeller arka planda parça parça hazırlanır.'), 'gucac', 'bugun'],
     ['bag', _t('hxfgp0b', 'Sayfalar hemen açılır'), _t('78zwbwt', 'Çanta, takvim ve öteki sayfalar ilk dokunuşta da beklemeden gelir.'), 'gucac', 'canta'],

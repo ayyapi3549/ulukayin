@@ -69,7 +69,7 @@ float al=max(in_,min(1.,kn*1.15*sd));al*=so;if(al<.004)discard;gl_FragColor=vec4
   isikMat(c) { return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, uDet: U.uDet, c: { value: new THREE.Color(c) } }, vertexShader: 'varying vec2 v;varying float f;void main(){v=uv;vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);f=abs(dot(n,normalize(-p.xyz)));gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec2 v;varying float f;uniform float uTime;uniform vec3 c;uniform sampler2D uDet;void main(){float n=texture2D(uDet,vec2(v.x*2.,v.y*3.-uTime*.25)).g;float a=f*f*f*(.2+n*.9)*smoothstep(1.,.4,v.y)*(.05+.95*smoothstep(.09,.24,v.y));gl_FragColor=vec4(mix(c,vec3(1.),f*f*.25)*a*.62,1.);}' }); },
   /** gök: bulutsu, yıldızlar, kara güneş, halkalı gezegen; altta dönen girdap */
   gokKur(g) {
-    const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { uTime: U.uTime, uDet: U.uDet }, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
+    const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.uTime, uDet: U.uDet }, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
       fragmentShader: `varying vec3 d;uniform float uTime;uniform sampler2D uDet;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}vec4 T(vec2 p){return textureLod(uDet,p,0.);}
 float yl(vec2 g,float e){vec2 i=floor(g),f=fract(g)-.5;float r=h21(i);vec2 o=(vec2(h21(i+3.),h21(i+7.))-.5)*.66;return smoothstep(.085*r*r,0.,length(f-o))*step(e,r)*(.65+.35*sin(uTime*2.+r*50.));}
@@ -86,7 +86,7 @@ vec2 g=vec2(atan(v.z,v.x)*22.9183,asin(y)*24.);c+=(yl(g,.86)*1.4*vec3(.85,.9,1.)
  c+=f*hl*vec3(.62,.80,.95)*.42;c+=f*step(R,r)*exp(-(r-R)*28.)*vec3(.12,.34,.5)*.6;}
 /* aşağıda dönen girdap */if(y<.02){float r=length(v.xz)/max(.04,-y+.02),h=atan(v.z,v.x),L_=log(r+.12),q=T(vec2((h+L_*2.1-uTime*.05)*.31831,L_*.32+uTime*.012)).g,z=T(vec2((h+L_*2.6-uTime*.08)*.63662,L_*.7+uTime*.02)).g,f2=T(vec2((h+L_*2.3-uTime*.06)*1.2732,L_*1.6+uTime*.03)).r,k=smoothstep(.02,-.16,y);vec3 e2=vec3(.30,.10,.60)*pow(smoothstep(.40,.78,q),1.6)*(.35+f2)*.80+vec3(.08,.42,.66)*pow(smoothstep(.50,.84,z),2.)*(.3+f2)*.62;e2+=vec3(1.,.72,.92)*exp(-r*3.4)*1.3+vec3(.45,.20,.9)*exp(-r*1.1)*.30;c=mix(c,vec3(.012,.006,.036)+e2,k);}
 gl_FragColor=vec4(c,1.);}` });
-    const d = this.dome = new THREE.Mesh(new THREE.SphereGeometry(800, 40, 28), m); d.frustumCulled = false; d.renderOrder = -10; g.add(d);
+    const d = this.dome = new THREE.Mesh(new THREE.SphereGeometry(800, 40, 28), m); d.frustumCulled = false; d.renderOrder = 2; /* gök en son */ g.add(d);
   },
   /** dünyayı gizler ya da geri getirir; ışığı ve sisi boyuta çevirir. World.update sonrasında çağrılır */
   hava() {

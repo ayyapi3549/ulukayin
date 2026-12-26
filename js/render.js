@@ -10,13 +10,20 @@ const QUAL = [
 const TEL = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900; if (TEL) Object.assign(QUAL[2], { msaa: 2, r11: 1 });
 /** kameraya uzaklığa göre canlı ayrıntı kademesi (0 en ince) */
 const lodSec = (d, h = 2) => { const L = Rn.q.lod, k = (Rn.yk ? Rn.yk.uz : 1) * Math.max(1, h * .42); return d < L[0] * k ? 0 : d < L[1] * k ? 1 : d < L[2] * k ? 2 : 3; };
+/* ışığı üst üste toplanan, derinliğe yazmayan iki yüzlü malzeme sıradan bağımsızdır: kütüphane onu iki kez çizer ve her karede iki kez program arar. Tek geçiş aynı görüntüyü verir.
+   (three-steady, MIT, github.com/mrblackfree/three-steady: singlePassGlows fikri) */
+{
+  const P = THREE.Material.prototype, kop = P.copy;
+  Object.defineProperty(P, 'forceSinglePass', { configurable: true, get() { return this._tek || this.blending === THREE.AdditiveBlending && !this.depthWrite; }, set(v) { this._tek = !!v; } });
+  P.copy = function (k) { kop.call(this, k); this._tek = !!k._tek; return this; };
+}
 const Rn = {
   /** ayarlardaki parlaklık: yalnız gölgeleri açar, ışıklı yerleri yakmaz */
   parla(v) { this.ay = .05 + .45 * num(v, 0, 1, .38); },
   scale: 1, hurt: 0, fade: 1, sat: 1, ay: .22, fr: 0, kare: 0, golR: 34,
   init(canvas, qi) {
     this.qi = qi; this.q = QUAL[qi];
-    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false /* ekrana yalnız tam ekran geçiş çizilir; derinlik belleği boşa durur */ });
     r.shadowMap.enabled = this.q.shadow > 0; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; { const c = r.shadowMap.render; r.shadowMap.render = (l, s, k) => { const m = this.sun?.shadow.map; m?.gec?.(1); c.call(r.shadowMap, l, s, k); m?.gec?.(0); }; } r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.debug.checkShaderErrors = !!window.GLDENE;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(55, 1, .15, 1700);
     const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.qc = new THREE.Camera(); this.qm = new THREE.Mesh(tri); this.qm.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.qm);
@@ -51,7 +58,7 @@ gl_FragColor=vec4(q,1.);}`, { oa: { value: 0 }, t: { value: null }, px: { value:
     this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true; this.resize();
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); Onar.basla(); });
   },
-  applyShadow(sun) { const s = this.q.shadow; sun.castShadow = s > 0; if (s) { sun.shadow.mapSize.set(s, s); const c = sun.shadow.camera, d = this.golR = this.qi > 1 ? 46 : 34; c.left = c.bottom = -d; c.right = c.top = d; c.near = 1; c.far = 190; c.updateProjectionMatrix(); sun.shadow.map?.gec?.(1); sun.shadow.map?.dispose(); sun.shadow.map = golgeHedef(s); this.sun = sun; } },
+  applyShadow(sun) { const s = this.q.shadow; sun.castShadow = s > 0; if (s) { sun.shadow.mapSize.set(s, s); const c = sun.shadow.camera, d = this.golR = this.qi > 1 ? 46 : 34; c.left = c.bottom = -d; c.right = c.top = d; c.near = 1; c.far = 190; c.updateProjectionMatrix(); sun.shadow.map?.gec?.(1); sun.shadow.map?.dispose(); sun.shadow.map = golgeHedef(s); this.sun = sun; Goz.bagla(sun); } },
   resize() {
     const el = this.r.domElement.parentElement || document.body, w = Math.max(50, el.clientWidth), h = Math.max(50, el.clientHeight), dpr = this.dz || window.devicePixelRatio || 1; this.w = w; this.h = h; this.dpr = dpr;
     const pr = Math.min(dpr, this.q.pr) * this.scale, cp = Math.max(pr, Math.min(dpr, this.q.cpr)); this.r.setPixelRatio(1); const W_ = Math.round(w * pr), H_ = Math.round(h * pr), CW = Math.round(w * cp), CH = Math.round(h * cp), dv = this.r.domElement; if (dv.width !== CW || dv.height !== CH) this.r.setSize(CW, CH, false); this.pw = W_; this.ph = H_; this.cw = CW; this.ch = CH; this.pr = pr; this.rL?.dispose(); this.rL = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }); { const u = this.mS.uniforms; u.t.value = this.rL.texture; u.px.value.set(1 / W_, 1 / H_); u.k.value = cp > pr * 1.05 ? .34 : .16; }
@@ -60,14 +67,16 @@ gl_FragColor=vec4(q,1.);}`, { oa: { value: 0 }, t: { value: null }, px: { value:
     this.mF.uniforms.asp.value.set(w > h ? 1 : w / h * 1.3, w > h ? h / w * 1.3 : 1); if (this.onresize) this.onresize();
   },
   pass(m, t) { this.qm.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); },
+  /* hedefin tamamını yeniden boyayan geçiş: önce temizlenir ki telefonun ekran kartı eski görüntüyü bellekten geri okumasın. Üst üste toplayan (mU) ya da parça parça çizen (hiz.js) geçişte kullanma */
+  yeni(m, t) { this.r.setRenderTarget(t); this.r.clear(true, false, false); this.pass(m, t); },
   render(dt) {
-    const r = this.r, sm = this.sun?.shadow.map, gk = this.yk?.g ?? this.q.gk; r.info.reset(); if (sm) { this.fr++; const T = this.sun.target.position, at = this.gAt ||= new THREE.Vector3(1e9, 0, 0); if (gk && (this.fr % Math.max(gk, this.q.gk) === 0 || at.distanceToSquared(T) > 144)) { r.shadowMap.needsUpdate = true; at.copy(T); this.sun.updateMatrixWorld(); this.sun.target.updateMatrixWorld(); } }
-    r.setRenderTarget(this.rt); Derle.adim(this.scene, this.cam); r.autoClear = true; r.render(this.scene, this.cam); r.autoClear = false; const B = this.bl;
-    if (B.length) { let s = this.rt; B.forEach((b, i) => { const u = this.mD.uniforms; u.t.value = s.texture; u.px.value.set(1 / s.width, 1 / s.height); u.first.value = i ? 0 : 1; this.pass(this.mD, b); s = b; }); for (let i = B.length - 1; i > 0; i--) { const u = this.mU.uniforms; u.t.value = B[i].texture; u.px.value.set(1 / B[i].width, 1 / B[i].height); u.k.value = 1; this.pass(this.mU, B[i - 1]); } }
+    const r = this.r, sm = this.sun?.shadow.map, gk = this.yk?.g ?? this.q.gk; r.info.reset(); Goz.kur(this.cam); if (sm) { const dur = !gk && !Goz.hep; Goz.hep = gk ? 0 : 1; /* gölge dondurulacaksa son çizim eksiksiz olsun */ this.fr++; const T = this.sun.target.position, at = this.gAt ||= new THREE.Vector3(1e9, 0, 0); if (dur || gk && (this.fr % Math.max(gk, this.q.gk) === 0 || at.distanceToSquared(T) > 144 || Goz.dondu(this.cam))) { r.shadowMap.needsUpdate = true; Goz.cizildi(this.cam); at.copy(T); this.sun.updateMatrixWorld(); this.sun.target.updateMatrixWorld(); } }
+    r.setRenderTarget(this.rt); /* derinliği bu kare kimse okumayacaksa kopyalanmasın, atılsın (iPhone ve telefon ekran kartlarında bellek trafiği) */ r.properties.get(this.rt).__ignoreDepthValues = !this.rt.depthTexture || !!this.yk?.sade; Derle.adim(this.scene, this.cam); r.autoClear = true; r.render(this.scene, this.cam); r.autoClear = false; const B = this.bl;
+    if (B.length) { let s = this.rt; B.forEach((b, i) => { const u = this.mD.uniforms; u.t.value = s.texture; u.px.value.set(1 / s.width, 1 / s.height); u.first.value = i ? 0 : 1; this.yeni(this.mD, b); s = b; }); for (let i = B.length - 1; i > 0; i--) { const u = this.mU.uniforms; u.t.value = B[i].texture; u.px.value.set(1 / B[i].width, 1 / B[i].height); u.k.value = 1; this.pass(this.mU, B[i - 1]); } }
     if (this.rt.depthTexture && !this.yk?.sade) { const C = this.cam, ty = Math.tan(C.fov * PI / 360), dp = (m, w, h) => { const u = m.uniforms; u.dt.value = this.rt.depthTexture; u.cp.value.set(C.near, C.far, ty * C.aspect, ty); u.px.value.set(1 / w, 1 / h); return u; };
-      if (this.rA) { dp(this.mA, this.rA.width, this.rA.height); this.pass(this.mA, this.rA); this.mB.uniforms.t.value = this.rA.texture; this.mB.uniforms.px.value.set(1 / this.rA.width, 1 / this.rA.height); this.pass(this.mB, this.rB); }
-      if (this.rR) { const u = dp(this.mR, this.rR.width, this.rR.height), S = this.sunI || (this.sunI = { d: V3(0, 1, 0), c: new THREE.Color(), k: 0, mist: 1 }), v = u.sv.value.copy(S.d).transformDirection(C.matrixWorldInverse), on = v.z < -.05; u.sp.value.set(on ? .5 + .5 * v.x / -v.z / (ty * C.aspect) : 9, on ? .5 + .5 * v.y / -v.z / ty : 9); u.on.value = on ? S.k * sstep(1.6, .7, Math.hypot(u.sp.value.x - .5, u.sp.value.y - .5) * 1.4) : 0; u.sc.value.copy(S.c); u.mist.value = S.mist; this.pass(this.mR, this.rR); } }
+      if (this.rA) { dp(this.mA, this.rA.width, this.rA.height); this.yeni(this.mA, this.rA); this.mB.uniforms.t.value = this.rA.texture; this.mB.uniforms.px.value.set(1 / this.rA.width, 1 / this.rA.height); this.yeni(this.mB, this.rB); }
+      if (this.rR) { const u = dp(this.mR, this.rR.width, this.rR.height), S = this.sunI || (this.sunI = { d: V3(0, 1, 0), c: new THREE.Color(), k: 0, mist: 1 }), v = u.sv.value.copy(S.d).transformDirection(C.matrixWorldInverse), on = v.z < -.05; u.sp.value.set(on ? .5 + .5 * v.x / -v.z / (ty * C.aspect) : 9, on ? .5 + .5 * v.y / -v.z / ty : 9); u.on.value = on ? S.k * sstep(1.6, .7, Math.hypot(u.sp.value.x - .5, u.sp.value.y - .5) * 1.4) : 0; u.sc.value.copy(S.c); u.mist.value = S.mist; this.yeni(this.mR, this.rR); } }
     this.mF.uniforms.ao.value = this.rB && !this.yk?.sade ? this.rB.texture : this.white; this.mF.uniforms.ry.value = this.rR && !this.yk?.sade ? this.rR.texture : this.black;
-    const u = this.mF.uniforms; u.t.value = this.rt.texture; u.b.value = B.length ? B[0].texture : this.black; u.hurt.value = this.hurt; u.sat.value = this.sat; u.ay.value = this.ay; this.pass(this.mF, this.rL); { const m = this.mS.uniforms; m.oa.value = this.oa || 0; m.fade.value = this.fade; if ((m.kap.value = this.kap || 0) > 0) { m.tm.value = U.uTime.value % 600; const o = this.w / this.h; m.as2.value.set(o > 1 ? 1.15 : o * 1.5, o > 1 ? 1.15 / o : 1.5); } } this.pass(this.mS, null); this.draws = r.info.render.calls; this.tris = r.info.render.triangles;
+    const u = this.mF.uniforms; u.t.value = this.rt.texture; u.b.value = B.length ? B[0].texture : this.black; u.hurt.value = this.hurt; u.sat.value = this.sat; u.ay.value = this.ay; this.yeni(this.mF, this.rL); { const m = this.mS.uniforms; m.oa.value = this.oa || 0; m.fade.value = this.fade; if ((m.kap.value = this.kap || 0) > 0) { m.tm.value = U.uTime.value % 600; const o = this.w / this.h; m.as2.value.set(o > 1 ? 1.15 : o * 1.5, o > 1 ? 1.15 / o : 1.5); } } this.pass(this.mS, null); this.draws = r.info.render.calls; this.tris = r.info.render.triangles;
   }
 };

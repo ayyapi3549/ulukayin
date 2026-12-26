@@ -2,6 +2,7 @@
 /* ==================== SİMGELER ==================== */
 /* Eşya ve yoldaş simgeleri oyundaki gerçek 3B modellerden çekilir; beceri ve düğme damgaları elle çizilmiştir. */
 const GL = {
+  egg: '<path d="M12 2c4 0 7.500 6.200 7.500 11.700a7.500 7.800 0 0 1-15 0C4.500 8.200 8 2 12 2z"/>',
   oynat: '<path d="M7 4.200v15.600L19.500 12z"/>',
   dunya: '<path d="M12 2.500a9.500 9.500 0 1 0 .01 0zM2.500 12h19M12 2.500c-6 6-6 13 0 19c6-6 6-13 0-19M4.500 6.800c4.500 2.600 10.500 2.600 15 0M4.500 17.200c4.500-2.600 10.500-2.600 15 0" fill="none" stroke="currentColor" stroke-width="1.700"/>',
   foto: '<path d="M8.500 4.500L7 7H3.500v12.500h17V7H17l-1.500-2.500z" fill-rule="evenodd"/><circle cx="12" cy="13" r="4.300" fill="#2a0a12"/><circle cx="12" cy="13" r="2.600"/>',

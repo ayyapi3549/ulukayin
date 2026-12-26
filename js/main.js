@@ -67,11 +67,11 @@ const Main = {
   resize() { const e = $('#game'); if (e.clientWidth === Rn.w && e.clientHeight === Rn.h) return; Rn.resize(); },
 
   loop(t) {
-    requestAnimationFrame(q => this.loop(q)); if (t - this.last < Pil.ara(t)) return; const real = Math.min(.25, (t - this.last) / 1000); this.last = t; if (real <= 0) return; let dt = Math.min(.05, real); try { this.step(dt, real); } catch (e) { if (!this.er || this.er < 5) { this.er = (this.er || 0) + 1; console.error(e); } } if (!Serin.on) Uyum.adim(real); Supur.adim(real); if (G.started && !Cine.on) Derle.bos(real);
+    requestAnimationFrame(q => this.loop(q)); if (t - this.last < Pil.ara(t)) return; const real = Math.min(.25, (t - this.last) / 1000); this.last = t; if (real <= 0) return; let dt = Math.min(.05, real); try { this.step(dt, real); } catch (e) { /* iPhone ekran kartını geri alınca haber geç ya da hiç gelmeyebilir */ if (Rn.r.getContext().isContextLost()) { Onar.basla(); return; } if (!this.er || this.er < 5) { this.er = (this.er || 0) + 1; console.error(e); } } if (!Serin.on) Uyum.adim(real); Supur.adim(real); if (G.started && !Cine.on) Derle.bos(real);
   },
   step(dt, real) {
     const dt0 = dt; if (Fx.slow > 0) { Fx.slow -= dt; dt *= .12; } else if (Son.on) dt *= Son.zaman(dt); else if (Tanit.on) dt *= Tanit.hz; if (Foto.on && Foto.don) dt = 0; U.uTime.value += dt; const c = Rn.cam; let pos;
-    if (G.started) { Cine.clock(dt); Input.cam(dt); G.step(dt); this.camera(dt0); pos = G.pl.pos; } else { Title.step(dt); pos = Tanit.on && Tanit.hazir ? Tanit.p : Title.p; }
+    if (G.started) { Cine.clock(dt); Input.cam(dt); G.step(dt); Gork.adim(dt); this.camera(dt0); pos = G.pl.pos; } else { Title.step(dt); pos = Tanit.on && Tanit.hazir ? Tanit.p : Title.p; }
     World.update(dt, c, pos); if (!G.started) Title.isik(); Fx.pm.uniforms.px.value = Rn.ph / (2 * Math.tan(c.fov * PI / 360)); Fx.update(dt); Rn.hurt = Math.max(0, Rn.hurt - dt * 1.5); if (G.started) AzCan.adim(dt);
     const full = UI.cur && Rn.w < 700 && Rn.h > Rn.w || G.eggOn === 2, st = Stage.o && (UI.cur || G.eggOn); Rn.fade = damp(Rn.fade, st ? .42 : 1, 7, real); Rn.kt = clamp((Rn.kt || 0) + real / (Rn.black_ ? Rn.oa ? .95 : .34 : Rn.oa ? -1.5 : -.8), 0, 1); if (Rn.oa && !Rn.black_ && !Rn.kt && !Kapi.on) Rn.oa = 0; Rn.kap = Rn.black_ ? 1 - (1 - Rn.kt) ** 2 : Rn.kt * Rn.kt * (3 - 2 * Rn.kt); { const g_ = !!(Rn.black_ || Kapi.on); if (this.gc !== g_) document.body.classList.toggle('gecis', this.gc = g_); } if (Serin.on) { /* serin mod: yalnız hesap */ } else if (!full) Rn.render(dt); else { Rn.r.setRenderTarget(null); Rn.r.setClearColor(0x1a060b, 1); Rn.r.clear(); } if (st) Stage.render(real); if (G.started) UI.frame(dt);
   },

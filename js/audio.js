@@ -27,6 +27,7 @@ const Snd = {
   /* oyun sesleri */
   fx(n, k = 1) {
     if (!this.c || this.c.state !== 'running' || !this.on) return; const t = this.c.currentTime, L = this.last || (this.last = {}); if (t - (L[n] || 0) < .045) return; L[n] = t; if (CESR.test(n)) { k *= .82 + rnd() * .36; } const cs = CESR.test(n) ? 2 ** ((rnd() * 2.6 - 1.3) / 12) : 1; if (CEKR.test(n)) this.cekil(n === 'boom' ? .7 : 1.3); const T = (a, b, ...z) => this.tone(a * cs, b * cs, ...z), N = (t0, d, g, a, b, o) => this.nz(t0, d, g, a * cs, b * cs, o);
+    if (typeof Tin === 'object' && (n = Tin.cal(n, k, t, cs)) === '') return;
     switch (n) {
       case 'bolum': T(98, 98, t, 2.6, .34 * k); T(147, 147, t + .05, 2.6, .2 * k); T(55, 41, t, .8, .7 * k); N(t, .5, .3 * k, 300, 80, { q: .7 }); [294, 440, 587].forEach((f, i) => T(f, f, t + .35 + i * .28, 1.6, .09 * k, { ty: 'triangle' })); break;
       case 'kamera': N(t, .05, .5 * k, 5200, 1800, { q: .8 }); T(1500, 700, t, .03, .12 * k, { ty: 'square' }); N(t + .085, .06, .42 * k, 4200, 1200, { q: .8 }); break;
