@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ulukayın</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' data: blob: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0a12">
+<link rel="stylesheet" href="css/yazi.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/kabuk.css">
+<link rel="stylesheet" href="css/menu.css"><link rel="stylesheet" href="css/tus.css">
+</head>
+<body>
+<main id="game"><canvas id="c" aria-label="Oyun dünyası"></canvas><canvas id="o" aria-hidden="true"></canvas></main>
+
+<div id="hud" hidden>
+  <button id="me" aria-label="Karakter"><span class="pt"><img alt=""><b id="lv">1</b></span><span class="bars"><span class="nu"><i class="nm"></i><span class="un"></span></span><span class="sg" aria-label="Savaş Gücü"><small>SG</small><b>0</b></span><span class="bar hp"><u></u><em></em></span><span class="bar mp"><u></u></span><span class="bar xp"><u></u></span></span></button>
+  <div id="tgt" hidden><b></b><span class="bar hp"><u></u><em></em></span><span class="bar den" hidden><u></u></span></div>
+  <div id="kom" aria-hidden="true"><b>0</b><span>vuruş</span><i class="bar"><u></u></i></div>
+  <nav id="kis" aria-label="Dükkân ve sezon"></nav>
+  <div id="tr"><button id="mini" aria-label="Haritayı aç"><canvas width="220" height="220"></canvas></button><button id="boss"></button><button id="on"></button></div>
+  <button id="etk" hidden><i></i><span></span></button>
+  <div id="ek" hidden><span><b></b><span></span><i class="bar"><u></u></i></span><button class="btn sec">Bırak</button></div>
+  <div id="bil" hidden role="group" aria-label="Bilgi Taşı"><p aria-live="polite"></p><small></small><div><button type="button" data-v="1">Doğru</button><button type="button" data-v="0">Yanlış</button></div></div>
+  <div id="balik" hidden><b></b><span class="bs"><i class="by"></i><i class="bi"></i></span><span class="bq"><u></u></span></div>
+  <button id="olta" hidden></button>
+  <div id="quest"><button class="qd" aria-label="Destan"></button><button class="qt"><small></small><b></b><span></span></button><button id="auto" aria-pressed="false">Oto</button></div>
+  <nav id="menu" aria-label="Menü"></nav>
+  <button id="mb" class="rb" aria-label="Menü" aria-expanded="false"></button>
+  <div id="chat"><nav id="csk" aria-label="Sohbet bölümleri"><button type="button" data-s="d" aria-pressed="true">Dünya</button><button type="button" data-s="a" aria-pressed="false">Arkadaş<em class="nb" hidden></em></button><button type="button" data-s="o" aria-pressed="false" hidden>Oba<em class="nb" hidden></em></button><button type="button" data-s="s" aria-pressed="false">Sistem</button><button type="button" data-s="x" aria-label="Sohbeti kapat"></button></nav><div id="ars"></div><div id="log" role="log" aria-live="off"></div><div id="sis" role="log" aria-live="off" aria-label="Sistem haberleri"></div><div id="yzs" role="log" aria-live="polite" aria-label="Yazışma"></div><div id="dv"></div><form id="cf" hidden><input id="ci" maxlength="120" placeholder="Dünyaya yaz" autocomplete="off" aria-label="Dünyaya yaz" enterkeyhint="send"><button class="btn gold">Gönder</button></form></div>
+  <button id="cb" aria-label="Mesaj yaz"><i></i><span>Sohbet</span><em class="nb" hidden></em></button>
+  <button id="ftb" hidden><i></i><span>Fotoğraf çek</span></button>
+  <button id="fsb" class="rb" aria-label="Tam ekran"></button>
+  <div id="joy"><i></i></div>
+  <div id="act">
+    <button id="atk" aria-label="Saldır"></button><button class="sk" data-i="0"></button><button class="sk" data-i="1"></button><button class="sk" data-i="2"></button><button class="sk ult" data-i="3"></button>
+    <button id="rol" class="ut" aria-label="Yuvarlan"></button><button id="jmp" class="ut" aria-label="Zıpla"></button><button id="pot" class="ut" aria-label="İksir iç"><b></b></button><button id="mnt" class="ut" aria-label="Bineğini çağır"></button>
+  </div>
+</div>
+
+<div id="cag" hidden role="alertdialog" aria-live="assertive"><b></b><p></p><div class="row"><button class="btn gold"></button><button class="btn sec"></button></div></div>
+<div id="fot" hidden><div class="fal" aria-label="Fotoğraf alanı"></div><i class="ffl"></i><div class="fus"><button type="button" data-a="kapat" class="fb" aria-label="Fotoğraftan çık"></button><span></span><button type="button" data-a="dn" class="fdn" aria-pressed="false"><i></i><span>Dondur</span></button><button type="button" data-a="yz" class="fyz" aria-pressed="true"><i></i><span>Ad yaz</span></button></div><div class="fal2"><div class="fsc" role="group" aria-label="Seçenekler"></div><button type="button" data-a="cek" class="fck" aria-label="Fotoğraf çek"><i></i></button><nav class="fsk" aria-label="Fotoğraf ayarları"></nav></div></div>
+<div id="fotr" hidden role="dialog" aria-label="Çekilen fotoğraf"><img alt="Çektiğin fotoğraf"><p aria-live="polite"></p><div class="row"><button type="button" class="btn gold" data-a="pay">Paylaş</button><button type="button" class="btn" data-a="kay">Kaydet</button><button type="button" class="btn sec" data-a="yeni">Yeni fotoğraf</button></div></div>
+<div id="ust"><div id="gmo" hidden></div><div id="kay" hidden><span></span></div><div id="toasts" role="status"></div><div id="ban" aria-live="polite"></div><div id="sgp" hidden aria-hidden="true"><b></b><small>Savaş Gücü</small><i></i></div></div>
+<section id="dlg" hidden><img alt=""><div><h3></h3><p></p><div class="row"></div></div></section>
+<section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pad"><div class="pw"><i class="zem"></i><i class="sahn" hidden><i></i></i><i class="kl"></i><header><button class="ge" aria-label="Geri" hidden></button><h2 id="pad"></h2><span class="cps"></span><button class="ayb" aria-label="Ayarlar" hidden></button><button class="rb xb" aria-label="Kapat"></button></header><div class="tabs"></div><div class="pc"><div class="ps"></div><div class="pb"></div></div><nav class="bolb" aria-label="Bölümler"></nav></div></section>
+<section id="egg" hidden role="dialog" aria-modal="true"><div class="es"></div><div class="et"></div></section>
+<section id="dead" hidden><h2>Yıkıldın</h2><p></p><button class="btn">Kalk</button></section>
+<section id="title" hidden></section>
+<div id="load"><div><h1>Ulukayın</h1><p class="ru"></p><p id="lt">Gök çatlıyor…</p><div class="bar"><u></u></div></div></div>
+<noscript>Bu oyun JavaScript ile çalışır.</noscript>
+<script src="js/three.min.js"></script>
+<script src="js/dil.js"></script>
+<script src="js/util.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/goz.js"></script><script src="js/hiz.js"></script>
+<script src="js/akis.js"></script>
+<script src="js/doga.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/models.js"></script><script src="js/cevre.js"></script>
+<script src="js/yapiveri.js"></script>
+<script src="js/yapi.js"></script><script src="js/sehir.js"></script>
+<script src="js/human.js"></script>
+<script src="js/yuz.js"></script>
+<script src="js/sac.js"></script>
+<script src="js/bas.js"></script>
+<script src="js/giysi.js"></script>
+<script src="js/data.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ayar.js"></script>
+<script src="js/ortak.js"></script>
+<script src="js/net.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/dag.js"></script>
+<script src="js/otlak.js"></script>
+<script src="js/game.js"></script>
+<script src="js/savas.js"></script>
+<script src="js/icons.js"></script><script src="js/simge.js"></script>
+<script src="js/input.js"></script>
+<script src="js/dream.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/guc.js"></script>
+<script src="js/dukkan.js"></script>
+<script src="js/sg.js"></script>
+<script src="js/dolap.js"></script>
+<script src="js/cehre.js"></script>
+<script src="js/etkinlik.js"></script>
+<script src="js/kule.js"></script><script src="js/silah.js"></script>
+<script src="js/balik.js"></script><script src="js/unvan.js"></script>
+<script src="js/birles.js"></script><script src="js/ada.js"></script>
+<script src="js/kitap.js"></script><script src="js/oba.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/zindan.js"></script>
+<script src="js/refakat.js"></script><script src="js/gelis.js"></script><script src="js/beceri.js"></script>
+<script src="js/mizrak.js"></script><script src="js/efek.js"></script><script src="js/gorkem.js"></script><script src="js/efsun.js"></script>
+<script src="js/tus.js"></script>
+<script src="js/binek.js"></script>
+<script src="js/tug.js"></script><script src="js/hava.js"></script><script src="js/davran.js"></script><script src="js/kervan.js"></script><script src="js/yilki.js"></script><script src="js/yaban.js"></script><script src="js/halk.js"></script><script src="js/dost.js"></script><script src="js/yeni.js"></script><script src="js/rehber.js"></script><script src="js/ganimet.js"></script><script src="js/yavru.js"></script><script src="js/paket.js"></script><script src="js/senlik.js"></script><script src="js/bugun.js"></script><script src="js/buyruk.js"></script>
+<script src="js/duzen.js"></script><script src="js/pil.js"></script><script src="js/resim.js"></script><script src="js/menu.js"></script>
+<script src="js/gm.js"></script>
+<script src="js/kamera.js"></script>
+<script src="js/kapi.js"></script><script src="js/yel.js"></script>
+<script src="js/destan.js"></script>
+<script src="js/gizli.js"></script>
+<script src="js/nevruz.js"></script>
+<script src="js/otag.js"></script>
+<script src="js/bosslar.js"></script>
+<script src="js/takvim.js"></script>
+<script src="js/aksam.js"></script>
+<script src="js/gures.js"></script>
+<script src="js/lig.js"></script>
+<script src="js/arkadas.js"></script>
+<script src="js/kanat.js"></script><script src="js/bicim.js"></script>
+<script src="js/guclu.js"></script><script src="js/esya.js"></script>
+<script src="js/sentez.js"></script><script src="js/derece.js"></script>
+<script src="js/gmtam.js"></script><script src="js/gmver.js"></script><script src="js/yumurta.js"></script><script src="js/ekran.js"></script><script src="js/secim.js"></script>
+<script src="js/foto.js"></script><script src="js/yardim.js"></script><script src="js/posta.js"></script><script src="js/yildiz.js"></script><script src="js/yuksel.js"></script><script src="js/diyar.js"></script><script src="js/ote.js"></script><script src="js/akin.js"></script><script src="js/sohbet.js"></script><script src="js/grup.js"></script><script src="js/tanit.js"></script><script src="js/surum.js"></script>
+<script src="js/kabuk.js"></script>
+<script src="js/guncel.js"></script>
+<script src="js/kasa.js"></script>
+<script src="js/kanal.js"></script>
+<script src="js/cephe.js"></script>
+<script src="js/seferler.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
